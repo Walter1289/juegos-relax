@@ -10,6 +10,7 @@ import {refreshBlob} from './blobs.js';
 import {puff} from './fx.js';
 import {cat,petCat} from './cat.js';
 import {attempt} from './actions.js';
+import {heroScrub} from './hero.js';
 import {updateUI} from './ui.js';
 import {LT} from './lights.js';
 import {habGroups,habTap} from './habitar.js';
@@ -58,7 +59,7 @@ canvas.addEventListener('pointermove',e=>{
       const amt=clamp(d/16,0,1)*.08;
       near.forEach(o=>{o.m.userData.s=Math.max(0,o.m.userData.s-amt*(1-.4*o.dd/BRUSH()));refreshBlob(o.m)});
       const h=pick(e);scrubPt=h.point||near[0].m.getWorldPosition(new THREE.Vector3());
-      scrubLvl=clamp(d/20,0,1);lastScrub=performance.now();
+      scrubLvl=clamp(d/20,0,1);lastScrub=performance.now();heroScrub(scrubPt);
       if(!down.hapd&&lastScrub-lastHap>1200){down.hapd=true;lastHap=lastScrub;UX.hap(6)}   // micro-toque suave al empezar a limpiar
       if(Math.random()<.5)puff(scrubPt.x,scrubPt.y+.1,scrubPt.z+.1,1,0xffffff,1.2,1.2);
       A.scrub(scrubLvl);clearTimeout(saveT);saveT=setTimeout(()=>{updateUI();save()},700)

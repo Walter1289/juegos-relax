@@ -32,5 +32,5 @@ export function load(notify){
 // reinicio total: borra el guardado, repone la suciedad y vuelve a mostrar lo dañado
 export function resetState(){
   try{localStorage.removeItem(KEY)}catch(e){}
-  state.repaired={};state.spent=0;state.best=0;state.done=false;state.decor={};state.own={};state.mem=0;state.notes=[];state.vis={};state.ltr={};state.cnt={};try{window.__habReset&&window.__habReset()}catch(e){}Object.values(IT).forEach(it=>it.blobs.forEach(m=>{m.userData.s=1;refreshBlob(m)}));applyVisuals();
+  state.repaired={};state.spent=0;state.best=0;state.done=false;state.decor={};state.own={};state.mem=0;state.notes=[];state.vis={};state.ltr={};state.cnt={};try{window.__habReset&&window.__habReset();window.__heroReset&&window.__heroReset()}catch(e){}Object.values(IT).forEach(it=>it.blobs.forEach(m=>{m.userData.s=1;refreshBlob(m)}));applyVisuals();
 }

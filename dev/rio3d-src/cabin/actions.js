@@ -8,6 +8,8 @@ import {refreshBlob} from './blobs.js';
 import {burst} from './fx.js';
 import {fest} from './special.js';
 import {toast,updateUI,updateLoot} from './ui.js';
+import {heroDo} from './hero.js';
+const pend={};
 function checkDone(){if(!state.done&&progress()>=.995){state.done=true;toast('Tu cabaña está lista. Buen trabajo.');UX.hap([20,80,20,80,40]);save()}}
 export function attempt(o){
   if(state.repaired[o.id]){toast(o.name+' ya está reparado');return}
@@ -17,6 +19,11 @@ export function attempt(o){
     else if((cur.items[o.id]||0)<CLEAN_MIN)toast('Limpia más esa zona antes de repararla');
     else toast('Faltan '+(o.cost-avail())+' tablas. Sigue limpiando.');
     return}
+  if(pend[o.id])return;pend[o.id]=true;
+  heroDo({kind:'repair',at:o.focus,done:()=>{delete pend[o.id];commit(o)}});
+}
+function commit(o){
+  if(state.repaired[o.id]||status(o).k!=='ready')return;
   state.spent+=o.cost;state.repaired[o.id]=true;
   IT[o.id].blobs.forEach(m=>{m.userData.s=Math.min(m.userData.s,.0)});IT[o.id].blobs.forEach(refreshBlob);
   applyVisuals();burst(o.focus);A.chime((o.focus[0]-1.5)/12,ITEMS.indexOf(o)%5);A.creak();UX.hap([12,60,12]);if(doneCount()===ITEMS.length)fest.armT=RT.T+2.5;

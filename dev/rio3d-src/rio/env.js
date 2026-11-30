@@ -5,6 +5,8 @@ import {S,P} from './state.js';
 import {scene,spr,hemi,dir,R} from './core.js';
 import {FU,DITHER} from '../fogfx.js';
 import {SU,SKYGLSL} from './skyfx.js';
+import {env,setEnv,todName} from '../daycycle.js';
+export {env,todName};
 /* ---------- cielo: degradado, resplandor del crepúsculo, nubes, disco solar y lunar (ver skyfx.js) ---------- */
 export const sky=new THREE.Mesh(new THREE.SphereGeometry(700,24,16),new THREE.ShaderMaterial({
   side:THREE.BackSide,depthWrite:false,fog:false,
@@ -44,28 +46,6 @@ const stars=new THREE.Points(starG,new THREE.ShaderMaterial({transparent:true,de
   void main(){float r=length(gl_PointCoord-.5)*2.;float a=smoothstep(1.,.15,r)*vA;if(a<.004)discard;gl_FragColor=vec4(vC,a);
 #include <colorspace_fragment>
 }`}));scene.add(stars);
-/* ---------- ciclo del día ---------- */
-/* t: hora (0..1; el sol sale en .12 y se pone en .62) · top/hor: cielo · fog: niebla · sun: luz · hi/si: intensidad ambiente/directa · night · hg: suelo del hemisferio · hz: resplandor del crepúsculo */
-const K=(t,top,hor,fog,sun,hi,si,night,hg,hz)=>({t,top:new THREE.Color(top),hor:new THREE.Color(hor),fog:new THREE.Color(fog),sun:new THREE.Color(sun),hi,si,night,hg:new THREE.Color(hg),hz:new THREE.Color(hz)});
-const KEYS=[
-  K(0,   '#1d2358','#4f4a88','#5b5a92','#9db0ff',.6, .25,1,  '#4a5a70','#6a5aa8'),   // noche
-  K(.06, '#2d3a7c','#9a7fb0','#8c80a8','#b9b8ff',.8, .3, .8, '#56627a','#b98ac0'),   // hora azul previa al alba
-  K(.115,'#8fa4d8','#f8c4b8','#efcfcf','#ffd2a8',1.35,.52,.3,'#c4ccc0','#ff9f7a'),   // amanecer
-  K(.2,  '#86b2e2','#e9dcd6','#e2dcdc','#ffe8c4',1.7, 1,  .04,'#c8d2c0','#ffcfa0'),  // mañana
-  K(.37, '#80b9e0','#d6edf0','#cfe7ea','#fff3d6',1.9, 1.3,0, '#c8d6c0','#fff0d0'),   // mediodía
-  K(.52, '#82b0dc','#e8e6d8','#dfe2d6','#fff0cc',1.8, 1.15,0,'#c8d0b8','#ffe0b0'),   // tarde
-  K(.595,'#8e88c8','#fbc79e','#ecc3b6','#ffbf8a',1.5, .85,.06,'#c8c4c0','#ffb070'),  // hora dorada
-  K(.645,'#5f55a8','#f09a96','#c79aa8','#ff9b86',1.15,.5, .3,'#8a8aa0','#ff7f7a'),   // atardecer
-  K(.70, '#2c3278','#8a66a6','#6f66a0','#a6b0ff',.85, .34,.7,'#58607e','#a874b8'),   // hora azul
-  K(.77, '#1f2552','#4a4c88','#3b3f78','#9db0ff',.62, .28,1, '#4a5a70','#5a56a0'),   // noche
-  K(1,   '#1d2358','#4f4a88','#5b5a92','#9db0ff',.6, .25,1,  '#4a5a70','#6a5aa8')];
-export const env={top:new THREE.Color(),hor:new THREE.Color(),fog:new THREE.Color(),sun:new THREE.Color(),hg:new THREE.Color(),hz:new THREE.Color(),hi:1,si:1,night:0};
-function setEnv(t){
-  let i=0;while(i<KEYS.length-2&&t>KEYS[i+1].t)i++;
-  const a=KEYS[i],b=KEYS[i+1];let k=clamp((t-a.t)/(b.t-a.t));k=k*k*(3-2*k);
-  ['top','hor','fog','sun','hg','hz'].forEach(n=>env[n].copy(a[n]).lerp(b[n],k));
-  env.hi=lerp(a.hi,b.hi,k);env.si=lerp(a.si,b.si,k);env.night=lerp(a.night,b.night,k);
-}
 const sunDir=new THREE.Vector3(),moonDir=new THREE.Vector3(),_ld=new THREE.Vector3(),moonLight=new THREE.Color('#a9b8ff');
 let _lastT=P.t,_calmT=-9999,_calm=false;   // reloj del cielo = tiempo de juego (P.t): se detiene en pausa y es reproducible
 export function applyEnv(px,pz){
@@ -97,7 +77,6 @@ export function applyEnv(px,pz){
   wu.lDir.value.copy(sd);wu.lCol.value.copy(env.sun).multiplyScalar(clamp(sday?el*3:-el*1.5,0,1));
   S.glowK=clamp(env.night*1.2+.25,0,1);
 }
-export const todName=t=>t<.1?'Madrugada':t<.2?'Amanecer':t<.5?'Día':t<.68?'Atardecer':t<.92?'Noche':'Madrugada';
 /* ---------- agua: refleja el cielo (degradado, nubes, sol y luna) y se funde con la niebla ---------- */
 export const water=new THREE.Mesh(new THREE.PlaneGeometry(1000,1000),new THREE.ShaderMaterial({
   uniforms:{...SU,t:{value:0},ruf:{value:0},fwP:{value:[new THREE.Vector3(),new THREE.Vector3()]},fwC:{value:[new THREE.Color(0,0,0),new THREE.Color(0,0,0)]},deep:{value:new THREE.Color('#5a8f9c')},shallow:{value:new THREE.Color('#a3c8c4')},fog:{value:new THREE.Color()},

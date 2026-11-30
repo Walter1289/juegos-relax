@@ -7,6 +7,8 @@ import {el,initTex} from './util.js';
 import {ITEMS} from './items.js';
 import {initLights,makeHand,makeWin,lightStep} from './lights.js';
 import {buildWorld,worldStep} from './world.js';
+import {initSky,skyStep,setTod} from './sky.js';
+import {D} from './tod.js';
 import {initAmbient,ambientStep,initParts,partsStep} from './fx.js';
 import {buildStruct} from './struct.js';
 import {buildSecret,secretStep} from './secret.js';
@@ -21,6 +23,7 @@ import {cleanOf,measure,progress,dirtyNear} from './dirt.js';
 import {C,resetCam,panBy,zoomBy,focusOn,makeCamUI,bindKeys,camStep} from './camera.js';
 import {toast,buildChips,updateLoot,updateUI,makeNext,updateNext,bindHud,trackPanelHeight} from './ui.js';
 import {cat,makeCat,catStep} from './cat.js';
+import {makeHero,heroStep,heroReset,heroDo,heroScrub,hero} from './hero.js';
 import {makeRing,bindInput,isIdle,handStep,pick} from './input.js';
 import {attempt,askReset} from './actions.js';
 import {initHabitar,habStep,resetHab,addHabTexts,addStoryTexts,addSeasonTexts} from './habitar.js';
@@ -32,6 +35,7 @@ import {star,fest,initSpecial,shootStar,starStep,startFest,festStep,fl2} from '.
 initLights();
 initTex();
 buildWorld();
+initSky();
 initAmbient();
 buildStruct();
 buildSecret();
@@ -49,7 +53,7 @@ buildChips(o=>{focusOn(o);attempt(o)});
 initParts();
 load(toast);applyVisuals();updateUI();updateLoot();
 makeCamUI();makeRing();makeNext(focusOn);
-makeCat();makeHand();
+makeCat();makeHand();makeHero();window.__heroReset=heroReset;
 bindInput();
 PZ.ctx=()=>A.ctx;PZ.started=()=>RT.started;
 bindHud(askReset);
@@ -75,7 +79,7 @@ function frame(now){
   if(RT.started){star.next-=dt;if(star.next<=0){star.next=50+Math.random()*80;shootStar()}starStep(dt);
     if(!fest.on&&!fest.shown&&RT.T>fest.armT&&doneCount()===ITEMS.length)startFest();festStep(dt)}
   camStep(dt,isIdle());
-  lightStep(dt);handStep(dt);
+  skyStep(dt);lightStep(dt);handStep(dt);heroStep(dt,RT.T);
   ambientStep(dt,progress(),!!state.repaired.nichos);
   worldStep(dt);secretStep(RT.T);partsStep(dt);catStep(dt,RT.T);habStep(dt,RT.T);
   // refresco periódico de la interfaz y del ánimo del audio
@@ -87,4 +91,4 @@ trackPanelHeight();
 UX.init();
 requestAnimationFrame(frame);
 // ganchos para las pruebas
-window.__cab={A,R,scene,shoot:shootStar,celebrar:()=>{fest.shown=false;startFest()},star,fest,fl2,get T(){return RT.T},cat,dirtyNear,resetCam,panBy,zoomBy,state,IT,ITEMS,C,attempt,measure,cleanOf,applyVisuals,updateUI,pick,cam,toast,get started(){return RT.started}};
+window.__cab={heroDo,heroScrub,hero,D,setTod,A,R,scene,shoot:shootStar,celebrar:()=>{fest.shown=false;startFest()},star,fest,fl2,get T(){return RT.T},cat,dirtyNear,resetCam,panBy,zoomBy,state,IT,ITEMS,C,attempt,measure,cleanOf,applyVisuals,updateUI,pick,cam,toast,get started(){return RT.started}};

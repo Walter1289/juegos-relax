@@ -9,26 +9,16 @@ import {tex,toonGrad,windify,windTick,bake,lumpy,tierGeo,trunkGeo,sprayGeo,tuftG
 import {mergeGeometries} from 'three/examples/jsm/utils/BufferGeometryUtils.js';
 import {FU,DITHER} from '../fogfx.js';
 import {RT} from './core.js';
+import {regTint} from './tod.js';
+import {makeWater} from './water.js';
 const mists=[],clouds=[],banks=[];
 import {RIV,RY,ground,nearPath,buildTerrain,buildPath} from './terrain.js';
 function ridge(z,col,h,seed,y0){
   const r=rng(seed),sh=new THREE.Shape();sh.moveTo(-340,-60);
   for(let x=-340;x<=340;x+=16)sh.lineTo(x,h*(.45+.55*Math.abs(Math.sin(x*.011+seed)+.5*Math.sin(x*.027+seed*2)))/1.5+r()*h*.08);
-  sh.lineTo(340,-60);const m=new THREE.Mesh(new THREE.ShapeGeometry(sh),new THREE.MeshBasicMaterial({color:col,fog:true}));m.position.set(0,y0,z);scene.add(m);
+  sh.lineTo(340,-60);const m=new THREE.Mesh(new THREE.ShapeGeometry(sh),new THREE.MeshBasicMaterial({color:col,fog:true}));regTint(m.material);m.position.set(0,y0,z);scene.add(m);
 }
 const SUN=new THREE.Vector3(140,100,-420);
-function buildSky(){
-  const sky=new THREE.Mesh(new THREE.SphereGeometry(600,24,16),new THREE.ShaderMaterial({side:THREE.BackSide,depthWrite:false,fog:false,
-    uniforms:{top:{value:new THREE.Color('#3a3f7c')},mid:{value:new THREE.Color('#c9799d')},hor:{value:new THREE.Color('#fbb67a')},sd:{value:SUN.clone().normalize()}},
-    vertexShader:'varying vec3 vP;void main(){vP=position;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}',
-    fragmentShader:'varying vec3 vP;uniform vec3 top,mid,hor;uniform vec3 sd;void main(){vec3 d=normalize(vP);float h=clamp(d.y,0.,1.);vec3 c=mix(hor,mid,smoothstep(0.,.22,h));c=mix(c,top,smoothstep(.16,.85,h));float s=max(dot(d,sd),0.);c+=vec3(1.,.62,.32)*pow(s,6.)*.55+vec3(1.,.85,.6)*pow(s,40.)*.5;c=mix(c,vec3(.25,.22,.42),smoothstep(0.,-.4,d.y)*.7);gl_FragColor=vec4(c,1.);\n#include <colorspace_fragment>\n'+DITHER+'}'}));
-  sky.renderOrder=-10;scene.add(sky);
-  {const sp=new Float32Array(160*3);for(let i=0;i<160;i++){const u=Math.random()*6.283,v=Math.random()*.5+.42,r=Math.sqrt(1-v*v);sp.set([Math.cos(u)*r*560,v*560,Math.sin(u)*r*560-0],i*3)}
-   const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.BufferAttribute(sp,3));
-   scene.add(new THREE.Points(g,new THREE.PointsMaterial({color:0xffffff,size:1.6,sizeAttenuation:false,transparent:true,opacity:.5,fog:false,depthWrite:false})))}
-  const sunS=spr(glowTex,0xffc27a,260,.85,true);sunS.material.fog=false;sunS.position.copy(SUN);scene.add(sunS);
-  const sunD=new THREE.Mesh(new THREE.CircleGeometry(15,32),new THREE.MeshBasicMaterial({color:0xfff0c8,fog:false}));sunD.position.copy(SUN).multiplyScalar(.998);sunD.lookAt(0,0,0);scene.add(sunD);
-}
 function buildFarland(){
   ridge(-190,'#a38aa8',70,1,-24);ridge(-150,'#9a82a6',60,6,-24);ridge(-110,'#8f7ca4',46,5,-24);ridge(-78,'#82749f',34,9,-22);
   const floor=new THREE.Mesh(new THREE.CircleGeometry(260,32).rotateX(-Math.PI/2),mat('#86906f'));floor.position.y=-14.05;scene.add(floor);
@@ -69,11 +59,10 @@ function buildFarland(){
      else if(grass.count<420){for(let q=0;q<3;q++)add(grass,x+(r()-.5)*1.2,y,z+(r()-.5)*1.2,.8+r()*.6,.8+r()*1.1,.8+r()*.6,pk(G.gr),r()*6)}
    }
    [sugi,pine,tr,pad,bam,bleaf,bush,grass].forEach(m=>{m.instanceMatrix.needsUpdate=true;if(m.instanceColor)m.instanceColor.needsUpdate=true})}
-  for(let i=0;i<7;i++){const s=spr(puffTex,0xf3cfd2,60+i*8,.26);s.position.set(-70+i*30,-9+i*1.6,-10-i*6);s.scale.set(70+i*8,18,1);scene.add(s);mists.push(s)}
+  for(let i=0;i<7;i++){const s=spr(puffTex,0xf3cfd2,60+i*8,.26);s.position.set(-70+i*30,-9+i*1.6,-10-i*6);s.scale.set(70+i*8,18,1);regTint(s.material);scene.add(s);mists.push(s)}
   // bancos de bruma en el valle: capas a distintas profundidades que se desplazan en sentidos opuestos
   {const r=rng(31);for(let i=0;i<14;i++){const d=i%2?1:-1,z=-18-r()*85,y=-12+r()*9,w=70+r()*70,s=spr(puffTex,i%3?0xf0c8d0:0xf8dcd0,60,.1+r()*.12);
-    s.position.set(-140+r()*280,y,z);s.scale.set(w,10+r()*12,1);s.userData.v=d*(.3+r()*.5);s.userData.ph=r()*6;s.userData.o=s.material.opacity;scene.add(s);banks.push(s)}}
-  for(let i=0;i<6;i++){const s=spr(puffTex,0xf6c4b4,90,.38);s.position.set(-160+i*70,60+((i*37)%30),-200-(i%3)*30);s.scale.set(150,40,1);scene.add(s);clouds.push(s)}
+    s.position.set(-140+r()*280,y,z);s.scale.set(w,10+r()*12,1);s.userData.v=d*(.3+r()*.5);s.userData.ph=r()*6;s.userData.o=s.material.opacity;regTint(s.material);scene.add(s);banks.push(s)}}
 }
 
 /* ---- el valle del Río (el mismo río del otro juego): cinta de agua que serpentea bajo el acantilado, con sakuras, un castillo lejano y canoas con farolillo ---- */
@@ -85,11 +74,7 @@ function buildValley(){
      for(let k=0;k<5;k++){const u=k/4,xx=x+(u-.5)*2*w;pos.push(xx,RY,z);const m=1-Math.abs(u-.5)*2;c.copy(cE).lerp(cC,Math.min(1,m*1.4)).lerp(cM,Math.max(0,m-.45)*(i<40?.7:.5));col.push(c.r,c.g,c.b);uv.push(u,i*.35)}}
    for(let i=0;i<N;i++)for(let k=0;k<4;k++){const a=i*5+k;idx.push(a,a+5,a+1,a+1,a+5,a+6)}
    const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.Float32BufferAttribute(pos,3));g.setAttribute('color',new THREE.Float32BufferAttribute(col,3));g.setAttribute('uv',new THREE.Float32BufferAttribute(uv,2));g.setIndex(idx);
-   scene.add(new THREE.Mesh(g,new THREE.MeshBasicMaterial({vertexColors:true,fog:false})));
-   // rayas suaves de corriente (casi estáticas: sin parpadeos)
-   const st=document.createElement('canvas');st.width=64;st.height=256;const sg=st.getContext('2d');for(let i=0;i<40;i++){const x=Math.random()*64,y=Math.random()*256;sg.fillStyle='rgba(255,236,210,'+(.08+Math.random()*.12)+')';sg.fillRect(x,y,2+Math.random()*10,1.5)}
-   const t=new THREE.CanvasTexture(st);t.wrapS=t.wrapT=THREE.RepeatWrapping;t.repeat.set(1,3);
-   const m2=new THREE.Mesh(g,new THREE.MeshBasicMaterial({map:t,transparent:true,depthWrite:false,fog:true}));m2.position.y=.03;scene.add(m2);riverTex=t}
+   {const w=makeWater(g);w.renderOrder=-2;scene.add(w)}}
   // sakuras y pinos en las orillas
   {const r=rng(52),N=70,trunkM=new THREE.InstancedMesh(new THREE.CylinderGeometry(.25,.4,3.2,5).translate(0,1.6,0),mat('#5a3d33'),N),
      crown=new THREE.InstancedMesh(lumpy(new THREE.IcosahedronGeometry(1,1),.2,1.9,4,.7),mat('#ffffff'),N*3),M=new THREE.Matrix4(),Q=new THREE.Quaternion(),S=new THREE.Vector3(),P=new THREE.Vector3(),c=new THREE.Color();
@@ -100,7 +85,7 @@ function buildValley(){
      for(let j=0;j<3;j++){P.set(x+(r()-.5)*1.8*sc,y+3.8*sc+(j?r()*.9:0),z+(r()-.5)*1.8*sc);S.set(2.3*sc*(1-j*.18),1.7*sc,2.3*sc*(1-j*.18));M.compose(P,Q,S);crown.setMatrixAt(k,M);crown.setColorAt(k,c.set(r()<.18?'#8aa874':PK[(r()*4)|0]));k++}n++}
    trunkM.count=n;crown.count=k;scene.add(trunkM,crown)}
   // castillo lejano entre la bruma (guiño al final del río) y una pagoda en la orilla
-  {const g=new THREE.Group(),wm=new THREE.MeshBasicMaterial({color:0xf0dcd8,fog:true}),rm=new THREE.MeshBasicMaterial({color:0x6f6f8f,fog:true}),stone=new THREE.MeshBasicMaterial({color:0x9e92a6,fog:true});
+  {const g=new THREE.Group(),wm=new THREE.MeshBasicMaterial({color:0xf0dcd8,fog:true}),rm=new THREE.MeshBasicMaterial({color:0x6f6f8f,fog:true}),stone=new THREE.MeshBasicMaterial({color:0x9e92a6,fog:true});[wm,rm,stone].forEach(regTint);
    const bxm=(w,h,d,m,x,y,z)=>{const b=new THREE.Mesh(new THREE.BoxGeometry(w,h,d),m);b.position.set(x,y,z);g.add(b);return b};
    bxm(34,7,26,stone,0,3.5,0);let y=7,w=24;for(let i=0;i<4;i++){bxm(w,5,w*.75,wm,0,y+2.5,0);const rf=new THREE.Mesh(new THREE.ConeGeometry(w*.78,3.2,4),rm);rf.rotation.y=Math.PI/4;rf.position.y=y+6.4;rf.scale.z=.75;g.add(rf);y+=5.2;w-=4.5}
    g.position.set(-70,-8,-210);g.scale.setScalar(1.3);scene.add(g)}
@@ -147,14 +132,13 @@ function buildCliff(){
   // rocas al pie
   {const r=rng(5);for(let i=0;i<8;i++){const s=1+r()*2;const m=new THREE.Mesh(new THREE.IcosahedronGeometry(s,0),mat('#7b6a70'));m.position.set(-14+r()*12,-13,6+r()*3);m.rotation.set(r()*3,r()*3,0);scene.add(m)}}
 }
-export function buildWorld(){buildSky();buildFarland();buildTerrain();buildPath();buildValley();buildCliff()}
+export function buildWorld(){buildFarland();buildTerrain();buildPath();buildValley();buildCliff()}
 // niebla y nubes a la deriva
 const MOON=SUN.clone().normalize();
 export function worldStep(dt){
   windTick(dt,(window.UX&&UX.calm&&UX.calm())?.35:1);
-  {const T=RT.T;FU.sunDir.value.copy(MOON);FU.sunCol.value.set(1,.72,.5);FU.misc.value.set(.55,.05,.5,T);
+  {const T=RT.T;
    banks.forEach(b=>{b.position.x+=dt*b.userData.v;if(b.position.x>160)b.position.x=-160;if(b.position.x<-160)b.position.x=160;b.material.opacity=b.userData.o*(.8+.2*Math.sin(T*.12+b.userData.ph))})}
   boats.forEach(b=>{const u=b.userData;u.u+=u.sp*dt;if(u.u>1)u.u-=1;const z=30-u.u*240,x=RIV(z)+Math.sin(RT.T*.3+u.u*20)*1.2;b.position.set(x,RY+.1+Math.sin(RT.T*.9+u.u*9)*.04,z);const z2=z-1,x2=RIV(z2);b.rotation.y=Math.atan2(-(x2-x),-(z2-z))+Math.PI;b.scale.setScalar(1+u.u*.0)});
-  if(riverTex)riverTex.offset.y=(RT.T*.004)%1;
   mists.forEach((m,i)=>{m.position.x+=dt*(.5+i*.08);if(m.position.x>110)m.position.x=-110});clouds.forEach((c,i)=>{c.position.x+=dt*(.4+i*.05);if(c.position.x>260)c.position.x=-260});
 }

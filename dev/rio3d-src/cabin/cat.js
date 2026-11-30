@@ -17,7 +17,10 @@ export function makeCat(){
   cat.position.set(4.3,Y0+.05,2.6);cat.rotation.y=-.5;cat.userData.itemId='gato';cat.visible=false;scene.add(cat);
   heart=spr(glowTex,0xff9fb0,.5,0,true);heart.visible=false;scene.add(heart);
 }
-export function petCat(){heart.position.set(cat.position.x+.4,cat.position.y+1,cat.position.z);heart.visible=true;heartT=1.6;A.meow();A.chime(.2,2);toast('Ronronea…');UX.hap(25)}
+import {heroDo} from './hero.js';
+let petP=false;
+export function petCat(){if(petP)return;petP=true;heroDo({kind:'pet',at:[cat.position.x,cat.position.y,cat.position.z],done:()=>{petP=false;petCat0()}})}
+function petCat0(){heart.position.set(cat.position.x+.4,cat.position.y+1,cat.position.z);heart.visible=true;heartT=1.6;A.meow();A.chime(.2,2);toast('Ronronea…');UX.hap(25)}
 export function catStep(dt,T){
   cat.visible=Object.keys(state.repaired).length>0;
   if(heart.visible){heartT-=dt;heart.position.y+=dt*.6;heart.material.opacity=clamp(heartT,0,1);heart.scale.setScalar(.7+.2*Math.sin(T*8));if(heartT<=0)heart.visible=false}
