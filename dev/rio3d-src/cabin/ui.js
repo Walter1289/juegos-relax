@@ -5,6 +5,7 @@ import {el,sT} from './util.js';
 import {ITEMS,TIERS} from './items.js';
 import {state,avail,missing} from './state.js';
 import {measure,progress,status} from './dirt.js';
+import {TOOLS,MATS,canCraft,lacking} from './tools.js';
 let toastT=0;
 export function toast(m){const e=el('toast');e.textContent=m;e.classList.add('show');clearTimeout(toastT);toastT=setTimeout(()=>e.classList.remove('show'),3200)}
 const chipEls={};
@@ -20,11 +21,17 @@ export function buildChips(onPick){
     el('chips').appendChild(grp)});
   el('chips').appendChild(lootBox);
 }
+export const UIH={craft:null};     // lo inyecta app.js (abre el taller sin dependencia circular)
 export function updateLoot(){
-  lootBox.textContent='';const lab=document.createElement('span');lab.className='lab';lab.textContent='Colección';lootBox.appendChild(lab);
-  const got=ITEMS.filter(o=>state.repaired[o.id]);
-  if(!got.length){const e=document.createElement('span');e.className='loot';e.textContent='Vacía. Cada reparación te da un objeto.';lootBox.appendChild(e)}
-  got.forEach(o=>{const e=document.createElement('span');e.className='loot on';e.textContent=o.reward[0];e.title=o.reward[1];lootBox.appendChild(e)})}
+  lootBox.textContent='';const lab=document.createElement('span');lab.className='lab';lab.textContent='Herramientas';lootBox.appendChild(lab);
+  TOOLS.forEach(t=>{const own=!!state.tools[t.id],can=!own&&canCraft(t),e=document.createElement(can?'button':'span');
+    e.className='loot'+(own?' on':'');e.title=t.why;
+    if(own)e.textContent='✓ '+t.name;
+    else if(can){e.textContent='Fabricar '+t.name;e.style.cssText='border:1px solid var(--lamp);background:rgba(230,190,110,.55);color:var(--ink);cursor:pointer;font-weight:600';e.onclick=()=>UIH.craft&&UIH.craft(t.id)}
+    else e.textContent=t.name+' · falta '+lacking(t).join(', ');
+    lootBox.appendChild(e)});
+  const mm=Object.keys(MATS).filter(k=>state.mat[k]).map(k=>MATS[k]+' ×'+state.mat[k]).join(' · ');
+  if(mm){const m=document.createElement('span');m.className='loot';m.textContent='Materiales: '+mm;lootBox.appendChild(m)}}
 export function updateUI(){
   measure();const p=progress();
   el('fill').style.width=(p*100).toFixed(1)+'%';sT(el('pct'),Math.round(p*100)+'%');

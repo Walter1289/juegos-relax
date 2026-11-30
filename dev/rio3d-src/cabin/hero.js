@@ -12,6 +12,7 @@ import {puff} from './fx.js';
 const HS=1.18;                                   // ~2 u de alto: cabe bajo el techo (3,9 u) y a escala del librero (2,7 u)
 const MT=(c,o)=>new THREE.MeshToonMaterial(Object.assign({gradientMap:toonGrad,color:c},o||{}));
 export const hero=new THREE.Group();
+export const HF={hide:false};          // el taller en primera persona esconde al personaje (se ven sus manos)
 const _Y=new THREE.Vector3(0,1,0),_D=new THREE.Vector3(0,-1,0),_F=new THREE.Vector3(0,0,-1);
 const T1=new THREE.Vector3(),T2=new THREE.Vector3(),T3=new THREE.Vector3(),T4=new THREE.Vector3(),T5=new THREE.Vector3(),_q=new THREE.Quaternion(),_m=new THREE.Matrix4(),_e=new THREE.Euler();
 const L1=.26,L2=.27,TH=.42,SN=.42;               // brazo (hombro-codo, codo-muñeca) y pierna (muslo, espinilla)
@@ -211,7 +212,7 @@ function solveArm(i,Tt){
   A.up.position.copy(S);A.up.quaternion.setFromUnitVectors(_D,T1.subVectors(T5,S).normalize());
   A.fo.position.copy(T5);A.fo.quaternion.setFromUnitVectors(_D,T1.copy(S).add(T2).sub(T5).normalize())}
 export function heroStep(dt,T){
-  if(!hero.parent)return;hero.visible=RT.started;if(!RT.started)return;dt=Math.min(dt,.05);
+  if(!hero.parent)return;hero.visible=RT.started&&!HF.hide;if(!RT.started)return;dt=Math.min(dt,.05);
   const now=performance.now();
   if(!H.act&&Q.length)startTask(Q.shift());
   const scrubbing=!H.act&&now-SC.t<500,canWalk=H.py>.6;
@@ -228,7 +229,7 @@ export function heroStep(dt,T){
     if(dist<.06)H.path.shift();
     else{const vt=H.hurry?3.6:2.1;H.v+=(vt-H.v)*e(dt,6);const st=Math.min(dist,H.v*dt);H.x+=dx/dist*st;H.z+=dz/dist*st;moving=H.v>.15;H.yaw+=angD(H.yaw,yawTo(dx,dz))*e(dt,10)}}
   else{H.v+=(0-H.v)*e(dt,8);H.yaw+=angD(H.yaw,H.fy)*e(dt,7)}
-  const arrived=!H.path.length&&canWalk;
+  const arrived=!H.path.length,rise=H.path.length>0&&!canWalk;   // sin ruta pendiente = llegó; si debe caminar y está agachado, primero se levanta
   if(H.act&&H.phase==='walk'&&arrived&&Math.abs(angD(H.yaw,H.fy))<.25){H.phase='act';H.at=0}
   if(H.act&&H.phase==='act')H.at+=dt;
   /* pose del momento */
@@ -238,6 +239,7 @@ export function heroStep(dt,T){
   else if(scrubbing&&arrived){scrubPose(T);want=(SC.p.y-Y0)<.9?'kneel':'stand'}
   else if(H.carry){P2.set(-.12,1.0,-.36);setHand(0,P2);P2.x=.12;setHand(1,P2);tools.bundle.position.set(0,.9,-.36);tools.bundle.visible=true}
   else if(!H.act&&H.sit&&arrived&&Math.hypot(H.x-SITSPOT[0],H.z-SITSPOT[1])<.25){H.fy=SITSPOT[2];want='sit'}
+  if(rise)want='stand';
   const M=MODES[want],kk=e(dt,6);
   H.py+=(M.py-H.py)*kk;H.pz+=(M.pz-H.pz)*kk;H.w+=(M.w-H.w)*kk;
   for(let i=0;i<2;i++){H.k[i].x+=(M.k[i][0]-H.k[i].x)*kk;H.k[i].y+=(M.k[i][1]-H.k[i].y)*kk;H.k[i].z+=(M.k[i][2]-H.k[i].z)*kk;
@@ -275,3 +277,4 @@ export function heroStep(dt,T){
   hero.position.set(H.x,H.y,H.z);hero.rotation.y=H.yaw;
   shadow.scale.setScalar(want==='stand'?1:want==='kneel'?1.15:1.3);
 }
+export const heroState=H;

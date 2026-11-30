@@ -9,6 +9,7 @@ import {burst} from './fx.js';
 import {fest} from './special.js';
 import {toast,updateUI,updateLoot} from './ui.js';
 import {heroDo} from './hero.js';
+import {gate,repairTools} from './tools.js';
 const pend={};
 function checkDone(){if(!state.done&&progress()>=.995){state.done=true;toast('Tu cabaña está lista. Buen trabajo.');UX.hap([20,80,20,80,40]);save()}}
 export function attempt(o){
@@ -19,7 +20,7 @@ export function attempt(o){
     else if((cur.items[o.id]||0)<CLEAN_MIN)toast('Limpia más esa zona antes de repararla');
     else toast('Faltan '+(o.cost-avail())+' tablas. Sigue limpiando.');
     return}
-  if(pend[o.id])return;pend[o.id]=true;
+  if(pend[o.id]||!gate(repairTools(o)))return;pend[o.id]=true;
   heroDo({kind:'repair',at:o.focus,done:()=>{delete pend[o.id];commit(o)}});
 }
 function commit(o){

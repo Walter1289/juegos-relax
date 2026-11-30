@@ -10,6 +10,7 @@ import {burst,puff} from './fx.js';
 import {DM,VN,addHabTexts} from '../habdata.js';
 import {tasksDone} from '../tasks.js';
 import {heroDo} from './hero.js';
+import {gate} from './tools.js';
 const pend={};
 import {openZen,zenUnlocked} from '../zen.js';
 import {lettersSection,newLetters,watchLetters,addStoryTexts,addSeasonTexts,seasonNow,cycleSeason,seasonLabel,SEAS_COL} from '../story.js';
@@ -102,10 +103,10 @@ function visitorTap(){
 export const addMem=n=>{state.mem=(state.mem||0)+n;refreshPanel()};
 /* ---------- rituales ---------- */
 const CD=90;
-function doTe(){if(H.rit.te>0||pend.te)return;pend.te=true;heroDo({kind:'tea',at:slotPos(SLOTS[0]),done:()=>{pend.te=false;doTe0()}})}
+function doTe(){if(H.rit.te>0||pend.te||!gate(['tetera','tazas']))return;pend.te=true;heroDo({kind:'tea',at:slotPos(SLOTS[0]),done:()=>{pend.te=false;doTe0()}})}
 function doTe0(){if(H.rit.te>0)return;H.rit.te=CD;H.teaT=7;state.cnt=state.cnt||{};state.cnt.te=(state.cnt.te||0)+1;addMem(1);toast('Preparas té. El vapor sube despacio. Qué calma.');try{A.chime(-.4,1)}catch(e){}UX.hap([8,40,8]);UX.cap('Tetera',20000);
   if(!H.tea){H.tea=BUILD.tetera();H.tea.userData.hab=true;H.tea.traverse(o=>o.userData.hab=true);H.root.add(H.tea)}const p=slotPos(SLOTS[0]);H.tea.position.set(p[0],p[1],p[2]);H.tea.visible=true;save()}
-function doRiego(){if(H.rit.riego>0||pend.rg)return;if(!state.repaired.plantas){toast('Primero repara las plantas');return}pend.rg=true;heroDo({kind:'water',at:[6.9,Y0+1.2,3],done:()=>{pend.rg=false;doRiego0()}})}
+function doRiego(){if(H.rit.riego>0||pend.rg)return;if(!state.repaired.plantas){toast('Primero repara las plantas');return}if(!gate(['regadera']))return;pend.rg=true;heroDo({kind:'water',at:[6.9,Y0+1.2,3],done:()=>{pend.rg=false;doRiego0()}})}
 function doRiego0(){if(H.rit.riego>0)return;H.rit.riego=CD;state.cnt=state.cnt||{};state.cnt.rg=(state.cnt.rg||0)+1;addMem(1);burst([6.9,Y0+1.2,3]);burst([-2.4,Y0+1.2,3.3]);toast('Riegas las plantas. Huelen a campo.');UX.hap([8,40,8]);save()}
 /* ---------- estaciones ---------- */
 const SPS=[];
