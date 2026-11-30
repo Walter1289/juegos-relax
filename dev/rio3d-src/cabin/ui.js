@@ -21,6 +21,7 @@ export function buildChips(onPick){
     el('chips').appendChild(grp)});
   el('chips').appendChild(lootBox);
 }
+if(!document.getElementById('lpk')){const s=document.createElement('style');s.id='lpk';s.textContent='@keyframes lootpulse{50%{box-shadow:0 0 0 5px rgba(230,190,110,.35)}}';document.head.appendChild(s)}
 export const UIH={craft:null};     // lo inyecta app.js (abre el taller sin dependencia circular)
 export function updateLoot(){
   lootBox.textContent='';const lab=document.createElement('span');lab.className='lab';lab.textContent='Herramientas';lootBox.appendChild(lab);
@@ -28,7 +29,7 @@ export function updateLoot(){
   TOOLS.forEach(t=>{const own=!!state.tools[t.id],can=canCraft(t),cur=t===nx,e=document.createElement(can?'button':'span');
     e.className='loot'+(own?' on':'');e.title=t.why;
     if(own)e.textContent='✓ '+t.name;
-    else if(can){e.textContent='Fabricar: '+t.name;e.style.cssText='border:1px solid var(--lamp);background:rgba(230,190,110,.55);color:var(--ink);cursor:pointer;font-weight:600';e.onclick=()=>UIH.craft&&UIH.craft(t.id)}
+    else if(can){e.textContent='Fabricar: '+t.name;e.style.cssText='border:1px solid var(--lamp);background:rgba(230,190,110,.55);color:var(--ink);cursor:pointer;font-weight:600';e.onclick=()=>UIH.craft&&UIH.craft(t.id);e.style.animation='lootpulse 2.2s ease-in-out infinite'}
     else if(cur)e.textContent='Siguiente: '+t.name+' · '+t.cond.toLowerCase();
     else e.textContent='🔒 '+t.name;
     lootBox.appendChild(e)});

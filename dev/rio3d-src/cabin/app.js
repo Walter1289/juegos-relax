@@ -25,6 +25,7 @@ import {toast,buildChips,updateLoot,updateUI,makeNext,updateNext,bindHud,trackPa
 import {cat,makeCat,catStep} from './cat.js';
 import {openWorkshop,workshopStep,wsState} from './workshop.js';
 import {UIH} from './ui.js';
+import {makeHint,hintStep,hintState} from './hint.js';
 import {grantMats} from './tools.js';
 import {makeHero,heroStep,heroReset,heroDo,heroScrub,hero,heroState} from './hero.js';
 import {makeRing,bindInput,isIdle,handStep,pick} from './input.js';
@@ -56,7 +57,7 @@ buildChips(o=>{focusOn(o);attempt(o)});
 initParts();
 load(toast);applyVisuals();updateUI();updateLoot();
 makeCamUI();makeRing();makeNext(focusOn);
-makeCat();makeHand();makeHero();UIH.craft=openWorkshop;window.__heroReset=heroReset;
+makeCat();makeHand();makeHero();makeHint();UIH.craft=openWorkshop;window.__heroReset=heroReset;
 bindInput();
 PZ.ctx=()=>A.ctx;PZ.started=()=>RT.started;
 bindHud(askReset);
@@ -82,7 +83,7 @@ function frame(now){
   if(RT.started){star.next-=dt;if(star.next<=0){star.next=50+Math.random()*80;shootStar()}starStep(dt);
     if(!fest.on&&!fest.shown&&RT.T>fest.armT&&doneCount()===ITEMS.length)startFest();festStep(dt)}
   camStep(dt,isIdle());workshopStep(dt,RT.T);
-  skyStep(dt);lightStep(dt);handStep(dt);heroStep(dt,RT.T);
+  skyStep(dt);lightStep(dt);handStep(dt);heroStep(dt,RT.T);hintStep(dt,RT.T);
   ambientStep(dt,progress(),!!state.repaired.nichos);
   worldStep(dt);secretStep(RT.T);partsStep(dt);catStep(dt,RT.T);habStep(dt,RT.T);
   // refresco periódico de la interfaz y del ánimo del audio
@@ -94,4 +95,4 @@ trackPanelHeight();
 UX.init();
 requestAnimationFrame(frame);
 // ganchos para las pruebas
-window.__cab={wsState,openWorkshop,heroState,heroDo,heroScrub,hero,D,setTod,A,R,scene,shoot:shootStar,celebrar:()=>{fest.shown=false;startFest()},star,fest,fl2,get T(){return RT.T},cat,dirtyNear,resetCam,panBy,zoomBy,state,IT,ITEMS,C,attempt,measure,cleanOf,applyVisuals,updateUI,pick,cam,toast,get started(){return RT.started}};
+window.__cab={hintState,wsState,openWorkshop,heroState,heroDo,heroScrub,hero,D,setTod,A,R,scene,shoot:shootStar,celebrar:()=>{fest.shown=false;startFest()},star,fest,fl2,get T(){return RT.T},cat,dirtyNear,resetCam,panBy,zoomBy,state,IT,ITEMS,C,attempt,measure,cleanOf,applyVisuals,updateUI,pick,cam,toast,get started(){return RT.started}};
