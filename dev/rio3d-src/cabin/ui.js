@@ -5,7 +5,7 @@ import {el,sT} from './util.js';
 import {ITEMS,TIERS} from './items.js';
 import {state,avail,missing} from './state.js';
 import {measure,progress,status} from './dirt.js';
-import {TOOLS,MATS,canCraft,nextTool} from './tools.js';
+import {TOOLS,MATS,canCraft,nextTool,stageGoal} from './tools.js';
 let toastT=0;
 export function toast(m){const e=el('toast');e.textContent=m;e.classList.add('show');clearTimeout(toastT);toastT=setTimeout(()=>e.classList.remove('show'),3200)}
 const chipEls={};
@@ -48,6 +48,10 @@ export function makeNext(onFocus){
   nextB.onclick=()=>{if(nextO)onFocus(nextO)};
 }
 export function updateNext(){
+  const g=stageGoal();
+  if(g&&RT.started){nextO=g.o;const n=g.o.name.toLowerCase();
+    sT(nextB,'Para '+g.tool.name.toLowerCase()+': '+(g.kind==='repair'?'repara '+n+' (toca su botón)':g.kind==='clean'?'limpia '+n+' ('+g.pct+'%) · toca aquí para verlo':'junta '+Math.max(1,g.o.cost-avail())+' tablas limpiando'));
+    nextB.style.opacity=.92;nextB.style.pointerEvents='auto';return}
   const o=ITEMS.find(o=>!state.repaired[o.id]&&!missing(o).length);
   nextO=o||null;
   if(!o||!RT.started){nextB.style.opacity=0;nextB.style.pointerEvents='none';return}

@@ -1,7 +1,7 @@
 /* tools.js — herramientas que el lanchero fabrica por etapas, una a la vez, según el avance real de la cabaña.
    Cada etapa se cumple al terminar una tarea (limpiar o reparar la parte baja o la alta); entonces aparecen sus materiales y se puede fabricar esa herramienta en el taller (workshop.js). */
-import {state,save,CLEAN_MIN} from './state.js';
-import {cur} from './dirt.js';
+import {state,save,CLEAN_MIN,missing,itemById,avail} from './state.js';
+import {cur,status} from './dirt.js';
 import {ITEMS} from './items.js';
 import {Y0} from './util.js';
 import {toast} from './ui.js';
@@ -39,3 +39,16 @@ export function grantMats(){
   toast('Etapa lista: encuentras '+Object.keys(t.rec).map(k=>MATS[k].toLowerCase()+' ×'+t.rec[k]).join(', ')+'. Ya puedes fabricar: '+t.name);save();return true}
 export function craft(t){
   if(!canCraft(t))return false;for(const k in t.rec)state.mat[k]-=t.rec[k];state.tools[t.id]=true;save();return true}
+
+/** lo que falta para cumplir la etapa actual: {o: objeto, kind:'clean'|'repair'|'tablas', pct, tool}; null si ya se puede fabricar */
+export function stageGoal(){
+  const t=nextTool();if(!t||t.when())return null;
+  const resolve=o=>{const m=missing(o)[0];return m?resolve(itemById(m)):o};
+  let o;
+  if(t.id==='mazo')o=LOW().filter(x=>!clean(x)).sort((a,b)=>(cur.items[a.id]||0)-(cur.items[b.id]||0))[0];
+  else if(t.id==='escalera_m')o=HIGH().filter(x=>!clean(x)).sort((a,b)=>(cur.items[a.id]||0)-(cur.items[b.id]||0))[0];
+  else{const list=t.id==='escoba'?LOW().filter(x=>!state.repaired[x.id]):[itemById(t.id==='te'?'techo':'plantas')];o=list.length&&resolve(list[0])}
+  if(!o)return null;
+  const c=cur.items[o.id]||0,st=status(o);
+  const kind=st.k==='ready'?'repair':c<CLEAN_MIN?'clean':'tablas';
+  return{o,kind,pct:Math.round(Math.min(1,c/CLEAN_MIN)*100),tool:t}}
