@@ -1,39 +1,41 @@
-/* tools.js — herramientas y accesorios que el lanchero fabrica a medida que avanza la reparación.
-   Los materiales se encuentran al limpiar cada zona (una sola vez por zona); cada herramienta pide unos cuantos y se fabrica en el taller (workshop.js). */
+/* tools.js — herramientas que el lanchero fabrica por etapas, una a la vez, según el avance real de la cabaña.
+   Cada etapa se cumple al terminar una tarea (limpiar o reparar la parte baja o la alta); entonces aparecen sus materiales y se puede fabricar esa herramienta en el taller (workshop.js). */
 import {state,save,CLEAN_MIN} from './state.js';
 import {cur} from './dirt.js';
 import {ITEMS} from './items.js';
 import {Y0} from './util.js';
 import {toast} from './ui.js';
-export const MATS={tela:'tela vieja',cuerda:'cuerda',bambu:'bambú',madera:'madera',barro:'barro'};
+export const MATS={tela:'Tela',cuerda:'Cuerda',bambu:'Bambú',madera:'Madera',barro:'Barro'};
+const isHigh=o=>o.focus[1]-Y0>2.4;
+const dependsHigh=(o,seen={})=>(o.needs||[]).some(id=>{const d=ITEMS.find(x=>x.id===id);return d&&(isHigh(d)||(!seen[id]&&dependsHigh(d,(seen[id]=1,seen))))});
+const LOW=()=>ITEMS.filter(o=>!isHigh(o)&&!dependsHigh(o)),HIGH=()=>ITEMS.filter(isHigh);
+const clean=o=>!!state.repaired[o.id]||(cur.items[o.id]||0)>=CLEAN_MIN;
 export const TOOLS=[
-  {id:'pano',name:'Paño',rec:{},why:'Para limpiar'},
-  {id:'mazo',name:'Mazo',rec:{madera:1,cuerda:1},why:'Para reparar'},
-  {id:'escoba',name:'Escoba larga',rec:{bambu:2,cuerda:1},why:'Para limpiar lo alto'},
-  {id:'escalera_m',name:'Escalera de mano',rec:{madera:3,cuerda:1},why:'Para reparar el techo'},
-  {id:'tetera',name:'Tetera',rec:{barro:2},why:'Para el té'},
-  {id:'tazas',name:'Tazas',rec:{barro:1},why:'Para el té'},
-  {id:'regadera',name:'Regadera',rec:{bambu:1,barro:1},why:'Para regar'}];
+  {id:'pano',name:'Paño',rec:{},why:'Para limpiar',cond:'',when:()=>true},
+  {id:'mazo',name:'Mazo',rec:{madera:1,cuerda:1},why:'Para reparar',cond:'Termina de limpiar la parte baja',when:()=>LOW().every(clean)},
+  {id:'escoba',name:'Escoba larga',rec:{bambu:2,cuerda:1},why:'Para limpiar lo alto',cond:'Termina de reparar la parte baja',when:()=>LOW().every(o=>state.repaired[o.id])},
+  {id:'escalera_m',name:'Escalera de mano',rec:{madera:3,cuerda:1},why:'Para reparar lo alto',cond:'Termina de limpiar la parte alta',when:()=>HIGH().every(clean)},
+  {id:'te',name:'Juego de té',rec:{barro:3},why:'Para preparar té',cond:'Repara el techo',when:()=>!!state.repaired.techo},
+  {id:'regadera',name:'Regadera',rec:{bambu:1,barro:1},why:'Para regar',cond:'Repara las plantas',when:()=>!!state.repaired.plantas}];
 export const toolById=id=>TOOLS.find(t=>t.id===id);
-const FIND={piso:{madera:4,cuerda:3,bambu:2},escalera:{madera:3,cuerda:1},barandal:{bambu:2,barro:2},techo:{madera:2,barro:2,tela:1},panel:{barro:1,cuerda:1},
-  ventana:{tela:1},librero:{madera:1},cama:{tela:2},lampara:{cuerda:1},luces:{cuerda:1},cuadro:{tela:1},plantas:{barro:1},nichos:{madera:1}};
 export const has=id=>!!state.tools[id];
-export const canCraft=t=>!has(t.id)&&Object.keys(t.rec).every(k=>(state.mat[k]||0)>=t.rec[k]);
-export const lacking=t=>Object.keys(t.rec).filter(k=>(state.mat[k]||0)<t.rec[k]).map(k=>MATS[k]+' ×'+(t.rec[k]-(state.mat[k]||0)));
-export const repairTools=o=>['mazo'].concat(o.focus[1]-Y0>2.4?['escalera_m']:[]);
-/** true si están todas; si no, avisa de cuál falta y de dónde sacar materiales */
+/** la herramienta de la etapa actual (la primera que aún no tienes): se fabrica de una en una */
+export const nextTool=()=>TOOLS.find(t=>!has(t.id));
+export const canCraft=t=>t===nextTool()&&!!state.found[t.id]&&Object.keys(t.rec).every(k=>(state.mat[k]||0)>=t.rec[k]);
+export const lacking=t=>Object.keys(t.rec).filter(k=>(state.mat[k]||0)<t.rec[k]).map(k=>MATS[k].toLowerCase()+' ×'+(t.rec[k]-(state.mat[k]||0)));
+export const repairTools=o=>['mazo'].concat(isHigh(o)?['escalera_m']:[]);
+/** true si están todas; si no, avisa de cuál falta y qué etapa la desbloquea */
 export function gate(ids){
   const miss=ids.filter(id=>!has(id));if(!miss.length)return true;
-  const t=toolById(miss[0]);toast('Necesitas fabricar: '+t.name+'. '+(canCraft(t)?'Ya tienes los materiales: ábrela en Herramientas.':'Te faltan '+lacking(t).join(', ')+': sigue limpiando.'));
+  const t=toolById(miss[0]),n=nextTool();
+  toast('Necesitas: '+t.name+'. '+(t===n?(canCraft(t)?'Ya puedes fabricarla en Herramientas.':t.cond+'.'):'Antes fabrica '+n.name.toLowerCase()+'.'));
   try{const b=document.getElementById('chips');b&&b.scrollTo&&b.scrollTo({left:b.scrollWidth,behavior:'smooth'})}catch(e){}
   return false}
-/** reparte los materiales de las zonas ya limpiadas; devuelve true si hubo hallazgos */
+/** al cumplir la etapa de la herramienta actual aparecen sus materiales; true si hubo hallazgo */
 export function grantMats(){
-  const got=[];
-  ITEMS.forEach(o=>{if(state.found[o.id]||!FIND[o.id])return;if(!(state.repaired[o.id]||(cur.items[o.id]||0)>=CLEAN_MIN))return;
-    state.found[o.id]=true;const f=FIND[o.id],parts=[];
-    for(const k in f){state.mat[k]=(state.mat[k]||0)+f[k];parts.push(MATS[k]+' ×'+f[k])}got.push(parts.join(', ')+' ('+o.name.toLowerCase()+')')});
-  if(!got.length)return false;
-  toast('Encuentras: '+got[0]+(got.length>1?' y más':'')+'. Mira Herramientas.');save();return true}
+  if(!state.found._v2){state.found={_v2:true};state.mat={}}                       // reparte de nuevo con el sistema por etapas
+  const t=nextTool();if(!t||state.found[t.id]||!t.when())return false;
+  state.found[t.id]=true;for(const k in t.rec)state.mat[k]=(state.mat[k]||0)+t.rec[k];
+  toast('Etapa lista: encuentras '+Object.keys(t.rec).map(k=>MATS[k].toLowerCase()+' ×'+t.rec[k]).join(', ')+'. Ya puedes fabricar: '+t.name);save();return true}
 export function craft(t){
   if(!canCraft(t))return false;for(const k in t.rec)state.mat[k]-=t.rec[k];state.tools[t.id]=true;save();return true}
