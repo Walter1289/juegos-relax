@@ -27,6 +27,7 @@ import {openWorkshop,workshopStep,wsState} from './workshop.js';
 import {UIH} from './ui.js';
 import {makeHint,hintStep,hintState} from './hint.js';
 import {grantMats} from './tools.js';
+import * as TL from './tools.js';
 import {makeHero,heroStep,heroReset,heroDo,heroScrub,hero,heroState} from './hero.js';
 import {makeRing,bindInput,isIdle,handStep,pick} from './input.js';
 import {attempt,askReset} from './actions.js';
@@ -95,4 +96,4 @@ trackPanelHeight();
 UX.init();
 requestAnimationFrame(frame);
 // ganchos para las pruebas
-window.__cab={hintState,wsState,openWorkshop,heroState,heroDo,heroScrub,hero,D,setTod,A,R,scene,shoot:shootStar,celebrar:()=>{fest.shown=false;startFest()},star,fest,fl2,get T(){return RT.T},cat,dirtyNear,resetCam,panBy,zoomBy,state,IT,ITEMS,C,attempt,measure,cleanOf,applyVisuals,updateUI,pick,cam,toast,get started(){return RT.started}};
+window.__cab={TL,hintState,wsState,openWorkshop,heroState,heroDo,heroScrub,hero,D,setTod,A,R,scene,shoot:shootStar,celebrar:()=>{fest.shown=false;startFest()},star,fest,fl2,get T(){return RT.T},cat,dirtyNear,resetCam,panBy,zoomBy,state,IT,ITEMS,C,attempt,measure,cleanOf,applyVisuals,updateUI,pick,cam,toast,get started(){return RT.started}};

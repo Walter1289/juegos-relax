@@ -6,14 +6,13 @@ import {ITEMS} from './items.js';
 import {Y0} from './util.js';
 import {toast} from './ui.js';
 export const MATS={tela:'Tela',cuerda:'Cuerda',bambu:'Bambú',madera:'Madera',barro:'Barro'};
-const isHigh=o=>o.focus[1]-Y0>2.4;
-const dependsHigh=(o,seen={})=>(o.needs||[]).some(id=>{const d=ITEMS.find(x=>x.id===id);return d&&(isHigh(d)||(!seen[id]&&dependsHigh(d,(seen[id]=1,seen))))});
-const LOW=()=>ITEMS.filter(o=>!isHigh(o)&&!dependsHigh(o)),HIGH=()=>ITEMS.filter(isHigh);
+export const isHigh=o=>o.focus[1]-Y0>2.4;           // a más de 2,4 u sobre la terraza hace falta la escoba larga (limpiar) o la escalera (reparar)
+const LOW=()=>ITEMS.filter(o=>!isHigh(o)),HIGH=()=>ITEMS.filter(isHigh);
 const clean=o=>!!state.repaired[o.id]||(cur.items[o.id]||0)>=CLEAN_MIN;
 export const TOOLS=[
   {id:'pano',name:'Paño',rec:{},why:'Para limpiar',cond:'',when:()=>true},
-  {id:'mazo',name:'Mazo',rec:{madera:1,cuerda:1},why:'Para reparar',cond:'Termina de limpiar la parte baja',when:()=>LOW().every(clean)},
-  {id:'escoba',name:'Escoba larga',rec:{bambu:2,cuerda:1},why:'Para limpiar lo alto',cond:'Termina de reparar la parte baja',when:()=>LOW().every(o=>state.repaired[o.id])},
+  {id:'mazo',name:'Mazo',rec:{madera:1,cuerda:1},why:'Para reparar',cond:'Termina de limpiar a nivel de suelo (terraza e interior)',when:()=>LOW().every(clean)},
+  {id:'escoba',name:'Escoba larga',rec:{bambu:2,cuerda:1},why:'Para limpiar lo alto',cond:'Repara el piso',when:()=>!!state.repaired.piso},
   {id:'escalera_m',name:'Escalera de mano',rec:{madera:3,cuerda:1},why:'Para reparar lo alto',cond:'Termina de limpiar la parte alta',when:()=>HIGH().every(clean)},
   {id:'te',name:'Juego de té',rec:{barro:3},why:'Para preparar té',cond:'Repara el techo',when:()=>!!state.repaired.techo},
   {id:'regadera',name:'Regadera',rec:{bambu:1,barro:1},why:'Para regar',cond:'Repara las plantas',when:()=>!!state.repaired.plantas}];
@@ -47,7 +46,7 @@ export function stageGoal(){
   let o;
   if(t.id==='mazo')o=LOW().filter(x=>!clean(x)).sort((a,b)=>(cur.items[a.id]||0)-(cur.items[b.id]||0))[0];
   else if(t.id==='escalera_m')o=HIGH().filter(x=>!clean(x)).sort((a,b)=>(cur.items[a.id]||0)-(cur.items[b.id]||0))[0];
-  else{const list=t.id==='escoba'?LOW().filter(x=>!state.repaired[x.id]):[itemById(t.id==='te'?'techo':'plantas')];o=list.length&&resolve(list[0])}
+  else{const list=[itemById(t.id==='escoba'?'piso':t.id==='te'?'techo':'plantas')];o=list.length&&resolve(list[0])}
   if(!o)return null;
   const c=cur.items[o.id]||0,st=status(o);
   const kind=st.k==='ready'?'repair':c<CLEAN_MIN?'clean':'tablas';

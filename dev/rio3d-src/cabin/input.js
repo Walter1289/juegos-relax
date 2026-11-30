@@ -11,7 +11,7 @@ import {puff} from './fx.js';
 import {cat,petCat} from './cat.js';
 import {attempt} from './actions.js';
 import {heroScrub} from './hero.js';
-import {gate} from './tools.js';
+import {gate,isHigh} from './tools.js';
 import {Y0} from './util.js';
 import {updateUI} from './ui.js';
 import {LT} from './lights.js';
@@ -57,7 +57,7 @@ canvas.addEventListener('pointermove',e=>{
   if(mode==='orbit'){C.tth=clamp(C.tth-dx*.006,-.95,.95);C.tph=clamp(C.tph+dy*.004,.03,.42)}
   else if(mode==='scrub'){
     const d=Math.hypot(dx,dy);const near=dirtyNear(e.clientX,e.clientY,BRUSH());
-    if(near.length&&near[0].m.getWorldPosition(new THREE.Vector3()).y-Y0>2.4&&!state.tools.escoba){if(performance.now()-lastHap>1500){lastHap=performance.now();gate(['escoba'])}A.scrub(0);return}
+    if(near.length&&(o=>o&&isHigh(o))(itemById(near[0].m.userData.item))&&!state.tools.escoba){if(performance.now()-lastHap>1500){lastHap=performance.now();gate(['escoba'])}A.scrub(0);return}
     if(near.length){
       const amt=clamp(d/16,0,1)*.08;
       near.forEach(o=>{o.m.userData.s=Math.max(0,o.m.userData.s-amt*(1-.4*o.dd/BRUSH()));refreshBlob(o.m)});
