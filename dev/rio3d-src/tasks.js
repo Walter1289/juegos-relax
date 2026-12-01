@@ -44,21 +44,53 @@ export const tasksDone=get;
 const cerN=()=>{try{return +localStorage.getItem('rio3d-cer')||0}catch(e){return 0}},lapN=()=>{try{return localStorage.getItem('rio3d-lapk')!=null}catch(e){return false}};
 export const tasksActive=()=>cerN()>=1||(!lapN()&&foundTypes().has(10));
 export function addTaskTexts(ux){ux.add(T.map(x=>[x[0],x[1],x[2]]));ux.add(T.map(x=>[x[3],x[4],x[5]]));ux.add(V.map(x=>[x[0],x[1],x[2]]));ux.add(V.map(x=>[x[3],x[4],x[5]]));ux.add([['Carta de vuelta','Letter back','返事の手紙'],['Hoy ya diste dos vueltas. Mañana, más.','You have already done two returns today. More tomorrow.','今日はもう二回ふり返りました。続きは明日。']]);ux.add([['Mantén pulsado para hacerlo','Press and hold to do it','長押しで実行'],['Hecho. Un recuerdo más para la cabaña.','Done. One more keepsake for the cabin.','できました。小屋に思い出がひとつ増えました。'],['Encargo de Mara','Mara’s errand','マラのお願い'],['En el margen','In the margin','余白に']])}
-let box,bar,txt,cur=null,curV=0,hold=0,raf=0,t0=0,did=false,chimeFn=null;
+let box,ink,ttl,hint,seal,cur=null,curV=0,hold=0,raf=0,t0=0,did=false,chimeFn=null,fin=0;
+/* sello (kanji) según el lugar: puente, torii, aldea, sakura, garzas, templo, cascada, casa de té, bambú, loto, castillo */
+const SEAL=['橋','鳥居','灯','桜','鷺','鐘','滝','茶','竹','蓮','城'];
+const CSS=`#taskBox{position:fixed;left:50%;bottom:max(150px,calc(env(safe-area-inset-bottom) + 144px));transform:translateX(-50%);z-index:60;display:none;max-width:min(92vw,430px);padding:0;border:0;background:none;cursor:pointer;
+ -webkit-user-select:none;user-select:none;-webkit-touch-callout:none;-webkit-tap-highlight-color:transparent;touch-action:none;font:inherit;color:#3b2a1a;filter:drop-shadow(0 6px 10px rgba(40,24,10,.32));transition:transform .18s ease,filter .18s ease}
+#taskBox *{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;pointer-events:none}
+#taskBox .tb-p{position:relative;display:flex;align-items:center;gap:12px;margin:0 16px;padding:12px 20px 14px 14px;overflow:hidden;
+ background:radial-gradient(120% 140% at 20% 0%,#f6ead0 0%,#ecdbb4 55%,#e0c995 100%);
+ border-top:1px solid rgba(120,88,40,.28);border-bottom:1px solid rgba(120,88,40,.28);
+ box-shadow:inset 0 0 22px rgba(150,110,50,.28),inset 0 -8px 14px rgba(130,90,40,.12)}
+#taskBox .tb-p::before{content:"";position:absolute;inset:0;opacity:.5;background:repeating-linear-gradient(8deg,rgba(120,90,40,.06) 0 2px,transparent 2px 7px);mix-blend-mode:multiply}
+#taskBox .tb-r{position:absolute;top:2px;bottom:2px;width:20px;border-radius:10px;background:linear-gradient(90deg,#b98d4f,#e7cd98 35%,#f3e3bd 50%,#d3b27a 72%,#a67a3f);box-shadow:inset 0 0 6px rgba(70,40,10,.4)}
+#taskBox .tb-r.l{left:2px}#taskBox .tb-r.d{right:2px}
+#taskBox .tb-s{flex:none;width:46px;height:46px;border-radius:9px 12px 10px 13px;display:grid;place-items:center;background:#b3382b;color:#f8e9d0;font:700 20px/1 "Hiragino Mincho ProN","Yu Mincho","Noto Serif JP",serif;letter-spacing:-1px;
+ box-shadow:inset 0 0 0 2px rgba(248,233,208,.28),0 1px 0 rgba(255,255,255,.4);transform:rotate(-4deg);transition:transform .25s cubic-bezier(.3,1.6,.5,1),filter .25s}
+#taskBox .tb-s.w{font-size:14px;letter-spacing:-2px}
+#taskBox .tb-b{display:flex;flex-direction:column;gap:2px;text-align:left;min-width:0}
+#taskBox .tb-t{font:600 1.02rem/1.25 "Hiragino Mincho ProN","Yu Mincho",Georgia,serif}
+#taskBox .tb-h{font:.74rem/1.2 system-ui,sans-serif;letter-spacing:.04em;color:rgba(70,46,22,.72)}
+#taskBox .tb-k{position:relative;height:5px;margin-top:6px;border-radius:3px;background:rgba(110,78,36,.16);overflow:hidden}
+#taskBox .tb-k i{position:absolute;inset:0;transform-origin:0 50%;transform:scaleX(0);background:linear-gradient(90deg,#7c2a22,#a8382f 70%,#c4544a);border-radius:3px;will-change:transform}
+#taskBox.on{transform:translateX(-50%) scale(1.035);filter:drop-shadow(0 9px 14px rgba(40,24,10,.4))}
+#taskBox.on .tb-s{transform:rotate(-4deg) scale(1.1);filter:brightness(1.12)}
+#taskBox.ok .tb-s{animation:tbstamp .5s cubic-bezier(.2,1.7,.4,1) both}
+#taskBox.ok{transition:opacity .5s ease .25s;opacity:0}
+@keyframes tbstamp{0%{transform:rotate(-14deg) scale(2)}60%{transform:rotate(-4deg) scale(.92)}100%{transform:rotate(-4deg) scale(1)}}
+@media (prefers-reduced-motion:reduce){#taskBox,#taskBox .tb-s{transition:none}#taskBox.ok .tb-s{animation:none}}
+body.tb-hold,body.tb-hold *{-webkit-user-select:none!important;user-select:none!important;-webkit-touch-callout:none!important}`;
 function mk(){
-  box=document.createElement('button');box.type='button';box.id='taskBox';box.style.cssText='position:fixed;left:50%;bottom:max(150px,calc(env(safe-area-inset-bottom) + 144px));transform:translateX(-50%);z-index:60;display:none;min-height:50px;max-width:min(90vw,420px);padding:10px 20px;border-radius:99px;border:1px solid #a8382f;background:rgba(230,218,191,.88);color:#2a231c;font:600 .9rem/1.25 system-ui;cursor:pointer;overflow:hidden;touch-action:none';
-  bar=document.createElement('span');bar.style.cssText='position:absolute;left:0;top:0;bottom:0;width:0;background:rgba(168,56,47,.35);pointer-events:none';
-  txt=document.createElement('span');txt.style.cssText='position:relative';box.append(bar,txt);document.body.appendChild(box);
-  const start=e=>{if(cur==null)return;e.preventDefault();hold=1;t0=performance.now();loop()},stop=()=>{hold=0;bar.style.width='0'};
-  box.addEventListener('pointerdown',start);box.addEventListener('pointerup',stop);box.addEventListener('pointerleave',stop);box.addEventListener('pointercancel',stop);
+  const st=document.createElement('style');st.textContent=CSS;document.head.appendChild(st);
+  box=document.createElement('button');box.type='button';box.id='taskBox';
+  box.innerHTML='<span class="tb-r l"></span><span class="tb-r d"></span><span class="tb-p"><span class="tb-s"></span><span class="tb-b"><span class="tb-t"></span><span class="tb-h"></span><span class="tb-k"><i></i></span></span></span>';
+  seal=box.querySelector('.tb-s');ttl=box.querySelector('.tb-t');hint=box.querySelector('.tb-h');ink=box.querySelector('.tb-k i');document.body.appendChild(box);
+  const clr=()=>{try{getSelection().removeAllRanges()}catch(x){}};
+  const start=e=>{if(cur==null||fin)return;e.preventDefault();clr();try{box.setPointerCapture(e.pointerId)}catch(x){}hold=1;t0=performance.now();box.classList.add('on');document.body.classList.add('tb-hold');try{UX.hap(6)}catch(x){}loop()},
+    stop=()=>{hold=0;document.body.classList.remove('tb-hold');if(fin)return;ink.style.transform='scaleX(0)';box.classList.remove('on')};
+  box.addEventListener('pointerdown',start);['pointerup','pointercancel','lostpointercapture'].forEach(n=>box.addEventListener(n,stop));
+  ['contextmenu','selectstart','dragstart'].forEach(n=>box.addEventListener(n,e=>e.preventDefault()));
   box.addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();finish()}});
 }
-function loop(){cancelAnimationFrame(raf);const f=()=>{if(!hold)return;const k=Math.min(1,(performance.now()-t0)/2200);bar.style.width=(k*100)+'%';if(k>=1){hold=0;finish();return}raf=requestAnimationFrame(f)};raf=requestAnimationFrame(f)}
+function loop(){cancelAnimationFrame(raf);const f=()=>{if(!hold)return;const k=Math.min(1,(performance.now()-t0)/2200);ink.style.transform='scaleX('+k+')';if(k>=1){hold=0;finish();return}raf=requestAnimationFrame(f)};raf=requestAnimationFrame(f)}
 function finish(){
-  if(cur==null)return;
+  if(cur==null||fin)return;
   if(curV){const o=g2();o.d[cur]=1;o.n=(o.day===dayK()?(o.n||0):0)+1;o.day=dayK();try{localStorage.setItem(V_KEY,JSON.stringify(o))}catch(e){}}
   else{const d=get();d[cur]=1;try{localStorage.setItem(TKEY,JSON.stringify(d))}catch(e){}}
-  const tp=cur;cur=null;curV=0;box.style.display='none';bar.style.width='0';
+  const tp=cur;cur=null;curV=0;fin=1;box.classList.remove('on');document.body.classList.remove('tb-hold');ink.style.transform='scaleX(1)';box.classList.add('ok');   // el sello se estampa y el pergamino se desvanece
+  setTimeout(()=>{box.style.display='none';box.classList.remove('ok');ink.style.transform='scaleX(0)';fin=0},800);
   try{chimeFn&&chimeFn(tp)}catch(e){}try{UX.hap([10,50,10])}catch(e){}try{UX.say(UX.tr('Hecho. Un recuerdo más para la cabaña.'))}catch(e){}
 }
 /* type: tipo de lugar cercano o null. chime(type): sonido al cumplir. Llamar en cada cuadro (es barato). */
@@ -68,7 +100,7 @@ export function taskTick(type,chime){
   const act=type!=null&&T[type]&&tasksActive();
   const v1=act&&!get()[type],v2=act&&!v1&&!tasks2Done()[type]&&tasks2Left()>0;
   const ok=v1||v2;
-  if(!ok){if(cur!=null&&!hold){cur=null;curV=0;if(box)box.style.display='none'}return}
+  if(!ok){if(cur!=null&&!hold){cur=null;curV=0;if(box&&!fin)box.style.display='none'}return}
   if(cur===type&&curV===(v2?1:0))return;
-  if(!box)mk();cur=type;curV=v2?1:0;txt.textContent=UX.tr((v2?V:T)[type][0])+' · '+UX.tr('Mantén pulsado para hacerlo');box.style.display='block';
+  if(!box)mk();if(fin)return;cur=type;curV=v2?1:0;ttl.textContent=UX.tr((v2?V:T)[type][0]);hint.textContent=UX.tr('Mantén pulsado para hacerlo');seal.textContent=SEAL[type]||'印';seal.classList.toggle('w',(SEAL[type]||'').length>1);box.style.display='block';
 }
