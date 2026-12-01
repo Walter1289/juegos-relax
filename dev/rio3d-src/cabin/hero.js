@@ -9,6 +9,8 @@ import {toonGrad,tex,bake,gustAt} from '../style.js';
 import {Y0,clamp,lerp,spr,glowTex} from './util.js';
 import {state} from './state.js';
 import {puff} from './fx.js';
+import {CylinderGeometry,ConeGeometry,SphereGeometry} from '../smooth.js';
+import {BoxGeometry} from '../smooth.js';
 const HS=1.18;                                   // ~2 u de alto: cabe bajo el techo (3,9 u) y a escala del librero (2,7 u)
 const MT=(c,o)=>new THREE.MeshToonMaterial(Object.assign({gradientMap:toonGrad,color:c},o||{}));
 export const hero=new THREE.Group();
@@ -20,14 +22,14 @@ const SH=[new THREE.Vector3(-.2,.44,0),new THREE.Vector3(.2,.44,0)];
 let pel,torso,head,hatG,tails,shadow,eyes=[],arms=[],legs=[],tools={},bundle;
 const ease=x=>x*x*(3-2*x),e=(dt,k)=>Math.min(1,dt*k);
 /* ---------------- construcción ---------------- */
-const limb=(r0,r1,m)=>{const g=new THREE.Group();g.add(new THREE.Mesh(new THREE.CylinderGeometry(r0,r1,1,8).translate(0,-.5,0),m));return g};
-const ball=(par,p,r,m,sx,sy,sz,ws,hs)=>{const o=new THREE.Mesh(new THREE.SphereGeometry(r,ws||10,hs||8),m);o.position.set(p[0],p[1],p[2]);if(sx)o.scale.set(sx,sy,sz);par.add(o);return o};
-const seg=(par,a,b,r0,r1,m,rs)=>{const A=new THREE.Vector3(...a),B=new THREE.Vector3(...b),o=new THREE.Mesh(new THREE.CylinderGeometry(r1,r0,A.distanceTo(B),rs||8,1),m);
+const limb=(r0,r1,m)=>{const g=new THREE.Group();g.add(new THREE.Mesh(new CylinderGeometry(r0,r1,1,8).translate(0,-.5,0),m));return g};
+const ball=(par,p,r,m,sx,sy,sz,ws,hs)=>{const o=new THREE.Mesh(new SphereGeometry(r,ws||10,hs||8),m);o.position.set(p[0],p[1],p[2]);if(sx)o.scale.set(sx,sy,sz);par.add(o);return o};
+const seg=(par,a,b,r0,r1,m,rs)=>{const A=new THREE.Vector3(...a),B=new THREE.Vector3(...b),o=new THREE.Mesh(new CylinderGeometry(r1,r0,A.distanceTo(B),rs||8,1),m);
   o.position.copy(A).add(B).multiplyScalar(.5);o.quaternion.setFromUnitVectors(_Y,B.sub(A).normalize());par.add(o);return o};
 function kasaMesh(g,m,mD,cord){
-  const ht=new THREE.Mesh(new THREE.ConeGeometry(.4,.2,30,1,true),m);ht.position.y=.1;g.add(ht);
+  const ht=new THREE.Mesh(new ConeGeometry(.4,.2,30,1,true),m);ht.position.y=.1;g.add(ht);
   [.25,.5,.75].forEach(f=>{const r=new THREE.Mesh(new THREE.TorusGeometry(.4*f+.006,.005,4,28),mD);r.rotation.x=Math.PI/2;r.position.y=.2-.2*f+.002;g.add(r)});
-  const tp=new THREE.Mesh(new THREE.ConeGeometry(.04,.045,8),mD);tp.position.y=.215;g.add(tp);
+  const tp=new THREE.Mesh(new ConeGeometry(.04,.045,8),mD);tp.position.y=.215;g.add(tp);
   const rim=new THREE.Mesh(new THREE.TorusGeometry(.398,.011,5,30),mD);rim.rotation.x=Math.PI/2;g.add(rim);
   [-1,1].forEach(sd=>seg(g,[sd*.1,.02,0],[sd*.012,-.225,-.07],.005,.005,cord,4));ball(g,[0,-.228,-.072],.014,cord,1,1,1,6,5)}
 function build(){
@@ -41,7 +43,7 @@ function build(){
   // torso torneado (cintura, pecho, hombros caídos), faldón, obi con lazo, solapas cruzadas y mon blanco en la espalda
   const prof=[[.212,-.07],[.2,0],[.174,.1],[.17,.16],[.186,.26],[.2,.36],[.196,.42],[.158,.482],[.085,.52],[.05,.555]].map(([r,y])=>new THREE.Vector2(r,y));
   const bd=new THREE.Mesh(new THREE.LatheGeometry(prof,18),indigo);bd.scale.z=.74;torso.add(bd);
-  const hem=new THREE.Mesh(new THREE.CylinderGeometry(.208,.214,.028,18,1,true),wm);hem.position.y=-.05;hem.scale.z=.74;torso.add(hem);
+  const hem=new THREE.Mesh(new CylinderGeometry(.208,.214,.028,18,1,true),wm);hem.position.y=-.05;hem.scale.z=.74;torso.add(hem);
   const obi=new THREE.Mesh(new THREE.TorusGeometry(.176,.021,6,20),wrap);obi.rotation.x=Math.PI/2;obi.position.y=.125;obi.scale.y=.76;torso.add(obi);
   ball(torso,[.04,.125,-.14],.028,wrap);seg(torso,[.04,.12,-.142],[.07,.04,-.15],.012,.008,wrap,5);seg(torso,[.04,.12,-.142],[.015,.035,-.152],.012,.008,wrap,5);
   [-1,1].forEach(sd=>{const cv=new THREE.CatmullRomCurve3([new THREE.Vector3(sd*.07,.515,-.02),new THREE.Vector3(sd*.085,.44,-.118),new THREE.Vector3(sd*.06,.31,-.143),new THREE.Vector3(-sd*.02,.15,-.132)]);
@@ -54,24 +56,24 @@ function build(){
   ball(head,[0,.1,0],.105,skin,.95,1.06,1,14,12);ball(head,[0,.05,-.02],.08,skin,.95,.9,1);
   [-1,1].forEach(sd=>{ball(head,[sd*.098,.09,.012],.022,skinD,.6,1,.8,6,5);
     const ey=ball(head,[sd*.038,.1,-.094],.013,hair,1.25,.85,.5,6,5);ey.userData.dyn=true;eyes.push(ey);
-    const br=new THREE.Mesh(new THREE.BoxGeometry(.034,.006,.008),hair);br.position.set(sd*.04,.128,-.096);br.rotation.z=-sd*.16;head.add(br)});
+    const br=new THREE.Mesh(new BoxGeometry(.034,.006,.008),hair);br.position.set(sd*.04,.128,-.096);br.rotation.z=-sd*.16;head.add(br)});
   ball(head,[0,.082,-.103],.014,skinD,.9,1.1,1,6,5);
-  {const mo=new THREE.Mesh(new THREE.BoxGeometry(.03,.004,.006),skinD);mo.position.set(0,.05,-.096);head.add(mo)}
-  const hr=new THREE.Mesh(new THREE.SphereGeometry(.111,14,10,0,Math.PI*2,0,Math.PI*.56),hair);hr.position.set(0,.102,.012);hr.rotation.x=.5;head.add(hr);
+  {const mo=new THREE.Mesh(new BoxGeometry(.03,.004,.006),skinD);mo.position.set(0,.05,-.096);head.add(mo)}
+  const hr=new THREE.Mesh(new SphereGeometry(.111,14,10,0,Math.PI*2,0,Math.PI*.56),hair);hr.position.set(0,.102,.012);hr.rotation.x=.5;head.add(hr);
   seg(head,[0,.2,.035],[0,.235,-.02],.022,.018,hair,6);
   const hb=new THREE.Mesh(new THREE.TorusGeometry(.103,.011,5,20),wm);hb.rotation.x=Math.PI/2+.1;hb.position.y=.137;head.add(hb);
-  [-1,1].forEach(sd=>{const t=new THREE.Mesh(new THREE.BoxGeometry(.022,.12,.004).translate(0,-.06,0),wm);t.position.x=sd*.014;t.rotation.z=sd*.14;tails.add(t)});
+  [-1,1].forEach(sd=>{const t=new THREE.Mesh(new BoxGeometry(.022,.12,.004).translate(0,-.06,0),wm);t.position.x=sd*.014;t.rotation.z=sd*.14;tails.add(t)});
   kasaMesh(hatG,kasa,kasaD,cord);
   // brazos: manga ancha hasta el codo, antebrazo con tekkō y mano
   [-1,1].forEach(sd=>{const up=new THREE.Group(),fo=new THREE.Group();torso.add(up,fo);
-    ball(up,[0,0,0],.068,indigo);up.add(new THREE.Mesh(new THREE.CylinderGeometry(.064,.08,L1+.02,10,1).translate(0,-(L1+.02)/2,0),indigo));
-    const cuff=new THREE.Mesh(new THREE.CylinderGeometry(.079,.086,.085,10,1,true).translate(0,-.03,0),indigoD);cuff.material.side=THREE.DoubleSide;fo.add(cuff);
-    fo.add(new THREE.Mesh(new THREE.CylinderGeometry(.041,.032,.25,8,1).translate(0,-.125,0),skin));
-    fo.add(new THREE.Mesh(new THREE.CylinderGeometry(.039,.035,.1,8,1).translate(0,-.185,0),wrap));
+    ball(up,[0,0,0],.068,indigo);up.add(new THREE.Mesh(new CylinderGeometry(.064,.08,L1+.02,10,1).translate(0,-(L1+.02)/2,0),indigo));
+    const cuff=new THREE.Mesh(new CylinderGeometry(.079,.086,.085,10,1,true).translate(0,-.03,0),indigoD);cuff.material.side=THREE.DoubleSide;fo.add(cuff);
+    fo.add(new THREE.Mesh(new CylinderGeometry(.041,.032,.25,8,1).translate(0,-.125,0),skin));
+    fo.add(new THREE.Mesh(new CylinderGeometry(.039,.035,.1,8,1).translate(0,-.185,0),wrap));
     ball(fo,[0,-L2,0],.043,skin,1,1.15,.82);arms.push({up,fo,t:new THREE.Vector3(sd*.27,-.07,0),hw:0})});
   // piernas: muslo y espinilla estirables entre cadera, rodilla y tobillo; pie con tabi y suela de zōri
   [-1,1].forEach(sd=>{const th=limb(.088,.07,pants),sh=limb(.066,.05,pants),kn=ball(hero,[0,0,0],.074,pants),ft=new THREE.Group();
-    ball(ft,[0,-.015,-.075],.058,wrap,1,.62,2.1);const so=new THREE.Mesh(new THREE.BoxGeometry(.1,.016,.27),zori);so.position.set(0,-.062,-.07);ft.add(so);
+    ball(ft,[0,-.015,-.075],.058,wrap,1,.62,2.1);const so=new THREE.Mesh(new BoxGeometry(.1,.016,.27),zori);so.position.set(0,-.062,-.07);ft.add(so);
     hero.add(th,sh,ft);legs.push({th,sh,kn,ft,k:new THREE.Vector3(),a:new THREE.Vector3(sd*.1,.07,0)})});
   // kasa de mano / de espalda no existe: al entrar al cuarto se cuelga (se encoge sobre la cabeza); aquí solo la sombra y las herramientas
   const sc=document.createElement('canvas');sc.width=sc.height=64;{const g=sc.getContext('2d'),gr=g.createRadialGradient(32,32,2,32,32,32);gr.addColorStop(0,'rgba(0,0,0,.55)');gr.addColorStop(1,'rgba(0,0,0,0)');g.fillStyle=gr;g.fillRect(0,0,64,64)}
@@ -79,14 +81,14 @@ function build(){
   /* herramientas (en espacio de la raíz; se muestran solo si se usan) */
   const wood=MT(0xb98a56,{map:tex('woodV')}),woodD=MT(0x7b5742,{map:tex('woodV')}),straw=MT(0xc9a45a,{map:tex('straw')}),cloth=MT(0xe9e0cc,{map:tex('cloth')}),tea=MT(0x4f6f8a),clay=MT(0x9a6a3c),green=MT(0x6a7f58,{map:tex('cloth')}),metal=MT(0x8a8a90);
   const mk=(n,fn)=>{const g=new THREE.Group();fn(g);g.visible=false;hero.add(g);tools[n]=g};
-  mk('pole',g=>{const p=new THREE.Mesh(new THREE.CylinderGeometry(.018,.02,2.4,6),wood);p.rotation.x=Math.PI/2;p.position.z=-1.05;g.add(p);
-    const b=new THREE.Mesh(new THREE.ConeGeometry(.13,.42,9,1,true),straw);b.rotation.x=-Math.PI/2;b.position.z=-2.12;b.material.side=THREE.DoubleSide;g.add(b)});
-  mk('mallet',g=>{const s=new THREE.Mesh(new THREE.CylinderGeometry(.02,.022,.34,6),wood);s.position.y=.12;g.add(s);const h=new THREE.Mesh(new THREE.CylinderGeometry(.055,.055,.15,10),woodD);h.rotation.z=Math.PI/2;h.position.y=.3;g.add(h)});
-  mk('rag',g=>{const r=new THREE.Mesh(new THREE.BoxGeometry(.15,.035,.12),cloth);r.position.set(0,-.06,-.02);g.add(r)});
-  mk('teapot',g=>{ball(g,[0,0,0],.1,tea,1.1,.9,1);const sp=new THREE.Mesh(new THREE.CylinderGeometry(.012,.022,.12,6),tea);sp.rotation.x=-.9;sp.position.set(0,.03,-.13);g.add(sp);
+  mk('pole',g=>{const p=new THREE.Mesh(new CylinderGeometry(.018,.02,2.4,6),wood);p.rotation.x=Math.PI/2;p.position.z=-1.05;g.add(p);
+    const b=new THREE.Mesh(new ConeGeometry(.13,.42,9,1,true),straw);b.rotation.x=-Math.PI/2;b.position.z=-2.12;b.material.side=THREE.DoubleSide;g.add(b)});
+  mk('mallet',g=>{const s=new THREE.Mesh(new CylinderGeometry(.02,.022,.34,6),wood);s.position.y=.12;g.add(s);const h=new THREE.Mesh(new CylinderGeometry(.055,.055,.15,10),woodD);h.rotation.z=Math.PI/2;h.position.y=.3;g.add(h)});
+  mk('rag',g=>{const r=new THREE.Mesh(new BoxGeometry(.15,.035,.12),cloth);r.position.set(0,-.06,-.02);g.add(r)});
+  mk('teapot',g=>{ball(g,[0,0,0],.1,tea,1.1,.9,1);const sp=new THREE.Mesh(new CylinderGeometry(.012,.022,.12,6),tea);sp.rotation.x=-.9;sp.position.set(0,.03,-.13);g.add(sp);
     ball(g,[0,.1,0],.03,tea);const hd=new THREE.Mesh(new THREE.TorusGeometry(.06,.011,5,10,3.4),tea);hd.position.set(0,.02,.1);hd.rotation.y=Math.PI/2;g.add(hd)});
-  mk('cup',g=>{g.add(new THREE.Mesh(new THREE.CylinderGeometry(.05,.037,.065,10),cloth))});
-  mk('can',g=>{const b=new THREE.Mesh(new THREE.CylinderGeometry(.1,.11,.2,10),clay);g.add(b);const sp=new THREE.Mesh(new THREE.CylinderGeometry(.012,.025,.28,6),clay);sp.rotation.x=-.9;sp.position.set(0,.06,-.2);g.add(sp);
+  mk('cup',g=>{g.add(new THREE.Mesh(new CylinderGeometry(.05,.037,.065,10),cloth))});
+  mk('can',g=>{const b=new THREE.Mesh(new CylinderGeometry(.1,.11,.2,10),clay);g.add(b);const sp=new THREE.Mesh(new CylinderGeometry(.012,.025,.28,6),clay);sp.rotation.x=-.9;sp.position.set(0,.06,-.2);g.add(sp);
     const hd=new THREE.Mesh(new THREE.TorusGeometry(.08,.012,5,12,3.4),metal);hd.position.set(0,.06,.1);hd.rotation.y=Math.PI/2;g.add(hd)});
   mk('bundle',g=>{ball(g,[0,0,0],.14,green,1.25,.85,1);ball(g,[0,.1,0],.04,green);const k=new THREE.Mesh(new THREE.TorusGeometry(.05,.012,5,10),indigo);k.rotation.x=Math.PI/2;k.position.y=.1;g.add(k)});
   [pel,torso,head,hatG,tails,...arms.flatMap(a=>[a.up,a.fo]),...legs.map(l=>l.ft),...Object.values(tools)].forEach(g=>bake(g));

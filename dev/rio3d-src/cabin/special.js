@@ -4,6 +4,7 @@ import {scene,RT} from './core.js';
 import {A} from '../audio.js';
 import {Y0,clamp,spr,glowTex} from './util.js';
 import {toast} from './ui.js';
+import {CylinderGeometry} from '../smooth.js';
 /* ---- estrella fugaz: rara, cruza el cielo nocturno con una estela corta ---- */
 export const star={on:false,t:0,dur:1.25,p:new THREE.Vector3(),d:new THREE.Vector3(),next:0};
 const SSN=9,ssSp=[];
@@ -21,7 +22,7 @@ fl2M=new THREE.PointsMaterial({color:0xffe9a8,size:.5,map:glowTex,transparent:tr
 fl2=new THREE.Points(fl2G,fl2M);fl2.frustumCulled=false;fl2.visible=false;scene.add(fl2);
 for(let i=0;i<FLN;i++){
   const g=new THREE.Group(),bm=new THREE.MeshBasicMaterial({color:i%3?0xffb86b:0xf7a3b8,transparent:true,opacity:0});
-  g.add(new THREE.Mesh(new THREE.CylinderGeometry(.2,.15,.34,8),bm));
+  g.add(new THREE.Mesh(new CylinderGeometry(.2,.15,.34,8),bm));
   const gl=spr(glowTex,0xffc27a,2.2,0,true);g.add(gl);g.visible=false;scene.add(g);
   fest.lan.push({g,bm,gl,x0:-3+Math.random()*10,z0:3.2+Math.random()*1.6,del:i*1.1+Math.random()*.8,sp:.8+Math.random()*.5,ph:Math.random()*6.28});
 }

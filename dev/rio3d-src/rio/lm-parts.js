@@ -6,10 +6,11 @@ import {MT,spr,glowTex} from './core.js';
 import {reedM} from './props.js';
 import {lmG,lmAnim} from './lm-data.js';
 import {hash} from './util.js';
+import {CylinderGeometry,ConeGeometry,SphereGeometry} from '../smooth.js';
 const _UPH=new THREE.Vector3(0,1,0);
 /* ---- primitivas ---- */
 export const bx=(g,w,h,d,c,x,y,z,o)=>{const m=new THREE.Mesh(new THREE.BoxGeometry(w,h,d),MT(c,o));m.position.set(x,y,z);g.add(m);return m};
-export const cyl=(g,r1,r2,h,c,x,y,z,seg=7,o)=>{const m=new THREE.Mesh(new THREE.CylinderGeometry(r1,r2,h,seg),MT(c,o));m.position.set(x,y,z);g.add(m);return m};
+export const cyl=(g,r1,r2,h,c,x,y,z,seg=7,o)=>{const m=new THREE.Mesh(new CylinderGeometry(r1,r2,h,seg),MT(c,o));m.position.set(x,y,z);g.add(m);return m};
 export const gl=(g,col,sz,x,y,z,base=.7)=>{const s=spr(col,sz);s.position.set(x,y,z);s.userData.base=base;g.add(s);lmG.push(s);return s};
 const kTex=new Map();
 export function kanjiTex(ch,bg,fg,wp=64,hp=256){const key=ch+bg+wp;if(kTex.has(key))return kTex.get(key);const c=document.createElement('canvas');c.width=wp;c.height=hp;const x=c.getContext('2d');x.fillStyle=bg;x.fillRect(0,0,wp,hp);x.fillStyle=fg;x.fillRect(0,0,wp,5);x.fillRect(0,hp-5,wp,5);
@@ -20,11 +21,11 @@ function nobori(g,gy,x,z,ch,bg){const y=gy(x,z),h=new THREE.Group();h.position.s
 export function tourou(g,gy,x,z,sc=1){const h=new THREE.Group();h.position.set(x,gy(x,z),z);h.scale.setScalar(sc);g.add(h);const st=0xa8a6a2;
   cyl(h,.5,.62,.3,st,0,.15,0,8);cyl(h,.17,.2,1.3,st,0,.95,0,6);cyl(h,.45,.3,.2,st,0,1.7,0,8);bx(h,.62,.55,.62,st,0,2.05,0);
   bx(h,.34,.34,.66,0xffd9a0,0,2.05,0).material=new THREE.MeshBasicMaterial({color:0xffd9a0});bx(h,.66,.34,.34,0xffd9a0,0,2.05,0).material=new THREE.MeshBasicMaterial({color:0xffd9a0});
-  const r=new THREE.Mesh(roofGeo(1.1,1.1,.5,{lift:.14,th:.1,ns:2,nv:2}),MT(0x9a9894,{side:THREE.DoubleSide}));r.position.y=2.34;h.add(r);const t=new THREE.Mesh(new THREE.SphereGeometry(.11,6,5),MT(st));t.position.y=2.92;h.add(t);gl(h,0xffc77a,2.6,0,2.05,0,.8);return h}
+  const r=new THREE.Mesh(roofGeo(1.1,1.1,.5,{lift:.14,th:.1,ns:2,nv:2}),MT(0x9a9894,{side:THREE.DoubleSide}));r.position.y=2.34;h.add(r);const t=new THREE.Mesh(new SphereGeometry(.11,6,5),MT(st));t.position.y=2.92;h.add(t);gl(h,0xffc77a,2.6,0,2.05,0,.8);return h}
 function shimenawa(g,gy,hwv,z){for(const sd of[-1,1])cyl(g,.22,.3,10,0x6a4a3a,sd*(hwv+1.6),gy(sd*(hwv+1.6),z)+4.6,z,7);
   const L=hwv*2+3.2;const rp=cyl(g,.12,.12,L,0xe6d8a0,0,8.6,z,6);rp.rotation.z=Math.PI/2;
   for(let i=0;i<12;i++){const t=(i+.5)/12,x=-L/2+t*L;const sh=new THREE.Mesh(new THREE.PlaneGeometry(.42,1),new THREE.MeshToonMaterial({gradientMap:toonGrad,color:0xffffff,side:THREE.DoubleSide}));sh.position.set(x,7.9,z);sh.rotation.set(0,0,(i%2?.18:-.18));g.add(sh)}
-  for(const sd of[-1,1]){const tl=new THREE.Mesh(new THREE.ConeGeometry(.3,1,6),MT(0xe6d8a0));tl.position.set(sd*(hwv*.5),7.8,z);tl.rotation.x=Math.PI;g.add(tl)}}
+  for(const sd of[-1,1]){const tl=new THREE.Mesh(new ConeGeometry(.3,1,6),MT(0xe6d8a0));tl.position.set(sd*(hwv*.5),7.8,z);tl.rotation.x=Math.PI;g.add(tl)}}
 export function signs(g,gy,hwv,ch,rope,bg){for(const sd of[-1,1]){nobori(g,gy,sd*(hwv+1.6),54,ch,bg);nobori(g,gy,sd*(hwv+3.6),49,ch,bg);tourou(g,gy,sd*(hwv+2.8),42)}if(rope)shimenawa(g,gy,hwv,37)}
 /* ---- tejado japonés: faldón cóncavo (suave en el alero, empinado arriba), esquinas levantadas, canto con grosor y cumbrera.
    w×d es la planta del alero, h la altura; con w≠d sale a cuatro aguas con cumbrera. Se ve por debajo (doble cara). ---- */
@@ -76,8 +77,8 @@ export function torii(g,x,y,z,sc,col,o={}){const h=new THREE.Group(),W=o.w||2.2,
    cuello en S, cabeza con pico de daga, ojo y penacho. El cuello y la cabeza van en una sola malla animable (nk). */
 const HERM=new THREE.MeshToonMaterial({gradientMap:toonGrad,vertexColors:true});
 export function mkHeron(sc,ph){const h=new THREE.Group(),w=0xf6f3ee,w2=0xe2ddd2,dk=0x3d3a36;
-  const sp=(par,c,r,sx,sy,sz,x,y,z,rx)=>{const m=new THREE.Mesh(new THREE.SphereGeometry(r,10,8),MT(c));m.scale.set(sx,sy,sz);m.position.set(x,y,z);if(rx)m.rotation.x=rx;par.add(m);return m};
-  const sg=(par,c,a,b,r0,r1,n)=>{const A=new THREE.Vector3(...a),B=new THREE.Vector3(...b),m=new THREE.Mesh(new THREE.CylinderGeometry(r1,r0,A.distanceTo(B),n||5,1),MT(c));m.position.copy(A).add(B).multiplyScalar(.5);m.quaternion.setFromUnitVectors(_UPH,B.sub(A).normalize());par.add(m);return m};
+  const sp=(par,c,r,sx,sy,sz,x,y,z,rx)=>{const m=new THREE.Mesh(new SphereGeometry(r,10,8),MT(c));m.scale.set(sx,sy,sz);m.position.set(x,y,z);if(rx)m.rotation.x=rx;par.add(m);return m};
+  const sg=(par,c,a,b,r0,r1,n)=>{const A=new THREE.Vector3(...a),B=new THREE.Vector3(...b),m=new THREE.Mesh(new CylinderGeometry(r1,r0,A.distanceTo(B),n||5,1),MT(c));m.position.copy(A).add(B).multiplyScalar(.5);m.quaternion.setFromUnitVectors(_UPH,B.sub(A).normalize());par.add(m);return m};
   [-1,1].forEach(sd=>{sg(h,dk,[sd*.045,-.1,.03],[sd*.045,.22,-.03],.012,.014,4);sg(h,dk,[sd*.045,.22,-.03],[sd*.05,.46,.03],.014,.022,4)});
   sp(h,w,.5,.3,.27,.5,0,.57,0,-.3);[-1,1].forEach(sd=>sp(h,w2,.5,.09,.2,.43,sd*.125,.58,-.05,-.3));
   sg(h,w2,[0,.5,-.2],[0,.4,-.44],.065,.01,5);[-1,0,1].forEach(q=>sg(h,w,[q*.035,.64,-.1],[q*.07,.46,-.42],.012,.002,3));
@@ -144,11 +145,11 @@ export function disposeLM(g){const sh=new Set([glowMat,fallMat,reedM.material]);
 /* la cabaña del acantilado a escala de paisaje: risco, terraza sobre pilotes, ventanas encendidas, pinos y un cerezo */
 export function farCabin(c,k,crag=true){
 if(crag){/* risco: columna de roca con estratos y cornisas, más ancha abajo, con un sombrero de hierba irregular */
-  const rk=new THREE.CylinderGeometry(5.3,9.2,12,11,6),p=rk.attributes.position;
+  const rk=new CylinderGeometry(5.3,9.2,12,11,6),p=rk.attributes.position;
   for(let i=0;i<p.count;i++){const x=p.getX(i),y=p.getY(i),z=p.getZ(i),rr=Math.hypot(x,z);if(rr<.01)continue;const band=Math.floor((y+6)/1.9),f=1+.13*n3(x*.22,y*.3,z*.22,k)+.06*Math.sin(band*2.7+k)+(Math.abs(y)<5.9?.05*Math.sin(Math.atan2(z,x)*5+band):0);p.setXYZ(i,x*f,y,z*f)}
   rk.computeVertexNormals();const rm=new THREE.Mesh(rk,MT(0x8f6e60,{map:tex('rock')}));rm.position.y=4;c.add(rm);
   for(const [a,yy,r] of[[.4,1.2,2.6],[2.5,3.4,2.1],[4.4,.4,3],[5.6,5,1.7]])rock(c,r,0x86685b,Math.cos(a)*7,yy,Math.sin(a)*7,a+k,.8);
-  const gr=new THREE.Mesh(lumpy(new THREE.CylinderGeometry(5.9,5.5,.9,11,1),.12,.5,k,1),MT(0x7a9a62));gr.position.y=10.2;c.add(gr);
+  const gr=new THREE.Mesh(lumpy(new CylinderGeometry(5.9,5.5,.9,11,1),.12,.5,k,1),MT(0x7a9a62));gr.position.y=10.2;c.add(gr);
   for(const [a,r] of[[1,5.6],[3.2,5.7],[5.1,5.5]]){const t=new THREE.Mesh(lumpy(new THREE.IcosahedronGeometry(1,1),.25,1.6,a,.6),MT(0x6f9460));t.position.set(Math.cos(a)*r,9.9,Math.sin(a)*r);t.scale.set(1.3,.8,1.3);c.add(t)}}
 for(const [x,z] of[[-2.6,-1.6],[2.6,-1.6],[-2.6,1.6],[2.6,1.6]])cyl(c,.14,.18,3,0x4b342a,x,10,z,5);
 bx(c,7.4,.3,4.6,0xb8946c,0,11.5,0);

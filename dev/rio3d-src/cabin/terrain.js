@@ -4,6 +4,7 @@ import {scene} from './core.js';
 import {rng,spr,glowTex} from './util.js';
 import {mat,windMat} from './mats.js';
 import {lumpy,tuftGeo} from '../style.js';
+import {CylinderGeometry,ConeGeometry,SphereGeometry,BoxGeometry} from '../smooth.js';
 export const RIV=z=>46+16*Math.sin(z*.021+.6)+8*Math.sin(z*.047),RY=-13.6;
 export const riverW=z=>8+Math.max(0,(34-z)/3)*.16;
 const sm=(a,b,x)=>{const t=Math.min(1,Math.max(0,(x-a)/(b-a)));return t*t*(3-2*t)};
@@ -41,18 +42,18 @@ export function buildTerrain(){
     col.push(c.r,c.g,c.b)}
   for(let j=0;j<nz;j++)for(let i=0;i<nx;i++){const a=j*(nx+1)+i,b=a+1,d=a+nx+1,e=d+1;idx.push(a,d,b,b,d,e)}
   const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.Float32BufferAttribute(pos,3));g.setAttribute('color',new THREE.Float32BufferAttribute(col,3));g.setIndex(idx);g.computeVertexNormals();
-  const m=new THREE.Mesh(g,new THREE.MeshToonMaterial({vertexColors:true,flatShading:true}));m.receiveShadow=true;m.position.y=.02;scene.add(m);
+  const m=new THREE.Mesh(g,new THREE.MeshToonMaterial({vertexColors:true}));m.receiveShadow=true;m.position.y=.02;scene.add(m);
 }
 /* piedras, faroles de piedra y un muelle con canoa al final del camino */
 export function buildPath(){
   const r=rng(41),G=new THREE.Group();scene.add(G);
   const stone=mat('#aaa59d'),dark=mat('#8d8a86'),wood=mat('#a98563'),post=mat('#4b342a');
-  for(let x=PX0+1;x<PX1;x+=1.55){const z=zc(x)+Math.sin(x*1.9)*.35;const s=new THREE.Mesh(new THREE.CylinderGeometry(.62+r()*.12,.7,.16,8),stone);s.position.set(x,ground(x,z)+.1,z);s.rotation.y=r()*3;G.add(s)}
+  for(let x=PX0+1;x<PX1;x+=1.55){const z=zc(x)+Math.sin(x*1.9)*.35;const s=new THREE.Mesh(new CylinderGeometry(.62+r()*.12,.7,.16,8),stone);s.position.set(x,ground(x,z)+.1,z);s.rotation.y=r()*3;G.add(s)}
   const lamp=(x,z)=>{const y=ground(x,z),g=new THREE.Group();g.position.set(x,y,z);G.add(g);
-    const b=new THREE.Mesh(new THREE.CylinderGeometry(.34,.4,.16,8),dark);b.position.y=.08;g.add(b);
-    const p=new THREE.Mesh(new THREE.CylinderGeometry(.1,.13,.9,6),stone);p.position.y=.6;g.add(p);
-    const l=new THREE.Mesh(new THREE.BoxGeometry(.4,.36,.4),new THREE.MeshBasicMaterial({color:0xffd9a0}));l.position.y=1.2;g.add(l);
-    const k=new THREE.Mesh(new THREE.ConeGeometry(.42,.3,4),stone);k.position.y=1.5;k.rotation.y=Math.PI/4;g.add(k);
+    const b=new THREE.Mesh(new CylinderGeometry(.34,.4,.16,8),dark);b.position.y=.08;g.add(b);
+    const p=new THREE.Mesh(new CylinderGeometry(.1,.13,.9,6),stone);p.position.y=.6;g.add(p);
+    const l=new THREE.Mesh(new BoxGeometry(.4,.36,.4),new THREE.MeshBasicMaterial({color:0xffd9a0}));l.position.y=1.2;g.add(l);
+    const k=new THREE.Mesh(new ConeGeometry(.42,.3,4),stone);k.position.y=1.5;k.rotation.y=Math.PI/4;g.add(k);
     const L=spr(glowTex,0xffc27a,2.4,.55,true);L.position.set(0,1.2,0);g.add(L)};
   for(let x=PX0+3,i=0;x<PX1-2;x+=6,i++){const z=zc(x)+(i%2?2.4:-2.4);lamp(x,z)}
   /* matas de hierba, arbustos con flor y piedras con musgo en la ladera */
@@ -68,10 +69,10 @@ export function buildPath(){
    gr.count=a;bu.count=b;rk.count=k;[gr,bu,rk].forEach(m=>{m.instanceMatrix.needsUpdate=true;if(m.instanceColor)m.instanceColor.needsUpdate=true;G.add(m)})}
   /* muelle */
   {const x=PX1+1,z=zc(PX1),y=-13.0,g=new THREE.Group();g.position.set(x,y,z);G.add(g);
-   for(let i=0;i<7;i++){const p=new THREE.Mesh(new THREE.BoxGeometry(.9,.12,2.2),wood);p.position.set(i*.95,.15,0);g.add(p)}
-   [[0,1],[0,-1],[5.7,1],[5.7,-1]].forEach(([dx,sd])=>{const q=new THREE.Mesh(new THREE.CylinderGeometry(.12,.14,1.8,6),post);q.position.set(dx,-.3,sd*1.15);g.add(q)});
+   for(let i=0;i<7;i++){const p=new THREE.Mesh(new BoxGeometry(.9,.12,2.2),wood);p.position.set(i*.95,.15,0);g.add(p)}
+   [[0,1],[0,-1],[5.7,1],[5.7,-1]].forEach(([dx,sd])=>{const q=new THREE.Mesh(new CylinderGeometry(.12,.14,1.8,6),post);q.position.set(dx,-.3,sd*1.15);g.add(q)});
    const L=spr(glowTex,0xffc27a,2.6,.6,true);L.position.set(5.7,1.2,1.15);g.add(L);
    const can=new THREE.Group();can.position.set(5.2,.0,-3.4);can.rotation.y=.35;g.add(can);
    const hull=new THREE.Mesh(new THREE.CapsuleGeometry(.4,2.8,3,6),mat('#5a3d2e'));hull.rotation.x=Math.PI/2;hull.scale.set(1,1,.6);can.add(hull);
-   const lb=new THREE.Mesh(new THREE.SphereGeometry(.24,8,6),new THREE.MeshBasicMaterial({color:0xffd9a0}));lb.position.set(0,.9,-1.3);can.add(lb);const L2=spr(glowTex,0xffb870,3.4,.9,true);L2.position.set(0,1,-1.3);can.add(L2)}
+   const lb=new THREE.Mesh(new SphereGeometry(.24,8,6),new THREE.MeshBasicMaterial({color:0xffd9a0}));lb.position.set(0,.9,-1.3);can.add(lb);const L2=spr(glowTex,0xffb870,3.4,.9,true);L2.position.set(0,1,-1.3);can.add(L2)}
 }

@@ -6,6 +6,7 @@ import {mat,box,cyl} from './mats.js';
 import {scatter} from './blobs.js';
 import {mk,ASSET,CORAL,GREY,PITCH,slopeY} from './kit.js';
 import {buildInterior} from './interior.js';
+import {CylinderGeometry} from '../smooth.js';
 export function buildItemsA(){
 // --- piso ---
 {const it=mk('piso'),r=rng(21);
@@ -46,7 +47,7 @@ export function buildItemsA(){
  const F=slab(CORAL),B=slab('#9b8b88');it.f.add(F);it.b.add(B);
  /* tejado reparado: hileras de teja redonda (marugawara) que bajan por cada agua, rematadas en el alero con su disco */
  [[.7,PITCH],[-2.7,-PITCH]].forEach(([z,rx])=>{const gs=[],sg=rx>0?1:-1;
-   for(let i=0;i<27;i++){const x=-4.81+i*.37;gs.push(new THREE.CylinderGeometry(.075,.075,4.12,6,1,true).rotateX(Math.PI/2).translate(x,.13,0));
+   for(let i=0;i<27;i++){const x=-4.81+i*.37;gs.push(new CylinderGeometry(.075,.075,4.12,6,1,true).rotateX(Math.PI/2).translate(x,.13,0));
      const d=new THREE.CircleGeometry(.092,8);if(sg<0)d.rotateY(Math.PI);gs.push(d.translate(x,.13,sg*2.06))}
    const m=new THREE.Mesh(mergeGeometries(gs),mat(CORAL));m.position.set(1.5,8.3,z);m.rotation.x=rx;F.add(m)});   // mismo color que el faldón: las hileras se leen por la luz, no por contraste
  for(let i=0;i<11;i++){const t=(i+.5)/11,z=2.3-t*3.3;const y=slopeY(z)+.13;

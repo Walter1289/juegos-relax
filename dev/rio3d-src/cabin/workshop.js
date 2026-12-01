@@ -10,6 +10,8 @@ import {state} from './state.js';
 import {MATS,toolById,canCraft,craft,nextTool} from './tools.js';
 import {toast,updateLoot,updateUI} from './ui.js';
 import {HF} from './hero.js';
+import {CylinderGeometry,ConeGeometry,SphereGeometry} from '../smooth.js';
+import {BoxGeometry} from '../smooth.js';
 const MT=(c,o)=>new THREE.MeshToonMaterial(Object.assign({gradientMap:toonGrad,color:c},o||{}));
 const BX=1.5,BZ=2.0,TOP=.8,WA=[.05,.22],WR=.3;           // mesa: centro, altura del tablero, paño de trabajo (centro local, radio)
 const SLOT={tela:[-.62,-.3],cuerda:[-.31,-.3],bambu:[0,-.3],madera:[.31,-.3],barro:[.62,-.3]};
@@ -27,37 +29,37 @@ const e=(dt,k)=>Math.min(1,dt*k),ease=x=>x*x*(3-2*x);
 const wood=()=>MT(0xb98a56,{map:tex('woodV')}),woodD=()=>MT(0x7b5742,{map:tex('woodV')}),cloth=()=>MT(0xe9e0cc,{map:tex('cloth')}),indigo=()=>MT(0x2b4a82,{map:tex('cloth')});
 const mesh=(g,m,x,y,z)=>{const o=new THREE.Mesh(g,m);o.position.set(x||0,y||0,z||0);return o};
 function matModel(t){const g=new THREE.Group();
-  if(t==='tela'){g.add(mesh(new THREE.BoxGeometry(.17,.035,.13),cloth()),mesh(new THREE.BoxGeometry(.15,.03,.11),MT(0xcdbf9c,{map:tex('cloth')}),0,.03,0))}
+  if(t==='tela'){g.add(mesh(new BoxGeometry(.17,.035,.13),cloth()),mesh(new BoxGeometry(.15,.03,.11),MT(0xcdbf9c,{map:tex('cloth')}),0,.03,0))}
   else if(t==='cuerda'){const m=MT(0xb79a5e,{map:tex('straw')});for(let i=0;i<3;i++){const r=mesh(new THREE.TorusGeometry(.065,.013,6,16),m,0,.014+i*.022,0);r.rotation.x=Math.PI/2;g.add(r)}}
-  else if(t==='bambu'){const m=MT(0x7f9a54),n=MT(0x5f7a3c);g.add(mesh(new THREE.CylinderGeometry(.018,.02,.34,8).rotateZ(Math.PI/2),m,0,.02,0));[-.1,.08].forEach(x=>{g.add(mesh(new THREE.CylinderGeometry(.023,.023,.012,8).rotateZ(Math.PI/2),n,x,.02,0))})}
-  else if(t==='madera'){g.add(mesh(new THREE.BoxGeometry(.3,.025,.07),wood(),0,.012,0))}
-  else{const b=mesh(new THREE.SphereGeometry(.07,10,8),MT(0x9a6a3c),0,.035,0);b.scale.set(1.15,.7,1);g.add(b)}
+  else if(t==='bambu'){const m=MT(0x7f9a54),n=MT(0x5f7a3c);g.add(mesh(new CylinderGeometry(.018,.02,.34,8).rotateZ(Math.PI/2),m,0,.02,0));[-.1,.08].forEach(x=>{g.add(mesh(new CylinderGeometry(.023,.023,.012,8).rotateZ(Math.PI/2),n,x,.02,0))})}
+  else if(t==='madera'){g.add(mesh(new BoxGeometry(.3,.025,.07),wood(),0,.012,0))}
+  else{const b=mesh(new SphereGeometry(.07,10,8),MT(0x9a6a3c),0,.035,0);b.scale.set(1.15,.7,1);g.add(b)}
   return g}
 function toolModel(id){const g=new THREE.Group(),w=wood(),wd=woodD(),cl=MT(0x9a6a3c),tea=MT(0x4f6f8a),st=MT(0xc9a45a,{map:tex('straw')});
-  if(id==='mazo'){g.add(mesh(new THREE.CylinderGeometry(.018,.02,.42,6).rotateZ(Math.PI/2),w,0,.03,0),mesh(new THREE.CylinderGeometry(.05,.05,.15,10),wd,.17,.06,0))}
-  else if(id==='escoba'){g.add(mesh(new THREE.CylinderGeometry(.016,.018,.9,6).rotateZ(Math.PI/2),w,0,.03,0));const b=mesh(new THREE.ConeGeometry(.1,.3,9,1,true).rotateZ(-Math.PI/2),st,.5,.05,0);b.material.side=THREE.DoubleSide;g.add(b)}
-  else if(id==='escalera_m'){[-.06,.06].forEach(z=>g.add(mesh(new THREE.BoxGeometry(.8,.025,.025),w,0,.03,z)));for(let i=0;i<5;i++)g.add(mesh(new THREE.BoxGeometry(.022,.022,.14),wd,-.32+i*.16,.03,0))}
-  else if(id==='tetera'){const b=mesh(new THREE.SphereGeometry(.1,12,10),tea,0,.09,0);b.scale.set(1.1,.9,1.1);g.add(b);const sp=mesh(new THREE.CylinderGeometry(.012,.024,.13,6),tea,.12,.11,0);sp.rotation.z=-1;g.add(sp,mesh(new THREE.SphereGeometry(.03,8,6),tea,0,.19,0));const h=mesh(new THREE.TorusGeometry(.06,.011,5,10,3.4),tea,-.11,.1,0);h.rotation.z=1.6;g.add(h)}
-  else if(id==='tazas'){[-.07,.07].forEach(x=>g.add(mesh(new THREE.CylinderGeometry(.05,.037,.065,10),cloth(),x,.032,0)))}
-  else if(id==='regadera'){g.add(mesh(new THREE.CylinderGeometry(.1,.11,.2,10),cl,0,.1,0));const sp=mesh(new THREE.CylinderGeometry(.012,.025,.28,6),cl,.2,.17,0);sp.rotation.z=-1;g.add(sp);const h=mesh(new THREE.TorusGeometry(.08,.012,5,12,3.4),MT(0x8a8a90),-.1,.17,0);h.rotation.z=1.6;g.add(h)}
+  if(id==='mazo'){g.add(mesh(new CylinderGeometry(.018,.02,.42,6).rotateZ(Math.PI/2),w,0,.03,0),mesh(new CylinderGeometry(.05,.05,.15,10),wd,.17,.06,0))}
+  else if(id==='escoba'){g.add(mesh(new CylinderGeometry(.016,.018,.9,6).rotateZ(Math.PI/2),w,0,.03,0));const b=mesh(new ConeGeometry(.1,.3,9,1,true).rotateZ(-Math.PI/2),st,.5,.05,0);b.material.side=THREE.DoubleSide;g.add(b)}
+  else if(id==='escalera_m'){[-.06,.06].forEach(z=>g.add(mesh(new BoxGeometry(.8,.025,.025),w,0,.03,z)));for(let i=0;i<5;i++)g.add(mesh(new BoxGeometry(.022,.022,.14),wd,-.32+i*.16,.03,0))}
+  else if(id==='tetera'){const b=mesh(new SphereGeometry(.1,12,10),tea,0,.09,0);b.scale.set(1.1,.9,1.1);g.add(b);const sp=mesh(new CylinderGeometry(.012,.024,.13,6),tea,.12,.11,0);sp.rotation.z=-1;g.add(sp,mesh(new SphereGeometry(.03,8,6),tea,0,.19,0));const h=mesh(new THREE.TorusGeometry(.06,.011,5,10,3.4),tea,-.11,.1,0);h.rotation.z=1.6;g.add(h)}
+  else if(id==='tazas'){[-.07,.07].forEach(x=>g.add(mesh(new CylinderGeometry(.05,.037,.065,10),cloth(),x,.032,0)))}
+  else if(id==='regadera'){g.add(mesh(new CylinderGeometry(.1,.11,.2,10),cl,0,.1,0));const sp=mesh(new CylinderGeometry(.012,.025,.28,6),cl,.2,.17,0);sp.rotation.z=-1;g.add(sp);const h=mesh(new THREE.TorusGeometry(.08,.012,5,12,3.4),MT(0x8a8a90),-.1,.17,0);h.rotation.z=1.6;g.add(h)}
   return g}
 function build(){built=true;scene.add(W);
   const w=wood(),wd=woodD();
-  W.add(mesh(new THREE.BoxGeometry(1.8,.07,1.05),w,0,TOP-.035,0));
-  [[-.82,-.45],[.82,-.45],[-.82,.45],[.82,.45]].forEach(([x,z])=>W.add(mesh(new THREE.CylinderGeometry(.05,.06,TOP-.07,8),wd,x,(TOP-.07)/2,z)));
-  W.add(mesh(new THREE.BoxGeometry(1.7,.04,.07),wd,0,.25,.45));                                    // travesaño
-  const pad=mesh(new THREE.CylinderGeometry(WR,WR,.012,28),MT(0xd9cfae,{map:tex('cloth')}),WA[0],TOP+.006,WA[1]);W.add(pad);
+  W.add(mesh(new BoxGeometry(1.8,.07,1.05),w,0,TOP-.035,0));
+  [[-.82,-.45],[.82,-.45],[-.82,.45],[.82,.45]].forEach(([x,z])=>W.add(mesh(new CylinderGeometry(.05,.06,TOP-.07,8),wd,x,(TOP-.07)/2,z)));
+  W.add(mesh(new BoxGeometry(1.7,.04,.07),wd,0,.25,.45));                                    // travesaño
+  const pad=mesh(new CylinderGeometry(WR,WR,.012,28),MT(0xd9cfae,{map:tex('cloth')}),WA[0],TOP+.006,WA[1]);W.add(pad);
   const ring=mesh(new THREE.TorusGeometry(WR,.008,5,34).rotateX(Math.PI/2),MT(0x9a8458),WA[0],TOP+.014,WA[1]);W.add(ring);
-  const tr=mesh(new THREE.BoxGeometry(1.5,.012,.26),MT(0xa57a4a,{map:tex('woodV')}),0,TOP+.006,-.3);W.add(tr);   // bandeja de materiales
-  for(const t in SLOT)W.add(mesh(new THREE.CylinderGeometry(.09,.09,.008,16),MT(0x7b5742),SLOT[t][0],TOP+.014,SLOT[t][1]));
+  const tr=mesh(new BoxGeometry(1.5,.012,.26),MT(0xa57a4a,{map:tex('woodV')}),0,TOP+.006,-.3);W.add(tr);   // bandeja de materiales
+  for(const t in SLOT)W.add(mesh(new CylinderGeometry(.09,.09,.008,16),MT(0x7b5742),SLOT[t][0],TOP+.014,SLOT[t][1]));
   for(const t in SLOT){const c=document.createElement('canvas');c.width=256;c.height=96;const sp=new THREE.Sprite(new THREE.SpriteMaterial({map:new THREE.CanvasTexture(c),transparent:true,depthWrite:false,fog:false}));sp.scale.set(.27,.1,1);sp.position.set(SLOT[t][0],TOP+.115,SLOT[t][1]-.17);W.add(sp);labels[t]={c,sp}}
   {const c=document.createElement('canvas');c.width=256;c.height=96;const g=c.getContext('2d');label(g,'Paño de trabajo','');const sp=new THREE.Sprite(new THREE.SpriteMaterial({map:new THREE.CanvasTexture(c),transparent:true,depthWrite:false,fog:false}));sp.scale.set(.3,.11,1);sp.position.set(WA[0]+WR+.2,TOP+.09,WA[1]-.05);W.add(sp)}
   /* manos: manga añil, tekkō claro y piel; los dedos se curvan al agarrar */
   const skin=MT(0xdcae88),sl=indigo(),wr=MT(0xe2dac6,{map:tex('cloth')});
-  [-1,1].forEach(sd=>{const hand=new THREE.Group(),arm=new THREE.Mesh(new THREE.CylinderGeometry(.04,.03,1,10).translate(0,-.5,0),sl),cuff=mesh(new THREE.CylinderGeometry(.044,.044,.05,10).rotateX(Math.PI/2),wr,0,0,.07);
-    hand.add(mesh(new THREE.BoxGeometry(.078,.026,.09),skin,0,0,-.04),cuff);
-    const fing=[];[-.027,-.009,.009,.027].forEach((x,i)=>{const f=new THREE.Group();f.position.set(x,0,-.085);f.add(mesh(new THREE.BoxGeometry(.017,.017,.06),skin,0,0,-.03+(i===1||i===2?-.005:0)));hand.add(f);fing.push(f)});
-    const th=new THREE.Group();th.position.set(-sd*.042,0,-.02);th.rotation.y=sd*.7;th.add(mesh(new THREE.BoxGeometry(.018,.018,.05),skin,0,0,-.02));hand.add(th);
+  [-1,1].forEach(sd=>{const hand=new THREE.Group(),arm=new THREE.Mesh(new CylinderGeometry(.04,.03,1,10).translate(0,-.5,0),sl),cuff=mesh(new CylinderGeometry(.044,.044,.05,10).rotateX(Math.PI/2),wr,0,0,.07);
+    hand.add(mesh(new BoxGeometry(.078,.026,.09),skin,0,0,-.04),cuff);
+    const fing=[];[-.027,-.009,.009,.027].forEach((x,i)=>{const f=new THREE.Group();f.position.set(x,0,-.085);f.add(mesh(new BoxGeometry(.017,.017,.06),skin,0,0,-.03+(i===1||i===2?-.005:0)));hand.add(f);fing.push(f)});
+    const th=new THREE.Group();th.position.set(-sd*.042,0,-.02);th.rotation.y=sd*.7;th.add(mesh(new BoxGeometry(.018,.018,.05),skin,0,0,-.02));hand.add(th);
     W.add(arm,hand);hands.push({sd,hand,arm,fing,th,sh:new THREE.Vector3()})});
   /* interfaz */
   ui=document.createElement('div');ui.id='wsui';ui.style.cssText='position:fixed;inset:0;z-index:45;display:none;touch-action:none;user-select:none;-webkit-user-select:none';

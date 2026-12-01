@@ -10,6 +10,8 @@ import {lang} from '../i18n.js';
 import {lines,stairLit} from '../lightmsg.js';
 import {ground,zc} from './terrain.js';
 import {SIGN} from './sign.js';
+import {CylinderGeometry,ConeGeometry,SphereGeometry} from '../smooth.js';
+import {BoxGeometry} from '../smooth.js';
 export function buildStruct(){
 makeRoot();scene.add(W);
 /* ---- estructura fija ---- */
@@ -37,18 +39,18 @@ S(box(8.4,.8,.22,DARK,1.5,7.8,1,W));
 [[.7,PITCH],[-2.7,-PITCH]].forEach(([z,rx])=>{const g=new THREE.Group();g.position.set(1.5,8.3,z);g.rotation.x=rx;W.add(g);const sg=rx>0?1:-1;
   for(let i=0;i<21;i++)box(.09,.1,1.0,DARK,-4.7+i*.47,-.17,sg*1.55,g);
   [-4.97,4.97].forEach(x=>{box(.1,.34,4.3,DARK,x,-.06,0,g);box(.12,.07,4.34,'#e6d3ae',x,.13,0,g)})});
-[-1,1].forEach(sd=>{const x=1.5+sd*5.0;const gy=new THREE.Mesh(new THREE.CylinderGeometry(.27,.27,.08,6),mat(DARK));gy.rotation.z=Math.PI/2;gy.position.set(x,9.0,-1);W.add(gy);
-  const st=new THREE.Mesh(new THREE.SphereGeometry(.07,8,6),mat('#c9a14a'));st.position.set(x+sd*.05,9.0,-1);W.add(st);box(.08,.3,.12,DARK,x,8.72,-1,W)});
+[-1,1].forEach(sd=>{const x=1.5+sd*5.0;const gy=new THREE.Mesh(new CylinderGeometry(.27,.27,.08,6),mat(DARK));gy.rotation.z=Math.PI/2;gy.position.set(x,9.0,-1);W.add(gy);
+  const st=new THREE.Mesh(new SphereGeometry(.07,8,6),mat('#c9a14a'));st.position.set(x+sd*.05,9.0,-1);W.add(st);box(.08,.3,.12,DARK,x,8.72,-1,W)});
 // cumbrera: cilindro de teja redondeada con onigawara (adornos de los extremos)
-{const rg=new THREE.Mesh(new THREE.CylinderGeometry(.3,.3,10.6,10),mat('#3e4659'));rg.rotation.z=Math.PI/2;rg.position.set(1.5,9.62,-1);W.add(rg);
- [-1,1].forEach(sd=>{const o=new THREE.Mesh(new THREE.ConeGeometry(.42,.95,6),mat('#3e4659'));o.position.set(1.5+sd*5.4,9.95,-1);o.rotation.z=-sd*.35;W.add(o);
-   const ball=new THREE.Mesh(new THREE.SphereGeometry(.22,8,6),mat('#c9a14a'));ball.position.set(1.5+sd*5.55,10.5,-1);W.add(ball)})}
+{const rg=new THREE.Mesh(new CylinderGeometry(.3,.3,10.6,10),mat('#3e4659'));rg.rotation.z=Math.PI/2;rg.position.set(1.5,9.62,-1);W.add(rg);
+ [-1,1].forEach(sd=>{const o=new THREE.Mesh(new ConeGeometry(.42,.95,6),mat('#3e4659'));o.position.set(1.5+sd*5.4,9.95,-1);o.rotation.z=-sd*.35;W.add(o);
+   const ball=new THREE.Mesh(new SphereGeometry(.22,8,6),mat('#c9a14a'));ball.position.set(1.5+sd*5.55,10.5,-1);W.add(ball)})}
 // remates del techo
 box(9.9,.18,.3,DARK,1.5,9.5,-1,W);box(9.9,.2,.22,DARK,1.5,7.2,2.45,W);box(9.9,.2,.22,DARK,1.5,7.2,-4.45,W);
 box(.2,.2,6.8,DARK,-3.3,7.15,-1,W);box(.2,.2,6.8,DARK,6.3,7.15,-1,W);
 // faroles del porche
 [-2.6,5.6].forEach(x=>{const g=new THREE.Group();g.position.set(x,6.5,2.1);W.add(g);
-  box(.03,.5,.03,'#6a5058',0,.5,0,g);const body=new THREE.Mesh(new THREE.SphereGeometry(.26,12,10),mat('#f3e2c2',{emissive:'#ff9a4a',emissiveIntensity:.0}));body.scale.set(1,1.25,1);body.userData.dyn=true;g.add(body);[.3,-.3].forEach(y=>box(.24,.06,.24,'#2f2a2a',0,y,0,g));[-.12,0,.12].forEach(y=>{const rb=new THREE.Mesh(new THREE.TorusGeometry(.255*Math.sqrt(1-Math.pow(y/.33,2)),.008,4,16),mat('#8e3d2e'));rb.rotation.x=Math.PI/2;rb.position.y=y;g.add(rb)});
+  box(.03,.5,.03,'#6a5058',0,.5,0,g);const body=new THREE.Mesh(new SphereGeometry(.26,12,10),mat('#f3e2c2',{emissive:'#ff9a4a',emissiveIntensity:.0}));body.scale.set(1,1.25,1);body.userData.dyn=true;g.add(body);[.3,-.3].forEach(y=>box(.24,.06,.24,'#2f2a2a',0,y,0,g));[-.12,0,.12].forEach(y=>{const rb=new THREE.Mesh(new THREE.TorusGeometry(.255*Math.sqrt(1-Math.pow(y/.33,2)),.008,4,16),mat('#8e3d2e'));rb.rotation.x=Math.PI/2;rb.position.y=y;g.add(rb)});
   const gl=spr(glowTex,0xffc27a,3.2,0,true);g.add(gl);const L=new THREE.PointLight(0xffc27a,0,11,1.5);g.add(L);LT.porchL.push({body,gl,L,g,b:g.position.clone(),a:0,av:0})});
 // macetas fijas de colores
 [[-3.2,'#e6a091','#f5c9d9'],[-2.4,'#7fc3bd','#f8e5a0'],[-1.6,'#d9a9cb','#ffffff'],[-.8,'#a6cf92','#f5c9d9']].forEach(([x,pc,fc])=>{
@@ -56,23 +58,23 @@ box(.2,.2,6.8,DARK,-3.3,7.15,-1,W);box(.2,.2,6.8,DARK,6.3,7.15,-1,W);
   [[.1,.8],[-.12,.72],[.05,.95]].forEach(([dx,dy])=>{const f=new THREE.Mesh(new THREE.IcosahedronGeometry(.1,0),mat(fc));f.position.set(x+dx,Y0+dy,3.35);W.add(f)})});
 // farol de piedra (tōrō) y cuenco de agua con caño de bambú
 {const tg=new THREE.Group();tg.position.set(7.3,Y0,-.2);W.add(tg);const sm='#aaa59d';
- const cy=(r1,r2,h,y,seg=8)=>{const m=new THREE.Mesh(new THREE.CylinderGeometry(r1,r2,h,seg),mat(sm));m.position.y=y;tg.add(m);return m};
+ const cy=(r1,r2,h,y,seg=8)=>{const m=new THREE.Mesh(new CylinderGeometry(r1,r2,h,seg),mat(sm));m.position.y=y;tg.add(m);return m};
  cy(.5,.55,.2,.1);cy(.18,.22,1.1,.75);cy(.5,.42,.16,1.38);
- const lb=new THREE.Mesh(new THREE.BoxGeometry(.5,.5,.5),mat('#ffe6b0',{emissive:'#ff9a4a',emissiveIntensity:0}));lb.position.y=1.7;tg.add(lb);
- const rf=new THREE.Mesh(new THREE.ConeGeometry(.62,.42,4),mat(sm));rf.rotation.y=Math.PI/4;rf.position.y=2.17;tg.add(rf);const kb=new THREE.Mesh(new THREE.SphereGeometry(.12,8,6),mat(sm));kb.position.y=2.45;tg.add(kb);
+ const lb=new THREE.Mesh(new BoxGeometry(.5,.5,.5),mat('#ffe6b0',{emissive:'#ff9a4a',emissiveIntensity:0}));lb.position.y=1.7;tg.add(lb);
+ const rf=new THREE.Mesh(new ConeGeometry(.62,.42,4),mat(sm));rf.rotation.y=Math.PI/4;rf.position.y=2.17;tg.add(rf);const kb=new THREE.Mesh(new SphereGeometry(.12,8,6),mat(sm));kb.position.y=2.45;tg.add(kb);
  const gl=spr(glowTex,0xffc27a,3,0,true);gl.position.y=1.7;tg.add(gl);LT.porchL.push({body:lb,gl,L:{intensity:0}});S(tg.children[1]);
- const bg=new THREE.Group();bg.position.set(6.4,Y0,-2.2);W.add(bg);const bs=new THREE.Mesh(new THREE.CylinderGeometry(.5,.42,.4,10),mat('#b1aca3'));bs.position.y=.2;bg.add(bs);
+ const bg=new THREE.Group();bg.position.set(6.4,Y0,-2.2);W.add(bg);const bs=new THREE.Mesh(new CylinderGeometry(.5,.42,.4,10),mat('#b1aca3'));bs.position.y=.2;bg.add(bs);
  const wt=new THREE.Mesh(new THREE.CircleGeometry(.42,10).rotateX(-Math.PI/2),new THREE.MeshBasicMaterial({color:0x7fa8b0}));wt.position.y=.38;bg.add(wt);
- const bam=new THREE.Mesh(new THREE.CylinderGeometry(.05,.05,.9,6),mat('#7aa05f'));bam.rotation.z=1.2;bam.position.set(.35,.75,0);bg.add(bam)}
+ const bam=new THREE.Mesh(new CylinderGeometry(.05,.05,.9,6),mat('#7aa05f'));bam.rotation.z=1.2;bam.position.set(.35,.75,0);bg.add(bam)}
 // escalera: largueros siempre visibles
 {const x0=8.2,y0=Y0,x1=15.1,y1=Y0-5.9,L=Math.hypot(x1-x0,y1-y0),a=Math.atan2(y1-y0,x1-x0);
  [2.15,3.45].forEach(z=>{const b=box(L,.22,.14,'#8f6f66',(x0+x1)/2,(y0+y1)/2-.3,z,W);b.rotation.z=a;S(b)});
  box(2.4,.2,2.4,DECK,15.9,Y0-6.1,2.8,W)}
 // torii bermellón al pie de la escalera
 {const tr=new THREE.Group();tr.position.set(22,ground(22,zc(22)),zc(22));W.add(tr);const rd='#a8392b';
- [-1.7,1.7].forEach(z=>{const p=new THREE.Mesh(new THREE.CylinderGeometry(.18,.22,4.4,8),mat(rd));p.position.set(0,2.2,z);tr.add(p)});
- const kb=new THREE.Mesh(new THREE.BoxGeometry(.5,.3,4.6),mat('#2f2a2e'));kb.position.set(0,4.5,0);tr.add(kb);
- const nk=new THREE.Mesh(new THREE.BoxGeometry(.3,.24,3.7),mat(rd));nk.position.set(0,3.8,0);tr.add(nk)}
+ [-1.7,1.7].forEach(z=>{const p=new THREE.Mesh(new CylinderGeometry(.18,.22,4.4,8),mat(rd));p.position.set(0,2.2,z);tr.add(p)});
+ const kb=new THREE.Mesh(new BoxGeometry(.5,.3,4.6),mat('#2f2a2e'));kb.position.set(0,4.5,0);tr.add(kb);
+ const nk=new THREE.Mesh(new BoxGeometry(.3,.24,3.7),mat(rd));nk.position.set(0,3.8,0);tr.add(nk)}
 /* cartel de madera a la entrada: un mensaje enigmático que se descubrirá más adelante */
 {const MSG=lines();
  const c=document.createElement('canvas');c.width=512;c.height=320;const g=c.getContext('2d');
@@ -84,16 +86,16 @@ box(.2,.2,6.8,DARK,-3.3,7.15,-1,W);box(.2,.2,6.8,DARK,6.3,7.15,-1,W);
  
  const tx=new THREE.CanvasTexture(c);tx.colorSpace=THREE.SRGBColorSpace;tx.anisotropy=8;
  const sg=new THREE.Group();sg.position.set(17.6,ground(17.6,6.6),6.6);sg.rotation.y=.3;sg.scale.setScalar(1.4);W.add(sg);SIGN.g=sg;
- [-.95,.95].forEach(x=>{const p=new THREE.Mesh(new THREE.BoxGeometry(.16,1.9,.16),mat('#4b342a'));p.position.set(x,.95,0);sg.add(p)});
- const bd=new THREE.Mesh(new THREE.BoxGeometry(2.4,1.5,.1),mat('#6b4a36'));bd.position.set(0,1.45,0);sg.add(bd);
+ [-.95,.95].forEach(x=>{const p=new THREE.Mesh(new BoxGeometry(.16,1.9,.16),mat('#4b342a'));p.position.set(x,.95,0);sg.add(p)});
+ const bd=new THREE.Mesh(new BoxGeometry(2.4,1.5,.1),mat('#6b4a36'));bd.position.set(0,1.45,0);sg.add(bd);
  const fc=new THREE.Mesh(new THREE.PlaneGeometry(2.3,1.44),new THREE.MeshBasicMaterial({map:tx}));fc.position.set(0,1.45,.056);sg.add(fc);
- const rf=new THREE.Mesh(new THREE.BoxGeometry(2.7,.1,.5),mat('#3b2a24'));rf.position.set(0,2.28,0);rf.rotation.x=.1;sg.add(rf);
+ const rf=new THREE.Mesh(new BoxGeometry(2.7,.1,.5),mat('#3b2a24'));rf.position.set(0,2.28,0);rf.rotation.x=.1;sg.add(rf);
  const lt=spr(glowTex,0xffc27a,2.2,.35,true);lt.position.set(0,1.6,.6);sg.add(lt)}
 /* farolillos de ofrenda en la escalera: se encienden con las luces que traes del Río */
 {const n=stairLit(),x0=8.2,y0=Y0,x1=15.1,y1=Y0-5.9;
  for(let i=0;i<8;i++){const u=(i+.7)/8.6,x=x0+(x1-x0)*u,y=y0+(y1-y0)*u,on=i<n;
   box(.08,.7,.08,'#4b342a',x,y+.1,3.75,W);
-  const ln=new THREE.Mesh(new THREE.SphereGeometry(.2,8,6),new THREE.MeshBasicMaterial({color:on?0xffd9a0:0x6a5a52}));ln.scale.y=1.25;ln.position.set(x,y+.62,3.75);W.add(ln);
+  const ln=new THREE.Mesh(new SphereGeometry(.2,8,6),new THREE.MeshBasicMaterial({color:on?0xffd9a0:0x6a5a52}));ln.scale.y=1.25;ln.position.set(x,y+.62,3.75);W.add(ln);
   if(on){const L=spr(glowTex,0xffc27a,1.8,.5,true);L.position.set(x,y+.62,3.75);W.add(L)}}}
 // peldaños de piedra al pie y farol
 {const L=spr(glowTex,0xffc27a,3,.55,true);L.position.set(16.5,Y0-5.2,3.5);W.add(L);box(.08,1.1,.08,'#6a5058',16.5,Y0-5.7,3.5,W)}

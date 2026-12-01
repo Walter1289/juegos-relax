@@ -10,9 +10,10 @@ import {bladeGeo,reedM,V3,Q,UP,S3,M4,tmp,REED,padM,lotM} from './props.js';
 import {camino} from '../lightmsg.js';
 import {paintTex,pic,byobu,ranma,yoroi,irori,ikebana,niwaki,tsukubai,takegaki,chochin,furin,zabuton,moss,shokudai,katanaKake} from './lm-deco.js';
 import {optimizeLM,bx,gl,cyl,roof,signs,farCabin,mkHeron,tourou,torii,pagoda,fallMat,kanjiTex,hipRoof,rock,rockGeo,fallGeo} from './lm-parts.js';
+import {CylinderGeometry,ConeGeometry,SphereGeometry} from '../smooth.js';
 /* bandeja con tetera de hierro, dos tazas y un hilo de vapor (para la casa de té) */
 function teaSet(h,x,y,z,st){bx(h,.62,.03,.4,0x5a3a2c,x,y+.015,z);
-  const tp=new THREE.Mesh(new THREE.SphereGeometry(.11,10,8),MT(0x3a3d44));tp.scale.y=.8;tp.position.set(x-.14,y+.12,z);h.add(tp);cyl(h,.04,.05,.03,0x2c2e34,x-.14,y+.215,z,8);
+  const tp=new THREE.Mesh(new SphereGeometry(.11,10,8),MT(0x3a3d44));tp.scale.y=.8;tp.position.set(x-.14,y+.12,z);h.add(tp);cyl(h,.04,.05,.03,0x2c2e34,x-.14,y+.215,z,8);
   const sp=cyl(h,.018,.028,.13,0x3a3d44,x-.03,y+.14,z,5);sp.rotation.z=-1;const hd=new THREE.Mesh(new THREE.TorusGeometry(.09,.012,5,10,Math.PI),MT(0x2c2e34));hd.position.set(x-.14,y+.2,z);h.add(hd);
   for(const dz of[-.09,.1]){cyl(h,.045,.035,.06,0xe9e2d2,x+.17,y+.06,z+dz,8);cyl(h,.038,.038,.01,0x9fb86a,x+.17,y+.085,z+dz,8)}
   for(let i=0;i<2;i++){const s=spr(0xffffff,.22);s.material.blending=THREE.NormalBlending;s.material.opacity=.0;s.position.set(x+(i?.17:-.03),y+.25,z+(i?.1:0));s.userData.y0=y+.2;s.userData.ph=i*2.1;h.add(s);st.push(s)}}
@@ -30,8 +31,8 @@ function buildLM0(k){
     // vigas curvas bajo el tablero
     for(const z of[-1.7,1.7])for(let i=0;i<n;i++){const t=(i+.5)/n*2-1,x=t*W2/2;const bm=bx(g,W2/n+.5,.4,.3,0x6f4a3a,x,deckY(t)-.4,z);bm.rotation.z=-t*.4}
     // barandales rojos, postes con remate y linternas
-    for(const z of[-2,2]){for(let i=0;i<=n;i++){const t=i/n*2-1,x=t*W2/2,y=deckY(t);bx(g,.18,1.5,.18,red2,x,y+.95,z);const cap=new THREE.Mesh(new THREE.SphereGeometry(.16,8,6),MT(0xd9a85a));cap.position.set(x,y+1.8,z);g.add(cap);
-        if(i%3===0){const ln=new THREE.Mesh(new THREE.CylinderGeometry(.22,.22,.45,8),new THREE.MeshBasicMaterial({color:0xffd9a0}));ln.position.set(x,y+2.35,z);g.add(ln);const cp=new THREE.Mesh(new THREE.ConeGeometry(.3,.2,8),MT(red2));cp.position.set(x,y+2.68,z);g.add(cp);gl(g,0xffc77a,3,x,y+2.35,z,.8)}}
+    for(const z of[-2,2]){for(let i=0;i<=n;i++){const t=i/n*2-1,x=t*W2/2,y=deckY(t);bx(g,.18,1.5,.18,red2,x,y+.95,z);const cap=new THREE.Mesh(new SphereGeometry(.16,8,6),MT(0xd9a85a));cap.position.set(x,y+1.8,z);g.add(cap);
+        if(i%3===0){const ln=new THREE.Mesh(new CylinderGeometry(.22,.22,.45,8),new THREE.MeshBasicMaterial({color:0xffd9a0}));ln.position.set(x,y+2.35,z);g.add(ln);const cp=new THREE.Mesh(new ConeGeometry(.3,.2,8),MT(red2));cp.position.set(x,y+2.68,z);g.add(cp);gl(g,0xffc77a,3,x,y+2.35,z,.8)}}
       for(let i=0;i<n;i++){const t=(i+.5)/n*2-1,x=t*W2/2,y=deckY(t);const r1=bx(g,W2/n+.2,.14,.14,red2,x,y+1.5,z);r1.rotation.z=-t*.4;const r2=bx(g,W2/n+.2,.1,.1,red2,x,y+.7,z);r2.rotation.z=-t*.4}}
     g.userData.visit={kind:0,views:[{ref:g,eye:[0,deckY(0)+1.77,0],look:[0,deckY(0)-3,-70],walk:{rect:[-W2/2+2.5,W2/2-2.5,-1.45,1.45],yf:x=>deckY(x/(W2/2))+1.77}}]};
     // pabellón central con techo
@@ -40,14 +41,14 @@ function buildLM0(k){
     bx(g,6.4,.3,.3,0xd9a85a,0,py+4.35,-1.8);bx(g,6.4,.3,.3,0xd9a85a,0,py+4.35,1.8);
     /* campanillas de viento bajo el alero, a los dos lados */
     g.userData.visit.furin=[[-1.5,-1.8,0x9fd8e6],[0,-1.8,0xf5b8c8],[1.5,-1.8,0xbfe6b0],[-.8,1.8,0xf3e0a0],[.8,1.8,0x9fd8e6]].map(([x,z,c],i)=>{const f=furin(g,x,py+4.2,z,c);f.userData.ph=i*1.3;return f});g.userData.visit.act2='furin';
-    const lb=new THREE.Mesh(new THREE.SphereGeometry(.4,10,8),new THREE.MeshBasicMaterial({color:0xffcf8a}));lb.position.set(0,py+3.6,0);g.add(lb);gl(g,0xffc77a,6,0,py+3.6,0,.9);
+    const lb=new THREE.Mesh(new SphereGeometry(.4,10,8),new THREE.MeshBasicMaterial({color:0xffcf8a}));lb.position.set(0,py+3.6,0);g.add(lb);gl(g,0xffc77a,6,0,py+3.6,0,.9);
     // banderines de colores
     const fc=[0xe8a09a,0xf2d08a,0x9cc7b0,0x9fb3dc];for(let i=0;i<12;i++){const t=(i+.5)/12*2-1,x=t*(W2/2-2),y=deckY(t)+2.7+Math.sin(i*1.7)*.06;const fl=new THREE.Mesh(new THREE.PlaneGeometry(.5,.7),MT(fc[i%4],{side:THREE.DoubleSide}));fl.position.set(x,y,0);fl.rotation.set(0,0,Math.PI);g.add(fl)}
     bx(g,W2-4,.04,.04,0x6f4a3a,0,deckY(0)+3.1,0).scale.y=1;
     // pilares de piedra con escalones y estatuas-leon
     [-1,1].forEach(sd=>{const px=sd*(W2/2+.6);bx(g,3.4,5.5,5,stone,px,.3,0,{map:tex('stone')});bx(g,3.6,.35,5.3,0x7d7b7a,px,3.2,0);
       for(let k=0;k<3;k++)bx(g,1.2,.3,4.2,stone,sd*(W2/2+2.6+k*1.1),.2+k*.0,0).position.y=2.2-k*.8;
-      const li=new THREE.Mesh(new THREE.SphereGeometry(.5,8,6),MT(0xb7b3aa));li.scale.set(.9,1.1,1);li.position.set(px,3.9,2.2);g.add(li);const li2=li.clone();li2.position.z=-2.2;g.add(li2)});
+      const li=new THREE.Mesh(new SphereGeometry(.5,8,6),MT(0xb7b3aa));li.scale.set(.9,1.1,1);li.position.set(px,3.9,2.2);g.add(li);const li2=li.clone();li2.position.z=-2.2;g.add(li2)});
     // pilas en el agua
     /* pilas con tajamar: prisma de seis lados más ancho abajo, que llega hasta las vigas, con losa de coronación */
     [-.28,.28].forEach(t=>{const y1=deckY(t)-.62,pr=cyl(g,1.0,1.3,y1+1.6,stone,t*W2,(y1-1.6)/2,0,6,{map:tex('stone')});pr.scale.z=2.1;const cp=cyl(g,1.15,1.1,.3,0x7d7b7a,t*W2,y1-.1,0,6);cp.scale.z=2.1})}
@@ -62,7 +63,7 @@ function buildLM0(k){
       const wm=new THREE.MeshBasicMaterial({color:0xffe0a0});const wn=bx(h,.9,.9,.12,0xffe0a0,-w*.22,ht*.55,d/2+.02);wn.material=wm;const wn2=bx(h,.9,.9,.12,0xffe0a0,w*.22,ht*.55,d/2+.02);wn2.material=wm;bx(h,.8,1.5,.14,0x7a4a3a,0,.85,d/2+.04);
       gl(h,0xffc77a,4.2,-w*.22,ht*.55,d/2+.6,.85);gl(h,0xffc77a,4.2,w*.22,ht*.55,d/2+.6,.85);
       const ch=bx(h,.7,1.6,.7,0x8a7a72,w*.25,ht+1.1,-d*.2);const sm_=spr(0xffffff,3);sm_.material.blending=THREE.NormalBlending;sm_.material.opacity=.3;sm_.position.set(w*.25,ht+2.8,-d*.2);h.add(sm_);
-      const lan=new THREE.Mesh(new THREE.SphereGeometry(.22,8,6),MT(0xd9604a,{emissive:0x7a2a1a}));lan.position.set(w/2-.2,ht*.78,d/2+.5);h.add(lan);gl(h,0xff9a6a,2.4,w/2-.2,ht*.78,d/2+.5,.8)};
+      const lan=new THREE.Mesh(new SphereGeometry(.22,8,6),MT(0xd9604a,{emissive:0x7a2a1a}));lan.position.set(w/2-.2,ht*.78,d/2+.5);h.add(lan);gl(h,0xff9a6a,2.4,w/2-.2,ht*.78,d/2+.5,.8)};
     const roofs=[0xb3706a,0x8f6a5f,0xa8805a,0x7d6a72];let n=0;
     for(const sd of[-1,1])for(let i=0;i<7;i++){if(sd===side&&i===3)continue;const lz=-26+i*8.5+hash(k,i+sd*9)*3+(sd===side?(i===2?-1.5:i===4?1.5:0):0),off=hwv+7+hash(k,i+30+sd)*6+(i%2)*5,w=4+hash(k,i+50)*2.5,d=3.6+hash(k,i+60)*2,ht=2.6+hash(k,i+70)*1.6,thatch=hash(k,i+90+sd)>.45;
       house(new THREE.Group(),sd*off,lz,w,d,ht,thatch?[0xb59a6a,0xa48a5e][i%2]:roofs[(i+n)%4],(sd>0?-Math.PI/2:Math.PI/2)+(hash(k,i+80+sd)-.5)*.35,thatch);n++}
@@ -70,10 +71,10 @@ function buildLM0(k){
     g.userData.obs=[[-(hwv-.5),-34,.5],[hwv-.5,-34,.5]];
     for(const [sd,lz] of[[-1,-10],[1,6],[-1,18]]){const dk=new THREE.Group();dk.position.set(sd*(hwv-3.2),.35,lz);g.add(dk);g.userData.obs.push(sd>0?[hwv-3.4,hwv+2,lz-1.2,lz+1.2]:[-hwv-2,-(hwv-3.4),lz-1.2,lz+1.2],[sd*(hwv-6.4),lz+1.3,.75],[sd*(hwv-6.4),lz+3.1,.75]);
       bx(dk,8,.25,2.2,0xb0876c,sd*-0+0,0,0,{map:tex('plank')}).position.x=sd*4;for(const px of[0,3,6.4])for(const pz of[-1,1])cyl(dk,.1,.12,1.8,0x6f4a3a,sd*px+0,.2,pz,5);
-      const ln=new THREE.Mesh(new THREE.SphereGeometry(.26,8,6),new THREE.MeshBasicMaterial({color:0xffd59a}));ln.position.set(sd*6.4,1.5,1);dk.add(ln);gl(dk,0xffc77a,3.6,sd*6.4,1.5,1,.9);
-      const bt=new THREE.Mesh(new THREE.SphereGeometry(1,10,6),MT(0x6a4a3a));bt.scale.set(.6,.3,1.9);bt.position.set(sd*-3.2,-.15,2.2);dk.add(bt)}
+      const ln=new THREE.Mesh(new SphereGeometry(.26,8,6),new THREE.MeshBasicMaterial({color:0xffd59a}));ln.position.set(sd*6.4,1.5,1);dk.add(ln);gl(dk,0xffc77a,3.6,sd*6.4,1.5,1,.9);
+      const bt=new THREE.Mesh(new SphereGeometry(1,10,6),MT(0x6a4a3a));bt.scale.set(.6,.3,1.9);bt.position.set(sd*-3.2,-.15,2.2);dk.add(bt)}
     // hilo de faroles entre casas y gran resplandor del pueblo
-    for(let i=0;i<18;i++){const t=i/17,lz=-24+t*48,sdd=i%2?1:-1;const ln=new THREE.Mesh(new THREE.SphereGeometry(.25,8,6),new THREE.MeshBasicMaterial({color:i%3?0xffd59a:0xff9a7a}));
+    for(let i=0;i<18;i++){const t=i/17,lz=-24+t*48,sdd=i%2?1:-1;const ln=new THREE.Mesh(new SphereGeometry(.25,8,6),new THREE.MeshBasicMaterial({color:i%3?0xffd59a:0xff9a7a}));
       ln.position.set(sdd*(hwv+4+Math.sin(i)*1.2),4.2+Math.sin(i*1.9)*.5,lz);g.add(ln);gl(g,i%3?0xffc77a:0xff9a6a,3.2,ln.position.x,ln.position.y,lz,.85)}
     gl(g,0xffb066,46,side*(hwv+11),6,0,.28);
     /* plaza de la piedra ceremonial: terraza de piedra entre las casas, monolito con soga sagrada y ocho faroles que se encienden al meditar */
@@ -88,8 +89,8 @@ function buildLM0(k){
       bx(pz,.7,.5,1.3,0xa8a6a2,-side*2.2,.25,0);cyl(pz,.17,.12,.14,0x5a5048,-side*2.2,.57,0,8);
       for(const sz of[-1,1]){bx(pz,1.8,.12,.5,0xb0876c,-side*2.6,.5,sz*3.95,{map:tex('plank')}).rotation.y=-sz*side*.5;bx(pz,.3,.44,.3,0x7a5a4c,-side*2.6,.22,sz*3.95)}
       const lamps=[];for(let i=0;i<8;i++){const an=(side>0?0:Math.PI)+(i%2?1:-1)*(.52+(i>>1)*.52),x=Math.cos(an)*3.7,z=Math.sin(an)*3.7;cyl(pz,.05,.07,1.05,0x4a3a32,x,.52,z,5);cyl(pz,.2,.26,.1,0x8a8884,x,.05,z,7);
-        const b=new THREE.Mesh(new THREE.CylinderGeometry(.24,.2,.5,8),new THREE.MeshBasicMaterial({color:0x6b645c}));b.userData.noMerge=true;b.position.set(x,1.3,z);pz.add(b);
-        const cp=new THREE.Mesh(new THREE.ConeGeometry(.33,.2,8),MT(0xb5473a));cp.position.set(x,1.65,z);pz.add(cp);
+        const b=new THREE.Mesh(new CylinderGeometry(.24,.2,.5,8),new THREE.MeshBasicMaterial({color:0x6b645c}));b.userData.noMerge=true;b.position.set(x,1.3,z);pz.add(b);
+        const cp=new THREE.Mesh(new ConeGeometry(.33,.2,8),MT(0xb5473a));cp.position.set(x,1.65,z);pz.add(cp);
         const s=spr(0xffc77a,2.6);s.material.opacity=0;s.position.set(x,1.3,z);pz.add(s);lamps.push({b,s,k:0,on:0,d:x*side})}
       lamps.sort((p,q)=>q.d-p.d);
       g.userData.visit={kind:2,lamps,stone:st,views:[{ref:pz,eye:[-side*4.4,1.55,1.2],look:[0,2.1,-.1],walk:{r:4.45,holes:[[0,0,2.15],[-side*2.2,0,1],[-side*2.6,3.95,.85],[-side*2.6,-3.95,.85],...lamps.map(l=>[l.b.position.x,l.b.position.z,.38])]}}]}}
@@ -152,14 +153,14 @@ function buildLM0(k){
     for(const [x,z]of[[-4,-3.2],[4,-3.2],[-4,3.2],[4,3.2],[-4,0],[4,0]])cyl(h,.34,.38,5,0xc23f33,x,4.6,z,8);
     bx(h,9.4,.5,.7,0xc23f33,0,7.3,3.4);bx(h,9.4,.5,.7,0xc23f33,0,7.3,-3.4);bx(h,.7,.5,7.2,0xc23f33,-4.2,7.3,0);bx(h,.7,.5,7.2,0xc23f33,4.2,7.3,0);bx(h,9,.35,.6,0xd9a85a,0,6.7,3.4);
     bx(h,9,.2,7,0x7a5a4c,0,2.15,0);roof(h,9.6,2.7,9.1,0x4c4a5a);bx(h,5.2,1.5,5.2,0xefe3cd,0,8.7,0);bx(h,5.5,.2,5.5,0xc23f33,0,7.9,0);roof(h,5.3,2,11.2,0x3f3d4d);
-    cyl(h,.1,.1,1.6,0xd9a85a,0,13,0,6);const orb=new THREE.Mesh(new THREE.SphereGeometry(.34,8,6),MT(0xd9a85a,{emissive:0x5a3a10}));orb.position.y=12.3;h.add(orb);
+    cyl(h,.1,.1,1.6,0xd9a85a,0,13,0,6);const orb=new THREE.Mesh(new SphereGeometry(.34,8,6),MT(0xd9a85a,{emissive:0x5a3a10}));orb.position.y=12.3;h.add(orb);
     bx(h,.5,.5,5,0x4a3a32,0,6.8,0);cyl(h,.05,.05,1.1,0x3a2a22,0,6.1,0,4);const bell=cyl(h,.75,1.15,2,0xb4893f,0,4.9,0,12,{emissive:0x4a3410});bell.userData.noMerge=true;cyl(h,.8,.8,.12,0xd9a85a,0,5.6,0,12);gl(h,0xffc77a,5,0,4.6,0,.6);
     const lg=cyl(h,.2,.2,4,0x6a4a3a,0,3.3,2.6,6);lg.rotation.x=Math.PI/2;lg.position.set(0,3.5,2.6);lg.userData.noMerge=true;
     /* sitio de meditación junto a la campana: cojines e incienso */
     {const st=[];bx(h,.95,.12,.95,0x7a3b3b,3.15,2.31,-2.55);bx(h,.95,.12,.95,0x3f4a6b,-2.6,2.31,-1.7);cyl(h,.18,.13,.16,0x5a5048,1.3,2.33,1.1,8);cyl(h,.012,.012,.3,0x7a4a3a,1.3,2.52,1.1,4);
       const s=spr(0xffffff,.5);s.material.blending=THREE.NormalBlending;s.material.opacity=0;s.position.set(1.3,2.9,1.1);s.userData.y0=2.75;s.userData.ph=1;h.add(s);st.push(s);
       g.userData.visit={kind:5,bell,log:lg,steam:st,views:[{ref:h,eye:[3.15,3.3,-2.55],look:[-1.7,4.05,5],walk:{rect:[-3.55,3.55,-2.85,2.85],up:.55,holes:[[0,0,1.5],[0,1.5,.6],[0,2.4,.6],[0,3.2,.6],[1.3,1.1,.4],[-2.6,-1.7,.5],[4,-3.2,.8],[-4,-3.2,.8],[4,0,.8],[-4,0,.8],[4,3.2,.8],[-4,3.2,.8]]}}]}}cyl(h,.025,.025,1.6,0xe6d8a0,0,4.6,2.2,4);
-    for(const x of[-4,4])for(const z of[3.4,-3.4]){const ln=new THREE.Mesh(new THREE.SphereGeometry(.34,8,6),MT(0xd9604a,{emissive:0x8a2a1a}));ln.scale.y=1.3;ln.position.set(x*1.12,6.2,z*1.05);h.add(ln);gl(h,0xff9a6a,3,x*1.12,6.2,z*1.05,.85)}
+    for(const x of[-4,4])for(const z of[3.4,-3.4]){const ln=new THREE.Mesh(new SphereGeometry(.34,8,6),MT(0xd9604a,{emissive:0x8a2a1a}));ln.scale.y=1.3;ln.position.set(x*1.12,6.2,z*1.05);h.add(ln);gl(h,0xff9a6a,3,x*1.12,6.2,z*1.05,.85)}
     for(const x of[-3.4,3.4])for(const z of[10.4,14.5])tourou(h,()=>0,x,z,1.15).position.y=-.1;
     for(let i=0;i<5;i++)bx(h,2.6,.12,1.6,stn,0,-.3,10+i*2.1);torii(h,0,-.4,17.5,1.1,0xc23f33);
     const pg=pagoda(h,0,1.5,-3.5);pg.position.set(side>0?-11.5:11.5,1.5,-2.5);pg.scale.setScalar(1.1);
@@ -218,9 +219,9 @@ function buildLM0(k){
     /* noren, entrada con luz cálida y farolillos */
     for(const x of[-.55,.55]){const nr=new THREE.Mesh(new THREE.PlaneGeometry(1,1.4),new THREE.MeshToonMaterial({gradientMap:toonGrad,map:kanjiTex('茶','#2f3f6b','#ffffff',128,160),side:THREE.DoubleSide}));nr.position.set(x,2.9,1.93);h.add(nr)}
     bx(h,1.2,1.1,.1,0xffe0a0,0,2.7,1.8).material=new THREE.MeshBasicMaterial({color:0xffe0a0});gl(h,0xffc77a,4,0,2.7,2.3,.9);
-    for(const x of[-2.4,2.4]){const ln=new THREE.Mesh(new THREE.SphereGeometry(.3,8,6),MT(0xd9604a,{emissive:0x7a2a1a}));ln.scale.y=1.3;ln.position.set(x,3.3,2.6);h.add(ln);gl(h,0xff9a6a,2.6,x,3.3,2.6,.8)}
+    for(const x of[-2.4,2.4]){const ln=new THREE.Mesh(new SphereGeometry(.3,8,6),MT(0xd9604a,{emissive:0x7a2a1a}));ln.scale.y=1.3;ln.position.set(x,3.3,2.6);h.add(ln);gl(h,0xff9a6a,2.6,x,3.3,2.6,.8)}
     /* sombrilla roja con banco, bonsái y arbustos de té */
-    cyl(h,.05,.05,2.6,wood,3.9,2.2,4.2,5);const um=new THREE.Mesh(new THREE.ConeGeometry(1.7,.7,12),MT(0xc23f33));um.position.set(3.9,3.6,4.2);h.add(um);bx(h,1.8,.15,.6,wood,3.9,1.5,4.2);bx(h,1.8,.05,.62,0xc23f33,3.9,1.6,4.2);
+    cyl(h,.05,.05,2.6,wood,3.9,2.2,4.2,5);const um=new THREE.Mesh(new ConeGeometry(1.7,.7,12),MT(0xc23f33));um.position.set(3.9,3.6,4.2);h.add(um);bx(h,1.8,.15,.6,wood,3.9,1.5,4.2);bx(h,1.8,.05,.62,0xc23f33,3.9,1.6,4.2);
     cyl(h,.1,.14,.8,pw,-4.4,.9,2.4,5);for(const [y,r] of[[1.5,.7],[1.9,.5]]){const bn=new THREE.Mesh(lumpy(new THREE.IcosahedronGeometry(r,1),.22,2.4,y,.6),MT(0x4f7254));bn.position.set(-4.4,y,2.4);bn.scale.y=.6;h.add(bn)}
     for(let i=0;i<7;i++){const t=new THREE.Mesh(lumpy(new THREE.IcosahedronGeometry(.7,1),.22,2.6,i,.7),MT(i%2?0x6fa86a:0x5f9a62));t.position.set(-3.2+i*1.1,.7,-3.9);t.scale.set(1.2,.8,1);h.add(t)}
     for(let i=0;i<6;i++)cyl(h,.5,.55,.14,0xaaa69d,-.6+Math.sin(i*1.1)*.6,.1,6.2+i*1.25,7);
@@ -231,7 +232,7 @@ function buildLM0(k){
       for(const x of[-2.48,2.48])for(const z of[-2.28,1.68])bx(h,.14,2.4,.14,pw,x,2.62,z);bx(h,4.98,.12,.1,pw,0,3.3,-2.27);bx(h,4.98,.12,.1,pw,0,3.3,1.67);
       /* tokonoma al fondo: tarima, rollo 和 y un arreglo de flores */
       bx(h,1.7,.16,.55,0x6a4a3a,-1.3,1.55,-2);const kk=new THREE.Mesh(new THREE.PlaneGeometry(.52,1.3),new THREE.MeshBasicMaterial({map:kanjiTex('和','#f3ead6','#2b2b2b',64,160)}));kk.position.set(-1.3,2.65,-2.27);h.add(kk);
-      cyl(h,.07,.09,.2,0x3f5a6b,-.85,1.73,-2,7);const fl=new THREE.Mesh(tuftGeo(5,.5,.14,3),MT(0x6fa86a,{side:THREE.DoubleSide}));fl.position.set(-.85,1.8,-2);h.add(fl);const bl=new THREE.Mesh(new THREE.SphereGeometry(.07,6,5),MT(0xf5a4bd));bl.position.set(-.8,2.22,-1.97);h.add(bl);
+      cyl(h,.07,.09,.2,0x3f5a6b,-.85,1.73,-2,7);const fl=new THREE.Mesh(tuftGeo(5,.5,.14,3),MT(0x6fa86a,{side:THREE.DoubleSide}));fl.position.set(-.85,1.8,-2);h.add(fl);const bl=new THREE.Mesh(new SphereGeometry(.07,6,5),MT(0xf5a4bd));bl.position.set(-.8,2.22,-1.97);h.add(bl);
       /* ventana redonda y shoji iluminados */
       const wm=new THREE.MeshBasicMaterial({color:0xffe8b8});const rw=new THREE.Mesh(new THREE.CircleGeometry(.62,20),wm);rw.position.set(1.15,2.7,-2.28);h.add(rw);for(const q of[-.2,.2]){bx(h,1.24,.03,.02,pw,1.15,2.7+q,-2.27);bx(h,.03,1.24,.02,pw,1.15+q,2.7,-2.27)}
       for(const sd of[-1,1])for(const z of[-1.2,.6]){const sh=bx(h,.02,1.5,1.3,0xffe8b8,sd*2.48,2.5,z);sh.material=wm;for(const q of[-.35,0,.35])bx(h,.03,1.5,.03,pw,sd*2.46,2.5,z+q);bx(h,.03,.03,1.3,pw,sd*2.46,2.5,z)}

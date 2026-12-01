@@ -3,10 +3,11 @@
 import * as THREE from 'three';
 import {Y0} from './util.js';
 import {mat,box} from './mats.js';
+import {CylinderGeometry,SphereGeometry} from '../smooth.js';
 export function buildInterior(g){
   const F=Y0+.07;                                         // altura del tatami
-  const cyl=(r1,r2,h,c,x,y,z,seg=10)=>{const m=new THREE.Mesh(new THREE.CylinderGeometry(r1,r2,h,seg),mat(c));m.position.set(x,y,z);g.add(m);return m};
-  const ball=(r,c,x,y,z,sx=1,sy=1,sz=1)=>{const m=new THREE.Mesh(new THREE.SphereGeometry(r,10,8),mat(c));m.scale.set(sx,sy,sz);m.position.set(x,y,z);g.add(m);return m};
+  const cyl=(r1,r2,h,c,x,y,z,seg=10)=>{const m=new THREE.Mesh(new CylinderGeometry(r1,r2,h,seg),mat(c));m.position.set(x,y,z);g.add(m);return m};
+  const ball=(r,c,x,y,z,sx=1,sy=1,sz=1)=>{const m=new THREE.Mesh(new SphereGeometry(r,10,8),mat(c));m.scale.set(sx,sy,sz);m.position.set(x,y,z);g.add(m);return m};
   // --- tokonoma: alcoba elevada bajo el pergamino, con florero de ikebana (rama de sakura) ---
   box(1.35,.16,.55,'#4b342a',.55,F+.08,-2.5,g);box(1.2,.04,.5,'#e8dcc0',.55,F+.18,-2.5,g);
   cyl(.09,.14,.34,'#2f4a74',.3,F+.37,-2.5);cyl(.06,.09,.06,'#e8dcc0',.3,F+.57,-2.5);

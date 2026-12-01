@@ -169,7 +169,12 @@ export const n3=(x,y,z,s=0)=>Math.sin(x*1.7+y*2.3+s)*Math.sin(y*1.9+z*2.1+s*1.3)
 /* bulto de follaje: esfera centrada en el origen con abolladuras y panza inferior más plana */
 export function lumpy(g,amp=.16,freq=1.5,seed=0,under=.8){const p=g.attributes.position;
   for(let i=0;i<p.count;i++){const x=p.getX(i),y=p.getY(i),z=p.getZ(i),k=1+amp*n3(x*freq,y*freq,z*freq,seed);p.setXYZ(i,x*k,y*k*(y<0?under:1),z*k)}
-  g.computeVertexNormals();return g}
+  g.computeVertexNormals();if(!g.index)smoothNormals(g);return g}
+/* normales suaves en una malla sin índice (icosaedros, etc.): los vértices que comparten posición promedian su normal, así el follaje y las rocas se ven redondeados y no facetados */
+export function smoothNormals(g){const p=g.attributes.position,n=g.attributes.normal,m=new Map(),key=i=>Math.round(p.getX(i)*1e4)+','+Math.round(p.getY(i)*1e4)+','+Math.round(p.getZ(i)*1e4);
+  for(let i=0;i<p.count;i++){const k=key(i);let a=m.get(k);if(!a){a=[0,0,0];m.set(k,a)}a[0]+=n.getX(i);a[1]+=n.getY(i);a[2]+=n.getZ(i)}
+  for(let i=0;i<p.count;i++){const a=m.get(key(i)),l=Math.hypot(a[0],a[1],a[2])||1;n.setXYZ(i,a[0]/l,a[1]/l,a[2]/l)}
+  n.needsUpdate=true;return g}
 /* piso de conífera: cono con la falda en zigzag (ramas que cuelgan), radio irregular y la punta algo ladeada; base en y=0 */
 export function tierGeo(r,h,seg,seed=0,o={}){const hs=o.hs||1,zig=o.zig==null?.16:o.zig,droop=o.droop==null?.13:o.droop;
   let g=new THREE.ConeGeometry(r,h,seg,hs,!!o.open);const p=g.attributes.position,st=6.2832/seg,lx=Math.sin(seed*3.1)*r*.1,lz=Math.cos(seed*2.3)*r*.1;

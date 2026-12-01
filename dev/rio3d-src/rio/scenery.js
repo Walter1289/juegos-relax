@@ -13,6 +13,8 @@ import {laceTex} from './shore.js';
 import {mkFrog,updateFrog} from './frogs.js';
 import {SU} from './skyfx.js';
 import {_c2,_c} from './weather.js';
+import {CylinderGeometry,ConeGeometry,SphereGeometry} from '../smooth.js';
+import {BoxGeometry} from '../smooth.js';
 /* ====== piedras del río ====== */
 const RCELL=38,rockCells=new Map();
 const rockGeos=[0,1,2].map(v=>{const g=new THREE.IcosahedronGeometry(1,1).toNonIndexed();const p=g.attributes.position,c=new Float32Array(p.count*3);
@@ -103,39 +105,39 @@ const HULLM=MT(0xffffff,{map:tex('plank'),side:THREE.DoubleSide,vertexColors:tru
 const FCLOTH=[0x3f6475,0x7a5a46,0x5c7052];
 function mkFarBoat(i){const g=new THREE.Group(),row=i%2===1,cl=FCLOTH[i%3],M=c=>MT(c);
   const add=(par,geo,c,x,y,z)=>{const m=new THREE.Mesh(geo,M(c));m.position.set(x,y,z);par.add(m);return m};
-  const sg=(par,c,a,b,r0,r1,n)=>{const A=new THREE.Vector3(...a),B=new THREE.Vector3(...b),m=new THREE.Mesh(new THREE.CylinderGeometry(r1,r0,A.distanceTo(B),n||6,1),M(c));m.position.copy(A).add(B).multiplyScalar(.5);m.quaternion.setFromUnitVectors(_fy,B.sub(A).normalize());par.add(m);return m};
+  const sg=(par,c,a,b,r0,r1,n)=>{const A=new THREE.Vector3(...a),B=new THREE.Vector3(...b),m=new THREE.Mesh(new CylinderGeometry(r1,r0,A.distanceTo(B),n||6,1),M(c));m.position.copy(A).add(B).multiplyScalar(.5);m.quaternion.setFromUnitVectors(_fy,B.sub(A).normalize());par.add(m);return m};
   g.add(new THREE.Mesh(hullGeos,HULLM));
   // enseres (una sola malla): bancos, regala, cesta, red amontonada y poste del farol
   const pr=new THREE.Group();g.add(pr);
-  add(pr,new THREE.BoxGeometry(1.2,.05,.24),0x8a6a4c,0,.3,.55);add(pr,new THREE.BoxGeometry(1.1,.05,.22),0x8a6a4c,0,.31,-1.1);
-  add(pr,new THREE.CylinderGeometry(.2,.16,.26,9),0xd3b06c,-.2,.3,-.45);add(pr,new THREE.TorusGeometry(.2,.02,4,10).rotateX(Math.PI/2),0xa8843e,-.2,.43,-.45);
-  {const n=add(pr,new THREE.SphereGeometry(.32,8,6),0x4d6a66,.22,.2,-1.75);n.scale.set(1,.45,1.25)}
-  sg(pr,0x4b3a2e,[0,.5,-2.55],[0,1.45,-2.7],.025,.02,5);add(pr,new THREE.BoxGeometry(.2,.03,.2),0x3a2c24,0,1.44,-2.7);add(pr,new THREE.BoxGeometry(.2,.03,.2),0x3a2c24,0,1.16,-2.7);
+  add(pr,new BoxGeometry(1.2,.05,.24),0x8a6a4c,0,.3,.55);add(pr,new BoxGeometry(1.1,.05,.22),0x8a6a4c,0,.31,-1.1);
+  add(pr,new CylinderGeometry(.2,.16,.26,9),0xd3b06c,-.2,.3,-.45);add(pr,new THREE.TorusGeometry(.2,.02,4,10).rotateX(Math.PI/2),0xa8843e,-.2,.43,-.45);
+  {const n=add(pr,new SphereGeometry(.32,8,6),0x4d6a66,.22,.2,-1.75);n.scale.set(1,.45,1.25)}
+  sg(pr,0x4b3a2e,[0,.5,-2.55],[0,1.45,-2.7],.025,.02,5);add(pr,new BoxGeometry(.2,.03,.2),0x3a2c24,0,1.44,-2.7);add(pr,new BoxGeometry(.2,.03,.2),0x3a2c24,0,1.16,-2.7);
   // pescador
   const f=new THREE.Group(),ub=new THREE.Group();g.add(f);f.add(ub);
-  if(row){f.position.set(0,.2,1.55);[-1,1].forEach(sd=>{sg(pr,0x2f3a4c,[sd*.1,.2,1.55+sd*.08],[sd*.09,1.0,1.55],.06,.09);add(pr,new THREE.BoxGeometry(.1,.05,.22),0xe2dac6,sd*.1,.2,1.5+sd*.08)});sg(pr,0x4b3a2e,[0,.3,2.2],[0,.62,2.2],.03,.025,5);ub.position.y=.8}
-  else{f.position.set(-.05,.33,.55);f.rotation.y=-Math.PI/2;const lap=add(pr,new THREE.SphereGeometry(.3,9,6),0x2f3a4c,-.02,.4,.55);lap.scale.set(1.15,.42,1.25);ub.position.y=.08}
-  add(pr,new THREE.BoxGeometry(.16,.25,.16),0xf1e2bf,0,1.3,-2.7);
+  if(row){f.position.set(0,.2,1.55);[-1,1].forEach(sd=>{sg(pr,0x2f3a4c,[sd*.1,.2,1.55+sd*.08],[sd*.09,1.0,1.55],.06,.09);add(pr,new BoxGeometry(.1,.05,.22),0xe2dac6,sd*.1,.2,1.5+sd*.08)});sg(pr,0x4b3a2e,[0,.3,2.2],[0,.62,2.2],.03,.025,5);ub.position.y=.8}
+  else{f.position.set(-.05,.33,.55);f.rotation.y=-Math.PI/2;const lap=add(pr,new SphereGeometry(.3,9,6),0x2f3a4c,-.02,.4,.55);lap.scale.set(1.15,.42,1.25);ub.position.y=.08}
+  add(pr,new BoxGeometry(.16,.25,.16),0xf1e2bf,0,1.3,-2.7);
   bake(pr,{vc:true,mat:FBM});
   const prof=[[.205,-.06],[.19,0],[.172,.1],[.185,.26],[.2,.36],[.195,.42],[.155,.482],[.08,.52],[.05,.555]].map(([r,y])=>new THREE.Vector2(r,y));
   const bd=new THREE.Mesh(new THREE.LatheGeometry(prof,12),M(cl));bd.scale.z=.74;ub.add(bd);
   {const o=add(ub,new THREE.TorusGeometry(.176,.02,5,14).rotateX(Math.PI/2),0xe2dac6,0,.12,0);o.scale.z=.76}
-  if(i!==1){const mi=add(ub,new THREE.CylinderGeometry(.13,.3,.4,10,1,true),0xcfae66,0,.34,.02);mi.scale.z=.82}       // mino: capa de paja
+  if(i!==1){const mi=add(ub,new CylinderGeometry(.13,.3,.4,10,1,true),0xcfae66,0,.34,.02);mi.scale.z=.82}       // mino: capa de paja
   sg(ub,0xdcae88,[0,.53,0],[0,.62,0],.05,.045);
-  {const hd=add(ub,new THREE.SphereGeometry(.1,10,8),0xdcae88,0,.7,0);hd.scale.set(.95,1.05,1);const hr=add(ub,new THREE.SphereGeometry(.105,10,6,0,Math.PI*2,0,Math.PI*.55),0x24212a,0,.705,.012);hr.rotation.x=.5;
-   [-1,1].forEach(sd=>add(ub,new THREE.SphereGeometry(.012,5,4),0x24212a,sd*.037,.705,-.092));add(ub,new THREE.SphereGeometry(.013,5,4),0xc99873,0,.685,-.1)}
-  if(row){add(ub,new THREE.ConeGeometry(.3,.26,12,1,true),0x8a7a5a,0,.87,0);add(ub,new THREE.TorusGeometry(.3,.01,4,14).rotateX(Math.PI/2),0x6a5a3e,0,.74,0)}           // amigasa: sombrero hondo de junco
-  else{add(ub,new THREE.ConeGeometry(.38,.19,14,1,true),0xe4c27e,0,.865,0);add(ub,new THREE.TorusGeometry(.378,.011,4,16).rotateX(Math.PI/2),0xb48a4a,0,.77,0)}
+  {const hd=add(ub,new SphereGeometry(.1,10,8),0xdcae88,0,.7,0);hd.scale.set(.95,1.05,1);const hr=add(ub,new SphereGeometry(.105,10,6,0,Math.PI*2,0,Math.PI*.55),0x24212a,0,.705,.012);hr.rotation.x=.5;
+   [-1,1].forEach(sd=>add(ub,new SphereGeometry(.012,5,4),0x24212a,sd*.037,.705,-.092));add(ub,new SphereGeometry(.013,5,4),0xc99873,0,.685,-.1)}
+  if(row){add(ub,new ConeGeometry(.3,.26,12,1,true),0x8a7a5a,0,.87,0);add(ub,new THREE.TorusGeometry(.3,.01,4,14).rotateX(Math.PI/2),0x6a5a3e,0,.74,0)}           // amigasa: sombrero hondo de junco
+  else{add(ub,new ConeGeometry(.38,.19,14,1,true),0xe4c27e,0,.865,0);add(ub,new THREE.TorusGeometry(.378,.011,4,16).rotateX(Math.PI/2),0xb48a4a,0,.77,0)}
   bake(ub,{vc:true,mat:FBM});
-  const arms=[-1,1].map(sd=>{const m=new THREE.Mesh(new THREE.CylinderGeometry(.04,.055,1,6).translate(0,.5,0),M(cl));ub.add(m);return{m,s:new THREE.Vector3(sd*.19,.44,0)}});
+  const arms=[-1,1].map(sd=>{const m=new THREE.Mesh(new CylinderGeometry(.04,.055,1,6).translate(0,.5,0),M(cl));ub.add(m);return{m,s:new THREE.Vector3(sd*.19,.44,0)}});
   // herramienta: remo largo de popa o caña con sedal y boya
   const tool=new THREE.Group();g.add(tool);let line=null,flt=null;
   if(row){tool.position.set(0,.62,2.2);tool.rotation.order='YXZ';sg(tool,0x9a7a52,[0,0,-1.05],[0,0,1.2],.022,.026,6);
-    {const bl=add(tool,new THREE.BoxGeometry(.13,.025,1.1),0xb08a5c,0,0,1.7)}[0,.24].forEach(z=>add(tool,new THREE.SphereGeometry(.045,6,5),0xdcae88,0,.01,-1+z));
+    {const bl=add(tool,new BoxGeometry(.13,.025,1.1),0xb08a5c,0,0,1.7)}[0,.24].forEach(z=>add(tool,new SphereGeometry(.045,6,5),0xdcae88,0,.01,-1+z));
 }
-  else{tool.position.set(.3,.86,.55);sg(tool,0xb39a58,[0,-.25,0],[0,3.1,0],.02,.007,5);[0,.26].forEach(y=>add(tool,new THREE.SphereGeometry(.045,6,5),0xdcae88,0,y,0));
-    line=new THREE.Mesh(new THREE.CylinderGeometry(.004,.004,1,3).translate(0,.5,0),new THREE.MeshBasicMaterial({color:0xf2efe6}));g.add(line);
-    flt=new THREE.Group();g.add(flt);add(flt,new THREE.SphereGeometry(.05,7,5),0xd8523c,0,.02,0);add(flt,new THREE.CylinderGeometry(.008,.008,.14,4),0xf2efe6,0,.1,0);bake(flt,{vc:true,mat:FBM})}
+  else{tool.position.set(.3,.86,.55);sg(tool,0xb39a58,[0,-.25,0],[0,3.1,0],.02,.007,5);[0,.26].forEach(y=>add(tool,new SphereGeometry(.045,6,5),0xdcae88,0,y,0));
+    line=new THREE.Mesh(new CylinderGeometry(.004,.004,1,3).translate(0,.5,0),new THREE.MeshBasicMaterial({color:0xf2efe6}));g.add(line);
+    flt=new THREE.Group();g.add(flt);add(flt,new SphereGeometry(.05,7,5),0xd8523c,0,.02,0);add(flt,new CylinderGeometry(.008,.008,.14,4),0xf2efe6,0,.1,0);bake(flt,{vc:true,mat:FBM})}
   bake(tool,{vc:true,mat:FBM});
   const glow=new THREE.Sprite(new THREE.SpriteMaterial({map:glowTex,color:0xffc77a,blending:THREE.AdditiveBlending,depthWrite:false,transparent:true,opacity:0}));glow.scale.set(2.6,2.6,1);glow.position.set(0,1.3,-2.7);g.add(glow);
   g.userData={ph:Math.random()*6,row,f,ub,arms,tool,line,flt,glow,tug:6+Math.random()*8,tk:0};scene.add(g);return g}

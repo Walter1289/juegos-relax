@@ -5,6 +5,7 @@ import {tex,toonGrad,lumpy,trunkGeo,tuftGeo} from '../style.js';
 import {MT,spr} from './core.js';
 import {bx,cyl,gl,rockGeo} from './lm-parts.js';
 import {hash} from './util.js';
+import {CylinderGeometry,ConeGeometry,SphereGeometry} from '../smooth.js';
 const TAU=6.2832,DS={side:THREE.DoubleSide};
 /* ---------- pinturas (lienzo) ---------- */
 const PT=new Map();
@@ -38,17 +39,17 @@ export function ranma(h,w,x,y,z,ry=0){const t=paintTex('asanoha').clone();t.need
 /* ---------- armadura (yoroi) sobre su arcón ---------- */
 export function yoroi(h,x,y,z,rd=0x8d2a23){const gd=0xd9a85a,bk=0x2a2c33;bx(h,.62,.5,.46,0x3a2a24,x,y+.25,z);bx(h,.66,.05,.5,gd,x,y+.5,z);
   for(const sx of[-1,0,1])bx(h,.24,.36,.08,rd,x+sx*.25,y+.72,z+.2).rotation.x=-.18;for(const sx of[-1,1])bx(h,.08,.36,.3,rd,x+sx*.36,y+.72,z).rotation.z=sx*.18;
-  const to=new THREE.Mesh(new THREE.CylinderGeometry(.3,.26,.56,10),MT(rd-0x130b07));to.scale.z=.62;to.position.set(x,y+1.2,z);h.add(to);for(const q of[.98,1.16,1.34])bx(h,.58,.03,.36,gd,x,y+q,z);
+  const to=new THREE.Mesh(new CylinderGeometry(.3,.26,.56,10),MT(rd-0x130b07));to.scale.z=.62;to.position.set(x,y+1.2,z);h.add(to);for(const q of[.98,1.16,1.34])bx(h,.58,.03,.36,gd,x,y+q,z);
   for(const sx of[-1,1]){bx(h,.24,.4,.34,rd,x+sx*.42,y+1.28,z).rotation.z=sx*.3;bx(h,.25,.03,.35,gd,x+sx*.45,y+1.14,z).rotation.z=sx*.3}
-  bx(h,.24,.2,.2,bk,x,y+1.6,z+.04);cyl(h,.3,.37,.14,rd,x,y+1.68,z-.03,10);const kb=new THREE.Mesh(new THREE.SphereGeometry(.23,10,8,0,TAU,0,1.7),MT(bk));kb.position.set(x,y+1.72,z);h.add(kb);bx(h,.34,.03,.14,bk,x,y+1.74,z+.22);
+  bx(h,.24,.2,.2,bk,x,y+1.6,z+.04);cyl(h,.3,.37,.14,rd,x,y+1.68,z-.03,10);const kb=new THREE.Mesh(new SphereGeometry(.23,10,8,0,TAU,0,1.7),MT(bk));kb.position.set(x,y+1.72,z);h.add(kb);bx(h,.34,.03,.14,bk,x,y+1.74,z+.22);
   const cr=new THREE.Mesh(new THREE.TorusGeometry(.2,.022,4,12,Math.PI),MT(gd,{emissive:0x5a3a10}));cr.position.set(x,y+1.86,z+.2);h.add(cr)}
 /* ---------- hogar hundido (irori) con tetera de hierro colgada ---------- */
 export function irori(h,x,y,z,top){for(const [w,d,ox,oz] of[[1.1,.12,0,.49],[1.1,.12,0,-.49],[.12,.86,.49,0],[.12,.86,-.49,0]])bx(h,w,.1,d,0x3a2a24,x+ox,y+.05,z+oz);bx(h,.86,.04,.86,0x8f8a80,x,y+.03,z);
   const e=bx(h,.3,.05,.3,0xff8a3a,x,y+.07,z);e.material=new THREE.MeshBasicMaterial({color:0xff9a4a});e.rotation.y=.6;for(let i=0;i<3;i++)cyl(h,.03,.035,.3,0x2a2420,x+Math.cos(i*2.1)*.12,y+.1,z+Math.sin(i*2.1)*.12,5).rotation.z=1.2;
   const s=spr(0xff9a4a,1.5);s.material.opacity=.55;s.position.set(x,y+.25,z);h.add(s);
-  const kt=new THREE.Mesh(lumpy(new THREE.SphereGeometry(.2,10,8),.012,6,3),MT(0x2e3036));kt.scale.y=.82;kt.position.set(x,y+.62,z);h.add(kt);cyl(h,.07,.09,.04,0x24262b,x,y+.79,z,8);cyl(h,.02,.02,.04,0xd9a85a,x,y+.83,z,5);
+  const kt=new THREE.Mesh(lumpy(new SphereGeometry(.2,10,8),.012,6,3),MT(0x2e3036));kt.scale.y=.82;kt.position.set(x,y+.62,z);h.add(kt);cyl(h,.07,.09,.04,0x24262b,x,y+.79,z,8);cyl(h,.02,.02,.04,0xd9a85a,x,y+.83,z,5);
   const sp=cyl(h,.02,.035,.16,0x2e3036,x+.22,y+.66,z,5);sp.rotation.z=-1;const hd=new THREE.Mesh(new THREE.TorusGeometry(.17,.012,5,12,Math.PI),MT(0x24262b));hd.position.set(x,y+.76,z);h.add(hd);
-  if(top){cyl(h,.025,.025,top-y-.95,0x8fb06a,x,(top+y+.95)/2,z,5);const fi=new THREE.Mesh(new THREE.SphereGeometry(.12,6,5),MT(0x6a4634));fi.scale.set(1.6,.5,.4);fi.position.set(x,y+1.5,z);h.add(fi)}return s}
+  if(top){cyl(h,.025,.025,top-y-.95,0x8fb06a,x,(top+y+.95)/2,z,5);const fi=new THREE.Mesh(new SphereGeometry(.12,6,5),MT(0x6a4634));fi.scale.set(1.6,.5,.4);fi.position.set(x,y+1.5,z);h.add(fi)}return s}
 /* ---------- arreglo floral ---------- */
 export function ikebana(h,x,y,z,seed=1,col=0xf5a4bd){const v=new THREE.Mesh(new THREE.LatheGeometry([[.0,0],[.07,0],[.1,.08],[.06,.2],[.04,.26],[.06,.3]].map(p=>new THREE.Vector2(p[0],p[1])),9),MT(0x3f5a6b,DS));v.position.set(x,y,z);h.add(v);
   const br=new THREE.Mesh(trunkGeo(.012,.02,.75,4,5,{bend:.5,seed,branches:[[.3,.22,.6,.05,.008],[.45,-.18,.72,-.06,.007]]}),MT(0x4a3428));br.position.set(x,y+.26,z);br.rotation.z=.25;h.add(br);
@@ -71,24 +72,24 @@ export function takegaki(h,x0,z0,x1,z1,gyf,ht=1){const L=Math.hypot(x1-x0,z1-z0)
   for(let i=0;i<=n;i++){const t=i/n,x=x0+(x1-x0)*t,z=z0+(z1-z0)*t,post=i%4===0;cyl(h,post?.045:.022,post?.05:.022,post?ht+.15:ht-.1,post?0x7a8a4a:0xb9b06a,x,gyf(x,z)+(post?ht+.15:ht-.1)/2,z,5)}
   for(const q of[.3,.62,.9]){const r=cyl(h,.02,.02,L,0xa9a35e,(x0+x1)/2,(gyf(x0,z0)+gyf(x1,z1))/2+ht*q,(z0+z1)/2,5);r.rotation.z=Math.PI/2;r.rotation.y=ry}}
 /* ---------- farol de papel colgante (chōchin) ---------- */
-export function chochin(h,x,y,z,col=0xd9453a,sc=1,glow=true){const b=new THREE.Mesh(new THREE.SphereGeometry(.26*sc,10,8),new THREE.MeshBasicMaterial({color:col}));b.scale.y=1.25;b.position.set(x,y,z);h.add(b);
+export function chochin(h,x,y,z,col=0xd9453a,sc=1,glow=true){const b=new THREE.Mesh(new SphereGeometry(.26*sc,10,8),new THREE.MeshBasicMaterial({color:col}));b.scale.y=1.25;b.position.set(x,y,z);h.add(b);
   for(const q of[-1,1])cyl(h,.12*sc,.12*sc,.06*sc,0x1e2028,x,y+q*.33*sc,z,8);for(const q of[-.14,0,.14])cyl(h,.262*sc*Math.sqrt(1-(q/.33)**2),.262*sc*Math.sqrt(1-(q/.33)**2),.012,0x8a2a22,x,y+q*sc,z,10);
   cyl(h,.008,.008,.3*sc,0x2a2018,x,y+.5*sc,z,3);if(glow)gl(h,0xffb080,2.4*sc,x,y,z,.45)}
 /* ---------- campanilla de viento (fūrin): cúpula de vidrio, badajo y tira de papel; devuelve el grupo para mecerlo ---------- */
 export function furin(h,x,y,z,col=0x9fd8e6){const g=new THREE.Group();g.position.set(x,y,z);g.userData.noMerge=true;g.userData.ph=x*3+z;h.add(g);
   const m=q=>{q.userData.noMerge=true;return q};
-  const d=m(new THREE.Mesh(new THREE.SphereGeometry(.11,10,7,0,TAU,0,1.75),new THREE.MeshToonMaterial({gradientMap:toonGrad,color:col,transparent:true,opacity:.72,side:THREE.DoubleSide})));d.position.y=-.3;g.add(d);
-  const s=m(new THREE.Mesh(new THREE.CylinderGeometry(.004,.004,.62,3),MT(0x2a2018)));s.position.y=-.45;g.add(s);const k=m(new THREE.Mesh(new THREE.SphereGeometry(.018,5,4),MT(0xd9a85a)));k.position.y=-.4;g.add(k);
+  const d=m(new THREE.Mesh(new SphereGeometry(.11,10,7,0,TAU,0,1.75),new THREE.MeshToonMaterial({gradientMap:toonGrad,color:col,transparent:true,opacity:.72,side:THREE.DoubleSide})));d.position.y=-.3;g.add(d);
+  const s=m(new THREE.Mesh(new CylinderGeometry(.004,.004,.62,3),MT(0x2a2018)));s.position.y=-.45;g.add(s);const k=m(new THREE.Mesh(new SphereGeometry(.018,5,4),MT(0xd9a85a)));k.position.y=-.4;g.add(k);
   const p=m(new THREE.Mesh(new THREE.PlaneGeometry(.07,.3),new THREE.MeshToonMaterial({gradientMap:toonGrad,color:0xfbf6ea,side:THREE.DoubleSide})));p.position.y=-.9;g.add(p);
-  const c=m(new THREE.Mesh(new THREE.CylinderGeometry(.004,.004,.3,3),MT(0x2a2018)));c.position.y=-.15;g.add(c);return g}
+  const c=m(new THREE.Mesh(new CylinderGeometry(.004,.004,.3,3),MT(0x2a2018)));c.position.y=-.15;g.add(c);return g}
 /* ---------- cojín mullido ---------- */
-export function zabuton(h,x,y,z,col,em){const m=new THREE.Mesh(lumpy(new THREE.SphereGeometry(.44,10,6),.03,3,x*7+z),MT(col,em?{emissive:em}:undefined));m.scale.set(1,.17,1);m.position.set(x,y+.05,z);h.add(m);
+export function zabuton(h,x,y,z,col,em){const m=new THREE.Mesh(lumpy(new SphereGeometry(.44,10,6),.03,3,x*7+z),MT(col,em?{emissive:em}:undefined));m.scale.set(1,.17,1);m.position.set(x,y+.05,z);h.add(m);
   const t=new THREE.Mesh(new THREE.IcosahedronGeometry(.04,0),MT(0xd9a85a));t.position.set(x,y+.12,z);h.add(t);return m}
 /* ---------- montículo de musgo ---------- */
 export function moss(h,x,y,z,r,seed=1,col=0x7fb36a){const m=new THREE.Mesh(lumpy(new THREE.IcosahedronGeometry(r,1),r*.22,2/r,seed,.4),MT(col));m.scale.y=.3;m.position.set(x,y,z);h.add(m);return m}
 /* ---------- vela alta (shokudai) ---------- */
 export function shokudai(h,x,y,z){cyl(h,.13,.16,.05,0x2a2018,x,y+.03,z,8);cyl(h,.02,.025,1.0,0x2a2018,x,y+.55,z,5);cyl(h,.09,.05,.05,0xd9a85a,x,y+1.07,z,8);cyl(h,.025,.025,.16,0xfbf6ea,x,y+1.17,z,5);
-  const f=new THREE.Mesh(new THREE.ConeGeometry(.025,.09,5),new THREE.MeshBasicMaterial({color:0xffc96a}));f.position.set(x,y+1.3,z);h.add(f);const s=spr(0xffc77a,1.6);s.material.opacity=.6;s.position.set(x,y+1.3,z);h.add(s)}
+  const f=new THREE.Mesh(new ConeGeometry(.025,.09,5),new THREE.MeshBasicMaterial({color:0xffc96a}));f.position.set(x,y+1.3,z);h.add(f);const s=spr(0xffc77a,1.6);s.material.opacity=.6;s.position.set(x,y+1.3,z);h.add(s)}
 /* ---------- soporte con katana y wakizashi ---------- */
 export function katanaKake(h,x,y,z){const pw=0x3a2a24;bx(h,1.2,.06,.3,pw,x,y+.03,z);for(const sx of[-1,1]){const u=bx(h,.07,.6,.22,pw,x+sx*.48,y+.33,z);u.rotation.x=.08}
   for(const [yy,L] of[[.52,1.05],[.3,.7]]){const sa=new THREE.Mesh(new THREE.TorusGeometry(2.6,.022,5,10,L/2.6),MT(0x1e2028));sa.position.set(x+.08,y+yy+2.6-.03,z);sa.rotation.z=-Math.PI/2-L/5.2;h.add(sa);
