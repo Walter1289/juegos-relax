@@ -5,6 +5,7 @@ import {ITEMS} from './items.js';
 import {state,save,avail,doneCount,missing,nameOf,applyVisuals,resetState,CLEAN_MIN} from './state.js';
 import {cur,progress,status} from './dirt.js';
 import {refreshBlob} from './blobs.js';
+import {kinFresh} from './kintsugi.js';
 import {burst} from './fx.js';
 import {fest} from './special.js';
 import {toast,updateUI,updateLoot} from './ui.js';
@@ -27,8 +28,8 @@ function commit(o){
   if(state.repaired[o.id]||status(o).k!=='ready')return;
   state.spent+=o.cost;state.repaired[o.id]=true;
   IT[o.id].blobs.forEach(m=>{m.userData.s=Math.min(m.userData.s,.0)});IT[o.id].blobs.forEach(refreshBlob);
-  applyVisuals();burst(o.focus);A.chime((o.focus[0]-1.5)/12,ITEMS.indexOf(o)%5);A.creak();UX.hap([12,60,12]);if(doneCount()===ITEMS.length)fest.armT=RT.T+2.5;
-  toast(o.name+' reparado. Ganaste: '+o.reward[0]);updateUI();updateLoot();checkDone();save();
+  applyVisuals();kinFresh(o.id);burst(o.focus);A.chime((o.focus[0]-1.5)/12,ITEMS.indexOf(o)%5);A.creak();UX.hap([12,60,12]);if(doneCount()===ITEMS.length)fest.armT=RT.T+2.5;
+  toast(o.name+' reparado, con una veta de oro: la reparación se honra, no se esconde. Ganaste: '+o.reward[0]);updateUI();updateLoot();checkDone();save();
 }
 // botón de reinicio: confirma, borra el guardado y repone la suciedad
 export function askReset(){

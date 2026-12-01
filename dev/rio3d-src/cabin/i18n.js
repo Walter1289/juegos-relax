@@ -50,6 +50,7 @@ UX.rx([
  [/^Listo · (\d+) tablas$/,(m,i)=>i===1?'Ready · '+m[1]+' planks':'準備OK · 板'+m[1]+'枚'],
  [/^Faltan (\d+) tablas\. Sigue limpiando\.$/,(m,i)=>i===1?m[1]+' more planks needed. Keep cleaning.':'あと板'+m[1]+'枚。掃除を続けましょう。'],
  [/^Primero repara: (.+)$/,(m,i)=>(i===1?'Repair first: ':'先に修理: ')+lst(m[1],i)],
+ [/^(.+) reparado, con una veta de oro: la reparación se honra, no se esconde\. Ganaste: (.+)$/,(m,i,tr)=>i===1?tr(m[1])+' repaired, with a vein of gold: mending is honored, not hidden. You got: '+tr(m[2]):tr(m[1])+'を修理しました。金の継ぎ目が、直した跡を誇りにします。獲得: '+tr(m[2])],
  [/^(.+) reparado\. Ganaste: (.+)$/,(m,i,tr)=>i===1?tr(m[1])+' repaired. You got: '+tr(m[2]):tr(m[1])+'を修理しました。獲得: '+tr(m[2])],
  [/^(.+) ya está reparado$/,(m,i,tr)=>i===1?tr(m[1])+' is already repaired':tr(m[1])+'はもう修理済みです'],
  [/^Siguiente: (repara|limpia) (.+?)( \(toca su botón\))?$/,(m,i)=>{const rp=m[1]==='repara',n=lcn(m[2],i);

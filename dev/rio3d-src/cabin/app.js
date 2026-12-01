@@ -4,6 +4,7 @@ import {A} from '../audio.js';
 import {addVignette,bake} from '../style.js';
 import './i18n.js';
 import './i18n-tools.js';
+import {kinStep} from './kintsugi.js';
 import {el,initTex} from './util.js';
 import {ITEMS} from './items.js';
 import {initLights,makeHand,makeWin,lightStep} from './lights.js';
@@ -85,7 +86,7 @@ function frame(now){
   if(RT.started){star.next-=dt;if(star.next<=0){star.next=50+Math.random()*80;shootStar()}starStep(dt);
     if(!fest.on&&!fest.shown&&RT.T>fest.armT&&doneCount()===ITEMS.length)startFest();festStep(dt)}
   camStep(dt,isIdle());workshopStep(dt,RT.T);
-  skyStep(dt);lightStep(dt);handStep(dt);heroStep(dt,RT.T);hintStep(dt,RT.T);
+  skyStep(dt);lightStep(dt);handStep(dt);heroStep(dt,RT.T);hintStep(dt,RT.T);kinStep(dt,RT.T);
   ambientStep(dt,progress(),!!state.repaired.nichos);
   worldStep(dt);secretStep(RT.T);partsStep(dt);catStep(dt,RT.T);habStep(dt,RT.T);
   // refresco periódico de la interfaz y del ánimo del audio

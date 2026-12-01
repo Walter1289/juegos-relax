@@ -155,15 +155,20 @@ const setHand=(i,v)=>{HP[i].copy(v);hands[i]=HP[i]};
 function poleTo(P0,d){setHand(0,P0);setHand(1,P4.copy(P0).addScaledVector(d,.5));const g=tools.pole;g.position.copy(P0).addScaledVector(d,-.35);g.quaternion.setFromUnitVectors(_F,d);g.visible=true;POSE.tool=g}
 function aimPole(sw){P2.set(0,1,-.28);P3.copy(TG).sub(P2).normalize();P3.y=Math.min(P3.y,.96);P3.x+=sw;P3.normalize();poleTo(P2,P3)}
 function endTask(){H.act=null;H.carry=false}
+/* ojigi (お辞儀): manos juntas sobre los muslos, torso inclinado hacia adelante y mirada baja; dura BOW s con subida y bajada suaves */
+const BOW=1.0;
+function bowPose(u,kn){const k=Math.sin(Math.PI*clamp(u/BOW)),y=kn?.28:.74;P2.set(.07,y,-.2);setHand(1,P2);P3.set(-.07,y,-.2);setHand(0,P3);POSE.tp=-.6*k;POSE.look=LK.set(0,.35,-.6)}
 function actPose(dt){
   const t=H.act,u=H.at,K=t.kind;w2r(P1.set(t.at[0],t.at[1],t.at[2]),TG);POSE.look=LK.copy(TG);POSE.tool=null;POSE.tp=0;
   if(K==='repair'){
-    if(t.tool==='pole'){aimPole(0);const jab=Math.pow(Math.sin((u%.6)/.6*Math.PI),2);P3.y+=jab*.12}
-    else{const ph=(u%.55)/.55,d=.5+.5*Math.cos(ph*6.2832),raise=Math.pow(d,1.6)*.24;
+    if(u<BOW){bowPose(u,t.mode==='kneel');return}                  // ojigi: un saludo breve a lo que se va a reparar, antes del primer golpe
+    const v=u-BOW;
+    if(t.tool==='pole'){aimPole(0);const jab=Math.pow(Math.sin((v%.6)/.6*Math.PI),2);P3.y+=jab*.12}
+    else{const ph=(v%.55)/.55,d=.5+.5*Math.cos(ph*6.2832),raise=Math.pow(d,1.6)*.24;
       P2.copy(TG);P2.y+=raise+.02;P2.z+=.12;P2.x+=.06;setHand(1,P2);P3.copy(TG);P3.x-=.2;P3.y+=.06;P3.z+=.05;setHand(0,P3);
       const m=tools.mallet;m.position.copy(P2);m.rotation.set(-.5-1.1*(1-d),0,0);m.visible=true;POSE.tool=m;POSE.tp=t.mode==='kneel'?-.7:-.12}
-    if(!H.committed&&u>=1.35){H.committed=true;t.done&&t.done()}
-    if(u>=1.75)endTask();return}
+    if(!H.committed&&v>=1.35){H.committed=true;t.done&&t.done()}
+    if(v>=1.75)endTask();return}
   if(K==='tea'){
     if(u<1.7){P2.copy(TG);P2.y+=.32;P2.z+=.1;P2.x+=.18;setHand(1,P2);const pour=ease(clamp((u-.3)/.9)),m=tools.teapot;m.position.copy(P2);m.rotation.set(-pour*.95,0,0);m.visible=true;POSE.tool=m;
       P3.set(-.08,1.0,-.3);setHand(0,P3);POSE.tp=-.12;
