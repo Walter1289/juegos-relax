@@ -9,6 +9,11 @@ const A=[
  ['Paño de trabajo','Work cloth','作業の布'],['No hay nada por fabricar ahora.','Nothing to craft right now.','いま作るものはありません。'],['Ya tienes todas las herramientas','You have all the tools','道具はすべてそろいました'],
  ['Joystick del lado izquierdo = mano izquierda · del lado derecho = mano derecha. «Tomar» usa la mano que esté sobre el material; llévalo al paño redondo','Left-side joystick = left hand · right-side joystick = right hand. “Take” uses the hand over the material; carry it to the round cloth','左側のジョイスティック＝左手、右側＝右手。「つかむ」は素材の上にある手で行います。丸い布まで運びましょう'],
 
+ ['Golpear','Strike','打つ'],
+ ['Pule la madera: frota de lado a lado','Polish the wood: rub from side to side','木を磨く：左右にこすります'],['Ata la cuerda: gira la mano alrededor','Tie the rope: circle your hand around','縄を結ぶ：手をぐるりと回します'],['Ajusta la cabeza con tres golpes suaves','Set the head with three gentle taps','やさしく三回打って頭を整えます'],
+ ['Alisa el bambú: frota de lado a lado','Smooth the bamboo: rub from side to side','竹をなめらかに：左右にこすります'],['Ata las cerdas: gira la mano alrededor','Bind the bristles: circle your hand around','穂をまとめる：手をぐるりと回します'],
+ ['Pule los peldaños: frota de lado a lado','Polish the rungs: rub from side to side','段を磨く：左右にこすります'],['Encaja cada peldaño: golpea suave','Fit each rung: tap gently','一段ずつはめ込む：やさしく打ちます'],['Ata los largueros: gira la mano alrededor','Bind the side rails: circle your hand around','側木を結ぶ：手をぐるりと回します'],
+ ['Modela el barro: gira la mano despacio','Shape the clay: turn your hand slowly','粘土を形づくる：手をゆっくり回します'],['Alisa la superficie: frota de lado a lado','Smooth the surface: rub from side to side','表面をなめらかに：左右にこすります'],['Une el pico con dos golpes suaves','Join the spout with two gentle taps','やさしく二回打って注ぎ口をつなぎます'],
  ['El polvo se va y el lugar respira.','The dust leaves and the place breathes.','埃が去り、場所が息をします。'],['Algo antiguo vuelve a estar en calma.','Something ancient is calm again.','古いものが、ふたたび静けさを取り戻します。'],['Lo que pesaba se desvanece, sin ruido.','What weighed heavy fades, without a sound.','重かったものが、音もなく消えていきます。'],['La zona queda limpia, como después de la lluvia.','The area is clean, as after the rain.','雨上がりのように、そこが清らかになりました。'],
 ];
 const M=new Map(A.map(r=>[r[0].toLowerCase(),r]));

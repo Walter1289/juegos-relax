@@ -29,7 +29,7 @@ import {cleanOf,measure,progress,dirtyNear} from './dirt.js';
 import {C,resetCam,panBy,zoomBy,focusOn,makeCamUI,bindKeys,camStep} from './camera.js';
 import {toast,buildChips,updateLoot,updateUI,makeNext,updateNext,bindHud,trackPanelHeight} from './ui.js';
 import {cat,makeCat,catStep} from './cat.js';
-import {openWorkshop,workshopStep,wsState} from './workshop.js';
+import {openWorkshop,workshopStep,wsState,wsDebug} from './workshop.js';
 import {UIH} from './ui.js';
 import {makeHint,hintStep,hintState} from './hint.js';
 import {grantMats} from './tools.js';
@@ -102,4 +102,4 @@ trackPanelHeight();
 UX.init();
 requestAnimationFrame(frame);
 // ganchos para las pruebas
-window.__cab={HZ,TL,hintState,wsState,openWorkshop,heroState,heroDo,heroScrub,hero,D,setTod,A,R,scene,shoot:shootStar,celebrar:()=>{fest.shown=false;startFest()},star,fest,fl2,get T(){return RT.T},cat,dirtyNear,resetCam,panBy,zoomBy,state,IT,ITEMS,C,attempt,measure,cleanOf,applyVisuals,updateUI,pick,cam,toast,get started(){return RT.started}};
+window.__cab={wsDebug,HZ,TL,hintState,wsState,openWorkshop,heroState,heroDo,heroScrub,hero,D,setTod,A,R,scene,shoot:shootStar,celebrar:()=>{fest.shown=false;startFest()},star,fest,fl2,get T(){return RT.T},cat,dirtyNear,resetCam,panBy,zoomBy,state,IT,ITEMS,C,attempt,measure,cleanOf,applyVisuals,updateUI,pick,cam,toast,get started(){return RT.started}};

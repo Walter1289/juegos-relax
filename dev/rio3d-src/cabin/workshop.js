@@ -10,6 +10,8 @@ import {state} from './state.js';
 import {MATS,toolById,canCraft,craft,nextTool} from './tools.js';
 import {toast,updateLoot,updateUI} from './ui.js';
 import {HF} from './hero.js';
+import {puff} from './fx.js';
+import {A} from '../audio.js';
 import {CylinderGeometry,ConeGeometry,SphereGeometry} from '../smooth.js';
 import {BoxGeometry} from '../smooth.js';
 const MT=(c,o)=>new THREE.MeshToonMaterial(Object.assign({gradientMap:toonGrad,color:c},o||{}));
@@ -18,7 +20,7 @@ const SLOT={tela:[-.62,-.3],cuerda:[-.31,-.3],bambu:[0,-.3],madera:[.31,-.3],bar
 const XL=.8,ZN=-.42,ZF=.46;                               // límites de la mano (local)
 const W=new THREE.Group();W.position.set(BX,Y0,BZ);W.visible=false;
 const mkH=x=>({x,z:.34,y:.15,curl:.1,held:null});
-const S={on:false,wk:0,j:[{vx:0,vz:0},{vx:0,vz:0}],act:1,hs:[mkH(-.5),mkH(.5)],tool:null,asm:-1,done:-1};   // hs[0] = mano izquierda, hs[1] = derecha; j[i] = joystick de esa mano
+const S={on:false,wk:0,j:[{vx:0,vz:0},{vx:0,vz:0}],act:1,hs:[mkH(-.5),mkH(.5)],tool:null,asm:-1,done:-1,step:0,sp:0,hit:0,hf:true,fin:-1,pa:null,cnt:0};   // hs[0] = mano izquierda, hs[1] = derecha; j[i] = joystick de esa mano
 const labels={};
 function label(g,a,b){g.clearRect(0,0,256,96);g.fillStyle='rgba(247,238,218,.92)';g.beginPath();g.roundRect(6,10,244,76,22);g.fill();g.strokeStyle='rgba(60,45,30,.5)';g.lineWidth=3;g.stroke();g.fillStyle='#3a2c1e';g.textAlign='center';g.font='700 34px system-ui,sans-serif';g.fillText(a,128,b?46:60);if(b){g.font='600 26px system-ui,sans-serif';g.fillStyle='#7a5a2a';g.fillText(b,128,76)}}
 function paintLabels(){for(const t in labels){const n=M.filter(m=>m.t===t&&m.st==='tray').length,l=labels[t];label(l.c.getContext('2d'),(window.UX?UX.tr(MATS[t]):MATS[t]),'× '+n);l.sp.material.map.needsUpdate=true;l.sp.visible=!!(state.mat[t]||0)||n>0}}
@@ -109,7 +111,8 @@ function plan(){
   if(full.length)return{act:'drop',i:(full.find(x=>x.i===S.act)||full[0]).i};
   return null}
 function grabToggle(){
-  if(S.asm>=0||S.done>=0)return;const p=plan();if(!p)return;const h=S.hs[p.i];
+  if(S.asm>=0){strike();return}
+  if(S.done>=0)return;const p=plan();if(!p)return;const h=S.hs[p.i];
   if(p.act==='drop'){drop(h,false);return}
   h.held=p.m;p.m.st='held';p.m.o.scale.setScalar(1);paintLabels();paint()}
 function drop(h,silent){const m=h.held;if(!m)return;h.held=null;
@@ -117,13 +120,27 @@ function drop(h,silent){const m=h.held;if(!m)return;h.held=null;
   if(inWA&&S.tool&&placedOf(m.t)<(S.tool.rec[m.t]||0)){place(m)}
   else{home(m);if(!silent&&inWA)toast(S.tool&&S.tool.rec[m.t]?'Ya hay suficiente '+MATS[m.t].toLowerCase():'Eso no hace falta para '+(S.tool?S.tool.name.toLowerCase():'esto'))}
   paint();paintLabels()}
-function startAsm(){if(S.asm>=0||S.done>=0||S.hs.some(h=>h.held)||!complete())return;S.asm=0}
+function startAsm(){if(S.asm>=0||S.done>=0||S.hs.some(h=>h.held)||!complete())return;S.asm=0;S.step=0;S.sp=0;S.hit=0;S.hf=true;S.fin=-1;S.pa=null;S.cnt=0;paintAsm()}
+/* ---------- el gesto de oficio ----------
+   Armar ya no es un botón que corre solo: cada herramienta se hace con 2–3 gestos sobre el paño, a tu ritmo y sin tiempo ni error posible.
+   frotar = ir y venir con la mano que muevas · girar = dar vueltas despacio con ella · golpear = tocar «Golpear» (o espacio) con la mano sobre la pieza. La otra mano sostiene. */
+const WD=0xd8b98a,CL=0xb98a5c,RP=0xe2cf9a;
+const GESTOS={
+  mazo:[{k:'frotar',t:'Pule la madera: frota de lado a lado',c:WD},{k:'girar',t:'Ata la cuerda: gira la mano alrededor',c:RP},{k:'golpear',n:3,t:'Ajusta la cabeza con tres golpes suaves',c:WD}],
+  escoba:[{k:'frotar',t:'Alisa el bambú: frota de lado a lado',c:WD},{k:'girar',t:'Ata las cerdas: gira la mano alrededor',c:RP}],
+  escalera_m:[{k:'frotar',t:'Pule los peldaños: frota de lado a lado',c:WD},{k:'golpear',n:4,t:'Encaja cada peldaño: golpea suave',c:WD},{k:'girar',t:'Ata los largueros: gira la mano alrededor',c:RP}],
+  te:[{k:'girar',t:'Modela el barro: gira la mano despacio',c:CL},{k:'frotar',t:'Alisa la superficie: frota de lado a lado',c:CL}],
+  regadera:[{k:'girar',t:'Modela el barro: gira la mano despacio',c:CL},{k:'frotar',t:'Alisa el bambú: frota de lado a lado',c:WD},{k:'golpear',n:2,t:'Une el pico con dos golpes suaves',c:CL}]};
+const gesto=()=>{const G=S.tool&&GESTOS[S.tool.id];return G?G[Math.min(S.step,G.length-1)]:null};
+function paintAsm(){const G=GESTOS[S.tool.id];card.textContent='';const b=document.createElement('b'),d=document.createElement('span'),t=document.createElement('span');
+  b.textContent=S.tool.name;d.textContent=G.map((g,i)=>i<S.step?'●':i===S.step?'◐':'○').join(' ')+'  ';t.textContent=gesto().t;card.append(b,document.createElement('br'),d,t)}
+function strike(){const g=gesto();if(S.asm<0||S.fin>=0||!g||g.k!=='golpear'||S.hit>0)return;S.hit=.3;S.hf=false}
 /* ---------- abrir / cerrar ---------- */
 export function openWorkshop(id){
   if(!RT.started||S.on)return;if(!built)build();
   const t=nextTool();if(!t||(id&&id!==t.id)||!canCraft(t)){toast(t?'Aún no: '+t.cond.toLowerCase():'Ya tienes todas las herramientas');return}
   S.on=true;S.hs=[mkH(-.5),mkH(.5)];S.act=1;S.j.forEach(j=>{j.vx=j.vz=0});S.asm=-1;S.done=-1;S.tool=t;spawn();paint();W.visible=true;ui.style.display='block';document.body.classList.add('ws-on');btnArm.style.display='none'}
-export function close(){if(!S.on)return;S.hs.forEach(h=>drop(h,true));S.on=false;ui.style.display='none';S.releaseAll&&S.releaseAll();keys={};document.body.classList.remove('ws-on')}
+export function close(){if(!S.on)return;try{A.scrub(0)}catch(e){}if(prod){W.remove(prod);prod=null}S.asm=-1;S.hs.forEach(h=>drop(h,true));S.on=false;ui.style.display='none';S.releaseAll&&S.releaseAll();keys={};document.body.classList.remove('ws-on')}
 export const wsActive=()=>S.on;
 /* ---------- cuadro a cuadro ---------- */
 const fpPos=new THREE.Vector3(),fpQ=new THREE.Quaternion(),TGT=new THREE.Vector3(BX,Y0+TOP-.02,BZ-.12),UP=new THREE.Vector3(0,1,0);
@@ -152,18 +169,39 @@ export function workshopStep(dt,T){
   const hov=S.hs.map(h=>busy||h.held?null:nearest(h)),H=S.hs[S.act];
   M.forEach(m=>{if(m.st==='held'||S.asm>=0||S.done>=0)return;const on=hov.some(x=>x&&x.m===m);m.o.scale.setScalar(m.o.scale.x+((on?1.18:1)-m.o.scale.x)*e(dt,14))});   // el material al alcance de una mano se agranda un poco
   const drawn=[0,1].map(i=>{const h=S.hs[i];return{x:h.x,z:h.z,ty:h.held?.075:hov[i]?.1:mov[i]?.15:.12,curl:h.held?1:hov[i]?.35:.1}});
-  /* armado: ambas manos sobre el paño; las dos trabajan, el material se funde en la pieza */
-  if(S.asm>=0){S.asm+=dt;const u=S.asm/2.6;
-    [0,1].forEach(i=>{const h=S.hs[i],sd=i?1:-1,d=drawn[i];h.x+=(WA[0]+sd*.1-h.x)*e(dt,6);h.z+=(WA[1]-h.z)*e(dt,6);d.x=h.x+Math.sin(S.asm*9+i*2)*.04;d.z=h.z+Math.cos(S.asm*7+i)*.03;d.ty=.1+Math.abs(Math.sin(S.asm*9+i*2))*.05;d.curl=.7});
-    M.forEach(m=>{if(m.st==='placed'){m.o.scale.setScalar(Math.max(.01,1-ease(clamp((u-.35)/.4))));m.o.rotation.y+=dt*3}});
-    if(u>.7&&!prod){prod=toolModel(S.tool.id);prod.position.set(WA[0],TOP+.02,WA[1]);prod.scale.setScalar(.01);W.add(prod)}
-    if(prod)prod.scale.setScalar(Math.max(.01,ease(clamp((u-.7)/.3))));
-    if(u>=1){const t=S.tool;if(craft(t)){toast('Fabricaste: '+t.name);try{updateLoot();updateUI()}catch(e){}}S.asm=-1;S.done=0;card.innerHTML='<b>'+t.name+'</b> lista'}}
+  /* armado: la mano que muevas trabaja sobre el paño y la otra sostiene la pieza; el material se va fundiendo en la herramienta según avanzas */
+  if(S.asm>=0){S.asm+=dt;const st=gesto(),n=GESTOS[S.tool.id].length;let gain=0,moved=0;
+    const raw=[0,1].map(i=>[S.j[i].vx||kk[i][0],S.j[i].vz||kk[i][1]]);[0,1].forEach(i=>{if(Math.hypot(raw[i][0],raw[i][1])>.2)S.act=i});
+    [0,1].forEach(i=>{const h=S.hs[i],sd=i?1:-1,d=drawn[i],work=i===S.act&&S.fin<0;
+      if(work){const ox=h.x,oz=h.z;
+        if(st.k==='golpear'){h.x+=(WA[0]-h.x)*e(dt,5);h.z+=(WA[1]-h.z)*e(dt,5)}
+        else{h.x+=raw[i][0]*.8*dt;h.z+=raw[i][1]*.8*dt}
+        let rx=h.x-WA[0],rz=h.z-WA[1];const r=Math.hypot(rx,rz),R=WR*.85;if(r>R){rx*=R/r;rz*=R/r;h.x=WA[0]+rx;h.z=WA[1]+rz}
+        moved=Math.hypot(h.x-ox,h.z-oz);
+        if(st.k==='frotar')gain=moved/1.1;
+        else if(st.k==='girar'){if(Math.hypot(rx,rz)>.05){const an=Math.atan2(rz,rx);if(S.pa!=null){let da=an-S.pa;if(da>Math.PI)da-=2*Math.PI;if(da<-Math.PI)da+=2*Math.PI;gain=Math.abs(da)/(2*Math.PI*1.1)}S.pa=an}else S.pa=null}
+        d.ty=moved>0?.082:.11;d.curl=.55}
+      else{h.x+=(WA[0]+sd*.15-h.x)*e(dt,5);h.z+=(WA[1]+.03-h.z)*e(dt,5);d.ty=S.fin>=0?.2:.095;d.curl=.85}
+      d.x=h.x;d.z=h.z});
+    if(S.hit>0){const w=drawn[S.act],t=1-S.hit/.3;S.hit-=dt;w.ty=t<.55?.1+.16*(t/.55):.26-.21*Math.min(1,(t-.55)/.45);
+      if(t>=.55&&!S.hf){S.hf=true;gain=1/st.n;const hx=BX+S.hs[S.act].x,hz=BZ+S.hs[S.act].z;puff(hx,Y0+TOP+.06,hz,5,st.c,.9,.7);try{A.chime(.35,(S.step+S.cnt++)%5)}catch(x){}UX.hap(8)}}
+    try{A.scrub(st.k!=='golpear'&&S.fin<0&&moved>0?Math.min(.55,moved/dt/.8*.55):0)}catch(x){}
+    if(moved>0&&st.k!=='golpear'&&Math.random()<.35){const h=S.hs[S.act];puff(BX+h.x,Y0+TOP+.05,BZ+h.z,1,st.c,.5,.6)}
+    if(S.fin<0&&gain>0){S.sp+=gain;if(S.sp>=1){S.sp=0;S.step++;S.pa=null;S.cnt=0;try{A.chime(.5,S.step%5)}catch(x){}UX.hap([6,40,6]);
+      if(S.step>=n){S.fin=0;try{A.scrub(0);A.sparkle()}catch(x){}}else paintAsm()}}
+    const u=S.fin>=0?1:(S.step+Math.min(1,S.sp))/n;
+    M.forEach(m=>{if(m.st==='placed'){m.o.scale.setScalar(Math.max(.01,1-ease(clamp((u-.2)/.7))));if(moved>0)m.o.rotation.y+=dt*.8}});
+    if(u>.4&&!prod){prod=toolModel(S.tool.id);prod.position.set(WA[0],TOP+.02,WA[1]);prod.scale.setScalar(.01);W.add(prod)}
+    if(prod)prod.scale.setScalar(Math.max(.01,ease(clamp((u-.4)/.6))));
+    if(S.fin>=0){S.fin+=dt;if(S.fin>1){const t=S.tool;if(craft(t)){toast('Fabricaste: '+t.name);try{updateLoot();updateUI()}catch(e){}}S.asm=-1;S.fin=-1;S.done=0;card.innerHTML='<b>'+t.name+'</b> lista'}}}
   if(S.done>=0){S.done+=dt;if(prod)prod.rotation.y+=dt*.8;drawn.forEach(d=>d.ty=.22);if(S.done>1.8){S.done=-1;if(prod){W.remove(prod);prod=null}close()}}
   S.hs.forEach((h,i)=>{h.y+=(drawn[i].ty-h.y)*e(dt,10);h.curl+=(drawn[i].curl-h.curl)*e(dt,12);
     limb(hands[i],drawn[i].x,h.y,drawn[i].z,h.curl,T);
     if(h.held){const o=h.held.o;o.position.set(drawn[i].x,TOP+h.y-.02,drawn[i].z-.06);o.rotation.y=Math.sin(T*2)*.04}});
-  const pl=busy?null:plan();btnGrab.textContent=pl?(pl.act==='drop'?'Soltar':'Tomar')+(pl.i?' · mano der.':' · mano izq.'):'Tomar';btnGrab.style.opacity=busy||!pl?.45:1;
+  if(S.asm>=0){const g=gesto(),gp=!!g&&g.k==='golpear'&&S.fin<0;btnGrab.style.display=gp?'block':'none';btnGrab.textContent='Golpear';btnGrab.style.opacity=S.hit>0?.5:1}
+  else btnGrab.style.display='block';
+  const pl=busy?null:plan();if(S.asm<0)btnGrab.textContent=pl?(pl.act==='drop'?'Soltar':'Tomar')+(pl.i?' · mano der.':' · mano izq.'):'Tomar';if(S.asm<0)btnGrab.style.opacity=busy||!pl?.45:1;
   const full=!busy&&!S.hs.some(h=>h.held)&&complete();btnArm.style.display=full?'block':'none';
 }
 export const wsState=S;
+export const wsDebug=()=>({get M(){return M},place,complete,startAsm,strike});   // ganchos para las pruebas
