@@ -7,7 +7,7 @@ const A=[
  ['Ya puedes hacerla en Herramientas','You can make it now in Tools','道具のところで作れます'],
  ['Herramientas','Tools','道具'],['Salir','Leave','出る'],['Tomar','Take','つかむ'],['Soltar','Release','はなす'],['Armar','Assemble','組み立てる'],['mano izq.','left hand','左手'],['mano der.','right hand','右手'],
  ['Paño de trabajo','Work cloth','作業の布'],['No hay nada por fabricar ahora.','Nothing to craft right now.','いま作るものはありません。'],['Ya tienes todas las herramientas','You have all the tools','道具はすべてそろいました'],
- ['Joystick del lado izquierdo = mano izquierda · del lado derecho = mano derecha. «Tomar» usa la mano que esté sobre el material; llévalo al paño redondo','Left-side joystick = left hand · right-side joystick = right hand. “Take” uses the hand over the material; carry it to the round cloth','左側のジョイスティック＝左手、右側＝右手。「つかむ」は素材の上にある手で行います。丸い布まで運びましょう'],
+ ['Joystick del lado izquierdo = mano izquierda · del lado derecho = mano derecha. Toca un material y la mano irá a tomarlo; toca el paño con algo en la mano y lo soltará. «Tomar» usa la mano que esté sobre el material','Left-side joystick = left hand · right-side joystick = right hand. Tap a material and your hand goes to take it; tap the cloth while holding something and it will release it. “Take” uses the hand over the material','左側のジョイスティック＝左手、右側＝右手。素材をタップすると手が取りに行き、物を持ったまま布をタップすると置きます。「つかむ」は素材の上にある手で行います'],
 
  ['Golpear','Strike','打つ'],
  ['Pule la madera: frota de lado a lado','Polish the wood: rub from side to side','木を磨く：左右にこすります'],['Ata la cuerda: gira la mano alrededor','Tie the rope: circle your hand around','縄を結ぶ：手をぐるりと回します'],['Ajusta la cabeza con tres golpes suaves','Set the head with three gentle taps','やさしく三回打って頭を整えます'],
