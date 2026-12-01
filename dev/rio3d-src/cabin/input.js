@@ -16,6 +16,7 @@ import {Y0} from './util.js';
 import {updateUI} from './ui.js';
 import {LT} from './lights.js';
 import {habGroups,habTap} from './habitar.js';
+import {primerUso,visto,hayAlto} from './hallazgos.js';
 const ray=new THREE.Raycaster(),ndc=new THREE.Vector2();
 const itemGroups=()=>Object.values(IT).map(i=>i.g).concat([cat],habGroups());
 // objeto bajo el puntero (reparable, gato o nada) y el punto 3D tocado
@@ -61,6 +62,7 @@ canvas.addEventListener('pointermove',e=>{
     if(!state.tools.escoba){const all=near.length;for(let i=near.length-1;i>=0;i--){const o=itemById(near[i].m.userData.item);if(o&&isHigh(o))near.splice(i,1)}
       if(all&&!near.length){if(performance.now()-lastHap>1500){lastHap=performance.now();gate(['escoba'])}A.scrub(0);return}}
     if(near.length){
+      if(!visto('pano'))primerUso('pano');else if(!visto('escoba')&&state.tools.escoba&&hayAlto(near,itemById))primerUso('escoba');
       const amt=clamp(d/16,0,1)*.08;
       near.forEach(o=>{o.m.userData.s=Math.max(0,o.m.userData.s-amt*(1-.4*o.dd/BRUSH()));refreshBlob(o.m)});
       const h=pick(e);scrubPt=h.point||near[0].m.getWorldPosition(new THREE.Vector3());

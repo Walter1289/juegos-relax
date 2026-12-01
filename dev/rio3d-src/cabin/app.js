@@ -6,6 +6,9 @@ import './i18n.js';
 import './i18n-tools.js';
 import {kinStep} from './kintsugi.js';
 import {haraeStep} from './harae.js';
+import {hallazgosStep} from './hallazgos.js';
+import * as HZ from './hallazgos.js';
+import './i18n-hallazgos.js';
 import {el,initTex} from './util.js';
 import {ITEMS} from './items.js';
 import {initLights,makeHand,makeWin,lightStep} from './lights.js';
@@ -87,7 +90,7 @@ function frame(now){
   if(RT.started){star.next-=dt;if(star.next<=0){star.next=50+Math.random()*80;shootStar()}starStep(dt);
     if(!fest.on&&!fest.shown&&RT.T>fest.armT&&doneCount()===ITEMS.length)startFest();festStep(dt)}
   camStep(dt,isIdle());workshopStep(dt,RT.T);
-  skyStep(dt);lightStep(dt);handStep(dt);heroStep(dt,RT.T);hintStep(dt,RT.T);kinStep(dt,RT.T);haraeStep(dt,RT.started);
+  skyStep(dt);lightStep(dt);handStep(dt);heroStep(dt,RT.T);hintStep(dt,RT.T);kinStep(dt,RT.T);haraeStep(dt,RT.started);hallazgosStep(dt,RT.started);
   ambientStep(dt,progress(),!!state.repaired.nichos);
   worldStep(dt);secretStep(RT.T);partsStep(dt);catStep(dt,RT.T);habStep(dt,RT.T);
   // refresco periódico de la interfaz y del ánimo del audio
@@ -99,4 +102,4 @@ trackPanelHeight();
 UX.init();
 requestAnimationFrame(frame);
 // ganchos para las pruebas
-window.__cab={TL,hintState,wsState,openWorkshop,heroState,heroDo,heroScrub,hero,D,setTod,A,R,scene,shoot:shootStar,celebrar:()=>{fest.shown=false;startFest()},star,fest,fl2,get T(){return RT.T},cat,dirtyNear,resetCam,panBy,zoomBy,state,IT,ITEMS,C,attempt,measure,cleanOf,applyVisuals,updateUI,pick,cam,toast,get started(){return RT.started}};
+window.__cab={HZ,TL,hintState,wsState,openWorkshop,heroState,heroDo,heroScrub,hero,D,setTod,A,R,scene,shoot:shootStar,celebrar:()=>{fest.shown=false;startFest()},star,fest,fl2,get T(){return RT.T},cat,dirtyNear,resetCam,panBy,zoomBy,state,IT,ITEMS,C,attempt,measure,cleanOf,applyVisuals,updateUI,pick,cam,toast,get started(){return RT.started}};
