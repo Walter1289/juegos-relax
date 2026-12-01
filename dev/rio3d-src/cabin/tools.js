@@ -33,7 +33,7 @@ export const repairTools=o=>['mazo'].concat(isHigh(o)?['escalera_m']:[]);
 export function gate(ids){
   const miss=ids.filter(id=>!has(id));if(!miss.length)return true;
   const t=toolById(miss[0]),n=nextTool();
-  toast('Necesitas: '+t.name+'. '+(t===n?(canCraft(t)?'Ya puedes fabricarla en Herramientas.':t.cond+'.'):'Antes fabrica '+n.name.toLowerCase()+'.'));
+  toast('Aún no tienes '+t.name+'. '+(t===n?(canCraft(t)?'Ya puedes hacerla en Herramientas.':t.cond+'.'):'Antes haz '+n.name.toLowerCase()+'.'));
   try{const b=document.getElementById('chips');b&&b.scrollTo&&b.scrollTo({left:b.scrollWidth,behavior:'smooth'})}catch(e){}
   return false}
 /** al cumplir la etapa de la herramienta actual aparecen sus materiales; true si hubo hallazgo */
@@ -41,7 +41,7 @@ export function grantMats(){
   if(!state.found._v2){state.found={_v2:true};state.mat={}}                       // reparte de nuevo con el sistema por etapas
   const t=nextTool();if(!t||state.found[t.id]||!t.when())return false;
   state.found[t.id]=true;for(const k in t.rec)state.mat[k]=(state.mat[k]||0)+t.rec[k];
-  toast('Etapa lista: encuentras '+Object.keys(t.rec).map(k=>MATS[k].toLowerCase()+' ×'+t.rec[k]).join(', ')+'. Ya puedes fabricar: '+t.name);save();return true}
+  toast('Al limpiar, la cabaña te devuelve lo que guardaba: '+Object.keys(t.rec).map(k=>MATS[k].toLowerCase()+' ×'+t.rec[k]).join(', ')+'. Ya puedes hacer: '+t.name);save();return true}
 export function craft(t){
   if(!canCraft(t))return false;for(const k in t.rec)state.mat[k]-=t.rec[k];state.tools[t.id]=true;save();return true}
 

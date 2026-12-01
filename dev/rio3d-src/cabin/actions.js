@@ -12,14 +12,14 @@ import {toast,updateUI,updateLoot} from './ui.js';
 import {heroDo} from './hero.js';
 import {gate,repairTools} from './tools.js';
 const pend={};
-function checkDone(){if(!state.done&&progress()>=.995){state.done=true;toast('Tu cabaña está lista. Buen trabajo.');UX.hap([20,80,20,80,40]);save()}}
+function checkDone(){if(!state.done&&progress()>=.995){state.done=true;toast('La cabaña vuelve a respirar. Gracias por cuidarla.');UX.hap([20,80,20,80,40]);save()}}
 export function attempt(o){
   if(state.repaired[o.id]){toast(o.name+' ya está reparado');return}
   const s=status(o);
   if(s.k!=='ready'){
     if(missing(o).length)toast('Primero repara: '+missing(o).map(nameOf).join(', '));
     else if((cur.items[o.id]||0)<CLEAN_MIN)toast('Limpia más esa zona antes de repararla');
-    else toast('Faltan '+(o.cost-avail())+' tablas. Sigue limpiando.');
+    else toast('Aún falta madera ('+(o.cost-avail())+' tablas). Sigue limpiando, sin prisa.');
     return}
   if(pend[o.id]||!gate(repairTools(o)))return;pend[o.id]=true;
   heroDo({kind:'repair',at:o.focus,done:()=>{delete pend[o.id];commit(o)}});
