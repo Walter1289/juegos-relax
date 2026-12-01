@@ -57,7 +57,9 @@ canvas.addEventListener('pointermove',e=>{
   if(mode==='orbit'){C.tth=clamp(C.tth-dx*.006,-.95,.95);C.tph=clamp(C.tph+dy*.004,.03,.42)}
   else if(mode==='scrub'){
     const d=Math.hypot(dx,dy);const near=dirtyNear(e.clientX,e.clientY,BRUSH());
-    if(near.length&&(o=>o&&isHigh(o))(itemById(near[0].m.userData.item))&&!state.tools.escoba){if(performance.now()-lastHap>1500){lastHap=performance.now();gate(['escoba'])}A.scrub(0);return}
+    // lo alto (techo, paredes, repisas) solo se alcanza con la escoba larga: sin ella esas manchas no se tocan
+    if(!state.tools.escoba){const all=near.length;for(let i=near.length-1;i>=0;i--){const o=itemById(near[i].m.userData.item);if(o&&isHigh(o))near.splice(i,1)}
+      if(all&&!near.length){if(performance.now()-lastHap>1500){lastHap=performance.now();gate(['escoba'])}A.scrub(0);return}}
     if(near.length){
       const amt=clamp(d/16,0,1)*.08;
       near.forEach(o=>{o.m.userData.s=Math.max(0,o.m.userData.s-amt*(1-.4*o.dd/BRUSH()));refreshBlob(o.m)});

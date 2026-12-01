@@ -4,9 +4,15 @@ import {state,save,CLEAN_MIN,missing,itemById,avail} from './state.js';
 import {cur,status} from './dirt.js';
 import {ITEMS} from './items.js';
 import {Y0} from './util.js';
+import {IT} from './core.js';
+import * as THREE from 'three';
 import {toast} from './ui.js';
 export const MATS={tela:'Tela',cuerda:'Cuerda',bambu:'Bambú',madera:'Madera',barro:'Barro'};
-export const isHigh=o=>o.focus[1]-Y0>2.4;           // a más de 2,4 u sobre la terraza hace falta la escoba larga (limpiar) o la escalera (reparar)
+const _hv=new THREE.Vector3(),_hc={};
+/** «alto» = sus manchas quedan a más de 2,4 u sobre la terraza (techo, lucernario, farol, luces y también paredes: shoji, librero, pergamino): limpiar pide escoba larga y reparar pide escalera */
+export const isHigh=o=>{if(o.id in _hc)return _hc[o.id];const b=IT[o.id]&&IT[o.id].blobs;
+  if(!b||!b.length)return o.focus[1]-Y0>2.4;
+  const y=b.reduce((a,m)=>a+m.getWorldPosition(_hv).y,0)/b.length;return(_hc[o.id]=y-Y0>2.4)};
 const LOW=()=>ITEMS.filter(o=>!isHigh(o)),HIGH=()=>ITEMS.filter(isHigh);
 const clean=o=>!!state.repaired[o.id]||(cur.items[o.id]||0)>=CLEAN_MIN;
 export const TOOLS=[

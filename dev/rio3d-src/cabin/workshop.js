@@ -1,5 +1,6 @@
 /* workshop.js — taller en primera persona. Una mesa de trabajo junto al porche; la cámara se acerca a los ojos del lanchero y ves sus manos.
-   Un joystick flotante (o WASD / flechas) mueve la mano derecha sobre la mesa; «Tomar» agarra el material más cercano y «Soltar» lo deja.
+   Dos joysticks flotantes, uno por mano: el que pones en el lado izquierdo de la pantalla mueve la mano izquierda y el del lado derecho la derecha (teclado: WASD = izquierda, flechas = derecha).
+   «Tomar» lo hace la mano que está sobre un material; «Soltar» deja lo que sostiene la mano que esté sobre el paño (o la que lleva algo).
    Coloca en el paño de trabajo lo que pide la receta y pulsa «Armar»: la otra mano sostiene la pieza mientras la unes. Nada corre solo: cada paso lo haces tú. */
 import * as THREE from 'three';
 import {scene,cam,RT} from './core.js';
@@ -15,11 +16,11 @@ const SLOT={tela:[-.62,-.3],cuerda:[-.31,-.3],bambu:[0,-.3],madera:[.31,-.3],bar
 const XL=.8,ZN=-.42,ZF=.46;                               // límites de la mano (local)
 const W=new THREE.Group();W.position.set(BX,Y0,BZ);W.visible=false;
 const mkH=x=>({x,z:.34,y:.15,curl:.1,held:null});
-const S={on:false,wk:0,vx:0,vz:0,act:1,hs:[mkH(-.5),mkH(.5)],tool:null,asm:-1,done:-1};   // hs[0] = mano izquierda, hs[1] = derecha
+const S={on:false,wk:0,j:[{vx:0,vz:0},{vx:0,vz:0}],act:1,hs:[mkH(-.5),mkH(.5)],tool:null,asm:-1,done:-1};   // hs[0] = mano izquierda, hs[1] = derecha; j[i] = joystick de esa mano
 const labels={};
 function label(g,a,b){g.clearRect(0,0,256,96);g.fillStyle='rgba(247,238,218,.92)';g.beginPath();g.roundRect(6,10,244,76,22);g.fill();g.strokeStyle='rgba(60,45,30,.5)';g.lineWidth=3;g.stroke();g.fillStyle='#3a2c1e';g.textAlign='center';g.font='700 34px system-ui,sans-serif';g.fillText(a,128,b?46:60);if(b){g.font='600 26px system-ui,sans-serif';g.fillStyle='#7a5a2a';g.fillText(b,128,76)}}
 function paintLabels(){for(const t in labels){const n=M.filter(m=>m.t===t&&m.st==='tray').length,l=labels[t];label(l.c.getContext('2d'),MATS[t],'× '+n);l.sp.material.map.needsUpdate=true;l.sp.visible=!!(state.mat[t]||0)||n>0}}
-let M=[],built=false,hands=[],ui=null,card=null,btnGrab=null,btnArm=null,joy=null,keys={},prod=null;
+let M=[],built=false,hands=[],ui=null,card=null,btnGrab=null,btnArm=null,joys=[],keys={},prod=null;
 const _a=new THREE.Vector3(),_b=new THREE.Vector3(),_q=new THREE.Quaternion(),_m=new THREE.Matrix4(),_D=new THREE.Vector3(0,-1,0);
 const e=(dt,k)=>Math.min(1,dt*k),ease=x=>x*x*(3-2*x);
 /* ---------- modelos ---------- */
@@ -60,20 +61,22 @@ function build(){built=true;scene.add(W);
     W.add(arm,hand);hands.push({sd,hand,arm,fing,th,sh:new THREE.Vector3()})});
   /* interfaz */
   ui=document.createElement('div');ui.id='wsui';ui.style.cssText='position:fixed;inset:0;z-index:45;display:none;touch-action:none;user-select:none;-webkit-user-select:none';
-  const css=document.createElement('style');css.textContent='#wsui button{font:600 .95rem system-ui;border-radius:99px;border:1px solid var(--line);background:var(--panel);color:var(--ink);padding:12px 20px;cursor:pointer;touch-action:manipulation;position:absolute}#wsui button.big{padding:18px 26px;font-size:1.05rem}#wsui button.pulse{animation:wsp 1.4s ease-in-out infinite;background:#e6c07a}@keyframes wsp{50%{transform:translateX(-50%) scale(1.06)}}#wsj{position:fixed;width:104px;height:104px;margin:-52px 0 0 -52px;border-radius:50%;border:2px solid rgba(255,248,230,.55);background:rgba(40,34,26,.25);pointer-events:none;display:none}#wsj i{position:absolute;left:30px;top:30px;width:44px;height:44px;border-radius:50%;background:rgba(255,226,168,.7);border:1px solid rgba(42,35,28,.6)}body.ws-on>*:not(#c):not(#wsui):not(#wsj):not(#toast):not(style):not(script){visibility:hidden!important}#wscard{position:absolute;left:50%;top:max(12px,env(safe-area-inset-top));transform:translateX(-50%);background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:9px 14px;color:var(--ink);font:500 .88rem/1.35 system-ui;text-align:center;max-width:min(92vw,520px)}#wscard b{font-weight:700}#wscard .ok{color:#3f7a3f}';
+  const css=document.createElement('style');css.textContent='#wsui button{font:600 .95rem system-ui;border-radius:99px;border:1px solid var(--line);background:var(--panel);color:var(--ink);padding:12px 20px;cursor:pointer;touch-action:manipulation;position:absolute}#wsui button.big{padding:18px 26px;font-size:1.05rem}#wsui button.pulse{animation:wsp 1.4s ease-in-out infinite;background:#e6c07a}@keyframes wsp{50%{transform:translateX(-50%) scale(1.06)}}#wsui .wsj,.wsj{position:fixed;width:104px;height:104px;margin:-52px 0 0 -52px;border-radius:50%;border:2px solid rgba(255,248,230,.55);background:rgba(40,34,26,.25);pointer-events:none;display:none}.wsj b{position:absolute;left:0;right:0;top:-22px;text-align:center;font:700 .72rem system-ui;color:rgba(255,248,230,.85)}.wsj i{position:absolute;left:30px;top:30px;width:44px;height:44px;border-radius:50%;background:rgba(255,226,168,.7);border:1px solid rgba(42,35,28,.6)}body.ws-on>*:not(#c):not(#wsui):not(.wsj):not(#toast):not(style):not(script){visibility:hidden!important}#wscard{position:absolute;left:50%;top:max(12px,env(safe-area-inset-top));transform:translateX(-50%);background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:9px 14px;color:var(--ink);font:500 .88rem/1.35 system-ui;text-align:center;max-width:min(92vw,520px)}#wscard b{font-weight:700}#wscard .ok{color:#3f7a3f}';
   document.head.appendChild(css);
   card=document.createElement('div');card.id='wscard';ui.appendChild(card);
   const mk=(txt,fn,st,cls)=>{const b=document.createElement('button');b.textContent=txt;b.style.cssText=st;if(cls)b.className=cls;b.onpointerdown=ev=>ev.stopPropagation();b.onclick=ev=>{ev.stopPropagation();fn()};ui.appendChild(b);return b};
   mk('Salir',close,'left:max(12px,env(safe-area-inset-left));top:max(12px,env(safe-area-inset-top))');
   btnGrab=mk('Tomar',grabToggle,'right:max(18px,env(safe-area-inset-right));bottom:max(24px,env(safe-area-inset-bottom))','big');
   btnArm=mk('Armar',startAsm,'left:50%;bottom:max(24px,env(safe-area-inset-bottom));transform:translateX(-50%);display:none','big pulse');
-  joy=document.createElement('div');joy.id='wsj';joy.innerHTML='<i></i>';document.body.appendChild(joy);
-  let jid=null,sx=0,sy=0;
-  ui.addEventListener('pointerdown',ev=>{if(ev.target!==ui||jid!==null)return;jid=ev.pointerId;sx=ev.clientX;sy=ev.clientY;ui.setPointerCapture(jid);joy.style.display='block';joy.style.left=sx+'px';joy.style.top=sy+'px'});
-  ui.addEventListener('pointermove',ev=>{if(ev.pointerId!==jid)return;const dx=ev.clientX-sx,dy=ev.clientY-sy,L=Math.hypot(dx,dy),k=L>8?Math.min(1,(L-8)/62)/L:0;S.vx=dx*k;S.vz=dy*k;
-    const r=Math.min(34,L);joy.firstChild.style.transform='translate('+(L?dx/L*r:0)+'px,'+(L?dy/L*r:0)+'px)'});
-  const rel=ev=>{if(ev.pointerId!==jid)return;jid=null;S.vx=S.vz=0;joy.style.display='none';joy.firstChild.style.transform=''};
+  [0,1].forEach(i=>{const j=document.createElement('div');j.className='wsj';j.innerHTML='<b>'+(i?'mano der.':'mano izq.')+'</b><i></i>';document.body.appendChild(j);joys.push(j)});
+  const P=[{id:null,sx:0,sy:0},{id:null,sx:0,sy:0}];                       // un puntero por mano: el lado de la pantalla decide la mano
+  ui.addEventListener('pointerdown',ev=>{if(ev.target!==ui)return;const i=ev.clientX<innerWidth/2?0:1,p=P[i];if(p.id!==null)return;
+    p.id=ev.pointerId;p.sx=ev.clientX;p.sy=ev.clientY;try{ui.setPointerCapture(ev.pointerId)}catch(e){}S.act=i;const j=joys[i];j.style.display='block';j.style.left=p.sx+'px';j.style.top=p.sy+'px'});
+  ui.addEventListener('pointermove',ev=>{const i=P[0].id===ev.pointerId?0:P[1].id===ev.pointerId?1:-1;if(i<0)return;const p=P[i],dx=ev.clientX-p.sx,dy=ev.clientY-p.sy,L=Math.hypot(dx,dy),k=L>8?Math.min(1,(L-8)/62)/L:0;S.j[i].vx=dx*k;S.j[i].vz=dy*k;if(k)S.act=i;
+    const r=Math.min(34,L);joys[i].querySelector('i').style.transform='translate('+(L?dx/L*r:0)+'px,'+(L?dy/L*r:0)+'px)'});
+  const rel=ev=>{const i=P[0].id===ev.pointerId?0:P[1].id===ev.pointerId?1:-1;if(i<0)return;P[i].id=null;S.j[i].vx=S.j[i].vz=0;joys[i].style.display='none';joys[i].querySelector('i').style.transform=''};
   ui.addEventListener('pointerup',rel);ui.addEventListener('pointercancel',rel);
+  S.releaseAll=()=>{P.forEach((p,i)=>{p.id=null;S.j[i].vx=S.j[i].vz=0;joys[i].style.display='none'})};
   document.body.appendChild(ui);
   addEventListener('keydown',ev=>{if(!S.on)return;const k=ev.key.toLowerCase();if(['arrowup','arrowdown','arrowleft','arrowright',' '].includes(k))ev.preventDefault();
     if(k===' '||k==='e'){if(!ev.repeat)grabToggle()}else if(k==='enter'){startAsm()}else if(k==='escape')close();else keys[k]=true},true);
@@ -87,14 +90,26 @@ const placedOf=t=>M.filter(m=>m.st==='placed'&&m.t===t).length;
 const complete=()=>S.tool&&Object.keys(S.tool.rec).every(k=>placedOf(k)>=S.tool.rec[k]);
 function paint(){if(!card)return;const t=S.tool;if(!t){card.textContent='No hay nada por fabricar ahora.';return}
   const need=Object.keys(t.rec).map(k=>{const n=placedOf(k),r=t.rec[k];return '<span class="'+(n>=r?'ok':'')+'">'+MATS[k]+' '+n+'/'+r+(n>=r?' ✓':'')+'</span>'}).join(' · ');
-  card.innerHTML='<b>'+t.name+'</b> — '+t.why.toLowerCase()+'<br>'+need+'<br><small>Empuja el joystick a la izquierda o a la derecha para usar esa mano. Lleva cada material al paño redondo</small>'}
+  card.innerHTML='<b>'+t.name+'</b> — '+t.why.toLowerCase()+'<br>'+need+'<br><small>Joystick del lado izquierdo = mano izquierda · del lado derecho = mano derecha. «Tomar» usa la mano que esté sobre el material; llévalo al paño redondo</small>'}
 function home(m){m.st='tray';m.o.position.set(m.hx,TOP+.02,m.hz);m.o.rotation.y=m.ry;m.o.scale.setScalar(1)}
 function place(m){const k=placedOf(m.t),a=(M.indexOf(m)*2.4+k*1.3),r=.12+(k%2)*.05;m.st='placed';m.px=WA[0]+Math.cos(a)*r*.9;m.pz=WA[1]+Math.sin(a)*r*.9;m.o.position.set(m.px,TOP+.03,m.pz)}
+const REACH=.22;
+const posOf=m=>m.st==='tray'?[m.o.position.x,m.o.position.z]:[m.px,m.pz];
+const overPad=h=>Math.hypot(h.x-WA[0],h.z-WA[1])<WR;
+/** material más cercano a la mano h (hasta REACH) */
+function nearest(h){let best=null,bd=REACH;M.forEach(m=>{if(m.st==='held')return;const p=posOf(m),d=Math.hypot(p[0]-h.x,p[1]-h.z);if(d<bd){bd=d;best=m}});return best?{m:best,d:bd}:null}
+/** qué haría «Tomar/Soltar» ahora: la mano que lleva algo sobre el paño suelta; si no, toma la mano que esté sobre un material; si no queda nada que tomar, suelta la que lleva algo */
+function plan(){
+  const full=S.hs.map((h,i)=>({h,i})).filter(x=>x.h.held);
+  const onPad=full.find(x=>overPad(x.h));if(onPad)return{act:'drop',i:onPad.i};
+  let best=null;S.hs.forEach((h,i)=>{if(h.held)return;const n=nearest(h);if(n&&(!best||n.d<best.d||(n.d===best.d&&i===S.act)))best={act:'take',i,m:n.m,d:n.d}});
+  if(best)return best;
+  if(full.length)return{act:'drop',i:(full.find(x=>x.i===S.act)||full[0]).i};
+  return null}
 function grabToggle(){
-  if(S.asm>=0||S.done>=0)return;const h=S.hs[S.act];
-  if(h.held){drop(h,false);return}
-  let best=null,bd=.2;M.forEach(m=>{if(m.st==='held')return;const x=m.st==='tray'?m.o.position.x:m.px,z=m.st==='tray'?m.o.position.z:m.pz,d=Math.hypot(x-h.x,z-h.z);if(d<bd){bd=d;best=m}});
-  if(best){h.held=best;best.st='held';paintLabels()}}
+  if(S.asm>=0||S.done>=0)return;const p=plan();if(!p)return;const h=S.hs[p.i];
+  if(p.act==='drop'){drop(h,false);return}
+  h.held=p.m;p.m.st='held';p.m.o.scale.setScalar(1);paintLabels();paint()}
 function drop(h,silent){const m=h.held;if(!m)return;h.held=null;
   const inWA=Math.hypot(h.x-WA[0],h.z-WA[1])<WR;
   if(inWA&&S.tool&&placedOf(m.t)<(S.tool.rec[m.t]||0)){place(m)}
@@ -105,8 +120,8 @@ function startAsm(){if(S.asm>=0||S.done>=0||S.hs.some(h=>h.held)||!complete())re
 export function openWorkshop(id){
   if(!RT.started||S.on)return;if(!built)build();
   const t=nextTool();if(!t||(id&&id!==t.id)||!canCraft(t)){toast(t?'Aún no: '+t.cond.toLowerCase():'Ya tienes todas las herramientas');return}
-  S.on=true;S.hs=[mkH(-.5),mkH(.5)];S.act=1;S.asm=-1;S.done=-1;S.tool=t;spawn();paint();W.visible=true;ui.style.display='block';document.body.classList.add('ws-on');btnArm.style.display='none'}
-export function close(){if(!S.on)return;S.hs.forEach(h=>drop(h,true));S.on=false;ui.style.display='none';joy.style.display='none';S.vx=S.vz=0;keys={};document.body.classList.remove('ws-on')}
+  S.on=true;S.hs=[mkH(-.5),mkH(.5)];S.act=1;S.j.forEach(j=>{j.vx=j.vz=0});S.asm=-1;S.done=-1;S.tool=t;spawn();paint();W.visible=true;ui.style.display='block';document.body.classList.add('ws-on');btnArm.style.display='none'}
+export function close(){if(!S.on)return;S.hs.forEach(h=>drop(h,true));S.on=false;ui.style.display='none';S.releaseAll&&S.releaseAll();keys={};document.body.classList.remove('ws-on')}
 export const wsActive=()=>S.on;
 /* ---------- cuadro a cuadro ---------- */
 const fpPos=new THREE.Vector3(),fpQ=new THREE.Quaternion(),TGT=new THREE.Vector3(BX,Y0+TOP-.02,BZ-.12),UP=new THREE.Vector3(0,1,0);
@@ -123,15 +138,18 @@ export function workshopStep(dt,T){
   fpPos.set(BX+Math.sin(T*.5)*.006,Y0+TOP+.78+Math.sin(T*1.1)*.004,BZ+1.1);_m.lookAt(fpPos,TGT,UP);fpQ.setFromRotationMatrix(_m);
   cam.position.lerp(fpPos,s);cam.quaternion.slerp(fpQ,s);cam.updateMatrixWorld(true);
   if(!S.on&&S.done<0)return;
-  /* entrada: hacia la izquierda mueves la mano izquierda, hacia la derecha la derecha; arriba/abajo siguen con la mano activa */
-  const kx=(keys['d']||keys['arrowright']?1:0)-(keys['a']||keys['arrowleft']?1:0),kz=(keys['s']||keys['arrowdown']?1:0)-(keys['w']||keys['arrowup']?1:0);
-  const busy=S.asm>=0||S.done>=0,ix=busy?0:(S.vx||kx),iz=busy?0:(S.vz||kz);
-  if(!busy&&Math.abs(ix)>.3)S.act=ix<0?0:1;
-  const H=S.hs[S.act],sp=.8*(H.held?.8:1);
-  if(!busy){H.x=clamp(H.x+ix*sp*dt,-XL,XL);H.z=clamp(H.z+iz*sp*dt,ZN,ZF);
-    const o=S.hs[1-S.act];if(Math.hypot(o.x-H.x,o.z-H.z)<.14){o.x+=(o.x<H.x?-1:1)*dt*.5}}   // la mano libre se aparta un poco
-  let tyA=H.held?.075:.15;
-  const drawn=[0,1].map(i=>{const h=S.hs[i];return{x:h.x,z:h.z,ty:i===S.act?tyA:.1,curl:h.held?1:.1}});
+  /* entrada: cada mano tiene su joystick (lado izquierdo/derecho de la pantalla) o sus teclas (WASD / flechas); se mueven a la vez */
+  const kk=[[(keys['d']?1:0)-(keys['a']?1:0),(keys['s']?1:0)-(keys['w']?1:0)],[(keys['arrowright']?1:0)-(keys['arrowleft']?1:0),(keys['arrowdown']?1:0)-(keys['arrowup']?1:0)]];
+  const busy=S.asm>=0||S.done>=0,inp=[0,1].map(i=>busy?[0,0]:[S.j[i].vx||kk[i][0],S.j[i].vz||kk[i][1]]);
+  [0,1].forEach(i=>{if(Math.hypot(inp[i][0],inp[i][1])>.2)S.act=i});
+  if(!busy)S.hs.forEach((h,i)=>{const sp=.8*(h.held?.8:1);h.x=clamp(h.x+inp[i][0]*sp*dt,-XL,XL);h.z=clamp(h.z+inp[i][1]*sp*dt,ZN,ZF)});
+  if(!busy){const a=S.hs[0],b=S.hs[1],dx=b.x-a.x,dz=b.z-a.z,d=Math.hypot(dx,dz);   // las manos no se atraviesan
+    if(d<.13){const m=inp[0][0]||inp[0][1]?0:inp[1][0]||inp[1][1]?1:-1,nx=d>1e-3?dx/d:1,nz=d>1e-3?dz/d:0,push=(.13-d);
+      if(m===0){b.x=clamp(b.x+nx*push,-XL,XL);b.z=clamp(b.z+nz*push,ZN,ZF)}else{a.x=clamp(a.x-nx*push,-XL,XL);a.z=clamp(a.z-nz*push,ZN,ZF)}}}
+  const mov=inp.map(v=>Math.hypot(v[0],v[1])>.2);
+  const hov=S.hs.map(h=>busy||h.held?null:nearest(h)),H=S.hs[S.act];
+  M.forEach(m=>{if(m.st==='held'||S.asm>=0||S.done>=0)return;const on=hov.some(x=>x&&x.m===m);m.o.scale.setScalar(m.o.scale.x+((on?1.18:1)-m.o.scale.x)*e(dt,14))});   // el material al alcance de una mano se agranda un poco
+  const drawn=[0,1].map(i=>{const h=S.hs[i];return{x:h.x,z:h.z,ty:h.held?.075:hov[i]?.1:mov[i]?.15:.12,curl:h.held?1:hov[i]?.35:.1}});
   /* armado: ambas manos sobre el paño; las dos trabajan, el material se funde en la pieza */
   if(S.asm>=0){S.asm+=dt;const u=S.asm/2.6;
     [0,1].forEach(i=>{const h=S.hs[i],sd=i?1:-1,d=drawn[i];h.x+=(WA[0]+sd*.1-h.x)*e(dt,6);h.z+=(WA[1]-h.z)*e(dt,6);d.x=h.x+Math.sin(S.asm*9+i*2)*.04;d.z=h.z+Math.cos(S.asm*7+i)*.03;d.ty=.1+Math.abs(Math.sin(S.asm*9+i*2))*.05;d.curl=.7});
@@ -143,7 +161,7 @@ export function workshopStep(dt,T){
   S.hs.forEach((h,i)=>{h.y+=(drawn[i].ty-h.y)*e(dt,10);h.curl+=(drawn[i].curl-h.curl)*e(dt,12);
     limb(hands[i],drawn[i].x,h.y,drawn[i].z,h.curl,T);
     if(h.held){const o=h.held.o;o.position.set(drawn[i].x,TOP+h.y-.02,drawn[i].z-.06);o.rotation.y=Math.sin(T*2)*.04}});
-  btnGrab.textContent=(H.held?'Soltar':'Tomar')+(S.act?' · mano der.':' · mano izq.');btnGrab.style.opacity=busy?.35:1;
+  const pl=busy?null:plan();btnGrab.textContent=pl?(pl.act==='drop'?'Soltar':'Tomar')+(pl.i?' · mano der.':' · mano izq.'):'Tomar';btnGrab.style.opacity=busy||!pl?.45:1;
   const full=!busy&&!S.hs.some(h=>h.held)&&complete();btnArm.style.display=full?'block':'none';
 }
 export const wsState=S;
