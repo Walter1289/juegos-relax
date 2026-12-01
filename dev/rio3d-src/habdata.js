@@ -1,8 +1,8 @@
 /* Datos compartidos del modo Habitar (Cabaña 2D y 3D): catálogo, visitantes y traducciones es/en/ja. */
 export const DM=[
-  ['helecho','suelo','Helecho en maceta',2],['lavanda','suelo','Lavanda',2],['farolpapel','suelo','Farol de papel',3],['tetera','suelo','Tetera humeante',3],['banquito','suelo','Banquito con manta',4],['libros','suelo','Libros con vela',4],
-  ['campanilla','colgante','Campanilla de viento',3],['atrapa','colgante','Atrapasueños',3],['estrellas','colgante','Móvil de estrellas',4],['farolillos','colgante','Farolillos de papel',3],
-  ['reloj','pared','Reloj de pared',3],['guitarra','pared','Guitarra',4],['estantito','pared','Estantito con frascos',3],['mapa','pared','Mapa de la montaña',2],
+  ['helecho','suelo','Helecho en maceta',2],['lavanda','suelo','Hortensia (ajisai)',2],['farolpapel','suelo','Farol de papel',3],['tetera','suelo','Tetera humeante',3],['banquito','suelo','Banquito con manta',4],['libros','suelo','Libros con vela',4],
+  ['campanilla','colgante','Campanilla de viento',3],['atrapa','colgante','Shimekazari de paja',3],['estrellas','colgante','Adornos de Tanabata',4],['farolillos','colgante','Farolillos de papel',3],
+  ['reloj','pared','Reloj wadokei',3],['guitarra','pared','Biwa',4],['estantito','pared','Estantito con tarros de té',3],['mapa','pared','Rollo de la montaña',2],
   ['mojon','roca','Mojón de piedras',2],['farolpiedra','roca','Farol de piedra',3],['floresroca','roca','Flores de roca',2],
   /* objetos del río: se desbloquean al cumplir el encargo del lugar (quinto valor = tipo de lugar) */
   ['farolpuente','colgante','Linterna del puente',0,0],['petalos','pared','Rama de sakura',0,3],['campanatemplo','colgante','Campana del templo',0,5],['frasco','suelo','Frasco de agua de cascada',0,6],['lotocuenco','suelo','Cuenco de loto',0,9],
@@ -19,9 +19,9 @@ export function addHabTexts(ux){
     ['Toca un círculo de la cabaña para decorar ese lugar.','Tap a circle in the cabin to decorate that spot.','小屋の丸をタップして、その場所を飾りましょう。'],['Quitar','Remove','はずす'],['Colocar','Place','置く'],['Comprar con recuerdos','Buy with keepsakes','思い出で買う'],['Cerrar','Close','閉じる'],
     ['Aún vacío. Los visitantes dejan notas sobre quien vivió aquí.','Still empty. Visitors leave notes about whoever lived here.','まだ空っぽです。訪れた生き物が、ここに住んでいた人の話を残してくれます。'],
     ['Porche','Porch','ポーチ'],['Junto a la ventana','By the window','窓のそば'],['Porche, junto al barandal','Porch, by the railing','ポーチの手すりのそば'],['Alero','Eaves','軒下'],['Pared','Wall','壁'],['Mirador de roca','Rock lookout','岩の展望台'],
-    ['Helecho en maceta','Potted fern','鉢植えのシダ'],['Lavanda','Lavender','ラベンダー'],['Farol de papel','Paper lantern','紙ちょうちん'],['Tetera humeante','Steaming teapot','湯気の立つ急須'],['Banquito con manta','Stool with blanket','ブランケットのスツール'],['Libros con vela','Books with a candle','ろうそくと本'],
-    ['Campanilla de viento','Wind chime','風鈴'],['Atrapasueños','Dreamcatcher','ドリームキャッチャー'],['Móvil de estrellas','Star mobile','星のモビール'],['Farolillos de papel','Paper lanterns','紙のランタン'],
-    ['Reloj de pared','Wall clock','壁掛け時計'],['Guitarra','Guitar','ギター'],['Estantito con frascos','Little shelf with jars','瓶を並べた小さな棚'],['Mapa de la montaña','Mountain map','山の地図'],
+    ['Helecho en maceta','Potted fern','鉢植えのシダ'],['Hortensia (ajisai)','Hydrangea (ajisai)','あじさい'],['Farol de papel','Paper lantern','紙ちょうちん'],['Tetera humeante','Steaming teapot','湯気の立つ急須'],['Banquito con manta','Stool with blanket','ブランケットのスツール'],['Libros con vela','Books with a candle','ろうそくと本'],
+    ['Campanilla de viento','Wind chime','風鈴'],['Shimekazari de paja','Straw shimekazari','しめ飾り'],['Adornos de Tanabata','Tanabata streamers','七夕飾り'],['Farolillos de papel','Paper lanterns','紙のランタン'],
+    ['Reloj wadokei','Wadokei clock','和時計'],['Biwa','Biwa lute','琵琶'],['Estantito con tarros de té','Little shelf with tea jars','茶壺の小さな棚'],['Rollo de la montaña','Mountain scroll','山の掛け軸'],
     ['Linterna del puente','Bridge lantern','橋のランタン'],['Rama de sakura','Sakura branch','桜の枝'],['Campana del templo','Temple bell','寺の鐘'],['Frasco de agua de cascada','Waterfall water jar','滝の水の瓶'],['Cuenco de loto','Lotus bowl','蓮の鉢'],['Del río','From the river','川から'],
     ['Mojón de piedras','Stone cairn','石積み'],['Farol de piedra','Stone lantern','石灯籠'],['Flores de roca','Rock flowers','岩の花'],
     ['Llega un visitante','A visitor arrives','訪問者が来ました'],['Campanilla de viento','Wind chime','風鈴'],['Tetera','Teapot','急須'],

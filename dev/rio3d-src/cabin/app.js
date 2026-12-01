@@ -3,6 +3,7 @@ import {R,RT,IT,scene,cam,resize} from './core.js';
 import {A} from '../audio.js';
 import {addVignette,bake} from '../style.js';
 import './i18n.js';
+import './i18n-tools.js';
 import {el,initTex} from './util.js';
 import {ITEMS} from './items.js';
 import {initLights,makeHand,makeWin,lightStep} from './lights.js';

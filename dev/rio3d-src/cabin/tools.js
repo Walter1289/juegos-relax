@@ -16,12 +16,12 @@ export const isHigh=o=>{if(o.id in _hc)return _hc[o.id];const b=IT[o.id]&&IT[o.i
 const LOW=()=>ITEMS.filter(o=>!isHigh(o)),HIGH=()=>ITEMS.filter(isHigh);
 const clean=o=>!!state.repaired[o.id]||(cur.items[o.id]||0)>=CLEAN_MIN;
 export const TOOLS=[
-  {id:'pano',name:'Paño',rec:{},why:'Para limpiar',cond:'',when:()=>true},
-  {id:'mazo',name:'Mazo',rec:{madera:1,cuerda:1},why:'Para reparar',cond:'Termina de limpiar a nivel de suelo (terraza e interior)',when:()=>LOW().every(clean)},
-  {id:'escoba',name:'Escoba larga',rec:{bambu:2,cuerda:1},why:'Para limpiar lo alto',cond:'Repara el piso',when:()=>!!state.repaired.piso},
-  {id:'escalera_m',name:'Escalera de mano',rec:{madera:3,cuerda:1},why:'Para reparar lo alto',cond:'Termina de limpiar la parte alta',when:()=>HIGH().every(clean)},
-  {id:'te',name:'Juego de té',rec:{barro:3},why:'Para preparar té',cond:'Repara el techo',when:()=>!!state.repaired.techo},
-  {id:'regadera',name:'Regadera',rec:{bambu:1,barro:1},why:'Para regar',cond:'Repara las plantas',when:()=>!!state.repaired.plantas}];
+  {id:'pano',name:'Paño (zōkin)',rec:{},why:'Para limpiar',cond:'',when:()=>true},
+  {id:'mazo',name:'Kozuchi (mazo de madera)',rec:{madera:1,cuerda:1},why:'Para reparar',cond:'Termina de limpiar a nivel de suelo (terraza e interior)',when:()=>LOW().every(clean)},
+  {id:'escoba',name:'Hōki (escoba larga)',rec:{bambu:2,cuerda:1},why:'Para limpiar lo alto',cond:'Repara el piso',when:()=>!!state.repaired.piso},
+  {id:'escalera_m',name:'Hashigo (escalera de mano)',rec:{madera:3,cuerda:1},why:'Para reparar lo alto',cond:'Termina de limpiar la parte alta',when:()=>HIGH().every(clean)},
+  {id:'te',name:'Chadōgu (juego de té)',rec:{barro:3},why:'Para preparar té',cond:'Repara el techo',when:()=>!!state.repaired.techo},
+  {id:'regadera',name:'Jōro (regadera)',rec:{bambu:1,barro:1},why:'Para regar',cond:'Repara las plantas',when:()=>!!state.repaired.plantas}];
 export const toolById=id=>TOOLS.find(t=>t.id===id);
 export const has=id=>!!state.tools[id];
 /** la herramienta de la etapa actual (la primera que aún no tienes): se fabrica de una en una */

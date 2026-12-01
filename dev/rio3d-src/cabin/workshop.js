@@ -21,7 +21,7 @@ const mkH=x=>({x,z:.34,y:.15,curl:.1,held:null});
 const S={on:false,wk:0,j:[{vx:0,vz:0},{vx:0,vz:0}],act:1,hs:[mkH(-.5),mkH(.5)],tool:null,asm:-1,done:-1};   // hs[0] = mano izquierda, hs[1] = derecha; j[i] = joystick de esa mano
 const labels={};
 function label(g,a,b){g.clearRect(0,0,256,96);g.fillStyle='rgba(247,238,218,.92)';g.beginPath();g.roundRect(6,10,244,76,22);g.fill();g.strokeStyle='rgba(60,45,30,.5)';g.lineWidth=3;g.stroke();g.fillStyle='#3a2c1e';g.textAlign='center';g.font='700 34px system-ui,sans-serif';g.fillText(a,128,b?46:60);if(b){g.font='600 26px system-ui,sans-serif';g.fillStyle='#7a5a2a';g.fillText(b,128,76)}}
-function paintLabels(){for(const t in labels){const n=M.filter(m=>m.t===t&&m.st==='tray').length,l=labels[t];label(l.c.getContext('2d'),MATS[t],'× '+n);l.sp.material.map.needsUpdate=true;l.sp.visible=!!(state.mat[t]||0)||n>0}}
+function paintLabels(){for(const t in labels){const n=M.filter(m=>m.t===t&&m.st==='tray').length,l=labels[t];label(l.c.getContext('2d'),(window.UX?UX.tr(MATS[t]):MATS[t]),'× '+n);l.sp.material.map.needsUpdate=true;l.sp.visible=!!(state.mat[t]||0)||n>0}}
 let M=[],built=false,hands=[],ui=null,card=null,btnGrab=null,btnArm=null,joys=[],keys={},prod=null;
 const _a=new THREE.Vector3(),_b=new THREE.Vector3(),_q=new THREE.Quaternion(),_m=new THREE.Matrix4(),_D=new THREE.Vector3(0,-1,0);
 const e=(dt,k)=>Math.min(1,dt*k),ease=x=>x*x*(3-2*x);
@@ -53,7 +53,7 @@ function build(){built=true;scene.add(W);
   const tr=mesh(new BoxGeometry(1.5,.012,.26),MT(0xa57a4a,{map:tex('woodV')}),0,TOP+.006,-.3);W.add(tr);   // bandeja de materiales
   for(const t in SLOT)W.add(mesh(new CylinderGeometry(.09,.09,.008,16),MT(0x7b5742),SLOT[t][0],TOP+.014,SLOT[t][1]));
   for(const t in SLOT){const c=document.createElement('canvas');c.width=256;c.height=96;const sp=new THREE.Sprite(new THREE.SpriteMaterial({map:new THREE.CanvasTexture(c),transparent:true,depthWrite:false,fog:false}));sp.scale.set(.27,.1,1);sp.position.set(SLOT[t][0],TOP+.115,SLOT[t][1]-.17);W.add(sp);labels[t]={c,sp}}
-  {const c=document.createElement('canvas');c.width=256;c.height=96;const g=c.getContext('2d');label(g,'Paño de trabajo','');const sp=new THREE.Sprite(new THREE.SpriteMaterial({map:new THREE.CanvasTexture(c),transparent:true,depthWrite:false,fog:false}));sp.scale.set(.3,.11,1);sp.position.set(WA[0]+WR+.2,TOP+.09,WA[1]-.05);W.add(sp)}
+  {const c=document.createElement('canvas');c.width=256;c.height=96;const g=c.getContext('2d');label(g,(window.UX?UX.tr('Paño de trabajo'):'Paño de trabajo'),'');const sp=new THREE.Sprite(new THREE.SpriteMaterial({map:new THREE.CanvasTexture(c),transparent:true,depthWrite:false,fog:false}));sp.scale.set(.3,.11,1);sp.position.set(WA[0]+WR+.2,TOP+.09,WA[1]-.05);W.add(sp)}
   /* manos: manga añil, tekkō claro y piel; los dedos se curvan al agarrar */
   const skin=MT(0xdcae88),sl=indigo(),wr=MT(0xe2dac6,{map:tex('cloth')});
   [-1,1].forEach(sd=>{const hand=new THREE.Group(),arm=new THREE.Mesh(new CylinderGeometry(.04,.03,1,10).translate(0,-.5,0),sl),cuff=mesh(new CylinderGeometry(.044,.044,.05,10).rotateX(Math.PI/2),wr,0,0,.07);
