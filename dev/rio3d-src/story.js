@@ -2,7 +2,7 @@ import {addZenTexts} from './zen.js';
 import {claimDay} from './daylamp.js';
 import {claimStill} from './still.js';
 import {addAlbumTexts,claimAlbum,albumCount,openAlbum,ALB} from './album.js';
-import {TASK_TXT,tasksDone,addTaskTexts,VTXT,tasks2Done} from './tasks.js';
+import {TASK_TXT,tasksDone,addTaskTexts,VTXT,tasks2Done,tasks3Done,STXT} from './tasks.js';
 /* Cartas de Mara: una por cada lugar del río. Se abren en el diario de la Cabaña cuando el jugador descubre ese lugar en Río de Linternas (2D o 3D). */
 export const LKEY='rio-found-types';
 const L=[ // [lugar(es), es, en, ja]
@@ -56,13 +56,16 @@ export function lettersSection(box,state,tr,addMem,save){
       if(t2[i]&&VTXT(i)){const m=document.createElement('div');m.style.cssText='margin:6px 0 0 14px;font-size:.88em;color:#e8d3ff';const a=document.createElement('span');a.textContent='↩ ';const b=document.createElement('span');b.textContent=tr(VTXT(i)[3]);m.append(a,b);p.appendChild(m);nv++}}
     else{sp(tr('Carta sin abrir'));sp(' · ');sp(tr(LM_ES[i]));p.style.opacity='.6';const hn=document.createElement('div');hn.style.cssText='margin:4px 0 0 14px;font-size:.82em;color:#cfd6ff';const a=document.createElement('span');a.textContent='✧ ';const b=document.createElement('span');b.textContent=tr(f.has(i)?MILE[i][1]:'Descúbrelo en el río');hn.append(a,b);p.appendChild(hn)}
     box.appendChild(p)});
+  {const k3=Object.keys(tasks3Done()).filter(k=>STXT(k));if(k3.length){const h2=document.createElement('h3');h2.style.cssText='margin:12px 0 8px;font:600 .95rem system-ui';h2.textContent=tr('Gestos de las estaciones');box.appendChild(h2);
+    k3.forEach(k=>{const x=STXT(k),p=document.createElement('p');p.style.cssText='margin:0 0 8px 4px;font-size:.9em;color:#ffe1c4';const a=document.createElement('span');a.textContent='✦ ';const b=document.createElement('b');b.style.fontWeight='600';b.textContent=tr(x[0]);const c=document.createElement('div');c.style.cssText='margin:2px 0 0 14px';c.textContent=tr(x[3]);p.append(a,b,c);box.appendChild(p)});
+    state.cnt=state.cnt||{};const ds=Math.max(0,k3.length-(state.cnt.ts||0));if(ds){state.cnt.ts=k3.length;addMem(2*ds);save()}}}
   const na=claimAlbum(state)+0;const nd=claimDay(state)+claimStill(state);if(na||nd){addMem(2*na+nd);save()}
   const ab=document.createElement('button');ab.type='button';ab.textContent=tr('Cuaderno del río')+' · '+albumCount()+'/'+ALB.length;ab.style.cssText='min-height:44px;margin:4px 8px 4px 0;padding:8px 14px;border-radius:99px;border:1px solid #a8926a;background:#dccfb1;color:#2a231c;font:inherit;cursor:pointer';ab.onclick=()=>openAlbum(tr);box.appendChild(ab);
   state.cnt=state.cnt||{};const dv=Math.max(0,nv-(state.cnt.tv||0));if(dv){state.cnt.tv=nv;addMem(2*dv);save()}
   if(fresh){addMem(3*fresh);save()}
   return fresh;
 }
-export const newLetters=state=>{const f=foundTypes(),td=tasksDone();let n=0;for(let i=0;i<LETTERS.length;i++)if(!(state.ltr||{})[i]&&letterOpen(state,i))n++;Object.keys(td).forEach(i=>{if(f.has(+i)&&((state.ltr||{})[i]||0)<2)n++});{const v=Object.keys(tasks2Done()).filter(i=>letterOpen(state,+i)).length;if(v>((state.cnt||{}).tv||0))n++}return n};
+export const newLetters=state=>{const f=foundTypes(),td=tasksDone();let n=0;for(let i=0;i<LETTERS.length;i++)if(!(state.ltr||{})[i]&&letterOpen(state,i))n++;Object.keys(td).forEach(i=>{if(f.has(+i)&&((state.ltr||{})[i]||0)<2)n++});{const v=Object.keys(tasks2Done()).filter(i=>letterOpen(state,+i)).length;if(v>((state.cnt||{}).tv||0))n++}{const k=Object.keys(tasks3Done()).filter(k=>STXT(k)).length;if(k>((state.cnt||{}).ts||0))n++}return n};
 /* Estaciones: solo ambiente (pétalos, motas doradas, hojas, copos). Automática según el mes o fija a elección. */
 export const SEAS=['Primavera','Verano','Otoño','Invierno'];
 const SK='rio3d-season',MODES=['auto','0','1','2','3'];

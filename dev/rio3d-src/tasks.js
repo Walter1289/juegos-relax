@@ -1,6 +1,7 @@
 /* Encargos de Mara: después de llegar al castillo, cada lugar del río propone un gesto pequeño (sin tiempo ni castigo).
    Cada encargo cumplido guarda un recuerdo del río: la Cabaña lo muestra como un párrafo extra en la carta de ese lugar y da recuerdos. Mismo módulo en Río 2D y 3D. */
-import {foundTypes} from './story.js';
+import {foundTypes,seasonNow,SEAS_COL} from './story.js';
+import {SB,sbKey,evKey,eventoDeHoy,sbPara,textosEstacion,textoDeClave} from './tasks-estacion.js';
 export const TKEY='rio-tasks';
 const T=[ // [encargo es,en,ja, margen es,en,ja]
 ['Dejar una linterna en el barandal','Leave a lantern on the railing','手すりにランタンを置く','Dejé una linterna en el barandal. Si cruzas de noche, ahí estará esperándote.','I left a lantern on the railing. If you cross at night, it will be waiting for you.','手すりにランタンを置きました。夜に渡るなら、そこで待っています。'],
@@ -43,8 +44,24 @@ export const tasksDone=get;
 /* Acto 2 (tras la primera ceremonia): los encargos de Mara se abren. En el Río 2D, que no tiene vueltas, se mantiene la regla antigua (llegar al castillo). */
 const cerN=()=>{try{return +localStorage.getItem('rio3d-cer')||0}catch(e){return 0}},lapN=()=>{try{return localStorage.getItem('rio3d-lapk')!=null}catch(e){return false}};
 export const tasksActive=()=>cerN()>=1||(!lapN()&&foundTypes().has(10));
-export function addTaskTexts(ux){ux.add(T.map(x=>[x[0],x[1],x[2]]));ux.add(T.map(x=>[x[3],x[4],x[5]]));ux.add(V.map(x=>[x[0],x[1],x[2]]));ux.add(V.map(x=>[x[3],x[4],x[5]]));ux.add([['Carta de vuelta','Letter back','返事の手紙'],['Hoy ya diste dos vueltas. Mañana, más.','You have already done two returns today. More tomorrow.','今日はもう二回ふり返りました。続きは明日。']]);ux.add([['Mantén pulsado para hacerlo','Press and hold to do it','長押しで実行'],['Hecho. Un recuerdo más para la cabaña.','Done. One more keepsake for the cabin.','できました。小屋に思い出がひとつ増えました。'],['Encargo de Mara','Mara’s errand','マラのお願い'],['En el margen','In the margin','余白に']])}
-let box,ink,ttl,hint,seal,cur=null,curV=0,hold=0,raf=0,t0=0,did=false,chimeFn=null,fin=0;
+/* Gestos de estación y de fecha (tasks-estacion.js): se guardan aparte. d = ya hechos (con el año), day/t = lugares hechos hoy. */
+export const G3_KEY='rio-tasks3';
+const g3=()=>{try{const o=JSON.parse(localStorage.getItem(G3_KEY)||'{}')||{};o.d=o.d||{};o.t=o.day===dayK()?(o.t||{}):{};return o}catch(e){return{d:{},t:{}}}};
+export const tasks3Done=()=>g3().d;
+export const STXT=textoDeClave;
+const SEAL_COL=[255,214,150];
+/* Un solo encargo por lugar y momento. Prioridad: fecha del calendario > primero del lugar > carta de vuelta > gesto de estación. */
+export function pick(type,night){
+  if(type==null||!T[type]||!tasksActive())return null;
+  const o3=g3(),ev=eventoDeHoy();
+  if(ev&&ev.t===type&&!o3.d[evKey(ev)])return{kind:'e',key:evKey(ev),type,title:ev.tx[0],fresh:true,col:ev.col,mode:'rise',n:26,ev:ev.id};
+  if(!get()[type])return{kind:'t',key:'t'+type,type,title:T[type][0],fresh:true,col:SEAL_COL,mode:'rise',n:14};
+  if(!tasks2Done()[type]&&tasks2Left()>0)return{kind:'v',key:'v'+type,type,title:V[type][0],fresh:true,col:SEAL_COL,mode:'rise',n:14};
+  const se=seasonNow(),b=sbPara(type,se,night);
+  if(b&&!o3.t[type]){const k=sbKey(b);return{kind:'s',key:k,type,title:b.tx[0],fresh:!o3.d[k],col:SEAS_COL[se],mode:se===1?'rise':'fall',n:se===3?22:18,season:se,ph:b.ph}}
+  return null}
+export function addTaskTexts(ux){ux.add(T.map(x=>[x[0],x[1],x[2]]));ux.add(T.map(x=>[x[3],x[4],x[5]]));ux.add(V.map(x=>[x[0],x[1],x[2]]));ux.add(V.map(x=>[x[3],x[4],x[5]]));ux.add([['Carta de vuelta','Letter back','返事の手紙'],['Hoy ya diste dos vueltas. Mañana, más.','You have already done two returns today. More tomorrow.','今日はもう二回ふり返りました。続きは明日。']]);ux.add(textosEstacion());ux.add([['Queda un poco más cuidado.','It stays a little better cared for.','少しだけ、ていねいに整いました。'],['Gestos de las estaciones','Gestures of the seasons','季節のしぐさ']]);ux.add([['Mantén pulsado para hacerlo','Press and hold to do it','長押しで実行'],['Hecho. Un recuerdo más para la cabaña.','Done. One more keepsake for the cabin.','できました。小屋に思い出がひとつ増えました。'],['Encargo de Mara','Mara’s errand','マラのお願い'],['En el margen','In the margin','余白に']])}
+let box,ink,ttl,hint,seal,cur=null,inf=null,hold=0,raf=0,t0=0,did=false,chimeFn=null,doneFn=null,fin=0,pk=null,pkT=-9,pkTy=null;
 /* sello (kanji) según el lugar: puente, torii, aldea, sakura, garzas, templo, cascada, casa de té, bambú, loto, castillo */
 const SEAL=['橋','鳥居','灯','桜','鷺','鐘','滝','茶','竹','蓮','城'];
 const CSS=`#taskBox{position:fixed;left:50%;bottom:max(150px,calc(env(safe-area-inset-bottom) + 144px));transform:translateX(-50%);z-index:60;display:none;max-width:min(92vw,430px);padding:0;border:0;background:none;cursor:pointer;
@@ -85,22 +102,27 @@ function mk(){
   box.addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();finish()}});
 }
 function loop(){cancelAnimationFrame(raf);const f=()=>{if(!hold)return;const k=Math.min(1,(performance.now()-t0)/2200);ink.style.transform='scaleX('+k+')';if(k>=1){hold=0;finish();return}raf=requestAnimationFrame(f)};raf=requestAnimationFrame(f)}
+function mark(f){
+  if(f.kind==='v'){const o=g2();o.d[f.type]=1;o.n=(o.day===dayK()?(o.n||0):0)+1;o.day=dayK();try{localStorage.setItem(V_KEY,JSON.stringify(o))}catch(e){}}
+  else if(f.kind==='t'){const d=get();d[f.type]=1;try{localStorage.setItem(TKEY,JSON.stringify(d))}catch(e){}}
+  else{const o=g3();o.d[f.key]=1;if(f.kind==='s'){o.day=dayK();o.t[f.type]=1}try{localStorage.setItem(G3_KEY,JSON.stringify(o))}catch(e){}}
+}
 function finish(){
   if(cur==null||fin)return;
-  if(curV){const o=g2();o.d[cur]=1;o.n=(o.day===dayK()?(o.n||0):0)+1;o.day=dayK();try{localStorage.setItem(V_KEY,JSON.stringify(o))}catch(e){}}
-  else{const d=get();d[cur]=1;try{localStorage.setItem(TKEY,JSON.stringify(d))}catch(e){}}
-  const tp=cur;cur=null;curV=0;fin=1;box.classList.remove('on');document.body.classList.remove('tb-hold');ink.style.transform='scaleX(1)';box.classList.add('ok');   // el sello se estampa y el pergamino se desvanece
+  const f=inf,tp=cur;mark(f);pk=null;pkT=-9;
+  cur=null;inf=null;fin=1;box.classList.remove('on');document.body.classList.remove('tb-hold');ink.style.transform='scaleX(1)';box.classList.add('ok');   // el sello se estampa y el pergamino se desvanece
   setTimeout(()=>{box.style.display='none';box.classList.remove('ok');ink.style.transform='scaleX(0)';fin=0},800);
-  try{chimeFn&&chimeFn(tp)}catch(e){}try{UX.hap([10,50,10])}catch(e){}try{UX.say(UX.tr('Hecho. Un recuerdo más para la cabaña.'))}catch(e){}
+  try{chimeFn&&chimeFn(tp,f)}catch(e){}try{doneFn&&doneFn(tp,f)}catch(e){}try{UX.hap([10,50,10])}catch(e){}try{UX.say(UX.tr(f.fresh?'Hecho. Un recuerdo más para la cabaña.':'Queda un poco más cuidado.'))}catch(e){}
 }
-/* type: tipo de lugar cercano o null. chime(type): sonido al cumplir. Llamar en cada cuadro (es barato). */
-export function taskTick(type,chime){
+/* type: tipo de lugar cercano o null. chime(type,info): sonido al cumplir. Llamar en cada cuadro (es barato: la elección se guarda 0,4 s).
+   opts: {busy: hay una escena en curso (no se ofrece el encargo mientras tanto), night: es de noche, done(type,info): al cumplir (aquí arranca el clip)} */
+export function taskTick(type,chime,opts){
   if(!did){did=true;try{addTaskTexts(window.UX)}catch(e){}}
-  chimeFn=chime;
-  const act=type!=null&&T[type]&&tasksActive();
-  const v1=act&&!get()[type],v2=act&&!v1&&!tasks2Done()[type]&&tasks2Left()>0;
-  const ok=v1||v2;
-  if(!ok){if(cur!=null&&!hold){cur=null;curV=0;if(box&&!fin)box.style.display='none'}return}
-  if(cur===type&&curV===(v2?1:0))return;
-  if(!box)mk();if(fin)return;cur=type;curV=v2?1:0;ttl.textContent=UX.tr((v2?V:T)[type][0]);hint.textContent=UX.tr('Mantén pulsado para hacerlo');seal.textContent=SEAL[type]||'印';seal.classList.toggle('w',(SEAL[type]||'').length>1);box.style.display='block';
+  chimeFn=chime;doneFn=opts&&opts.done||null;
+  const now=performance.now(),night=!!(opts&&opts.night),busy=!!(opts&&opts.busy);
+  if(type!==pkTy||now-pkT>400){pkTy=type;pkT=now;pk=type!=null?pick(type,night):null}
+  const f=busy&&!hold?null:pk;
+  if(!f){if(cur!=null&&!hold){cur=null;inf=null;if(box&&!fin)box.style.display='none'}return}
+  if(cur===type&&inf&&inf.key===f.key)return;
+  if(!box)mk();if(fin)return;cur=type;inf=f;ttl.textContent=UX.tr(f.title);hint.textContent=UX.tr('Mantén pulsado para hacerlo');seal.textContent=SEAL[type]||'印';seal.classList.toggle('w',(SEAL[type]||'').length>1);box.style.display='block';
 }

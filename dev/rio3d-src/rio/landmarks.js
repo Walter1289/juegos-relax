@@ -76,7 +76,10 @@ export function updateLandmarks(ps){
       setTimeout(()=>toast(T3({es:'33 luces, como los 33 templos del peregrinaje de Kannon: se abrió un camino hacia la colina',en:'33 lights, like the 33 temples of the Kannon pilgrimage: a path opened toward the hill',ja:'33の灯。観音霊場三十三所にちなみ、丘へ続く道が開きました'})),7500)}
     else if(!camino())setTimeout(()=>toast(T3({es:'Algo despertará si llegas con 33 luces en una misma vuelta, como los 33 templos de Kannon',en:'Something will awaken if you arrive with 33 lights in one lap, like the 33 temples of Kannon',ja:'一周で33の灯を携えて戻ると、何かが目覚めます。観音霊場三十三所にちなんで'})),7500)
     break}
-  {let nt=null;for(let k=k0;k<=k1;k++){if(Math.abs(lmPos(k)-ps)<60){nt=lmType(k);break}}taskTick(nt,()=>{try{A.chime(0,2)}catch(e){}})}
+  /* encargos de Mara: el lugar más cercano (los lugares distan >200 m y la zona es de 60 m: nunca coinciden dos). Al cumplirlo arranca un clip corto; mientras hay una escena en curso no se ofrece otro. */
+  {let nt=null,nk=-1,nd=60;for(let k=k0;k<=k1;k++){const d=Math.abs(lmPos(k)-ps);if(d<nd){nd=d;nt=lmType(k);nk=k}}
+    taskTick(nt,(tp,f)=>{try{A.chime(0,2);if(tp===5||(f&&f.ev==='omisoka'))A.bell(tp===5?146.83:220,A.ctx.currentTime+.4,.2,true,0,-3)}catch(e){}},
+      {busy:!!S.cine||!!(S.X&&S.X.photo),night:env.night>.5,done:(tp,f)=>{if(nk>=0)startCine(nk,{err:f})}})}
   for(const [,g] of lmMade){if(g.userData.job){const t0=performance.now();let r;do{r=g.userData.job.next()}while(!r.done&&performance.now()-t0<5);if(r.done){g.userData.job=null;optimizeLM(g)}}else if(g.userData.cas)castleStep(g,env.night,.016)}
   for(const s of lmG){s.material.opacity=s.userData.base*(.3+.7*S.glowK)}glowMat.uniforms.k.value=S.glowK;
   dragonU.value=P.t;fallMat.uniforms.t.value=P.t;fallMat.uniforms.fogCol.value.copy(scene.fog.color);
