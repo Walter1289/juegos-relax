@@ -6,9 +6,9 @@ import {S,P,goAt} from './state.js';
 import {LMS,lmPos,lmType} from './world.js';
 import {todName} from './env.js';
 import {LM,lmFound} from './lm-data.js';
-import {papiro} from '../papiro.js';
-let tp=null,np=null;
-export function toast(m){const t=el('toast');if(!tp)tp=papiro(t);tp.set(m);t.style.opacity=1;clearTimeout(toast.h);toast.h=setTimeout(()=>t.style.opacity=0,4200)}
+import {papiro,toaster} from '../papiro.js';
+let tq=null,np=null;
+export function toast(m){if(!tq)tq=toaster(el('toast'),{show:t=>{t.style.opacity=1},hide:t=>{t.style.opacity=0}});tq(m)}
 /* ---------- diario de lugares ---------- */
 const chipEls=LM.map(n=>{const e=document.createElement('span');e.className='chip';e.textContent=n;el('chips').appendChild(e);return e});
 export function updateDiary(ps){el('places').textContent=lmFound.size+'/'+LM.length;chipEls.forEach((e,i)=>e.classList.toggle('on',lmFound.has(i)));

@@ -2,14 +2,14 @@
 import {RT} from './core.js';
 import {A} from '../audio.js';
 import {el,sT} from './util.js';
-import {papiro} from '../papiro.js';
+import {papiro,toaster} from '../papiro.js';
 import {ITEMS,TIERS} from './items.js';
 import {state,avail,missing} from './state.js';
 import {measure,progress,status} from './dirt.js';
 import {TOOLS,MATS,canCraft,nextTool,stageGoal} from './tools.js';
 let toastT=0;
-let tp=null;
-export function toast(m){const e=el('toast');if(!tp)tp=papiro(e);tp.set(m);e.classList.add('show');clearTimeout(toastT);toastT=setTimeout(()=>e.classList.remove('show'),3200)}
+let tq=null;
+export function toast(m){if(!tq)tq=toaster(el('toast'),{show:e=>e.classList.add('show'),hide:e=>e.classList.remove('show')});tq(m)}
 const chipEls={};
 const lootBox=document.createElement('div');lootBox.className='grp';
 // onPick(o): lo que ocurre al tocar el chip de un objeto (inyectado: enfocar + intentar reparar)
@@ -46,7 +46,7 @@ export function updateUI(){
 // guía del siguiente paso
 let nextB,nextP,nextO=null;const sNext=t=>nextP.set(t);
 export function makeNext(onFocus){
-  nextB=document.createElement('button');nextB.type='button';nextB.style.cssText='position:fixed;top:104px;left:50%;transform:translateX(-50%);z-index:6;cursor:pointer;opacity:0;transition:opacity .5s;pointer-events:none';nextB.id='nextb';document.body.appendChild(nextB);nextP=papiro(nextB,{sm:true});
+  nextB=document.createElement('button');nextB.type='button';nextB.style.cssText='position:fixed;top:158px;left:50%;transform:translateX(-50%);z-index:6;cursor:pointer;opacity:0;transition:opacity .5s;pointer-events:none';nextB.id='nextb';document.body.appendChild(nextB);nextP=papiro(nextB,{sm:true});
   nextB.onclick=()=>{if(nextO)onFocus(nextO)};
 }
 export function updateNext(){

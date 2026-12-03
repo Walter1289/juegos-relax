@@ -78,7 +78,7 @@ const CSS=`#taskBox{position:fixed;left:50%;bottom:max(150px,calc(env(safe-area-
  box-shadow:inset 0 0 0 2px rgba(248,233,208,.28),0 1px 0 rgba(255,255,255,.4);transform:rotate(-4deg);transition:transform .25s cubic-bezier(.3,1.6,.5,1),filter .25s}
 #taskBox .tb-s.w{font-size:14px;letter-spacing:-2px}
 #taskBox .tb-b{display:flex;flex-direction:column;gap:2px;text-align:left;min-width:0}
-#taskBox .tb-t{font:600 1.02rem/1.25 "Hiragino Mincho ProN","Yu Mincho",Georgia,serif}
+#taskBox .tb-t{font:600 1.02rem/1.25 "Shippori Mincho","Hiragino Mincho ProN","Yu Mincho",Georgia,serif}
 #taskBox .tb-h{font:.74rem/1.2 system-ui,sans-serif;letter-spacing:.04em;color:rgba(70,46,22,.72)}
 #taskBox .tb-k{position:relative;height:5px;margin-top:6px;border-radius:3px;background:rgba(110,78,36,.16);overflow:hidden}
 #taskBox .tb-k i{position:absolute;inset:0;transform-origin:0 50%;transform:scaleX(0);background:linear-gradient(90deg,#7c2a22,#a8382f 70%,#c4544a);border-radius:3px;will-change:transform}
