@@ -13,6 +13,7 @@ import {has} from './tools.js';
 import {A} from '../audio.js';
 import {papiro} from '../papiro.js';
 import {seasonNow} from '../story.js';
+import {eventoDeHoy} from '../tasks-estacion.js';
 import {secreto} from '../lightmsg.js';
 import {addMem} from './habitar.js';
 import {wsActive} from './workshop.js';
@@ -28,6 +29,25 @@ export const ENC=[
  {id:'farol',ph:'noche',seal:'灯',req:()=>secreto(),kind:'reach',at:[-4.4,Y0+.45,.6],
   t:['Encender un farol en el mini río','Light a lantern on the mini river','ミニ川にランタンをともす'],
   ok:['Un farol más navega el estanque, despacio y sin destino.','One more lantern drifts across the pond, slowly and with nowhere to go.','ランタンがもうひとつ、行き先もなくゆっくり池をわたります。']},
+ /* por fecha (mismas del río; ev = id del evento). Tienen prioridad sobre la hora y la estación el día que corresponden. */
+ {id:'omisoka',ev:'omisoka',seal:'掃',req:()=>!!state.repaired.piso&&has('escoba'),kind:'sweep',at:[-2.9,Y0,2],col:0xf2e6cb,
+  t:['Barrer el año que termina','Sweep out the old year','行く年のほこりをはく'],
+  ok:['Lo viejo se va con el polvo. Queda espacio para lo que viene.','The old goes out with the dust. There is room for what comes.','古いものはほこりと一緒に去ります。来るものの場所があきました。']},
+ {id:'shogatsu',ev:'shogatsu',seal:'鏡',req:()=>true,kind:'reach',at:[0,Y0+1,-2.6],fx:[0,Y0+1.4,-2.6],
+  t:['Poner la ofrenda de año nuevo','Set out the New Year offering','お正月のお供えを置く'],
+  ok:['Dos mochis redondos, uno sobre otro. El año empieza con calma.','Two round mochi, one on top of the other. The year begins calmly.','丸いお餅がふたつ、重なっています。年は静かに始まります。']},
+ {id:'setsubun',ev:'setsubun',seal:'豆',req:()=>true,kind:'reach',at:[2.4,Y0+.6,3.2],fx:[2.4,Y0+.9,3.6],
+  t:['Esparcir los frijoles de la suerte','Scatter the lucky beans','福豆をまく'],
+  ok:['Los frijoles ruedan por la madera. Lo malo sale por la puerta.','The beans roll across the wood. Bad luck leaves by the door.','豆が木の床をころがります。厄は戸口から出ていきます。']},
+ {id:'tanabata',ev:'tanabata',seal:'星',req:()=>true,kind:'reach',at:[4,Y0+1.6,-2.2],fx:[4,Y0+2,-2.2],
+  t:['Colgar un deseo en una rama','Hang a wish on a branch','枝に願いごとを結ぶ'],
+  ok:['Una tira de papel se mece. Esta noche las estrellas se encuentran.','A strip of paper sways. Tonight the stars meet.','短冊がゆれます。今夜、星と星が出会います。']},
+ {id:'obonf',ev:'obon',seal:'灯',req:()=>secreto(),kind:'reach',at:[-4.4,Y0+.45,.6],
+  t:['Encender un farol para quienes partieron','Light a lantern for those who left','旅立った人のためにランタンをともす'],
+  ok:['El farol se aleja con su luz pequeña. Alguien, en algún lugar, lo ve.','The lantern drifts off with its small light. Someone, somewhere, sees it.','ランタンは小さな光で遠ざかります。どこかで誰かが見ています。']},
+ {id:'obon',ev:'obon',seal:'灯',req:()=>!secreto(),kind:'reach',at:[1.5,Y0+1.5,-1],fx:[1.5,Y0+1.8,-1],
+  t:['Encender una luz para quienes partieron','Light a lamp for those who left','旅立った人のためにあかりをともす'],
+  ok:['La luz queda encendida un rato, por si alguien vuelve de visita.','The light stays on a while, in case someone comes to visit.','誰かが訪ねてくるかもしれないので、あかりはしばらく灯ったままです。']},
  {id:'brotes',s:0,seal:'芽',req:()=>!!state.repaired.plantas&&has('regadera'),kind:'water',at:[-2.4,Y0+1.2,3.3],
   t:['Regar los brotes nuevos','Water the new sprouts','新しい芽に水をやる'],
   ok:['Los brotes beben despacio. Mañana habrá uno más.','The sprouts drink slowly. Tomorrow there will be one more.','芽はゆっくり水を飲みます。明日にはもうひとつ増えるでしょう。']},
@@ -47,9 +67,9 @@ const reg=()=>{const c=state.cnt||(state.cnt={}),o=c.enc||(c.enc={});if(o.day!==
 /* momento del día de la cabaña (su propio reloj): alba, tarde dorada, noche */
 export function momento(){const t=D.tod;if(t>=.075&&t<=.2)return'alba';if(t>=.57&&t<=.7)return'tarde';if(D.night>.6)return'noche';return null}
 /* el gesto que se ofrece ahora (o null). Primero el de la hora, luego el de la estación; los hechos hoy no se repiten. */
-export function pickC(ph,se){
+export function pickC(ph,se,ev){
   const o=reg();const ok=e=>!o.t[e.id]&&e.req();
-  return ENC.find(e=>e.ph&&e.ph===ph&&ok(e))||ENC.find(e=>e.s===se&&ok(e))||null}
+  return (ev&&ENC.find(e=>e.ev===ev&&ok(e)))||ENC.find(e=>e.ph&&e.ph===ph&&ok(e))||ENC.find(e=>e.s===se&&ok(e))||null}
 let btn=null,pp=null,cur=null,busy=false,acc=0;
 function mk(){
   btn=document.createElement('button');btn.type='button';btn.id='encBtn';btn.style.cssText='position:fixed;left:50%;bottom:calc(var(--ph,90px) + 14px);transform:translateX(-50%);z-index:6;display:none;cursor:pointer;touch-action:manipulation';
@@ -62,12 +82,13 @@ function fin(e){
   busy=false;addMem(1);toast(e.ok[0]);save();
   const p=e.at,c=e.fx||[p[0],p[1]+.6,p[2]];
   try{
-    if(e.id==='lamparas'||e.id==='ventanas')burst(c);
+    if(e.id==='lamparas'||e.id==='ventanas'||e.ev==='shogatsu'||e.ev==='tanabata'||e.id==='obon')burst(c);
+    if(e.id==='setsubun')puff(c[0],c[1],c[2],6,0xe8d9b0,.4,.3);
     if(e.id==='ventanas')A.creak();
-    if(e.id==='farol'){soltarFarol();const o=state.cnt;o.fl=Math.min(5,(o.fl||0)+1);burst([p[0],p[1]+.3,p[2]])}
+    if(e.id==='farol'||e.id==='obonf'){soltarFarol();const o=state.cnt;o.fl=Math.min(5,(o.fl||0)+1);burst([p[0],p[1]+.3,p[2]])}
     if(e.id==='brotes')burst([p[0],p[1]-.4,p[2]]);
     if(e.id==='tefrio')puff(p[0],p[1]+1,p[2],8,0xdff3ff,.6,.4);
-    A.chime(.2,e.id==='lamparas'?3:e.id==='farol'?2:1)}catch(x){}
+    A.chime(.2,e.id==='lamparas'?3:(e.id==='farol'||e.id==='obonf')?2:e.ev==='omisoka'?0:1)}catch(x){}
   try{UX.hap([8,40,8])}catch(x){}
 }
 let inited=false;try{window.__enc={pickC,momento,ENC}}catch(e){}
@@ -76,7 +97,7 @@ export function encargosStep(dt){
   if(!RT.started)return;acc+=dt;if(acc<.5)return;acc=0;
   if(!inited)initEncargos();
   const hide=wsActive()||busy||heroBusy()||!el('breath').hidden;
-  cur=hide?null:pickC(momento(),seasonNow());
+  cur=hide?null:pickC(momento(),seasonNow(),(eventoDeHoy()||{}).id);
   if(!cur){if(btn)btn.style.display='none';return}
   if(!btn)mk();
   if(btn.dataset.id!==cur.id){btn.dataset.id=cur.id;pp.set(cur.t[0],cur.seal)}
