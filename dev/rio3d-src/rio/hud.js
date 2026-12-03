@@ -6,11 +6,13 @@ import {S,P,goAt} from './state.js';
 import {LMS,lmPos,lmType} from './world.js';
 import {todName} from './env.js';
 import {LM,lmFound} from './lm-data.js';
-export function toast(m){const t=el('toast');t.textContent=m;t.style.opacity=1;clearTimeout(toast.h);toast.h=setTimeout(()=>t.style.opacity=0,4200)}
+import {papiro} from '../papiro.js';
+let tp=null,np=null;
+export function toast(m){const t=el('toast');if(!tp)tp=papiro(t);tp.set(m);t.style.opacity=1;clearTimeout(toast.h);toast.h=setTimeout(()=>t.style.opacity=0,4200)}
 /* ---------- diario de lugares ---------- */
 const chipEls=LM.map(n=>{const e=document.createElement('span');e.className='chip';e.textContent=n;el('chips').appendChild(e);return e});
 export function updateDiary(ps){el('places').textContent=lmFound.size+'/'+LM.length;chipEls.forEach((e,i)=>e.classList.toggle('on',lmFound.has(i)));
-  let k=Math.max(0,Math.floor((ps-240)/LMS)-1);while(lmPos(k)<ps+1)k++;el('next').textContent='Siguiente: '+LM[lmType(k)]+' en '+Math.max(0,Math.round((lmPos(k)-ps)/10)*10)+' m'}
+  let k=Math.max(0,Math.floor((ps-240)/LMS)-1);while(lmPos(k)<ps+1)k++;{if(!np)np=papiro(el('next'),{sm:true});np.set('Siguiente: '+LM[lmType(k)]+' en '+Math.max(0,Math.round((lmPos(k)-ps)/10)*10)+' m')}}
 /* ---------- botones, posición guardada y arranque ---------- */
 el('snd').onclick=()=>{A.on=!A.on;if(A.ctx)A.setOn(A.on);el('snd').textContent='Sonido: '+(A.on?'sí':'no')};
 try{S.savedS=+localStorage.getItem('rio3d-pos')||0}catch(e){}

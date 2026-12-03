@@ -11,6 +11,7 @@ import {Y0,el} from './util.js';
 import {D} from './tod.js';
 import {has} from './tools.js';
 import {A} from '../audio.js';
+import {papiro} from '../papiro.js';
 import {seasonNow} from '../story.js';
 import {secreto} from '../lightmsg.js';
 import {addMem} from './habitar.js';
@@ -49,15 +50,10 @@ export function momento(){const t=D.tod;if(t>=.075&&t<=.2)return'alba';if(t>=.57
 export function pickC(ph,se){
   const o=reg();const ok=e=>!o.t[e.id]&&e.req();
   return ENC.find(e=>e.ph&&e.ph===ph&&ok(e))||ENC.find(e=>e.s===se&&ok(e))||null}
-let btn=null,cur=null,busy=false,acc=0;
+let btn=null,pp=null,cur=null,busy=false,acc=0;
 function mk(){
-  const st=document.createElement('style');st.textContent=`#encBtn{position:fixed;left:50%;bottom:calc(var(--ph,90px) + 14px);transform:translateX(-50%);z-index:6;display:none;align-items:center;gap:10px;max-width:min(92vw,420px);padding:8px 16px 8px 8px;border:0;border-radius:14px;cursor:pointer;
- color:#3b2a1a;font:inherit;background:radial-gradient(120% 140% at 20% 0%,#f6ead0,#ecdbb4 55%,#e0c995);box-shadow:0 6px 12px rgba(40,24,10,.32),inset 0 0 18px rgba(150,110,50,.25);-webkit-tap-highlight-color:transparent;touch-action:manipulation}
-#encBtn .s{flex:none;width:40px;height:40px;border-radius:9px 12px 10px 13px;display:grid;place-items:center;background:#b3382b;color:#f8e9d0;font:700 19px/1 "Hiragino Mincho ProN","Yu Mincho","Noto Serif JP",serif;transform:rotate(-4deg)}
-#encBtn .b{display:flex;flex-direction:column;text-align:left;min-width:0}#encBtn .t{font:600 .98rem/1.25 "Hiragino Mincho ProN","Yu Mincho",Georgia,serif}#encBtn .h{font:.72rem/1.2 system-ui,sans-serif;letter-spacing:.04em;color:rgba(70,46,22,.72)}`;
-  document.head.appendChild(st);
-  btn=document.createElement('button');btn.type='button';btn.id='encBtn';btn.innerHTML='<span class="s"></span><span class="b"><span class="t"></span><span class="h">Toca para hacerlo</span></span>';document.body.appendChild(btn);
-  btn.onclick=()=>{if(cur)hacer(cur)}}
+  btn=document.createElement('button');btn.type='button';btn.id='encBtn';btn.style.cssText='position:fixed;left:50%;bottom:calc(var(--ph,90px) + 14px);transform:translateX(-50%);z-index:6;display:none;cursor:pointer;touch-action:manipulation';
+  document.body.appendChild(btn);pp=papiro(btn,{hint:'Toca para hacerlo'});btn.onclick=()=>{if(cur)hacer(cur)}}
 function hacer(e){
   if(busy||heroBusy())return;busy=true;reg().t[e.id]=1;save();btn.style.display='none';
   const spec={kind:e.kind,at:e.at,fx:e.col!=null?e.col:null,done:()=>fin(e)};
@@ -83,5 +79,5 @@ export function encargosStep(dt){
   cur=hide?null:pickC(momento(),seasonNow());
   if(!cur){if(btn)btn.style.display='none';return}
   if(!btn)mk();
-  if(btn.dataset.id!==cur.id){btn.dataset.id=cur.id;btn.querySelector('.t').textContent=UX.tr?UX.tr(cur.t[0]):cur.t[0];btn.querySelector('.s').textContent=cur.seal}
-  btn.style.display='flex'}
+  if(btn.dataset.id!==cur.id){btn.dataset.id=cur.id;pp.set(cur.t[0],cur.seal)}
+  btn.style.display='block'}

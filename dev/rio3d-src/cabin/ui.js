@@ -2,12 +2,14 @@
 import {RT} from './core.js';
 import {A} from '../audio.js';
 import {el,sT} from './util.js';
+import {papiro} from '../papiro.js';
 import {ITEMS,TIERS} from './items.js';
 import {state,avail,missing} from './state.js';
 import {measure,progress,status} from './dirt.js';
 import {TOOLS,MATS,canCraft,nextTool,stageGoal} from './tools.js';
 let toastT=0;
-export function toast(m){const e=el('toast');e.textContent=m;e.classList.add('show');clearTimeout(toastT);toastT=setTimeout(()=>e.classList.remove('show'),3200)}
+let tp=null;
+export function toast(m){const e=el('toast');if(!tp)tp=papiro(e);tp.set(m);e.classList.add('show');clearTimeout(toastT);toastT=setTimeout(()=>e.classList.remove('show'),3200)}
 const chipEls={};
 const lootBox=document.createElement('div');lootBox.className='grp';
 // onPick(o): lo que ocurre al tocar el chip de un objeto (inyectado: enfocar + intentar reparar)
@@ -42,21 +44,21 @@ export function updateUI(){
   ITEMS.forEach(o=>{const s=status(o),b=chipEls[o.id],c='chip '+s.k;if(b.className!==c)b.className=c;sT(b.lastChild,s.t)});
 }
 // guía del siguiente paso
-let nextB,nextO=null;
+let nextB,nextP,nextO=null;const sNext=t=>nextP.set(t);
 export function makeNext(onFocus){
-  nextB=document.createElement('button');nextB.style.cssText='position:fixed;top:104px;left:50%;transform:translateX(-50%);z-index:6;background:var(--panel);border:1px solid var(--line);color:var(--ink);padding:7px 14px;border-radius:99px;font:inherit;font-size:.82rem;cursor:pointer;max-width:80%;opacity:0;transition:opacity .5s;pointer-events:none';nextB.id='nextb';document.body.appendChild(nextB);
+  nextB=document.createElement('button');nextB.type='button';nextB.style.cssText='position:fixed;top:104px;left:50%;transform:translateX(-50%);z-index:6;cursor:pointer;opacity:0;transition:opacity .5s;pointer-events:none';nextB.id='nextb';document.body.appendChild(nextB);nextP=papiro(nextB,{sm:true});
   nextB.onclick=()=>{if(nextO)onFocus(nextO)};
 }
 export function updateNext(){
   const g=stageGoal();
   if(g&&RT.started){nextO=g.o;const n=g.o.name.toLowerCase();
-    sT(nextB,'Para '+g.tool.name.toLowerCase()+': '+(g.kind==='repair'?'repara '+n+' (toca su botón)':g.kind==='clean'?'limpia '+n+' ('+g.pct+'%) · toca aquí para verlo':'junta '+Math.max(1,g.o.cost-avail())+' tablas limpiando'));
+    sNext('Para '+g.tool.name.toLowerCase()+': '+(g.kind==='repair'?'repara '+n+' (toca su botón)':g.kind==='clean'?'limpia '+n+' ('+g.pct+'%) · toca aquí para verlo':'junta '+Math.max(1,g.o.cost-avail())+' tablas limpiando'));
     nextB.style.opacity=.92;nextB.style.pointerEvents='auto';return}
   const o=ITEMS.find(o=>!state.repaired[o.id]&&!missing(o).length);
   nextO=o||null;
   if(!o||!RT.started){nextB.style.opacity=0;nextB.style.pointerEvents='none';return}
   const st=status(o);
-  sT(nextB,'Siguiente: '+(st.k==='ready'?'repara ':'limpia ')+o.name.toLowerCase()+(st.k==='ready'?' (toca su botón)':''));
+  sNext('Siguiente: '+(st.k==='ready'?'repara ':'limpia ')+o.name.toLowerCase()+(st.k==='ready'?' (toca su botón)':''));
   nextB.style.opacity=.92;nextB.style.pointerEvents='auto'}
 /* respiración guiada */
 let breathOn=false,breathTm=0,breathEnd=null;
