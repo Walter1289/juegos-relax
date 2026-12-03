@@ -37,7 +37,7 @@ export function papiro(box,opts){
   const p=box.querySelector('.p');
   return{el:box,t,s,jit,set(txt,k){if(txt!==last){last=txt;t.textContent=txt}const g=k||sello(txt);if(s.textContent!==g){s.textContent=g;s.classList.toggle('w',g.length>1)}}}}
 
-/* Cola de avisos: se muestra un solo papiro a la vez (los demás esperan su turno, sin apilarse). opts: {show(box), hide(box)} para el vaivén de cada juego. */
+/* Cola de avisos: se muestra un solo papiro a la vez (los demás esperan su turno, sin apilarse). opts: {show(box), hide(box), sound()} para el vaivén de cada juego. */
 export function toaster(box,opts){
   const pp=papiro(box),q=[];let busy=false,cur=null;
   const calm=()=>{try{return window.UX&&UX.calm&&UX.calm()}catch(e){return false}};
@@ -46,6 +46,6 @@ export function toaster(box,opts){
     if(!q.length){busy=false;cur=null;return}
     busy=true;cur=q.shift();const m=cur;pp.set(m);pp.jit(m);
     if(!calm()){box.classList.remove('in');void box.offsetWidth;box.classList.add('in')}else box.classList.remove('in');
-    opts.show(box);
+    opts.show(box);if(opts.sound&&!calm())try{opts.sound()}catch(e){}
     setTimeout(()=>{opts.hide(box);setTimeout(next,520)},Math.min(7000,dur(m)))}
   return m=>{if(m===cur||q.includes(m))return;q.push(m);if(q.length>4)q.shift();if(!busy)next()}}

@@ -244,6 +244,16 @@ export const A={
     f.type='lowpass';f.frequency.value=420;g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(.03,t+.06);g.gain.exponentialRampToValueAtTime(.0001,t+.45);
     o.connect(f);f.connect(g);g.connect(this.m);o.start(t);o.stop(t+.5);
   },
+  /* papiro que se despliega y, un instante después, el sello que se estampa (suave, para no sobresaltar) */
+  papiro(){
+    if(!this.ctx||!this.on||(window.UX&&UX.quiet))return;const C=this.ctx,t=C.currentTime+.02;
+    const n=C.createBufferSource();n.buffer=this.nb;const f=C.createBiquadFilter(),g=C.createGain();f.type='bandpass';f.frequency.setValueAtTime(1900,t);f.frequency.linearRampToValueAtTime(3300,t+.4);f.Q.value=.9;
+    g.gain.setValueAtTime(0,t);for(let i=0;i<7;i++){const u=t+.03+i*.055;g.gain.linearRampToValueAtTime(.012+Math.random()*.02,u);g.gain.linearRampToValueAtTime(.002,u+.03)}g.gain.linearRampToValueAtTime(0,t+.5);
+    n.connect(f);f.connect(g);g.connect(this.m);n.start(t,Math.random()*2);n.stop(t+.55);
+    const ts=t+.6,o=C.createOscillator(),og=C.createGain(),k=C.createBufferSource(),kf=C.createBiquadFilter(),kg=C.createGain();
+    o.type='sine';o.frequency.setValueAtTime(130,ts);o.frequency.exponentialRampToValueAtTime(58,ts+.14);og.gain.setValueAtTime(.075,ts);og.gain.exponentialRampToValueAtTime(.0001,ts+.2);o.connect(og);og.connect(this.m);o.start(ts);o.stop(ts+.25);
+    k.buffer=this.nb;kf.type='lowpass';kf.frequency.value=1100;kg.gain.setValueAtTime(.05,ts);kg.gain.exponentialRampToValueAtTime(.0001,ts+.06);k.connect(kf);kf.connect(kg);kg.connect(this.m);k.start(ts,Math.random()*2);k.stop(ts+.08);
+  },
   /* destello agudo de la estrella fugaz */
   sparkle(){
     if(!this.ctx||!this.on)return;const t=this.ctx.currentTime;this.pluck(hz(4,4),t,.035,.4);this.pluck(hz(7,4),t+.12,.025,.4);

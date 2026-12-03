@@ -162,6 +162,15 @@ export const A={
     gn.gain.setValueAtTime(0,t);gn.gain.linearRampToValueAtTime(.14,t+.05);gn.gain.exponentialRampToValueAtTime(.0001,t+.4);
     s.connect(bp);bp.connect(gn);gn.connect(pn);s.start(t,Math.random());s.stop(t+.45);
   },
+  papiro(){
+    if(!this.ok()||(window.UX&&UX.quiet))return;const c=this.ctx,t=c.currentTime+.02,d=this.dest();
+    const n=this.noise(Math.random(),1.1),f=c.createBiquadFilter(),g=c.createGain();f.type='bandpass';f.frequency.setValueAtTime(1900,t);f.frequency.linearRampToValueAtTime(3300,t+.4);f.Q.value=.9;
+    g.gain.setValueAtTime(0,t);for(let i=0;i<7;i++){const u=t+.03+i*.055;g.gain.linearRampToValueAtTime(.012+Math.random()*.02,u);g.gain.linearRampToValueAtTime(.002,u+.03)}g.gain.linearRampToValueAtTime(0,t+.5);
+    n.connect(f);f.connect(g);g.connect(d);if(n.stop)n.stop(t+.55);
+    const ts=t+.6,o=c.createOscillator(),og=c.createGain(),k=this.noise(Math.random(),1.1),kf=c.createBiquadFilter(),kg=c.createGain();
+    o.type='sine';o.frequency.setValueAtTime(130,ts);o.frequency.exponentialRampToValueAtTime(58,ts+.14);og.gain.setValueAtTime(.075,ts);og.gain.exponentialRampToValueAtTime(.0001,ts+.2);o.connect(og);og.connect(d);o.start(ts);o.stop(ts+.25);
+    kf.type='lowpass';kf.frequency.value=1100;kg.gain.setValueAtTime(.05,ts);kg.gain.exponentialRampToValueAtTime(.0001,ts+.06);k.connect(kf);kf.connect(kg);kg.connect(d);if(k.stop)k.stop(ts+.08);
+  },
   bump(v=.6,dir=0){
     hap(v>.5?22:12);if(!this.ok())return;this.cap('Golpe suave de la canoa');const c=this.ctx,t=c.currentTime,pn=this.panner((dir||0)*1.3,-.3,0,1.5,.8);pn.connect(this.master);
     const o=c.createOscillator(),gn=c.createGain();
