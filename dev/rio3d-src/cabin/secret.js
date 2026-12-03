@@ -8,7 +8,7 @@ import {secreto,descubiertos,ceremonias,ofrendas} from '../lightmsg.js';
 import {CylinderGeometry,ConeGeometry,SphereGeometry} from '../smooth.js';
 import {BoxGeometry} from '../smooth.js';
 export const SPX=-8.8,SPZ=.3,SPR=5;
-let stars=[],ring=null,boats=[],surge=0,ang=0,lastT=null,wake=[],waterM=null;
+let extra=0,stars=[],ring=null,boats=[],surge=0,ang=0,lastT=null,wake=[],waterM=null;
 export function buildSecret(){
   if(!secreto())return;
   const found=new Set(descubiertos());
@@ -57,6 +57,17 @@ export function buildSecret(){
   /* mojón de piedra con una luz en el camino de entrada */
   const lamp=new THREE.Mesh(new CylinderGeometry(.12,.16,.9,6),mat('#a9a4b0'));lamp.position.set(3.2,.75,-4.3);G.add(lamp);lit(G,0xffc27a,3.2,1.3,-4.3,1.6);
 }
+
+/* faroles que enciendes de noche desde la cabaña: se suman a las canoas del anillo (hasta 5), entre las que ya navegan */
+function mkFarol(i){
+  const a=(i/5+.1)*Math.PI*2,b=new THREE.Group();b.position.set(Math.cos(a)*2.45,.36,Math.sin(a)*2.45);b.rotation.y=-a;ring.add(b);
+  const m=(g,c,x,y,z)=>{const o=new THREE.Mesh(g,c);o.position.set(x,y,z);b.add(o);return o};
+  m(new BoxGeometry(.26,.05,.09),mat('#8a6a4c'),0,0,0);
+  m(new BoxGeometry(.11,.13,.11),new THREE.MeshBasicMaterial({color:0xffe2aa}),0,.1,0);
+  const L=spr(glowTex,0xffd48a,.9,0,true);L.position.y=.16;b.add(L);b.userData.fade=0;b.userData.L=L;return b}
+export function farolesExtra(n){if(!ring)return;n=Math.min(5,n||0);while(extra<n){const b=mkFarol(extra++);b.userData.fade=1;b.userData.L.material.opacity=.8}}
+/* enciende uno nuevo (si el estanque ya despertó); devuelve true si lo hizo */
+export function soltarFarol(){if(!ring)return false;if(extra>=5){surge=Math.min(1.4,surge+.6);return true}const b=mkFarol(extra++);b.userData.fade=0;surge=Math.min(1.4,surge+.6);return true}
 /* tocar el agua despierta la corriente: las canoas aceleran y la fuerza se va apagando sola */
 const ray=new THREE.Raycaster(),ndc=new THREE.Vector2();let dn=null;
 function bindTap(){
@@ -71,7 +82,7 @@ function bindTap(){
 let bound=false;
 export const secretStep=t=>{if(!ring)return;if(!bound){bound=true;bindTap()}
   const dt=lastT==null?.016:Math.min(.05,Math.max(0,t-lastT));lastT=t;
-  surge*=Math.exp(-dt*.38);ang+=(.1+surge*.85)*dt;ring.rotation.y=-ang;tickStars(t);
+  surge*=Math.exp(-dt*.38);for(const c of ring.children){const u=c.userData;if(u.L&&u.fade<1){u.fade=Math.min(1,u.fade+dt*.5);u.L.material.opacity=.8*u.fade}}ang+=(.1+surge*.85)*dt;ring.rotation.y=-ang;tickStars(t);
   for(let i=wake.length-1;i>=0;i--){const w=wake[i];w.a+=dt;const k=w.a/1.6;w.g.scale.setScalar(1+k*14);w.g.material.opacity=.7*(1-k);if(k>=1){w.g.parent.remove(w.g);w.g.geometry.dispose();w.g.material.dispose();wake.splice(i,1)}}};
 
 export function tickStars(t){for(const L of stars)L.material.opacity=.55+.3*Math.sin(t*.6+L.userData.ph)}

@@ -37,6 +37,7 @@ import * as TL from './tools.js';
 import {makeHero,heroStep,heroReset,heroDo,heroScrub,hero,heroState} from './hero.js';
 import {makeRing,bindInput,isIdle,handStep,pick} from './input.js';
 import {attempt,askReset} from './actions.js';
+import {encargosStep} from './encargos.js';
 import {initHabitar,habStep,resetHab,addHabTexts,addStoryTexts,addSeasonTexts} from './habitar.js';
 import {liberadas as luces,offered,setOffered} from '../lightmsg.js';
 import {lang} from '../i18n.js';
@@ -90,7 +91,7 @@ function frame(now){
   if(RT.started){star.next-=dt;if(star.next<=0){star.next=50+Math.random()*80;shootStar()}starStep(dt);
     if(!fest.on&&!fest.shown&&RT.T>fest.armT&&doneCount()===ITEMS.length)startFest();festStep(dt)}
   camStep(dt,isIdle());workshopStep(dt,RT.T);
-  skyStep(dt);lightStep(dt);handStep(dt);heroStep(dt,RT.T);hintStep(dt,RT.T);kinStep(dt,RT.T);haraeStep(dt,RT.started);hallazgosStep(dt,RT.started);
+  skyStep(dt);lightStep(dt);handStep(dt);heroStep(dt,RT.T);hintStep(dt,RT.T);kinStep(dt,RT.T);haraeStep(dt,RT.started);hallazgosStep(dt,RT.started);encargosStep(dt);
   ambientStep(dt,progress(),!!state.repaired.nichos);
   worldStep(dt);secretStep(RT.T);partsStep(dt);catStep(dt,RT.T);habStep(dt,RT.T);
   // refresco periódico de la interfaz y del ánimo del audio

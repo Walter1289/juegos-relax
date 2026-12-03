@@ -145,6 +145,8 @@ function startTask(t){
     case'place':d=(hy>.9?.9:.8)*HS;break;
     case'pet':m='kneel';sx=[p.x-.9,p.z];break;
     case'wave':sx=[H.x,H.z];break;
+    case'sweep':d=.95*HS;break;
+    case'reach':d=.75*HS;break;
   }
   if(!sx)sx=[p.x,p.z+d];
   t.mode=m;t.tool=tool;H.act=t;H.at=0;H.committed=false;H.phase='walk';H.carry=t.kind==='place';goTo(sx[0],sx[1],p.x,p.z,false)}
@@ -192,6 +194,15 @@ function actPose(dt){
     if(!H.committed&&u>=.35){H.committed=true;t.done&&t.done()}
     if(u>=2.3)endTask();return}
   if(K==='wave'){P2.set(.3,1.75+Math.sin(u*9)*.05,-.15);setHand(1,P2);POSE.look=LK.set(0,1.5,-3);if(u>=1.5)endTask();return}
+  if(K==='sweep'){   // barrer o apartar con la escoba larga, de lado a lado; t.fx = color de lo que se levanta
+    aimPole(Math.sin(u*5.4)*.34);
+    if(Math.random()<dt*9&&t.fx!=null){r2w(TG,P3);puff(P3.x+(Math.random()-.5)*.7,P3.y+.05,P3.z+(Math.random()-.5)*.3,1,t.fx,.8,.5)}
+    if(!H.committed&&u>=1.7){H.committed=true;t.done&&t.done()}
+    if(u>=3.4)endTask();return}
+  if(K==='reach'){   // llevar una mano hasta el punto (abrir una ventana, encender una luz, dejar un farol)
+    const k=ease(clamp((u-.15)/.6));P2.set(0,1.0,-.3);P3.copy(TG);if(P3.length()>.8)P3.setLength(.8);P2.lerp(P3,k);P2.y+=Math.sin(u*3)*.015;setHand(1,P2);P3.set(-.12,.95,-.28);setHand(0,P3);POSE.tp=-.1*k;
+    if(!H.committed&&u>=.9){H.committed=true;t.done&&t.done()}
+    if(u>=1.9)endTask();return}
   endTask()}
 function scrubPose(T){
   w2r(SC.p,TG);const hy=SC.p.y-Y0;POSE.look=LK.copy(TG);POSE.tool=null;POSE.tp=0;

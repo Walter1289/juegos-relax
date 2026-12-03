@@ -5,7 +5,8 @@ import {A} from '../audio.js';
 import {Y0,spr,glowTex,el,sT} from './util.js';
 import {mat} from './mats.js';
 import {state,save} from './state.js';
-import {toast} from './ui.js';
+import {toast,startBreath} from './ui.js';
+import {D} from './tod.js';
 import {burst,puff} from './fx.js';
 import {DM,VN,addHabTexts} from '../habdata.js';
 import {tasksDone} from '../tasks.js';
@@ -67,7 +68,7 @@ const VBUILD={
   mariposa(){const g=new THREE.Group(),w=[];for(const s of[-1,1]){const p=new THREE.Group();const m=new THREE.Mesh(new THREE.CircleGeometry(.3,8),new THREE.MeshBasicMaterial({color:0x7fe8a0,side:THREE.DoubleSide,transparent:true,opacity:.9}));m.position.x=s*.28;p.add(m);g.add(p);w.push([p,s])}sph(.05,'#3a3a50',0,0,0,1,1,1,g);glow(g,0xbeebc8,1.6,0,0,0,.35);g.userData.anim=t=>{const f=Math.sin(t*14)*.9;w.forEach(([p,s])=>{p.rotation.y=s*f})};return g},
 };
 /* ---------- estado y grupos ---------- */
-const H={on:false,root:null,markers:{},models:{},vis:null,vcur:null,vnext:25,sel:null,rit:{te:0,riego:0},mem:0};
+const H={on:false,root:null,markers:{},models:{},vis:null,vcur:null,vnext:25,sel:null,rit:{te:0,riego:0,noche:0},mem:0};
 const decorOf=id=>DM.find(d=>d.id===id);
 export const unlocked=()=>!!state.repaired.techo;
 const groundAt=(x,z,fb)=>{try{const r=new THREE.Raycaster(new THREE.Vector3(x,30,z),new THREE.Vector3(0,-1,0),0,60);r.camera=cam;const hits=r.intersectObjects(scene.children,true).filter(h=>h.object.isMesh&&!h.object.userData.hab&&h.object.visible);return hits.length?hits[0].point.y:fb}catch(e){return fb}};
@@ -109,6 +110,11 @@ const CD=90;
 function doTe(){if(H.rit.te>0||pend.te||!gate(['te']))return;primerUso('te');pend.te=true;heroDo({kind:'tea',at:slotPos(SLOTS[0]),done:()=>{pend.te=false;doTe0()}})}
 function doTe0(){if(H.rit.te>0)return;H.rit.te=CD;H.teaT=7;state.cnt=state.cnt||{};state.cnt.te=(state.cnt.te||0)+1;addMem(1);toast('Preparas té. El vapor sube despacio. Qué calma.');try{A.chime(-.4,1)}catch(e){}UX.hap([8,40,8]);UX.cap('Tetera',20000);
   if(!H.tea){H.tea=BUILD.tetera();H.tea.userData.hab=true;H.tea.traverse(o=>o.userData.hab=true);H.root.add(H.tea)}const p=slotPos(SLOTS[0]);H.tea.position.set(p[0],p[1],p[2]);H.tea.visible=true;save()}
+/* té de noche con meditación: solo de noche; prepara el té y, mientras el vapor sube, la respiración guiada. Al terminarla suma recuerdos. */
+const esNoche=()=>D.night>.6;
+function doTeNoche(){if(H.rit.te>0||H.rit.noche>0||pend.te||pend.tn||!esNoche()||!gate(['te']))return;primerUso('te');pend.tn=true;heroDo({kind:'tea',at:slotPos(SLOTS[0]),done:()=>{pend.tn=false;doTeNoche0()}})}
+function doTeNoche0(){if(H.rit.te>0)return;doTe0();H.rit.noche=CD;state.cnt=state.cnt||{};state.cnt.tn=(state.cnt.tn||0)+1;save();
+  setTimeout(()=>{if(startBreath(()=>{addMem(2);toast('Respiraste con el té. La noche se asienta.');refreshPanel()}))toast('Respira con el vapor: la noche no tiene prisa')},3600)}
 function doRiego(){if(H.rit.riego>0||pend.rg)return;if(!state.repaired.plantas){toast('Primero repara las plantas');return}if(!gate(['regadera']))return;primerUso('regadera');pend.rg=true;heroDo({kind:'water',at:[6.9,Y0+1.2,3],done:()=>{pend.rg=false;doRiego0()}})}
 function doRiego0(){if(H.rit.riego>0)return;H.rit.riego=CD;state.cnt=state.cnt||{};state.cnt.rg=(state.cnt.rg||0)+1;addMem(1);burst([6.9,Y0+1.2,3]);burst([-2.4,Y0+1.2,3.3]);toast('Riegas las plantas. Huelen a campo.');UX.hap([8,40,8]);save()}
 /* ---------- estaciones ---------- */
@@ -126,7 +132,7 @@ function seasonStep(dt,T){
 let wc=14;
 export function habStep(dt,T){
   if(!H.root)return;
-  H.rit.te=Math.max(0,H.rit.te-dt);H.rit.riego=Math.max(0,H.rit.riego-dt);
+  H.rit.te=Math.max(0,H.rit.te-dt);H.rit.riego=Math.max(0,H.rit.riego-dt);H.rit.noche=Math.max(0,(H.rit.noche||0)-dt);
   if(H.teaT>0){H.teaT-=dt;if(H.teaT<=0&&H.tea)H.tea.visible=false;if(H.tea&&!H.models.porcheI)H.tea.visible=H.teaT>0}
   const day=1;for(const k in H.models){const g=H.models[k].g;g.userData.anim&&g.userData.anim(T);g.traverse(o=>{if(o.isSprite&&o.userData.gl!=null&&o.material)o.material.opacity=o.userData.gl*(.85+.15*Math.sin(T*3+g.id))})}
   if(H.tea&&H.tea.visible)H.tea.userData.anim(T);
@@ -153,7 +159,7 @@ function buildUI(){
   H.panel=document.createElement('div');H.panel.id='hab';H.panel.style.cssText='display:none;gap:14px;align-items:flex-start;min-width:max-content';el('panel').appendChild(H.panel);
   setTimeout(()=>{if(unlocked()&&newLetters(state)>0)toast('Una carta nueva te espera en el diario')},4000);
   setInterval(()=>{if(unlocked()&&!document.hidden)watchLetters(state,toast,s=>s)},2500);
-  let was=unlocked();setInterval(()=>{const u=unlocked();if(u!==was){was=u;if(u)toast('La cabaña ya se puede habitar: toca «Habitar»')}if(H.on&&(H.rit.te>0||H.rit.riego>0))refreshPanel()},1000);
+  let was=unlocked();setInterval(()=>{const u=unlocked();if(u!==was){was=u;if(u)toast('La cabaña ya se puede habitar: toca «Habitar»')}{const nn=esNoche();if(H.on&&(H.rit.te>0||H.rit.riego>0||H.rit.noche>0||nn!==H.wasNight))refreshPanel();H.wasNight=nn}},1000);
 }
 function toggleMode(){if(H.on){for(const s of SLOTS){const m=H.markers[s.id],p=slotPos(s),yo=s.kind==='colgante'?-.9:s.kind==='pared'?0:.9;m.position.set(p[0],p[1]+yo,p[2])}}el('chips').style.display=H.on?'none':'';H.btn.textContent=H.on?'Volver a reparar':'Habitar';for(const id in H.markers)H.markers[id].visible=H.on;refreshPanel()}
 function refreshPanel(){
@@ -161,7 +167,7 @@ function refreshPanel(){
   H.panel.style.display='flex';H.panel.textContent='';
   const g1=document.createElement('div');g1.className='grp';const l1=document.createElement('span');l1.className='lab';l1.textContent='Recuerdos: '+(state.mem||0);g1.appendChild(l1);
   const rb=(t,fn,cd)=>g1.appendChild(mkb(cd>0?t+' · '+Math.ceil(cd)+' s':t,fn,'',cd>0));
-  rb('Preparar té',doTe,H.rit.te);rb('Regar plantas',doRiego,H.rit.riego);g1.appendChild(mkb('Diario de la cabaña',showDiary,''));if(zenUnlocked(state))g1.appendChild(mkb('Jardín zen',()=>openZen({tr:s=>s,ctx:()=>A.ctx,addMem,say:toast,chime:()=>{try{A.chime(0,2)}catch(e){}}}),'ready'));g1.appendChild(mkb(seasonLabel(),()=>{cycleSeason();refreshPanel()},''));H.panel.appendChild(g1);
+  rb('Preparar té',doTe,H.rit.te);if(esNoche())rb('Té de noche con meditación',doTeNoche,Math.max(H.rit.te,H.rit.noche));rb('Regar plantas',doRiego,H.rit.riego);g1.appendChild(mkb('Diario de la cabaña',showDiary,''));if(zenUnlocked(state))g1.appendChild(mkb('Jardín zen',()=>openZen({tr:s=>s,ctx:()=>A.ctx,addMem,say:toast,chime:()=>{try{A.chime(0,2)}catch(e){}}}),'ready'));g1.appendChild(mkb(seasonLabel(),()=>{cycleSeason();refreshPanel()},''));H.panel.appendChild(g1);
   const s=H.sel&&slotOf(H.sel),g2=document.createElement('div');g2.className='grp';
   if(!s){const e=document.createElement('span');e.className='loot';e.style.alignSelf='center';e.textContent='Toca un círculo de la cabaña para decorar ese lugar.';g2.appendChild(e)}
   else{const l=document.createElement('span');l.className='lab';l.textContent=s.n;g2.appendChild(l);
