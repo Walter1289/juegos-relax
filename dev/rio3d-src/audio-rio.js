@@ -272,7 +272,7 @@ export const A={
     g.gain.setValueAtTime(.0001,t);g.gain.linearRampToValueAtTime(.10,t+.3);g.gain.setValueAtTime(.10,t+.9);g.gain.exponentialRampToValueAtTime(.0001,t+2.4);o.connect(lp);o2.connect(lp);lp.connect(g);g.connect(d);o.start(t);o2.start(t);o.stop(t+2.5);o2.stop(t+2.5);
     const s=c.createBufferSource();s.buffer=this.nbuf;const bp=c.createBiquadFilter();bp.type='bandpass';bp.frequency.value=420;bp.Q.value=1.2;const ng=c.createGain();ng.gain.setValueAtTime(.0001,t);ng.gain.linearRampToValueAtTime(.05,t+.3);ng.gain.exponentialRampToValueAtTime(.0001,t+1.8);s.connect(bp);bp.connect(ng);ng.connect(d);s.start(t,Math.random());s.stop(t+2)},
   onCap:null,
-  cap(k){if(!this.onCap)return;const n=performance.now(),l=this._cl||(this._cl={}),gap={'Golpe suave de la canoa':1500,'Fuegos artificiales':1500,'Salpicadura':9000,'Lluvia suave':40000,'Cascada cercana':30000}[k]||9000;if(l[k]&&n-l[k]<gap)return;l[k]=n;this.onCap(k)},
+  cap(k){if(!this.onCap)return;const n=performance.now(),l=this._cl||(this._cl={}),gap={'Golpe suave de la canoa':1500,'Fuegos artificiales':1500,'Salpicadura':9000,'Lluvia suave':40000,'Cascada cercana':30000,'Cascabel del santuario':1500,'Campana del bosque':3000}[k]||9000;if(l[k]&&n-l[k]<gap)return;l[k]=n;this.onCap(k)},
   mute(on){this.muted=on;if(this.master)this.master.gain.setTargetAtTime(on?0:.6*this.vol,this.ctx.currentTime,.05);if(this.pad)this.padFilter()},
   croak(x){if(!this.ok())return;this.cap('Croar de rana');const c=this.ctx,t=c.currentTime,d=this.dest((x||0)*4,-3);
     [0,.3].forEach((dl,n)=>{const o=c.createOscillator(),bp=c.createBiquadFilter(),g=c.createGain(),f=n?250:230;o.type='sawtooth';o.frequency.setValueAtTime(f,t+dl);o.frequency.linearRampToValueAtTime(f*1.12,t+dl+.2);bp.type='bandpass';bp.frequency.value=1250;bp.Q.value=3;
@@ -293,6 +293,31 @@ export const A={
         if(Math.random()<.45)this.bell(f*(Math.random()<.5?3:4),this.ctx.currentTime+rnd(1.5,3.5),.03,false,rnd(-4,4),-3);
         if(k===3&&Math.random()<.6){const t=this.ctx.currentTime+rnd(4,6),b=(Math.random()*4)|0;[0,2,4].forEach((i,j)=>this.pluck(SC[Math.min(SC.length-1,b+i)],.07,t+j*.55,rnd(-2,2),-2))}}
       this._zt=setTimeout(tick,rnd(7000,12000))};this._zt=setTimeout(tick,1200)},
+  /* cascabel del santuario (suzu): ráfaga de campanillas metálicas muy cortas y un roce de cuerda */
+  suzu(){hap([8,30,8,30,8]);if(!this.ok())return;this.cap('Cascabel del santuario');const c=this.ctx,t=c.currentTime+.03;
+    for(let i=0;i<7;i++){const f=2050+Math.random()*900+(i%3)*230;this.bell(f,t+i*.055+Math.random()*.03,.03-i*.002,false,rnd(-1,1),-2)}
+    this.bell(1100,t+.02,.03,false,0,-2);
+    const n=this.noise(Math.random(),1.5),b=c.createBiquadFilter(),g=c.createGain();b.type='bandpass';b.frequency.value=4300;b.Q.value=.8;g.gain.setValueAtTime(.0001,t);g.gain.linearRampToValueAtTime(.05,t+.04);g.gain.exponentialRampToValueAtTime(.0001,t+.5);n.connect(b);b.connect(g);g.connect(this.dest(0,-2));setTimeout(()=>{try{n.stop()}catch(e){}},700)},
+  /* campana de bronce del bosque (kane): más alta y clara que la del templo, con cola larga */
+  kane(){hap([14,70,10]);if(!this.ok())return;this.cap('Campana del bosque');const t=this.ctx.currentTime+.02;this.bell(164.81,t,.2,true,rnd(-1,1),-3);this.bell(246.94,t+.04,.09,true,0,-3);this.bowl(329.63,.035,0,-3)},
+  /* arroyo que corre sin parar (agua del santuario): capas de ruido filtrado con borbotones lentos; se acerca o aleja según la distancia (d en metros) y se escucha por el lado donde está (pan en -1..1) */
+  brook(on,d,pan){
+    if(!this.ctx)return;const c=this.ctx,t=c.currentTime;
+    if(on&&!this._brk){
+      const out=c.createGain();out.gain.value=0;const pn=c.createStereoPanner?c.createStereoPanner():null;if(pn){out.connect(pn);pn.connect(this.master)}else out.connect(this.master);
+      const lay=[[480,.9,.09,.31,.71],[1100,1.6,.07,.47,1.07],[2300,2.2,.045,.83,1.52],[4200,1.4,.02,1.3,1.52]],nodes=[];
+      lay.forEach(([f,q,v,lf,k])=>{const n=this.noise(Math.random()*1.8,k),b=c.createBiquadFilter();b.type='bandpass';b.frequency.value=f;b.Q.value=q;
+        const gn=c.createGain();gn.gain.value=v;const l=c.createOscillator(),lg=c.createGain();l.frequency.value=lf;lg.gain.value=v*.55;l.connect(lg);lg.connect(gn.gain);l.start();
+        const l2=c.createOscillator(),l2g=c.createGain();l2.frequency.value=lf*.37;l2g.gain.value=f*.18;l2.connect(l2g);l2g.connect(b.frequency);l2.start();
+        n.connect(b);b.connect(gn);gn.connect(out);nodes.push(n,l,l2)});
+      this._brk={out,pn,nodes};
+      /* gotas y borbotones sueltos, siempre un poco distintos */
+      const plip=()=>{if(!this._brk)return;if(this.ok()&&this._brk.on&&Math.random()<.8){const o=c.createOscillator(),g=c.createGain(),f=rnd(500,1500),tt=c.currentTime;o.frequency.setValueAtTime(f,tt);o.frequency.exponentialRampToValueAtTime(f*rnd(1.5,2.3),tt+.07);g.gain.setValueAtTime(.0001,tt);g.gain.linearRampToValueAtTime(rnd(.008,.022)*(this._brk.lvl||0)*3,tt+.01);g.gain.exponentialRampToValueAtTime(.0001,tt+.12);o.connect(g);g.connect(out);o.start(tt);o.stop(tt+.15)}
+        this._brk.pt=setTimeout(plip,rnd(180,900))};this._brk.pt=setTimeout(plip,400)}
+    const B=this._brk;if(!B)return;B.on=!!on;
+    if(!on){B.out.gain.setTargetAtTime(0,t,.8);B.lvl=0;return}
+    /* nunca queda en silencio: un fondo suave en todo el santuario y más cerca de la fuente */
+    const u=Math.max(0,Math.min(1,1-(d==null?30:d)/34)),lv=.38+.62*Math.pow(u,1.3);B.lvl=lv;B.out.gain.setTargetAtTime(lv,t,.5);if(B.pn)B.pn.pan.setTargetAtTime(Math.max(-.8,Math.min(.8,pan||0)),t,.3)},
   /* golpe seco de caña contra piedra (shishi-odoshi) */
   tock(){if(!this.ok())return;this.cap('Caña de agua');const c=this.ctx,t=c.currentTime,o=c.createOscillator(),g=c.createGain();o.type='triangle';o.frequency.setValueAtTime(620,t);o.frequency.exponentialRampToValueAtTime(240,t+.07);g.gain.setValueAtTime(.16,t);g.gain.exponentialRampToValueAtTime(.0001,t+.16);o.connect(g);g.connect(this.dest(1,-2));o.start(t);o.stop(t+.2)},
   setVol(v){this.vol=v;if(this.master&&!this.muted)this.master.gain.setTargetAtTime(.6*v,this.ctx.currentTime,.1);if(this.pad)this.padFilter()}

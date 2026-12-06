@@ -4,7 +4,7 @@
    El trazado (pasos, terraza, altura) lo calcula bambooPath() en world.js a partir del terreno. */
 import * as THREE from 'three';
 import {tex,lumpy,trunkGeo,tierGeo} from '../style.js';
-import {MT} from './core.js';
+import {MT,glowTex} from './core.js';
 import {hash} from './util.js';
 import {bx,cyl,gl,rock,tourou,hipRoof,beamGeo} from './lm-parts.js';
 import {moss} from './lm-deco.js';
@@ -51,12 +51,40 @@ function shrine(g,x,y,z,ry){
   /* escalones de entrada y haisen */
   bx(h,2.2,.2,.5,STNL,0,.12,3.55,STX);bx(h,1.9,.2,.46,STNL,0,.3,3.2,STX);
   bx(h,1.5,.5,.6,0x6a5a4a,0,.62,3.95,PLK);for(let i=0;i<6;i++)bx(h,.2,.03,.62,0x3e342b,-.62+i*.25,.9,3.95);
-  const bl=new THREE.Mesh(new SphereGeometry(.17,9,7),MT(0xd9b04a,{emissive:0x3a2a08}));bl.position.set(0,2.35,3.05);h.add(bl);
-  cyl(h,.045,.045,1.3,0xc9674f,0,1.65,3.05,5);cyl(h,.04,.04,1.2,0xf0e8d8,.09,1.6,3.05,5);
+  /* cascabel y cuerda: cuelgan de un pivote en la viga y se mecen al sacudirlos (h.userData.suzu) */
+  const sz=new THREE.Group();sz.position.set(0,2.62,3.05);sz.userData.noMerge=true;h.add(sz);
+  const bl=new THREE.Mesh(new SphereGeometry(.17,9,7),MT(0xd9b04a,{emissive:0x3a2a08}));bl.position.y=-.27;sz.add(bl);
+  cyl(sz,.045,.045,1.3,0xc9674f,0,-1.0,0,5);cyl(sz,.04,.04,1.2,0xf0e8d8,.09,-.95,0,5);h.userData.suzu=sz;
   gl(h,0xffc77a,2.6,0,1.55,1.95,.55);
   for(const sx of[-1,1])tourou(h,()=>.42,sx*3.45,3.4,.8);
   return h}
 
+/* torre de la campana (kane): cuatro postes, techo de paja, campana de bronce con pátina y el tronco que la golpea (grupos animables) */
+function kaneTower(g,x,y,z,ry){
+  const h=new THREE.Group();h.position.set(x,y,z);h.rotation.y=ry;g.add(h);
+  bx(h,2.6,.3,2.4,STN,0,.15,0,STX);
+  for(const px of[-.95,.95])for(const pz of[-.85,.85])cyl(h,.11,.13,3.0,WOOD,px,1.8,pz,6,{map:tex('bark')});
+  bx(h,2.2,.16,.16,WOODD,0,3.2,-.85);bx(h,2.2,.16,.16,WOODD,0,3.2,.85);bx(h,.16,.16,1.8,WOODD,0,3.28,0);
+  hipRoof(h,3.2,2.9,1.2,3.3,0x8b7a58,{lift:.4,kind:'straw',ridgeCol:0x4a4036});
+  moss(h,.8,3.4,.4,.3,31,MOSS);moss(h,-.9,.34,-.9,.3,32,MOSS2);
+  const bell=new THREE.Group();bell.position.set(0,3.2,0);bell.userData.noMerge=true;h.add(bell);
+  const bm=new THREE.Mesh(new THREE.CylinderGeometry(.42,.62,1.15,14,1,true),MT(0x6b6a52,{side:THREE.DoubleSide,emissive:0x10150c}));bm.position.y=-1.55;bell.add(bm);
+  const cap=new THREE.Mesh(new SphereGeometry(.42,12,6,0,Math.PI*2,0,Math.PI/2),MT(0x6b6a52,{emissive:0x10150c}));cap.position.y=-.98;bell.add(cap);
+  cyl(bell,.05,.05,.5,0x3a3d44,0,-.3,0,5);bx(bell,.22,.1,.22,0x3a3d44,0,-.08,0);
+  const rim=new THREE.Mesh(new THREE.TorusGeometry(.62,.04,5,14).rotateX(Math.PI/2),MT(0x4f5640));rim.position.y=-2.12;bell.add(rim);
+  const log=new THREE.Group();log.position.set(0,1.35,1.9);log.userData.noMerge=true;h.add(log);
+  const lg=cyl(log,.13,.14,1.8,0x5a4a3c,0,0,0,7,{map:tex('bark')});lg.rotation.x=Math.PI/2;
+  for(const dz of[-.4,.4]){const r=cyl(log,.02,.02,1.85,0x3a342e,0,.9,dz,4);void r;}
+  h.userData.bell=bell;h.userData.log=log;
+  return h}
+/* neblina baja entre los cedros: sprites suaves, casi invisibles de día; crecen al atardecer y de noche (los anima visit.js) */
+function mistSprites(g,k,L,lat,gy){
+  const out=[];
+  for(let i=0;i<10;i++){const u=L.U0+hash(k,i+800)*(L.uP0+L.TD+6-L.U0),z=L.zA+(hash(k,i+810)-.5)*17,x=lat(u),y=gy(x,z);
+    const m=new THREE.SpriteMaterial({map:glowTex,color:0xb9c6dc,transparent:true,depthWrite:false,fog:false,opacity:0});const sp=new THREE.Sprite(m);
+    const sc=9+hash(k,i+820)*9;sp.scale.set(sc*1.7,sc*.55,1);sp.position.set(x,Math.max(y,L.yb)+1.3+hash(k,i+830)*2.4,z);
+    sp.userData.mist={x0:x,y0:sp.position.y,z0:z,ph:hash(k,i+840)*6.28,k:.55+hash(k,i+850)*.45};g.add(sp);out.push(sp)}
+  return out}
 /* arce japonés: tronco curvo y copa de bultos verdes claros */
 function momiji(g,x,y,z,sc,seed){
   const h=new THREE.Group();h.position.set(x,y-.2,z);h.scale.setScalar(sc);g.add(h);
@@ -111,8 +139,12 @@ export function buildNara(g,gy,k,B){
   for(const sg of[-1,1]){lan(L.U0+.1,zA+sg*2.9,.95);lan(L.uL1-.4,zA+sg*2.7,.9);lan(L.uP0-.1,zA+sg*2.7,.9);lan(L.uP0+1.0,zA+sg*4.8,.9);
     komainu(g,lat(L.uL0+.9),L.yL,zA+sg*2.35,th,1.05)}
   /* —— santuario al fondo de la terraza (la puerta mira hacia el río) —— */
-  const uS=L.uP0+8.6;shrine(g,lat(uS),PY,zA,th);
+  const uS=L.uP0+8.6,sh=shrine(g,lat(uS),PY,zA,th);
+  /* torre de la campana, a un lado de la terraza; cuerda del cascabel y campana son los puntos de acción */
+  const uK=L.uP0+2.6,zK=zA+5.0,kt=kaneTower(g,lat(uK),PY,zK,th);
+  const spots=[{x:lat(uS-3.95),z:zA,r:3.2,a:'suzu'},{x:lat(uK),z:zK,r:3.4,a:'kane'}];
+  /* el arroyo que nunca calla: la fuente (shishi-odoshi) y el camino, donde se acerca el agua */
   /* —— árboles: cedros al fondo y a los lados, arces junto a la escalinata —— */
   [[L.uP0+3,-9.5],[L.uP0+8,9.5],[L.uP0+11,-8.5],[L.uP0+13.5,0],[L.uP0+13,5.5],[L.uP0+12.5,-5],[L.uP0+5,11],[L.uP0-4,-9]].forEach(([u,z],i)=>{const x=lat(u),zz=zA+z;cedar(g,x,gy(x,zz),zz,19+hash(k,i+700)*7,i+1)});
   [[L.U0+6,-4.8],[L.U0+11,4.9],[L.uL1+2,-4.9]].forEach(([u,z],i)=>{const x=lat(u),zz=zA+z;momiji(g,x,gy(x,zz),zz,1.05+hash(k,i+720)*.3,i+3)});
-  return {surf,rampY,lat,uS,PY}}
+  return {surf,rampY,lat,uS,uK,zK,PY,spots,suzu:sh.userData.suzu,kane:kt.userData.bell,klog:kt.userData.log,mist:mistSprites(g,k,L,lat,gy)}}

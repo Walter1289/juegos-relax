@@ -282,8 +282,8 @@ function buildLM0(k){
       const arm=new THREE.Group();arm.position.set(.75,.95,0);arm.userData.noMerge=true;c.add(arm);const tb=cyl(arm,.075,.085,1.5,0x8fb06a,-.25,0,0,7);tb.rotation.z=Math.PI/2;cyl(arm,.09,.09,.06,0x6f8a4a,.2,0,0,7).rotation.z=Math.PI/2;
       rock(g,1.0,0x9a9c96,sx-sd*1.6,sy+.12,sz+1.2,k+2,.42);
       for(let i=0;i<8;i++){const an=i*.8,tf=new THREE.Mesh(tuftGeo(5,.4+hash(k,i+70)*.3,.3,i),MT(i%2?0x8fb878:0x7aa868,{side:THREE.DoubleSide})),x=sx+Math.cos(an)*(2.6+hash(k,i+80)),z=sz+Math.sin(an)*(2.6+hash(k,i+90));tf.position.set(x,gy(x,z),z);g.add(tf)}
-      const lp=N.lat(L.uP0+2.6),holes=[[sx,sz,1.25],[sx+sd*1.6,sz,.8],[sx-sd*1.6,sz+1.2,1.15],[N.lat(N.uS-3.2),zA,1.15],[N.lat(L.uP0+1.0),zA-4.8,.7],[N.lat(L.uP0+1.0),zA+4.8,.7]];
-      g.userData.visit={kind:8,arm,views:[{ref:g,eye:[pts[0][0],1.6,pts[0][1]],look:[pts[1][0],1.3,pts[1][1]],walk:{yf:(x,z)=>N.surf(x,z)+1.65,path:B.wp,pw:1.4,end:B.end,holes}}]};void lp}}
+      const lp=N.lat(L.uP0+2.6),holes=[[sx,sz,1.25],[sx+sd*1.6,sz,.8],[sx-sd*1.6,sz+1.2,1.15],[N.lat(L.uP0+1.0),zA-4.8,.7],[N.lat(L.uP0+1.0),zA+4.8,.7],[N.lat(N.uK),N.zK,1.5]],bx0=[Math.min(N.lat(N.uS-4.4),N.lat(N.uS+2.9)),Math.max(N.lat(N.uS-4.4),N.lat(N.uS+2.9)),zA-3.3,zA+3.3];
+      g.userData.visit={kind:8,arm,views:[{ref:g,eye:[pts[0][0],1.6,pts[0][1]],look:[pts[1][0],1.3,pts[1][1]],walk:{yf:(x,z)=>N.surf(x,z)+1.65,path:B.wp,pw:1.4,end:B.end,holes,boxes:[bx0]}}],suzu:N.suzu,kane:N.kane,klog:N.klog,spots:N.spots,mist:N.mist,water:[sx,sy,sz]};void lp}}
   else if(type===10)g.userData.job=castleJob(g,k,{gy,hwv,side,s,a})
   else{/* estanque de lotos: las mismas hojas con muesca y flores de pétalos del resto del río, en dos mallas instanciadas */
     const NP=54,pm=new THREE.InstancedMesh(padM.geometry,padM.material,NP),fm=new THREE.InstancedMesh(lotM.geometry,lotM.material,16);pm.frustumCulled=fm.frustumCulled=false;pm.userData.keep=fm.userData.keep=true;let nf=0;

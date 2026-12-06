@@ -14,6 +14,7 @@ import {LOOK,IN} from './input.js';
 import {A} from '../audio-rio.js';
 import {lang} from '../i18n.js';
 import {vueltas} from '../lightmsg.js';
+import {env} from '../daycycle.js';
 const T3=a=>a[lang()]||a.es;
 S.visit=false;
 /* ---------- textos ---------- */
@@ -27,6 +28,11 @@ const INTRO={
  7:{es:'El té está caliente. Sostén la taza con las dos manos. Si quieres moverte por la casa, mantén presionado.',en:'The tea is hot. Hold the cup with both hands. To move around the house, press and hold.',ja:'お茶は温かい。両手で湯のみを包みましょう。長押しで茶屋の中を歩けます。'}};
 INTRO[8]={es:'Un sendero de piedra entra en el bambú y sube por una escalinata cubierta de musgo hasta un pequeño santuario. Mantén presionado para caminar; sube sin prisa. Junto al camino, el agua marca el paso del tiempo.',en:'A stone path enters the bamboo and climbs a moss-covered stairway to a small shrine. Press and hold to walk; climb without hurry. Beside the path, water keeps the time.',ja:'石の小道が竹林に入り、苔むした石段をのぼって小さな社へ続きます。長押しで歩きましょう。急がずに、のぼっていきます。道のそばでは、水が時を刻んでいます。'};
 INTRO[10]={es:'Desde lo alto del castillo se ve el río que has recorrido. Mantén presionado para rodear el mirador.',en:'From the top of the castle you can see the river you have travelled. Press and hold to walk around the gallery.',ja:'天守の上から、たどってきた川が見えます。長押しで回廊を歩けます。'};
+const SUZU_L={es:'El cascabel llama a los espíritus del bosque. No pidas nada: agradece.',en:'The bell calls the spirits of the forest. Ask for nothing: give thanks.',ja:'鈴の音は森の神さまを呼びます。願うよりも、感謝をしましょう。'};
+const KANE_L={es:'La campana deja ir el día. Cada vibración suelta un pensamiento.',en:'The bell lets the day go. Each ripple releases a thought.',ja:'鐘は一日を見送ります。ひびきとともに、思いがひとつほどけていきます。'};
+const ACT8={suzu:{es:'Sacudir el cascabel',en:'Shake the bell cord',ja:'鈴を鳴らす'},kane:{es:'Tocar la campana',en:'Strike the bell',ja:'鐘をつく'}};
+/* en el santuario del bambú la acción cambia según dónde estés: cascabel junto al haisen, campana junto a la torre, flauta en el resto */
+const ctx8=()=>{if(!V||V.d.kind!==8||!V.w||!V.d.spots)return null;let b=null,bd=1e9;for(const sp of V.d.spots){const d=Math.hypot(V.w[0]-sp.x,V.w[1]-sp.z);if(d<sp.r&&d<bd){bd=d;b=sp}}return b};
 const FLAUTA={es:'El bambú está hueco, y por eso canta. Deja también un hueco en ti.',en:'Bamboo is hollow, and that is why it sings. Leave a hollow in yourself too.',ja:'竹は空ろだからこそ歌います。あなたの中にも、空きを残しましょう。'};
 const LUZ={es:'Una luz sube desde la torre y se lleva lo que querías demostrar.',en:'A light rises from the tower and takes with it what you wanted to prove.',ja:'灯が天守から昇り、証明したかったものを連れていきます。'};
 ENTER[0]={es:'Subir al puente',en:'Go up onto the bridge',ja:'橋に上がる'};ENTER[3]={es:'Visitar la casa del samurái',en:'Visit the samurai house',ja:'武家屋敷を訪ねる'};
@@ -135,6 +141,8 @@ function act(){if(!V)return;const d=V.d,va=d.views[V.vi].act;
     const b=new THREE.Group(),m=new THREE.MeshBasicMaterial({color:0xfbf6ea}),hl=new THREE.Mesh(new THREE.ConeGeometry(.2,.6,4),m),sl=new THREE.Mesh(new THREE.ConeGeometry(.1,.22,3),m);hl.rotation.x=Math.PI/2;hl.scale.set(1,1,.45);sl.position.y=.14;b.add(hl,sl);b.position.copy(p0);b.rotation.y=Math.atan2(p1.x-p0.x,p1.z-p0.z);scene.add(b);
     boats.push({g:b,t:0,x:p0.x,z:p0.z,dx:p1.x-p0.x,dz:p1.z-p0.z,r:0});try{spawnRipple(p0.x,p0.z,.7,3,.7);A.plop(0);UX.hap(8)}catch(e){}say(BARCO,11)}
   else if(d.kind===3){if(V.bell&&V.t-V.bell<3)return;V.bell=V.t;V.sip=V.t;try{A.bowl(196,.07,0,-2)}catch(e){}V.bi=V.bi||0;say(BUSHIDO[V.bi++%BUSHIDO.length],13)}
+  else if(d.kind===8&&ctx8()&&ctx8().a==='suzu'){if(V.st&&V.t-V.st<1.6)return;V.st=V.t;try{A.suzu()}catch(e){}say(SUZU_L,12)}
+  else if(d.kind===8&&ctx8()){if(V.kt&&V.t-V.kt<5)return;V.kt=V.t;try{A.kane()}catch(e){}say(KANE_L,13)}
   else if(d.kind===8){if(V.bell&&V.t-V.bell<5)return;V.bell=V.t;try{const t=A.ctx.currentTime+.05,b=[293.66,349.23,440,466.16][(Math.random()*4)|0];A.cap('Flauta shakuhachi');A.flute(b,t,2.2,.05,0,-2);A.flute(b*1.335,t+2.3,1.6,.045,0,-2);A.flute(b*1.189,t+4,3,.05,0,-2)}catch(e){}say(FLAUTA,12)}
   else if(d.kind===10){if((V.bell&&V.t-V.bell<2.5)||sky.length>7)return;V.bell=V.t;const g=mkLantern();if(g.userData.refl)g.userData.refl.visible=false;g.scale.setScalar(1.5);
     const yw=-cam.rotation.y;g.position.set(cam.position.x+Math.sin(yw)*3.2,cam.position.y-.9,cam.position.z-Math.cos(yw)*3.2);scene.add(g);sky.push({g,t:0,x:g.position.x,y:g.position.y,z:g.position.z,ph:Math.random()*6,dx:Math.sin(yw),dz:-Math.cos(yw)});
@@ -155,6 +163,10 @@ export function visitStep(dt){
     if(d.arm){/* shishi-odoshi: se llena despacio, cae, golpea y vuelve */const u=(P.t%9)/9,a=u<.86?-.3+u/.86*.55:u<.9?.25-(u-.86)/.04*.8:-.55+(u-.9)/.1*.25;d.arm.rotation.z=a;
       if(here&&u>=.9&&!d.tk){d.tk=1;try{A.tock()}catch(e){}}else if(u<.5)d.tk=0}
     if(d.furin)for(const f of d.furin){const e=P.t-(f.userData.hit||-99),a=(e>0&&e<9?Math.exp(-e*.5)*.5:0)+.05;f.rotation.z=Math.sin(P.t*3.1+f.userData.ph)*a;f.rotation.x=Math.sin(P.t*2.3+(f.userData.ph||0)*2)*a*.7}
+    if(d.suzu){const e=here&&V.st?V.t-V.st:99,a=e<5?Math.exp(-e*1.3)*Math.sin(e*9):0;d.suzu.rotation.x=a*.35}
+    if(d.kane){const e=here&&V.kt?V.t-V.kt:99,a=e<14?Math.exp(-e*.3)*Math.sin(e*2.4):0;d.kane.rotation.z=a*.05;d.klog.position.z=1.9-(e<.6?Math.sin(e/.6*Math.PI)*.4:0)}
+    if(d.mist){const nk=Math.min(1,env.night*1.3);for(const m of d.mist){const u=m.userData.mist,tg=nk*u.k*.5;if(tg<.004&&m.material.opacity<.004){m.visible=false;continue}m.visible=true;m.material.opacity+=(tg-m.material.opacity)*Math.min(1,dt*.8);m.position.set(u.x0+Math.sin(P.t*.04+u.ph)*3,u.y0+Math.sin(P.t*.07+u.ph)*.35,u.z0+Math.cos(P.t*.05+u.ph)*2)}}
+    if(d.water){if(here){const w=new THREE.Vector3(d.water[0],d.water[1],d.water[2]);g.localToWorld(w);const rx=w.x-cam.position.x,rz=w.z-cam.position.z,yw=-cam.rotation.y,dd=Math.hypot(rx,rz);try{A.brook(true,dd,(rx*Math.cos(yw)+rz*Math.sin(yw))/Math.max(dd,1))}catch(e){}d.bo=1}else if(d.bo){d.bo=0;try{A.brook(false)}catch(e){}}}
     if(d.bell){const e=here?V.t-V.bell:99,a=e<12&&here&&V.bell>0?Math.exp(-e*.35)*Math.sin(e*2.6):0;d.bell.rotation.x=a*.07;d.log.position.z=2.6-(e<.5&&here&&V.bell>0?Math.sin(e*6.283)*.9:0)}}
   /* luces soltadas desde la torre: suben despacio, se alejan y se apagan */
   for(let i=sky.length-1;i>=0;i--){const q=sky[i];q.t+=dt;const t=q.t;q.g.position.set(q.x+q.dx*t*.9+Math.sin(t*.45+q.ph)*.8,q.y+t*(.7+t*.06),q.z+q.dz*t*.9+Math.cos(t*.37+q.ph)*.6);
@@ -165,8 +177,8 @@ export function visitStep(dt){
     if(t>q.r){q.r=t+1.6;try{spawnRipple(q.g.position.x,q.g.position.z,.45,2.6,.5)}catch(e){}}
     if(t>44)q.g.scale.setScalar(Math.max(.01,(50-t)/6));if(t>=50){scene.remove(q.g);q.g.traverse(o=>{if(o.geometry)o.geometry.dispose()});q.g.children[0].material.dispose();boats.splice(i,1)}}
   if(!V)return;
-  if(!V.g.parent){V=null;S.visit=false;S.indoor=false;STILL.on=wasStill;document.body.classList.remove('visiting');box.classList.remove('in');cap.style.opacity=0;return}
-  V.t+=dt;STILL.t=0;{const cv=V.d.views[V.vi];bAct.textContent=T3(cv.act?VACT[cv.act]:ACT[V.d.kind]);bAct2.textContent=T3(FURIN);bBack.textContent=T3(BACK);if(V.d.views.length>1)bView.textContent=T3(cv.label||VIEW[V.vi])}
+  if(!V.g.parent){try{A.brook(false)}catch(e){}V=null;S.visit=false;S.indoor=false;STILL.on=wasStill;document.body.classList.remove('visiting');box.classList.remove('in');cap.style.opacity=0;return}
+  V.t+=dt;STILL.t=0;{const cv=V.d.views[V.vi];bAct.textContent=T3(cv.act?VACT[cv.act]:(ctx8()?ACT8[ctx8().a]:ACT[V.d.kind]));bAct2.textContent=T3(FURIN);bBack.textContent=T3(BACK);if(V.d.views.length>1)bView.textContent=T3(cv.label||VIEW[V.vi])}
   /* frases sin prisa: llegan solas cada cierto tiempo */
   if(V.t>V.next){const va=V.d.views[V.vi].act,L=va==='rake'?RAKE:va==='lord'?LORD:LINES[V.d.kind];say(L[V.li++%L.length],V.d.kind===2?14:13)}
   /* cámara sentada: respira apenas, y se puede mirar alrededor */
