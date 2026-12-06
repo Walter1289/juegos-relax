@@ -25,7 +25,7 @@ const INTRO={
  2:{es:'La piedra guarda a la aldea. Cada farol que enciendes aleja una sombra de las que pesan sobre las personas. Mantén presionado para caminar por la plaza.',en:'The stone watches over the village. Each lantern you light drives away one of the shadows that weigh on people. Press and hold to walk around the square.',ja:'この石は村を見守っています。灯籠をひとつともすたび、人にのしかかる影がひとつ遠ざかります。長押しで広場を歩けます。'},
  5:{es:'Siéntate junto a la campana. Aquí no hay nada que hacer. Si quieres recorrer el templo, mantén presionado.',en:'Sit beside the bell. There is nothing to do here. To walk around the temple, press and hold.',ja:'鐘のそばに座りましょう。ここでは、何もしなくていいのです。長押しで寺の中を歩けます。'},
  7:{es:'El té está caliente. Sostén la taza con las dos manos. Si quieres moverte por la casa, mantén presionado.',en:'The tea is hot. Hold the cup with both hands. To move around the house, press and hold.',ja:'お茶は温かい。両手で湯のみを包みましょう。長押しで茶屋の中を歩けます。'}};
-INTRO[8]={es:'Un sendero entra en el bambú hasta un claro. Mantén presionado para caminar; al fondo, el agua marca el paso del tiempo.',en:'A path leads into the bamboo to a clearing. Press and hold to walk; at the end, water keeps the time.',ja:'小道が竹林の奥の空き地へ続きます。長押しで歩きましょう。奥では、水が時を刻んでいます。'};
+INTRO[8]={es:'Un sendero de piedra entra en el bambú y sube por una escalinata cubierta de musgo hasta un pequeño santuario. Mantén presionado para caminar; sube sin prisa. Junto al camino, el agua marca el paso del tiempo.',en:'A stone path enters the bamboo and climbs a moss-covered stairway to a small shrine. Press and hold to walk; climb without hurry. Beside the path, water keeps the time.',ja:'石の小道が竹林に入り、苔むした石段をのぼって小さな社へ続きます。長押しで歩きましょう。急がずに、のぼっていきます。道のそばでは、水が時を刻んでいます。'};
 INTRO[10]={es:'Desde lo alto del castillo se ve el río que has recorrido. Mantén presionado para rodear el mirador.',en:'From the top of the castle you can see the river you have travelled. Press and hold to walk around the gallery.',ja:'天守の上から、たどってきた川が見えます。長押しで回廊を歩けます。'};
 const FLAUTA={es:'El bambú está hueco, y por eso canta. Deja también un hueco en ti.',en:'Bamboo is hollow, and that is why it sings. Leave a hollow in yourself too.',ja:'竹は空ろだからこそ歌います。あなたの中にも、空きを残しましょう。'};
 const LUZ={es:'Una luz sube desde la torre y se lleva lo que querías demostrar.',en:'A light rises from the tower and takes with it what you wanted to prove.',ja:'灯が天守から昇り、証明したかったものを連れていきます。'};
@@ -189,7 +189,7 @@ export function visitStep(dt){
       for(const [hx,hz,hr] of w.holes||[]){const ex=x-hx,ez=z-hz,r=Math.hypot(ex,ez)||1e-3;if(r<hr){x=hx+ex/r*hr;z=hz+ez/r*hr}}}
     V.w[0]=x;V.w[1]=z;V.idle=V.vel>.12?0:V.idle+dt;
     if(w.up)V.up+=((V.idle<2.5?1:0)-V.up)*Math.min(1,dt*1.8);
-    V.bob+=V.vel*dt*2.4;_b.set(x,(w.yf?w.yf(x):v.eye[1])+(w.up||0)*V.up,z);v.ref.localToWorld(_b);if(w.ground)_b.y=H(_b.x,-_b.z)+w.ground;
+    V.bob+=V.vel*dt*2.4;_b.set(x,(w.yf?w.yf(x,z):v.eye[1])+(w.up||0)*V.up,z);v.ref.localToWorld(_b);if(w.ground)_b.y=H(_b.x,-_b.z)+w.ground;
     cam.position.set(_b.x,_b.y+(Math.sin(V.bob)*.045*Math.min(1,V.vel)+Math.sin(V.t*.8)*.01)*cm,_b.z);
     cam.rotation.set(pit*(w.up?1-.6*V.up:.6)+LOOK.pitch*.8-sipK*.14*(1-V.up*.3),-(yaw+V.hd)+ly,0,'YXZ');
   }else{

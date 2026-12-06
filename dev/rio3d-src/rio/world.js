@@ -55,13 +55,21 @@ export const gardenAt=s=>{let b=0;const kc=Math.round((s-240)/260);for(let k=kc-
 export const bambooAt=s=>{let b=0;const kc=Math.round((s-240)/260);for(let k=kc-2;k<=kc+2;k++)if(lmType(k)===8)b=Math.max(b,1-sm(70,190,Math.abs(lmPos(k)-s)));return b};
 let CAMV=false;try{CAMV=localStorage.getItem('rio3d-camino')==='1'}catch(e){}
 export const setCaminoOn=v=>{CAMV=v};
-/* sendero del bosque de bambú: del agua a un claro tierra adentro (coordenadas locales del lugar, x ya con el lado) */
+/* sendero del bosque de bambú: del agua, por entre el bambú, a una escalinata de piedra con musgo, un torii y un pequeño santuario sobre una terraza
+   (coordenadas locales del lugar, x ya con el lado; u = distancia al borde del agua). La altura de la terraza sigue al terreno de detrás. */
 const bpC=new Map();
-export function bambooPath(k){let I=bpC.get(k);if(!I){const s0=lmPos(k),a=tanAng(s0),sd=hash(k,9)>.5?1:-1,w=hw(s0);
-  I={s0,x0:cx(s0),ca:Math.cos(a),sa:Math.sin(a),pts:[[2.2,7],[5.5,4.5],[8.5,.5],[11.5,-1.5]].map(([x,z])=>[sd*(w+x),z]),end:[sd*(w+15.5),0,3.9]};bpC.set(k,I)}return I}
+export function bambooPath(k){let I=bpC.get(k);if(!I){const s0=lmPos(k),a=tanAng(s0),sd=hash(k,9)>.5?1:-1,w=hw(s0),x0=cx(s0),ca=Math.cos(a),sa=Math.sin(a),
+  gyL=(u,z)=>{const lx=sd*(w+u);return H(x0+lx*ca-z*sa,s0-(lx*sa+z*ca))},lat=u=>sd*(w+u),
+  zA=-2.6,U0=21,T1=.58,T2=.52,LD=2.4,TD=11.5,RS=.21,yb=gyL(U0,zA);
+  const mk=rt=>{const n=Math.max(8,Math.ceil(rt/RS)),n1=Math.ceil(n*.55),n2=n-n1,uL0=U0+n1*T1,uL1=uL0+LD,uP0=uL1+n2*T2;return{zA,U0,T1,T2,LD,TD,n1,n2,uL0,uL1,uP0,rise:rt/n,rt,yb,yL:yb+n1*rt/n,PY:yb+rt}};
+  let rt=3.6;for(let it=0;it<3;it++){const L=mk(rt);let mx=-9;for(let du=0;du<=TD;du+=2.5)for(let dz=-6;dz<=6;dz+=3)mx=Math.max(mx,gyL(L.uP0+du,zA+dz));rt=Math.min(7.5,Math.max(3.6,mx+.4-yb))}
+  const lay=mk(rt),pts=[[2.2,7],[5.5,4.5],[8.5,.5],[11.5,-1.5],[15,-2.4],[18,-2.6],[U0,zA]].map(([u,z])=>[lat(u),z]);
+  I={s0,sd,w,lay,x0:cx(s0),ca,sa,pts,wp:pts.concat([[lat(lay.uP0),zA]]),end:[lat(lay.uP0+2.6),zA,2.7]};bpC.set(k,I)}return I}
 export function bambooClear(x,s){const kc=Math.round((s-240)/260);for(let k=kc-1;k<=kc+1;k++){if(lmType(k)!==8)continue;const I=bambooPath(k);if(Math.abs(s-I.s0)>40)continue;
-  const u=x-I.x0,v=I.s0-s,lx=u*I.ca+v*I.sa,lz=-u*I.sa+v*I.ca;if(Math.hypot(lx-I.end[0],lz-I.end[1])<I.end[2]+1.2)return true;
-  for(let i=1;i<I.pts.length+1;i++){const a=I.pts[i-1],b=i<I.pts.length?I.pts[i]:I.end,dx=b[0]-a[0],dz=b[1]-a[1],t=Math.max(0,Math.min(1,((lx-a[0])*dx+(lz-a[1])*dz)/(dx*dx+dz*dz)));if(Math.hypot(lx-a[0]-dx*t,lz-a[1]-dz*t)<1.9)return true}}return false}
+  const u=x-I.x0,v=I.s0-s,lx=u*I.ca+v*I.sa,lz=-u*I.sa+v*I.ca,L=I.lay,uu=I.sd*lx-I.w;
+  if(uu>L.U0-4&&uu<L.uP0+L.TD+10&&Math.abs(lz-L.zA)<(uu>L.uP0-2?10:3.4))return true;
+  if(Math.hypot(lx-I.end[0],lz-I.end[1])<I.end[2]+1.2)return true;
+  for(let i=1;i<I.wp.length;i++){const a=I.wp[i-1],b=I.wp[i],dx=b[0]-a[0],dz=b[1]-a[1],t=Math.max(0,Math.min(1,((lx-a[0])*dx+(lz-a[1])*dz)/(dx*dx+dz*dz)));if(Math.hypot(lx-a[0]-dx*t,lz-a[1]-dz*t)<2.4)return true}}return false}
 export const clearAt=(s,d)=>{const kc=Math.round((s-240)/260);/* claro alrededor del dragón, para que ningún árbol lo atraviese */for(let k=kc-1;k<=kc+2;k++)if(lmType(k)===10&&d<19&&Math.abs(dragonS(k)-s)<20)return true;for(let k=kc-1;k<=kc+1;k++){const t=lmType(k);/* claro de la casa del samurái, tras el jardín de sakura */if(t===3&&d>21&&d<41&&Math.abs(lmPos(k)-s)<12)return true;/* claro de la plaza de la aldea */if(t===2&&d<27&&Math.abs(lmPos(k)-1-s)<15)return true;if((t===5||t===7)&&Math.abs(lmPos(k)-s)<(t===5?(CAMV?30:26):12)&&d<(t===5?(CAMV?112:48):20))return true}return false};
 export const forestAt=s=>sm(.4,.55,vn(s*.0022+31,5)*.6+vn(s*.0053+8,2)*.4);
 export const mistAt=s=>{let m=0;const i0=Math.floor(s/650);for(let i=i0-1;i<=i0+1;i++){const c=i*650+250+hash(i,7)*220,w=120+hash(i,8)*70,u=(s-c)/w;m=Math.max(m,Math.exp(-u*u))}return m};
