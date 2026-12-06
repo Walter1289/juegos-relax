@@ -16,7 +16,7 @@ const kTex=new Map();
 export function kanjiTex(ch,bg,fg,wp=64,hp=256){const key=ch+bg+wp;if(kTex.has(key))return kTex.get(key);const c=document.createElement('canvas');c.width=wp;c.height=hp;const x=c.getContext('2d');x.fillStyle=bg;x.fillRect(0,0,wp,hp);x.fillStyle=fg;x.fillRect(0,0,wp,5);x.fillRect(0,hp-5,wp,5);
   const fs=Math.min(wp*.72,hp/Math.max(1,[...ch].length)*.8);x.font='bold '+fs+'px "Hiragino Mincho ProN","Noto Serif CJK JP","Yu Mincho","MS Mincho",serif';x.textAlign='center';x.textBaseline='middle';
   const n=[...ch].length;[...ch].forEach((cc,i)=>x.fillText(cc,wp/2,hp/(n*2)+i*hp/n));const t=new THREE.CanvasTexture(c);t.colorSpace=THREE.SRGBColorSpace;kTex.set(key,t);return t}
-function nobori(g,gy,x,z,ch,bg){const y=gy(x,z),h=new THREE.Group();h.position.set(x,y,z);g.add(h);cyl(h,.07,.09,6.4,0x4a3a32,0,3.2,0,5);bx(h,1.3,.09,.09,0x4a3a32,.62,6.0,0);
+export function nobori(g,gy,x,z,ch,bg){const y=gy(x,z),h=new THREE.Group();h.position.set(x,y,z);g.add(h);cyl(h,.07,.09,6.4,0x4a3a32,0,3.2,0,5);bx(h,1.3,.09,.09,0x4a3a32,.62,6.0,0);
   const b=new THREE.Mesh(new THREE.PlaneGeometry(1.15,4.4),new THREE.MeshToonMaterial({gradientMap:toonGrad,map:kanjiTex(ch,bg,'#f6efe0'),side:THREE.DoubleSide}));b.userData.noMerge=true;b.position.set(.62,3.75,0);h.add(b);h.userData.sw=1;lmAnim.push({b,ph:x});return h}
 export function tourou(g,gy,x,z,sc=1){const h=new THREE.Group();h.position.set(x,gy(x,z),z);h.scale.setScalar(sc);g.add(h);const st=0xa8a6a2;
   cyl(h,.5,.62,.3,st,0,.15,0,8);cyl(h,.17,.2,1.3,st,0,.95,0,6);cyl(h,.45,.3,.2,st,0,1.7,0,8);bx(h,.62,.55,.62,st,0,2.05,0);

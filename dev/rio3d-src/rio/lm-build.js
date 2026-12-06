@@ -274,8 +274,8 @@ function buildLM0(k){
     for(let i=0;i<12;i++){const sd=i%2?1:-1,lx=sd*(hwv+4+hash(k,i)*12),lz=(hash(k,i+20)-.5)*110;const m2=new THREE.Mesh(new THREE.PlaneGeometry(3.6,22),new THREE.MeshBasicMaterial({map:glowTex,color:0xfff0b0,transparent:true,opacity:.14,blending:THREE.AdditiveBlending,depthWrite:false,side:THREE.DoubleSide}));m2.position.set(lx,gy(lx,lz)+10,lz);m2.rotation.set(0,hash(k,i+9)*3,sd*.25);g.add(m2)}
     /* sendero de losas por el bambú hasta una escalinata de piedra con musgo y un santuario (lm-nara.js); junto al camino, un shishi-odoshi (la caña que se llena de agua y golpea la piedra) */
     {const B=bambooPath(k),pts=B.pts,sd=B.sd,N=buildNara(g,gy,k,B),L=B.lay,zA=L.zA;
-      for(let i=1;i<pts.length;i++){const p=pts[i-1],q=pts[i],Ln=Math.hypot(q[0]-p[0],q[1]-p[1]),n=Math.round(Ln/1.25);for(let j=0;j<n;j++){const t=j/n,x=p[0]+(q[0]-p[0])*t+(hash(k,i*9+j)-.5)*.5,z=p[1]+(q[1]-p[1])*t+(hash(k,i*9+j+40)-.5)*.5;rock(g,.5+hash(k,i*7+j)*.18,j%2?0xaaa69d:0x9c9a94,x,gy(x,z)+.03,z,i*5+j,.18);if(hash(k,i*11+j)>.78)moss(g,x+.3,gy(x,z)+.04,z+.3,.28,i*5+j,0x7fb36a)}}
-      tourou(g,gy,pts[0][0]+sd*.3,pts[0][1]+1.8,.8);tourou(g,gy,pts[0][0]+sd*.3,pts[0][1]-1.9,.8);
+      for(let i=2;i<pts.length;i++){const p=pts[i-1],q=pts[i],Ln=Math.hypot(q[0]-p[0],q[1]-p[1]),n=Math.round(Ln/1.25);for(let j=0;j<n;j++){const t=j/n,x=p[0]+(q[0]-p[0])*t+(hash(k,i*9+j)-.5)*.5,z=p[1]+(q[1]-p[1])*t+(hash(k,i*9+j+40)-.5)*.5;rock(g,.5+hash(k,i*7+j)*.18,j%2?0xaaa69d:0x9c9a94,x,gy(x,z)+.03,z,i*5+j,.18);if(hash(k,i*11+j)>.78)moss(g,x+.3,gy(x,z)+.04,z+.3,.28,i*5+j,0x7fb36a)}}
+      tourou(g,gy,pts[1][0]+sd*.3,pts[1][1]+1.9,.8);tourou(g,gy,pts[1][0]+sd*.3,pts[1][1]-1.9,.8);g.userData.obs=[sd>0?[B.w+N.pier.UB,B.w+N.pier.UA,N.pier.z0-1.3,N.pier.z0+1.3]:[-(B.w+N.pier.UA),-(B.w+N.pier.UB),N.pier.z0-1.3,N.pier.z0+1.3]];
       const sx=N.lat(L.U0-3.2),sz=zA+4.6,sy=gy(sx,sz),c=new THREE.Group();c.position.set(sx,sy,sz);g.add(c);
       const bs=new THREE.Mesh(rockGeo(.75,k,1,.6),MT(0x8f918c,{map:tex('rock')}));bs.position.y=.2;c.add(bs);const wt=new THREE.Mesh(new THREE.CircleGeometry(.42,12).rotateX(-Math.PI/2),new THREE.MeshBasicMaterial({color:0xbfe6ea}));wt.position.y=.5;c.add(wt);
       for(const z of[-.16,.16])cyl(c,.04,.05,1.1,0x7a9a5a,.75,.55,z,6);cyl(c,.035,.035,.9,0x8fb06a,1.25,1.25,0,6).rotation.z=1.1;
@@ -283,7 +283,7 @@ function buildLM0(k){
       rock(g,1.0,0x9a9c96,sx-sd*1.6,sy+.12,sz+1.2,k+2,.42);
       for(let i=0;i<8;i++){const an=i*.8,tf=new THREE.Mesh(tuftGeo(5,.4+hash(k,i+70)*.3,.3,i),MT(i%2?0x8fb878:0x7aa868,{side:THREE.DoubleSide})),x=sx+Math.cos(an)*(2.6+hash(k,i+80)),z=sz+Math.sin(an)*(2.6+hash(k,i+90));tf.position.set(x,gy(x,z),z);g.add(tf)}
       const lp=N.lat(L.uP0+2.6),holes=[[sx,sz,1.25],[sx+sd*1.6,sz,.8],[sx-sd*1.6,sz+1.2,1.15],[N.lat(L.uP0+1.0),zA-4.8,.7],[N.lat(L.uP0+1.0),zA+4.8,.7],[N.lat(N.uK),N.zK,1.5]],bx0=[Math.min(N.lat(N.uS-4.4),N.lat(N.uS+2.9)),Math.max(N.lat(N.uS-4.4),N.lat(N.uS+2.9)),zA-3.3,zA+3.3];
-      g.userData.visit={kind:8,arm,views:[{ref:g,eye:[pts[0][0],1.6,pts[0][1]],look:[pts[1][0],1.3,pts[1][1]],walk:{yf:(x,z)=>N.surf(x,z)+1.65,path:B.wp,pw:1.4,end:B.end,holes,boxes:[bx0]}}],suzu:N.suzu,kane:N.kane,klog:N.klog,spots:N.spots,mist:N.mist,water:[sx,sy,sz]};void lp}}
+      g.userData.visit={kind:8,arm,views:[{ref:g,eye:[pts[0][0],1.6,pts[0][1]],look:[pts[2][0],1.3,pts[2][1]],walk:{yf:(x,z)=>N.surf(x,z)+1.65,path:B.wp,pw:1.4,end:B.end,holes,boxes:[bx0]}}],suzu:N.suzu,kane:N.kane,klog:N.klog,spots:N.spots,mist:N.mist,water:[sx,sy,sz]};void lp}}
   else if(type===10)g.userData.job=castleJob(g,k,{gy,hwv,side,s,a})
   else{/* estanque de lotos: las mismas hojas con muesca y flores de pétalos del resto del río, en dos mallas instanciadas */
     const NP=54,pm=new THREE.InstancedMesh(padM.geometry,padM.material,NP),fm=new THREE.InstancedMesh(lotM.geometry,lotM.material,16);pm.frustumCulled=fm.frustumCulled=false;pm.userData.keep=fm.userData.keep=true;let nf=0;

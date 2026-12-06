@@ -6,7 +6,7 @@ import * as THREE from 'three';
 import {tex,lumpy,trunkGeo,tierGeo} from '../style.js';
 import {MT,glowTex} from './core.js';
 import {hash} from './util.js';
-import {bx,cyl,gl,rock,tourou,hipRoof,beamGeo} from './lm-parts.js';
+import {bx,cyl,gl,rock,tourou,hipRoof,beamGeo,nobori} from './lm-parts.js';
 import {moss} from './lm-deco.js';
 import {SphereGeometry} from '../smooth.js';
 
@@ -98,11 +98,25 @@ function cedar(g,x,y,z,hh,seed){
   for(let i=0;i<5;i++){const pn=new THREE.Mesh(tierGeo(1.6-i*.24,2.8,7,seed+i,{zig:.18,droop:.14}),MT(i%2?0x3f6240:0x4c7449));pn.position.set(0,hh*.62+i*hh*.085,0);h.add(pn)}
   return h}
 
+/* muelle pequeño de madera envejecida en el agua, con estandartes y faroles en la punta; devuelve la altura de la cubierta */
+function pier(g,k,B,gy){
+  const sd=B.sd,w=B.w,z0=B.pts[0][1],X=u=>sd*(w+u),yD=Math.max(.5,gy(X(1.2),z0)+.04),UA=2.6,UB=-4.4,len=UA-UB,uc=(UA+UB)/2;
+  const wood=['8a7760','7d6b55','917d64','766550'];
+  bx(g,len,.14,2.3,0x5e4f40,X(uc),yD-.2,z0);
+  for(let i=0;i<Math.round(len/.55);i++){const u=UA-.28-i*.55;bx(g,.5,.1,2.3+(hash(k,i+900)-.5)*.22,parseInt(wood[i%4],16),X(u),yD-.05,z0+(hash(k,i+910)-.5)*.1,PLK)}
+  for(const u of[2.2,-.3,-2.8])for(const sg of[-1,1])cyl(g,.11,.13,2.4,0x5a4a3c,X(u),yD-.9,z0+sg*1.05,5);
+  for(const sg of[-1,1]){bx(g,len-.4,.1,.14,0x6a5a4a,X(uc),yD-.28,z0+sg*1.05);
+    for(const u of[UB+.4,UA-.5])cyl(g,.07,.09,.9,0x4a3d32,X(u),yD+.4,z0+sg*1.05,5)}
+  for(const sg of[-1,1])moss(g,X(UA-.3),yD,z0+sg*1.0,.26,60+sg,MOSS);
+  /* faroles colgados en los postes de la punta y estandartes con el nombre del lugar */
+  for(const sg of[-1,1]){const lx=X(UB+.4),lz=z0+sg*1.05,ln=new THREE.Mesh(new SphereGeometry(.22,8,6),new THREE.MeshBasicMaterial({color:0xffd59a}));ln.position.set(lx,yD+1.1,lz);g.add(ln);gl(g,0xffc77a,3.2,lx,yD+1.1,lz,.9);
+    nobori(g,()=>yD,X(UB+1.5),z0+sg*1.45,'竹林','#4f8a5a')}
+  return {yD,UA,UB,z0}}
 /* devuelve {surf(x,z), rampY(u)} y construye escalinata, terraza, torii, linternas, komainu, santuario y árboles */
 export function buildNara(g,gy,k,B){
-  const L=B.lay,sd=B.sd,w=B.w,zA=L.zA,lat=u=>sd*(w+u),th=-sd*Math.PI/2,{yb,rise,PY}=L;
+  const pr=pier(g,k,B,gy),L=B.lay,sd=B.sd,w=B.w,zA=L.zA,lat=u=>sd*(w+u),th=-sd*Math.PI/2,{yb,rise,PY}=L;
   const rampY=u=>u<=L.U0?yb:u<L.uL0?yb+(u-L.U0)/L.T1*rise:u<L.uL1?L.yL:u<L.uP0?L.yL+(u-L.uL1)/L.T2*rise:PY;
-  const surf=(x,z)=>{const u=sd*x-w,dz=Math.abs(z-zA);if(u>L.U0&&u<L.uP0&&dz<2.2)return rampY(u);if(u>=L.uP0&&u<=L.uP0+L.TD&&dz<6.2)return PY;return gy(x,z)};
+  const surf=(x,z)=>{const u=sd*x-w,dz=Math.abs(z-zA);if(u>pr.UB-.3&&u<pr.UA&&Math.abs(z-pr.z0)<1.3)return pr.yD;if(u>L.U0&&u<L.uP0&&dz<2.2)return rampY(u);if(u>=L.uP0&&u<=L.uP0+L.TD&&dz<6.2)return PY;return gy(x,z)};
   const minG=(u0,u1,z0,z1)=>{let m=1e9;for(const u of[u0,(u0+u1)/2,u1])for(const z of[z0,(z0+z1)/2,z1])m=Math.min(m,gy(lat(u),z));return m};
   const tread=(u0,u1,top,i,wd=3.7)=>{const bot=minG(u0,u1,zA-wd/2,zA+wd/2)-.5,hh=Math.max(.4,top-bot),c=i%3===0?0x6a6d68:i%3===1?0x60635e:0x72746e;
     bx(g,u1-u0+.02,hh,wd+hash(k,i)*.16,c,lat((u0+u1)/2),bot+hh/2,zA,STX)};
@@ -134,7 +148,6 @@ export function buildNara(g,gy,k,B){
   /* —— torii, linternas, komainu —— */
   const tor=(u,z,sc)=>toriiNara(g,lat(u),gy(lat(u),z),z,th,sc);
   tor(L.U0-1.6,zA,1);
-  toriiNara(g,B.pts[1][0],gy(B.pts[1][0],B.pts[1][1]),B.pts[1][1],Math.atan2(B.pts[2][0]-B.pts[0][0],-(B.pts[2][1]-B.pts[0][1]))+Math.PI,1.12);
   const lan=(u,z,sc)=>tourou(g,()=>rampY(u),lat(u),z,sc);
   for(const sg of[-1,1]){lan(L.U0+.1,zA+sg*2.9,.95);lan(L.uL1-.4,zA+sg*2.7,.9);lan(L.uP0-.1,zA+sg*2.7,.9);lan(L.uP0+1.0,zA+sg*4.8,.9);
     komainu(g,lat(L.uL0+.9),L.yL,zA+sg*2.35,th,1.05)}
@@ -147,4 +160,4 @@ export function buildNara(g,gy,k,B){
   /* —— árboles: cedros al fondo y a los lados, arces junto a la escalinata —— */
   [[L.uP0+3,-9.5],[L.uP0+8,9.5],[L.uP0+11,-8.5],[L.uP0+13.5,0],[L.uP0+13,5.5],[L.uP0+12.5,-5],[L.uP0+5,11],[L.uP0-4,-9]].forEach(([u,z],i)=>{const x=lat(u),zz=zA+z;cedar(g,x,gy(x,zz),zz,19+hash(k,i+700)*7,i+1)});
   [[L.U0+6,-4.8],[L.U0+11,4.9],[L.uL1+2,-4.9]].forEach(([u,z],i)=>{const x=lat(u),zz=zA+z;momiji(g,x,gy(x,zz),zz,1.05+hash(k,i+720)*.3,i+3)});
-  return {surf,rampY,lat,uS,uK,zK,PY,spots,suzu:sh.userData.suzu,kane:kt.userData.bell,klog:kt.userData.log,mist:mistSprites(g,k,L,lat,gy)}}
+  return {surf,rampY,lat,uS,uK,zK,PY,pier:pr,spots,suzu:sh.userData.suzu,kane:kt.userData.bell,klog:kt.userData.log,mist:mistSprites(g,k,L,lat,gy)}}

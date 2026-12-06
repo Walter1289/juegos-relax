@@ -63,7 +63,7 @@ export function bambooPath(k){let I=bpC.get(k);if(!I){const s0=lmPos(k),a=tanAng
   zA=-2.6,U0=21,T1=.58,T2=.52,LD=2.4,TD=11.5,RS=.21,yb=gyL(U0,zA);
   const mk=rt=>{const n=Math.max(8,Math.ceil(rt/RS)),n1=Math.ceil(n*.55),n2=n-n1,uL0=U0+n1*T1,uL1=uL0+LD,uP0=uL1+n2*T2;return{zA,U0,T1,T2,LD,TD,n1,n2,uL0,uL1,uP0,rise:rt/n,rt,yb,yL:yb+n1*rt/n,PY:yb+rt}};
   let rt=3.6;for(let it=0;it<3;it++){const L=mk(rt);let mx=-9;for(let du=0;du<=TD;du+=2.5)for(let dz=-6;dz<=6;dz+=3)mx=Math.max(mx,gyL(L.uP0+du,zA+dz));rt=Math.min(7.5,Math.max(3.6,mx+.4-yb))}
-  const lay=mk(rt),pts=[[2.2,7],[5.5,4.5],[8.5,.5],[11.5,-1.5],[15,-2.4],[18,-2.6],[U0,zA]].map(([u,z])=>[lat(u),z]);
+  const lay=mk(rt),pts=[[-3.8,7],[2.2,7],[5.5,4.5],[8.5,.5],[11.5,-1.5],[15,-2.4],[18,-2.6],[U0,zA]].map(([u,z])=>[lat(u),z]);
   I={s0,sd,w,lay,x0:cx(s0),ca,sa,pts,wp:pts.concat([[lat(lay.uP0),zA]]),end:[lat(lay.uP0+3.0),zA,3.9]};bpC.set(k,I)}return I}
 export function bambooClear(x,s){const kc=Math.round((s-240)/260);for(let k=kc-1;k<=kc+1;k++){if(lmType(k)!==8)continue;const I=bambooPath(k);if(Math.abs(s-I.s0)>40)continue;
   const u=x-I.x0,v=I.s0-s,lx=u*I.ca+v*I.sa,lz=-u*I.sa+v*I.ca,L=I.lay,uu=I.sd*lx-I.w;
