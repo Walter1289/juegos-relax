@@ -275,7 +275,10 @@ function buildLM0(k){
     /* sendero de losas por el bambú hasta una escalinata de piedra con musgo y un santuario (lm-nara.js); junto al camino, un shishi-odoshi (la caña que se llena de agua y golpea la piedra) */
     {const B=bambooPath(k),pts=B.pts,sd=B.sd,N=buildNara(g,gy,k,B),L=B.lay,zA=L.zA;
       for(let i=2;i<pts.length;i++){const p=pts[i-1],q=pts[i],Ln=Math.hypot(q[0]-p[0],q[1]-p[1]),n=Math.round(Ln/1.25);for(let j=0;j<n;j++){const t=j/n,x=p[0]+(q[0]-p[0])*t+(hash(k,i*9+j)-.5)*.5,z=p[1]+(q[1]-p[1])*t+(hash(k,i*9+j+40)-.5)*.5;rock(g,.5+hash(k,i*7+j)*.18,j%2?0xaaa69d:0x9c9a94,x,gy(x,z)+.03,z,i*5+j,.18);if(hash(k,i*11+j)>.78)moss(g,x+.3,gy(x,z)+.04,z+.3,.28,i*5+j,0x7fb36a)}}
-      tourou(g,gy,pts[1][0]+sd*.3,pts[1][1]+1.9,.8);tourou(g,gy,pts[1][0]+sd*.3,pts[1][1]-1.9,.8);g.userData.obs=[sd>0?[B.w+N.pier.UB,B.w+N.pier.UA,N.pier.z0-1.3,N.pier.z0+1.3]:[-(B.w+N.pier.UA),-(B.w+N.pier.UB),N.pier.z0-1.3,N.pier.z0+1.3]];
+      /* farolas de piedra del embarcadero (más grandes y con halo amplio para verse de noche y con niebla): un par junto al muelle y otra guía en el claro, rodeada de rocas y musgo */
+      for(const [lx,lz,sc] of[[pts[1][0]+sd*.3,pts[1][1]+2.3,1.15],[pts[1][0]+sd*.3,pts[1][1]-2.3,1.15],[sd*(B.w+3.4),3.4,1.45]]){tourou(g,gy,lx,lz,sc);gl(g,0xffd59a,8*sc,lx,gy(lx,lz)+2.1*sc,lz,.5)}
+      {const gx=sd*(B.w+3.4),gz=3.4;for(let i=0;i<5;i++){const a=i*1.26;rock(g,.42+hash(k,i+950)*.2,i%2?0x9c9a94:0x8a8882,gx+Math.cos(a)*.85,gy(gx,gz)+.05,gz+Math.sin(a)*.85,i+950,.5)}moss(g,gx+.5,gy(gx,gz)+.04,gz-.4,.4,951,0x7fb36a)}
+      g.userData.obs=[sd>0?[B.w+N.pier.UB,B.w+N.pier.UA,N.pier.z0-1.3,N.pier.z0+1.3]:[-(B.w+N.pier.UA),-(B.w+N.pier.UB),N.pier.z0-1.3,N.pier.z0+1.3]];
       const sx=N.lat(L.U0-3.2),sz=zA+4.6,sy=gy(sx,sz),c=new THREE.Group();c.position.set(sx,sy,sz);g.add(c);
       const bs=new THREE.Mesh(rockGeo(.75,k,1,.6),MT(0x8f918c,{map:tex('rock')}));bs.position.y=.2;c.add(bs);const wt=new THREE.Mesh(new THREE.CircleGeometry(.42,12).rotateX(-Math.PI/2),new THREE.MeshBasicMaterial({color:0xbfe6ea}));wt.position.y=.5;c.add(wt);
       for(const z of[-.16,.16])cyl(c,.04,.05,1.1,0x7a9a5a,.75,.55,z,6);cyl(c,.035,.035,.9,0x8fb06a,1.25,1.25,0,6).rotation.z=1.1;

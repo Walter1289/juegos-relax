@@ -72,7 +72,7 @@ function* rebuild(ax,as){
   for(let j=0;j<ROWS;j++){if(j%5===0)yield;const s=s0+j*DZ;
     for(let k=0;k<4;k++){const sd=k%2?1:-1;if(hash(s*.53,k+3)>.62||nr>=1960)continue;
       const inw=k>1&&hash(s,k+9)>.6;const e=hw(s)+sd*0+(inw?-(1.5+hash(s,k+1)*4):(-.3+hash(s,k+2)*3.4));
-      const x=cx(s)+sd*e,z=-(s+(hash(s,k)-.5)*DZ);if(inw&&Math.abs(x-cx(s))>hw(s)-1.5)continue;
+      const x=cx(s)+sd*e,z=-(s+(hash(s,k)-.5)*DZ);if(inw&&Math.abs(x-cx(s))>hw(s)-1.5)continue;if(bambooClear(x,s))continue;
       const sc=.7+hash(s+k,7)*.9;V3.set(x,Math.max(-.2,H(x,s)-.15),z);Q.setFromAxisAngle(UP,hash(s,k+5)*6.28);S3.set(sc,sc*(.8+hash(s,k+6)*.7),sc);M4.compose(V3,Q,S3);
       stM(reedM,nr,M4);stC(reedM,nr,tmp.set(REED[(hash(s,k+4)*4)|0]));nr++}}
   cm.push([reedM,nr],[umbM,nu]);

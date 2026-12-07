@@ -68,6 +68,7 @@ export function bambooPath(k){let I=bpC.get(k);if(!I){const s0=lmPos(k),a=tanAng
 export function bambooClear(x,s){const kc=Math.round((s-240)/260);for(let k=kc-1;k<=kc+1;k++){if(lmType(k)!==8)continue;const I=bambooPath(k);if(Math.abs(s-I.s0)>40)continue;
   const u=x-I.x0,v=I.s0-s,lx=u*I.ca+v*I.sa,lz=-u*I.sa+v*I.ca,L=I.lay,uu=I.sd*lx-I.w;
   if(uu>L.U0-4&&uu<L.uP0+L.TD+10&&Math.abs(lz-L.zA)<(uu>L.uP0-2?10:3.4))return true;
+  if(uu>-9&&uu<10&&Math.abs(lz-I.pts[0][1])<7.5)return true;/* claro frente al muelle: que se vea desde el río de día, de noche y con niebla */
   if(Math.hypot(lx-I.end[0],lz-I.end[1])<I.end[2]+1.2)return true;
   for(let i=1;i<I.wp.length;i++){const a=I.wp[i-1],b=I.wp[i],dx=b[0]-a[0],dz=b[1]-a[1],t=Math.max(0,Math.min(1,((lx-a[0])*dx+(lz-a[1])*dz)/(dx*dx+dz*dz)));if(Math.hypot(lx-a[0]-dx*t,lz-a[1]-dz*t)<2.4)return true}}return false}
 export const clearAt=(s,d)=>{const kc=Math.round((s-240)/260);/* claro alrededor del dragón, para que ningún árbol lo atraviese */for(let k=kc-1;k<=kc+2;k++)if(lmType(k)===10&&d<19&&Math.abs(dragonS(k)-s)<20)return true;for(let k=kc-1;k<=kc+1;k++){const t=lmType(k);/* claro de la casa del samurái, tras el jardín de sakura */if(t===3&&d>21&&d<41&&Math.abs(lmPos(k)-s)<12)return true;/* claro de la plaza de la aldea */if(t===2&&d<27&&Math.abs(lmPos(k)-1-s)<15)return true;if((t===5||t===7)&&Math.abs(lmPos(k)-s)<(t===5?(CAMV?30:26):12)&&d<(t===5?(CAMV?112:48):20))return true}return false};
