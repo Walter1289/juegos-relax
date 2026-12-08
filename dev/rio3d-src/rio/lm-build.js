@@ -9,6 +9,7 @@ import {MT,spr,glowTex} from './core.js';
 import {bladeGeo,reedM,V3,Q,UP,S3,M4,tmp,REED,padM,lotM} from './props.js';
 import {camino} from '../lightmsg.js';
 import {buildNara} from './lm-nara.js';
+import {jardinYashiki} from './lm-yashiki.js';
 import {paintTex,pic,byobu,ranma,yoroi,irori,ikebana,niwaki,tsukubai,takegaki,chochin,furin,zabuton,moss,shokudai,katanaKake} from './lm-deco.js';
 import {optimizeLM,bx,gl,cyl,roof,signs,farCabin,mkHeron,tourou,torii,pagoda,fallMat,kanjiTex,hipRoof,rock,rockGeo,fallGeo} from './lm-parts.js';
 import {CylinderGeometry,ConeGeometry,SphereGeometry} from '../smooth.js';
@@ -111,7 +112,7 @@ function buildLM0(k){
       bx(h,8.4,.04,6.4,0xcdc490,0,.72,0,{map:tex('straw'),emissive:0x4a3c20});for(const x of[-2.1,0,2.1])bx(h,.06,.045,6.4,0x4f6a4a,x,.722,0);bx(h,8.4,.045,.06,0x4f6a4a,0,.722,0);
       bx(h,8.6,2.7,.15,0xe9dcc2,0,2.05,-3.27,em);for(const sx of[-1,1]){bx(h,.15,2.7,6.6,0xe9dcc2,sx*4.27,2.05,0,em);const sh=bx(h,2.4,2.3,.08,0xffe8b8,sx*3,1.85,3.2);sh.material=new THREE.MeshBasicMaterial({color:0xffe8b8});for(const q of[-.8,0,.8])bx(h,.04,2.3,.1,pw,sx*3+q,1.85,3.2);for(const q of[-.6,.2])bx(h,2.4,.04,.1,pw,sx*3,1.85+q,3.2)}
       bx(h,8.7,.4,.18,pw,0,3.2,3.2);bx(h,8.9,.14,6.9,0x4a3428,0,3.45,0);for(const x of[-4.27,-1.8,1.8,4.27])bx(h,.2,2.7,.2,pw,x,2.05,3.2);for(const x of[-4.27,4.27])bx(h,.2,2.7,.2,pw,x,2.05,-3.27);for(const x of[-4.3,-1.8,1.8,4.3])cyl(h,.1,.1,2.7,pw,x,2.05,4.75,6);
-      hipRoof(h,12.4,11,2.5,3.5,0x4c4a5a,{lift:.65,z:.6});
+      hipRoof(h,12.4,11,2.5,3.5,0x7a4640,{lift:.65,z:.6});
       /* tokonoma: tarima, rollo 誠 (sinceridad) y la armadura sobre su arcón */
       bx(h,2.8,.2,1,0x6a4a3a,-1.9,.84,-2.65);const kk=new THREE.Mesh(new THREE.PlaneGeometry(.6,1.5),new THREE.MeshBasicMaterial({map:kanjiTex('誠','#f3ead6','#2b2b2b',64,160)}));kk.position.set(-2.75,2.2,-3.18);h.add(kk);
       yoroi(h,-1.6,.94,-2.65);gl(h,0xffc77a,2.2,-1.6,2.24,-2.05,.25);shokudai(h,-.75,.94,-2.5);shokudai(h,-2.45,.94,-2.5);ikebana(h,-3.0,.94,-2.75,k+1);
@@ -131,7 +132,7 @@ function buildLM0(k){
         for(let i=0;i<6;i++)moss(h,(hash(k,i+500)-.5)*14,y0+.05,5.6+hash(k,i+510)*3,.5+hash(k,i+520)*.5,k+i,i%2?0x7fb36a:0x6aa35e);
         takegaki(h,-9,8.6,-2.2,8.6,gf);takegaki(h,2.2,8.6,9,8.6,gf);takegaki(h,-9,8.6,-9,2,gf);takegaki(h,9,8.6,9,2,gf);
         cyl(h,.05,.06,4.6,0x3a2a24,7.6,2.3,7.4,5);pic(h,.7,2.6,kanjiTex('武','#2f3f6b','#fbf6ea',64,240),7.2,3.2,7.4);bx(h,.8,.04,.04,0x3a2a24,7.25,4.52,7.4)}
-      for(let i=0;i<5;i++)rock(g,.6+hash(k,i+400)*.2,0xaaa69d,lx-side*(6.5+i*1.5),gy(lx-side*(6.5+i*1.5),(i%2?.4:-.4))+.03,(i%2?.4:-.4),i,.2);
+      jardinYashiki(h,(x,z)=>gy(lx-side*z,side*x)-h.position.y,k,side,lx,hwv);
       for(const sz of[-1,1])tourou(g,gy,lx-side*6.4,sz*2.6,.9);
       g.userData.visit={kind:3,range:55,furin:[fr],views:[{ref:h,eye:[0,1.6,.9],look:[-1.5,1.75,-2.65],indoor:1,walk:{rect:[-3.65,3.65,-2.65,2.6],up:.7,boxes:[[-3.6,-.2,-9,-1.75]],holes:[[1.7,-2.6,.95],[2.9,1,.85],[-3.6,1.6,.5],[1.0,-.4,.95],[-3.2,2.2,.9],[-2.2,.6,.4]]}},{ref:h,eye:[0,1.62,4.1],look:[0,1.3,40],walk:{rect:[-4,4,3.85,4.4],up:.65}}]}}
     for(const sd2 of[-1,1]){const t=tourou(g,gy,side*(hwv+3.4),sd2*10+2,1.1);t.position.y=gy(side*(hwv+3.4),sd2*10+2)}
