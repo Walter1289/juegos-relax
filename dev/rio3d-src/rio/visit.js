@@ -21,7 +21,7 @@ S.visit=false;
 const ENTER={2:{es:'Bajar a la plaza de la piedra',en:'Step ashore to the stone square',ja:'石の広場に上がる'},5:{es:'Entrar al templo a meditar',en:'Enter the temple to meditate',ja:'寺に入って瞑想する'},7:{es:'Entrar a la casa de té',en:'Enter the tea house',ja:'茶屋に入る'},8:{es:'Entrar al sendero de bambú',en:'Enter the bamboo path',ja:'竹林の小道に入る'},10:{es:'Subir a la torre del castillo',en:'Climb the castle tower',ja:'天守に登る'}};
 const ACT={2:{es:'Encender un farol',en:'Light a lantern',ja:'灯籠をともす'},5:{es:'Tocar la campana',en:'Ring the bell',ja:'鐘をつく'},7:{es:'Tomar un sorbo de té',en:'Take a sip of tea',ja:'お茶をひと口'},8:{es:'Tocar la flauta de bambú',en:'Play the bamboo flute',ja:'竹の笛を吹く'},10:{es:'Soltar una luz desde la torre',en:'Release a light from the tower',ja:'天守から灯を放つ'}};
 const BACK={es:'Volver a la canoa',en:'Back to the canoe',ja:'カヌーに戻る'};
-const VIEW=[{es:'Salir al balcón',en:'Go out to the balcony',ja:'縁側に出る'},{es:'Entrar a la sala',en:'Go into the room',ja:'座敷に入る'}];
+const VIEW=[{es:'Salir al balcón',en:'Go out to the balcony',ja:'縁側に出る'},{es:'Entrar a la sala',en:'Go into the room',ja:'座敷に入る'}],VIEW_GARDEN={es:'Ir a la sala',en:'Go to the room',ja:'座敷へ行く'},VIEW_BACK={es:'Volver al jardín',en:'Back to the garden',ja:'庭に戻る'};
 const INTRO={
  2:{es:'La piedra guarda a la aldea. Cada farol que enciendes aleja una sombra de las que pesan sobre las personas. Mantén presionado para caminar por la plaza.',en:'The stone watches over the village. Each lantern you light drives away one of the shadows that weigh on people. Press and hold to walk around the square.',ja:'この石は村を見守っています。灯籠をひとつともすたび、人にのしかかる影がひとつ遠ざかります。長押しで広場を歩けます。'},
  5:{es:'Siéntate junto a la campana. Aquí no hay nada que hacer. Si quieres recorrer el templo, mantén presionado.',en:'Sit beside the bell. There is nothing to do here. To walk around the temple, press and hold.',ja:'鐘のそばに座りましょう。ここでは、何もしなくていいのです。長押しで寺の中を歩けます。'},
@@ -178,7 +178,7 @@ export function visitStep(dt){
     if(t>44)q.g.scale.setScalar(Math.max(.01,(50-t)/6));if(t>=50){scene.remove(q.g);q.g.traverse(o=>{if(o.geometry)o.geometry.dispose()});q.g.children[0].material.dispose();boats.splice(i,1)}}
   if(!V)return;
   if(!V.g.parent){try{A.brook(false)}catch(e){}V=null;S.visit=false;S.indoor=false;STILL.on=wasStill;document.body.classList.remove('visiting');box.classList.remove('in');cap.style.opacity=0;return}
-  V.t+=dt;STILL.t=0;{const cv=V.d.views[V.vi];bAct.textContent=T3(cv.act?VACT[cv.act]:(ctx8()?ACT8[ctx8().a]:ACT[V.d.kind]));bAct2.textContent=T3(FURIN);bBack.textContent=T3(BACK);if(V.d.views.length>1)bView.textContent=T3(cv.label||VIEW[V.vi])}
+  V.t+=dt;STILL.t=0;{const cv=V.d.views[V.vi];bAct.textContent=T3(cv.act?VACT[cv.act]:(ctx8()?ACT8[ctx8().a]:ACT[V.d.kind]));bAct2.textContent=T3(FURIN);bBack.textContent=T3(BACK);if(V.d.views.length>1)bView.textContent=T3(cv.label||(V.d.kind===3&&V.d.views.length===3?[VIEW_GARDEN,VIEW[0],VIEW_BACK][V.vi]:VIEW[V.vi])||VIEW[0])}
   /* frases sin prisa: llegan solas cada cierto tiempo */
   if(V.t>V.next){const va=V.d.views[V.vi].act,L=va==='rake'?RAKE:va==='lord'?LORD:LINES[V.d.kind];say(L[V.li++%L.length],V.d.kind===2?14:13)}
   /* cámara sentada: respira apenas, y se puede mirar alrededor */
