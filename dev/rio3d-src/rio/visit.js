@@ -38,7 +38,7 @@ const LUZ={es:'Una luz sube desde la torre y se lleva lo que querías demostrar.
 ENTER[0]={es:'Subir al puente',en:'Go up onto the bridge',ja:'橋に上がる'};ENTER[3]={es:'Visitar la casa del samurái',en:'Visit the samurai house',ja:'武家屋敷を訪ねる'};
 ACT[0]={es:'Soltar un barquito de papel',en:'Set a paper boat adrift',ja:'紙の舟を流す'};ACT[3]={es:'Inclinarte ante la armadura',en:'Bow before the armour',ja:'鎧に一礼する'};
 INTRO[0]={es:'Desde el puente el río pasa por debajo sin detenerse. Mantén presionado para cruzarlo de orilla a orilla.',en:'From the bridge the river passes beneath without stopping. Press and hold to cross from bank to bank.',ja:'橋の上から見ると、川は止まらず下を流れていきます。長押しで岸から岸へ渡れます。'};
-INTRO[3]={es:'La casa de un guerrero, abierta al jardín de cerezos. Su armadura descansa; él ya no la necesita. Mantén presionado para recorrer la sala.',en:'A warrior’s house, open to the cherry garden. His armour rests; he no longer needs it. Press and hold to walk around the room.',ja:'桜の庭にひらいた、武士の家。鎧は休んでいます。もう必要がないのです。長押しで座敷を歩けます。'};
+INTRO[3]={es:'La casa de un guerrero, abierta al jardín de cerezos. Su armadura descansa; él ya no la necesita. Mantén presionado para pasear por el jardín, subir a la galería y entrar a la sala.',en:'A warrior’s house, open to the cherry garden. His armour rests; he no longer needs it. Press and hold to stroll through the garden, climb to the veranda and enter the room.',ja:'桜の庭にひらいた、武士の家。鎧は休んでいます。もう必要がないのです。長押しで庭を歩き、縁側から座敷へ上がれます。'};
 const BARCO={es:'El barquito se va con la corriente. No hace falta seguirlo.',en:'The little boat leaves with the current. There is no need to follow it.',ja:'小さな舟は流れとともに去ります。追いかけなくていいのです。'};
 const BUSHIDO=[
  {es:'義 Gi, rectitud: hacer lo correcto aunque nadie mire.',en:'義 Gi, rectitude: doing what is right even when no one is watching.',ja:'義：誰も見ていなくても、正しいことをする。'},
@@ -194,11 +194,13 @@ export function visitStep(dt){
     const hy=yaw+V.hd-ly;_b.set(V.w[0],0,V.w[1]);v.ref.localToWorld(_b);_b.x+=Math.sin(hy)*V.vel*dt;_b.z-=Math.cos(hy)*V.vel*dt;v.ref.worldToLocal(_b);let x=_b.x,z=_b.z;
     for(let it=0;it<2;it++){
       if(w.r){const r=Math.hypot(x,z);if(r>w.r){x*=w.r/r;z*=w.r/r}}
+      if(w.rects){let bd=1e9,bx=x,bz=z;for(const r of w.rects){const cx=Math.max(r[0],Math.min(r[1],x)),cz=Math.max(r[2],Math.min(r[3],z)),dd=Math.hypot(x-cx,z-cz);if(dd<bd){bd=dd;bx=cx;bz=cz}}x=bx;z=bz}
       if(w.rect){x=Math.max(w.rect[0],Math.min(w.rect[1],x));z=Math.max(w.rect[2],Math.min(w.rect[3],z))}
       if(w.boxes)for(const [x0,x1,z0,z1] of w.boxes)if(x>x0&&x<x1&&z>z0&&z<z1){const d=[x-x0,x1-x,z-z0,z1-z],m=Math.min(...d);if(m===d[0])x=x0;else if(m===d[1])x=x1;else if(m===d[2])z=z0;else z=z1}
       if(w.path){const e=w.end;if(!(e&&Math.hypot(x-e[0],z-e[1])<=e[2])){let bd=1e9,bx=x,bz=z;for(let i=1;i<w.path.length;i++){const a=w.path[i-1],b=w.path[i],dx=b[0]-a[0],dz=b[1]-a[1],t=Math.max(0,Math.min(1,((x-a[0])*dx+(z-a[1])*dz)/(dx*dx+dz*dz))),qx=a[0]+dx*t,qz=a[1]+dz*t,dd=Math.hypot(x-qx,z-qz);if(dd<bd){bd=dd;bx=qx;bz=qz}}
         if(bd>w.pw){x=bx+(x-bx)/bd*w.pw;z=bz+(z-bz)/bd*w.pw}}}
       for(const [hx,hz,hr] of w.holes||[]){const ex=x-hx,ez=z-hz,r=Math.hypot(ex,ez)||1e-3;if(r<hr){x=hx+ex/r*hr;z=hz+ez/r*hr}}}
+    if(w.indoorAt)S.indoor=w.indoorAt(x,z);
     V.w[0]=x;V.w[1]=z;V.idle=V.vel>.12?0:V.idle+dt;
     if(w.up)V.up+=((V.idle<2.5?1:0)-V.up)*Math.min(1,dt*1.8);
     V.bob+=V.vel*dt*2.4;_b.set(x,(w.yf?w.yf(x,z):v.eye[1])+(w.up||0)*V.up,z);v.ref.localToWorld(_b);if(w.ground)_b.y=H(_b.x,-_b.z)+w.ground;

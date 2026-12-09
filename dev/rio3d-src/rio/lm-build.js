@@ -9,7 +9,7 @@ import {MT,spr,glowTex} from './core.js';
 import {bladeGeo,reedM,V3,Q,UP,S3,M4,tmp,REED,padM,lotM} from './props.js';
 import {camino} from '../lightmsg.js';
 import {buildNara} from './lm-nara.js';
-import {jardinYashiki} from './lm-yashiki.js';
+import {jardinYashiki,gladeCut} from './lm-yashiki.js';
 import {paintTex,pic,byobu,ranma,yoroi,irori,ikebana,niwaki,tsukubai,takegaki,chochin,furin,zabuton,moss,shokudai,katanaKake} from './lm-deco.js';
 import {optimizeLM,bx,gl,cyl,roof,signs,farCabin,mkHeron,tourou,torii,pagoda,fallMat,kanjiTex,hipRoof,rock,rockGeo,fallGeo} from './lm-parts.js';
 import {CylinderGeometry,ConeGeometry,SphereGeometry} from '../smooth.js';
@@ -101,7 +101,7 @@ function buildLM0(k){
   else if(type===3){
     /* Jardín de sakura: cerezos rosados en flor en TODAS las estaciones, alfombra de pétalos, linternas y nobori 桜 */
     signs(g,gy,hwv,'桜',false,'#d98aa6');
-    for(let i=0;i<14;i++){const lx=side*(hwv+4.5+hash(k,i)*15),lz=(i-6.5)*4.1+hash(k,i+20)*2.4,y=gy(lx,lz),h=new THREE.Group(),sc=.9+hash(k,i+60)*.5;h.position.set(lx,y,lz);g.add(h);
+    for(let i=0;i<14;i++){if(gladeCut(k,i,side,hwv))continue;const lx=side*(hwv+4.5+hash(k,i)*15),lz=(i-6.5)*4.1+hash(k,i+20)*2.4,y=gy(lx,lz),h=new THREE.Group(),sc=.9+hash(k,i+60)*.5;h.position.set(lx,y,lz);g.add(h);
       h.rotation.y=hash(k,i+33)*6.28;h.add(new THREE.Mesh(trunkGeo(.2*sc,.42*sc,3.7*sc,6,4,{bend:.34*sc,seed:i,branches:[[2.1*sc,1.6*sc,3.9*sc,.5*sc,.13*sc],[2.6*sc,-1.4*sc,4.1*sc,-.7*sc,.12*sc],[3*sc,.3*sc,5.2*sc,-.3*sc,.1*sc]]}),MT(0x6f4f43,{map:tex('bark')})));
       for(const [px,py,pz,r,c] of[[0,4.5,0,2.7,pink],[1.7,4.0,.6,1.9,SAKURA.c2],[-1.5,4.2,-.8,2.1,pink],[.4,5.5,-.4,1.6,0xf8c9d6]]){const rr=r*sc*(.92+hash(k,i+px*7)*.2),cr=new THREE.Mesh(lumpy(new THREE.IcosahedronGeometry(rr,1),.2,1.9/rr,i+px,.7),MT(c));cr.scale.y=.78;cr.position.set(px*sc,py*sc,pz*sc);h.add(cr)}
       const pc=new THREE.Mesh(new THREE.CircleGeometry(2.6*sc,9).rotateX(-Math.PI/2),MT(0xf6c9d8,{side:THREE.DoubleSide}));pc.position.set(hash(k,i+9)*1.5-.7,.07,hash(k,i+19)*1.5-.7);pc.scale.set(1+hash(k,i+41)*.4,1,.6+hash(k,i+42)*.3);h.add(pc);
@@ -130,11 +130,11 @@ function buildLM0(k){
       /* jardín delantero: pino podado en nubes, pila tsukubai, musgo, cerca de bambú y estandarte */
       {const y0=.02,gf=()=>y0;niwaki(h,-6.2,y0,6.2,k,1.05);niwaki(h,6.6,y0,3.2,k+4,.8);tsukubai(h,4.6,y0,6.4,k);
         for(let i=0;i<6;i++)moss(h,(hash(k,i+500)-.5)*14,y0+.05,5.6+hash(k,i+510)*3,.5+hash(k,i+520)*.5,k+i,i%2?0x7fb36a:0x6aa35e);
-        takegaki(h,-9,8.6,-2.2,8.6,gf);takegaki(h,2.2,8.6,9,8.6,gf);takegaki(h,-9,8.6,-9,2,gf);takegaki(h,9,8.6,9,2,gf);
+        takegaki(h,-9,8.6,-4.4,8.6,gf);takegaki(h,4.4,8.6,9,8.6,gf);takegaki(h,-9,8.6,-9,2,gf);takegaki(h,9,8.6,9,2,gf);
         cyl(h,.05,.06,4.6,0x3a2a24,7.6,2.3,7.4,5);pic(h,.7,2.6,kanjiTex('武','#2f3f6b','#fbf6ea',64,240),7.2,3.2,7.4);bx(h,.8,.04,.04,0x3a2a24,7.25,4.52,7.4)}
-      jardinYashiki(h,(x,z)=>gy(lx-side*z,side*x)-h.position.y,k,side,lx,hwv);
+      const JW=jardinYashiki(h,(x,z)=>gy(lx-side*z,side*x)-h.position.y,k,side,lx,hwv);
       for(const sz of[-1,1])tourou(g,gy,lx-side*6.4,sz*2.6,.9);
-      g.userData.visit={kind:3,range:55,furin:[fr],views:[{ref:h,eye:[0,1.6,.9],look:[-1.5,1.75,-2.65],indoor:1,walk:{rect:[-3.65,3.65,-2.65,2.6],up:.7,boxes:[[-3.6,-.2,-9,-1.75]],holes:[[1.7,-2.6,.95],[2.9,1,.85],[-3.6,1.6,.5],[1.0,-.4,.95],[-3.2,2.2,.9],[-2.2,.6,.4]]}},{ref:h,eye:[0,1.62,4.1],look:[0,1.3,40],walk:{rect:[-4,4,3.85,4.4],up:.65}}]}}
+      g.userData.visit={kind:3,range:55,furin:[fr],views:[{ref:h,eye:[JW.start[0],1.6,JW.start[1]],look:[0,1.55,0],walk:{rects:JW.rects,boxes:[...JW.boxes,[-3.6,-.2,-9,-1.75]],holes:[...JW.holes,[1.7,-2.6,.95],[2.9,1,.85],[-3.6,1.6,.5],[1.0,-.4,.95],[-3.2,2.2,.9],[-2.2,.6,.4]],yf:JW.yf,indoorAt:JW.indoorAt}},{ref:h,eye:[0,1.6,.9],look:[-1.5,1.75,-2.65],indoor:1,walk:{rect:[-3.65,3.65,-2.65,2.6],up:.7,boxes:[[-3.6,-.2,-9,-1.75]],holes:[[1.7,-2.6,.95],[2.9,1,.85],[-3.6,1.6,.5],[1.0,-.4,.95],[-3.2,2.2,.9],[-2.2,.6,.4]]}},{ref:h,eye:[0,1.62,4.1],look:[0,1.3,40],walk:{rect:[-4,4,3.85,4.4],up:.65}}]}}
     for(const sd2 of[-1,1]){const t=tourou(g,gy,side*(hwv+3.4),sd2*10+2,1.1);t.position.y=gy(side*(hwv+3.4),sd2*10+2)}
     const bn=bx(g,3.2,.28,.9,0xb5473a,side*(hwv+7.5),gy(side*(hwv+7.5),-3)+.55,-3);bx(g,3.2,.7,.12,0xb5473a,side*(hwv+7.5),gy(side*(hwv+7.5),-3)+1,-3.5);void bn}
   else if(type===4){
