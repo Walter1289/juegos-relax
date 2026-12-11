@@ -34,7 +34,7 @@ export const A={
     // fregado (ruido filtrado cuyo volumen sigue el movimiento) y lluvia
     const sc=loop(1.6),sf=C.createBiquadFilter();sf.type='bandpass';sf.frequency.value=2600;sf.Q.value=.8;this.sg=C.createGain();this.sg.gain.value=0;
     sc.connect(sf);sf.connect(this.sg);this.sg.connect(this.m);this.sf=sf;
-    const rn=loop(2.69),rf=C.createBiquadFilter();rf.type='highpass';rf.frequency.value=1800;this.rg=C.createGain();this.rg.gain.value=0;
+    const rn=loop(2.69),rf=C.createBiquadFilter();rf.type='highpass';rf.frequency.value=1800;this.rf=rf;this.rg=C.createGain();this.rg.gain.value=0;
     rn.connect(rf);rf.connect(this.rg);this.rg.connect(this.m);
     // viento en el acantilado: ruido grave con ráfagas lentas
     const wd=loop(.71),wdf=C.createBiquadFilter();wdf.type='bandpass';wdf.frequency.value=420;wdf.Q.value=.6;this.wdg=C.createGain();this.wdg.gain.value=.012;
@@ -75,7 +75,7 @@ export const A={
     this.padFilter();
   },
   scrub(level){if(!this.ctx)return;if(level>.2&&this.on)cap('Fregado');this.sg.gain.setTargetAtTime(Math.min(.12,level*.12),this.ctx.currentTime,.05);this.sf.frequency.setTargetAtTime(1800+level*1800,this.ctx.currentTime,.1)},
-  rain(on){if(this.ctx&&on&&this.on)cap('Lluvia en el techo',40000);if(this.ctx)this.rg.gain.setTargetAtTime(on?.035:0,this.ctx.currentTime,1.2)},
+  rain(on){if(this.ctx&&on&&this.on)cap(this.snow?'Nieve sobre el tejado':'Lluvia en el techo',40000);if(this.ctx){const t=this.ctx.currentTime;this.rg.gain.setTargetAtTime(on?(this.snow?.008:.035):0,t,1.2);this.rf.frequency.setTargetAtTime(this.snow?3400:1800,t,1.2)}},   // nieve: siseo muy suave
   chime(x,deg){
     if(!this.ctx||!this.on)return;cap('Campanita',2500);const t=this.ctx.currentTime;
     [0,2,4].forEach((k,i)=>this.pluck(hz((deg||0)+k+5,2),t+i*.15,.09,x));

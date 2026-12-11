@@ -10,6 +10,7 @@ import {mergeGeometries} from 'three/examples/jsm/utils/BufferGeometryUtils.js';
 import {FU,DITHER} from '../fogfx.js';
 import {RT} from './core.js';
 import {regTint} from './tod.js';
+import {regAttr,regMat} from './estacion.js';
 import {makeWater} from './water.js';
 const mists=[],clouds=[],banks=[];
 import {RIV,RY,ground,nearPath,buildTerrain,buildPath} from './terrain.js';
@@ -23,7 +24,7 @@ function ridge(z,col,h,seed,y0){
 const SUN=new THREE.Vector3(140,100,-420);
 function buildFarland(){
   ridge(-190,'#a38aa8',70,1,-24);ridge(-150,'#9a82a6',60,6,-24);ridge(-110,'#8f7ca4',46,5,-24);ridge(-78,'#82749f',34,9,-22);
-  const floor=new THREE.Mesh(new THREE.CircleGeometry(260,32).rotateX(-Math.PI/2),mat('#86906f'));floor.position.y=-14.05;scene.add(floor);
+  const floor=new THREE.Mesh(new THREE.CircleGeometry(260,32).rotateX(-Math.PI/2),mat('#86906f'));floor.position.y=-14.05;scene.add(floor);floor.material=floor.material.clone();regMat(floor.material,'ground');
   const PINEC=['#6d8466','#7a936f','#5f7a5d','#86a077'];
   /* bosque diverso: cedros (sugi), pinos, matsu de copa en nubes, arces rojos (momiji), ginkgos dorados, bambú, arbustos de azalea y matas de hierba */
   {const M=new THREE.Matrix4(),Q=new THREE.Quaternion(),S=new THREE.Vector3(),P=new THREE.Vector3(),c=new THREE.Color(),r=rng(77);
@@ -60,7 +61,7 @@ function buildFarland(){
      else if(k<.92&&bush.count<240){const sc=.7+r()*1.1;add(bush,x,y+.4,z,sc*1.3,sc*.75,sc*1.3,pk(G.bush))}
      else if(grass.count<420){for(let q=0;q<3;q++)add(grass,x+(r()-.5)*1.2,y,z+(r()-.5)*1.2,.8+r()*.6,.8+r()*1.1,.8+r()*.6,pk(G.gr),r()*6)}
    }
-   [sugi,pine,tr,pad,bam,bleaf,bush,grass].forEach(m=>{m.instanceMatrix.needsUpdate=true;if(m.instanceColor)m.instanceColor.needsUpdate=true})}
+   [sugi,pine,tr,pad,bam,bleaf,bush,grass].forEach(m=>{m.instanceMatrix.needsUpdate=true;if(m.instanceColor)m.instanceColor.needsUpdate=true});[sugi,pine,pad,bam,bleaf,bush,grass].forEach(m=>regAttr(m.instanceColor,'veg'))}
   for(let i=0;i<7;i++){const s=spr(puffTex,0xf3cfd2,60+i*8,.26);s.position.set(-70+i*30,-9+i*1.6,-10-i*6);s.scale.set(70+i*8,18,1);regTint(s.material);scene.add(s);mists.push(s)}
   // bancos de bruma en el valle: capas a distintas profundidades que se desplazan en sentidos opuestos
   {const r=rng(31);for(let i=0;i<14;i++){const d=i%2?1:-1,z=-18-r()*85,y=-12+r()*9,w=70+r()*70,s=spr(puffTex,i%3?0xf0c8d0:0xf8dcd0,60,.1+r()*.12);

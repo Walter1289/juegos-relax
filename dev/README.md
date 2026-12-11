@@ -63,3 +63,7 @@ El sendero del bambú ya no termina en un claro: sube por una escalinata de pied
 - `rio/weather.js`: en invierno la lluvia se sustituye por 1500 copos (`Points` con sprite suave, deriva lateral, ocultos en interiores); no hay ondas en el agua. En las demás estaciones sigue la llovizna: primavera suave y frecuente, verano corta y escasa, otoño larga, fría y con más niebla.
 - `audio-rio.js`: `setRain(r,snow)`: con nieve solo queda un siseo muy suave y no suenan gotas.
 - Paisaje de invierno: suelo y orillas casi blancos (`gk .94`), sombras azuladas en vez de flores doradas (`terrain.js`), copas, pinos, arbustos y sombrillas en tonos nevados (`season.js`, `props.js`). El jardín de sakura sigue rosado.
+
+### Clima por estación (Cabaña 3D)
+- `cabin/estacion.js`: registro de colores (terreno, hierba, arbustos, árboles, rocas, llanura lejana) que se mezclan en vivo hacia el tinte de la estación al cambiarla: otoño cálido, invierno nevado (camino y orilla menos cubiertos). Usa `seasonNow()` de `story.js`.
+- `cabin/fx.js`: con el tejado reparado, invierno = 700 copos suaves; primavera/otoño/verano = llovizna (verano más ligera, otoño más densa). `audio.js`: `A.snow` hace el sonido del techo un siseo muy suave con el subtítulo "Nieve sobre el tejado".

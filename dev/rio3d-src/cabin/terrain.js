@@ -1,6 +1,7 @@
 /* terrain.js — el suelo de la cabaña: la montaña continúa hacia la izquierda con bosque y, desde la escalera, un espolón de ladera baja en pendiente por un camino hasta el río. */
 import * as THREE from 'three';
 import {scene} from './core.js';
+import {regAttr,regMat} from './estacion.js';
 import {rng,spr,glowTex} from './util.js';
 import {mat,windMat} from './mats.js';
 import {lumpy,tuftGeo} from '../style.js';
@@ -28,12 +29,12 @@ export function ground(x,z){
 const PATH=[];for(let x=PX0;x<=PX1;x+=1)PATH.push([x,zc(x)]);
 export const nearPath=(x,z,r)=>{for(const p of PATH){if(Math.abs(p[0]-x)<r&&Math.abs(p[1]-z)<r&&Math.hypot(p[0]-x,p[1]-z)<r)return true}return false};
 export function buildTerrain(){
-  const X0=-140,X1=70,Z0=-72,Z1=50,S=3,nx=Math.round((X1-X0)/S),nz=Math.round((Z1-Z0)/S),pos=[],col=[],idx=[],c=new THREE.Color();
+  const X0=-140,X1=70,Z0=-72,Z1=50,S=3,nx=Math.round((X1-X0)/S),nz=Math.round((Z1-Z0)/S),pos=[],col=[],idx=[],wt=[],c=new THREE.Color();
   const cG=[new THREE.Color('#8fae75'),new THREE.Color('#a3b87a'),new THREE.Color('#7fa06a'),new THREE.Color('#9bb26e')],cD=new THREE.Color('#b69a76'),cR=new THREE.Color('#8e7468'),cF=new THREE.Color('#6f8f6a'),cA=new THREE.Color('#d9a35f'),cP=new THREE.Color('#d9a0b3');
   const hh=(x,z)=>{const s=Math.sin(x*12.9898+z*78.233)*43758.5453;return s-Math.floor(s)};
   for(let j=0;j<=nz;j++)for(let i=0;i<=nx;i++){const x=X0+i*S,z=Z0+j*S,y=ground(x,z);pos.push(x,y,z);
     const sx=ground(x+S,z)-ground(x-S,z),sz=ground(x,z+S)-ground(x,z-S),slope=Math.hypot(sx,sz)/(2*S);
-    const r=hh(i,j);c.copy(cG[(r*4)|0]);
+    const r=hh(i,j);wt.push(y<-13?.45:(x>PX0-1&&x<PX1+3&&Math.abs(z-zc(x))<1.6)?.6:1);c.copy(cG[(r*4)|0]);
     if(y>8)c.lerp(cF,Math.min(.8,(y-8)/16));
     if(r>.9&&y>-12)c.lerp(r>.95?cP:cA,.45);
     if(slope>1.25)c.lerp(cR,Math.min(.55,(slope-1.25)*1.2));
@@ -42,7 +43,7 @@ export function buildTerrain(){
     col.push(c.r,c.g,c.b)}
   for(let j=0;j<nz;j++)for(let i=0;i<nx;i++){const a=j*(nx+1)+i,b=a+1,d=a+nx+1,e=d+1;idx.push(a,d,b,b,d,e)}
   const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.Float32BufferAttribute(pos,3));g.setAttribute('color',new THREE.Float32BufferAttribute(col,3));g.setIndex(idx);g.computeVertexNormals();
-  const m=new THREE.Mesh(g,new THREE.MeshToonMaterial({vertexColors:true}));m.receiveShadow=true;m.position.y=.02;scene.add(m);
+  const m=new THREE.Mesh(g,new THREE.MeshToonMaterial({vertexColors:true}));m.receiveShadow=true;m.position.y=.02;scene.add(m);regAttr(g.getAttribute('color'),'ground',wt);
 }
 /* piedras, faroles de piedra y un muelle con canoa al final del camino */
 export function buildPath(){
@@ -66,7 +67,7 @@ export function buildPath(){
      if(q<.6&&a<n){P.set(x,y,z);Sc.set(.8+r()*.6,.7+r()*1.1,.8+r()*.6);Q.setFromEuler(new THREE.Euler(0,r()*6,(r()-.5)*.3));M.compose(P,Q,Sc);gr.setMatrixAt(a,M);gr.setColorAt(a,cc.set(gc[(r()*4)|0]));a++}
      else if(q<.85&&b<70){const s=.5+r()*.8;P.set(x,y+.2,z);Sc.set(s*1.3,s*.75,s*1.3);Q.identity();M.compose(P,Q,Sc);bu.setMatrixAt(b,M);bu.setColorAt(b,cc.set(bc[(r()*5)|0]));b++}
      else if(k<40){const s=.3+r()*.5;P.set(x,y+.1,z);Sc.set(s,s*.6,s);Q.setFromEuler(new THREE.Euler(r()*3,r()*3,0));M.compose(P,Q,Sc);rk.setMatrixAt(k,M);rk.setColorAt(k,cc.set(rc[(r()*3)|0]));k++}}
-   gr.count=a;bu.count=b;rk.count=k;[gr,bu,rk].forEach(m=>{m.instanceMatrix.needsUpdate=true;if(m.instanceColor)m.instanceColor.needsUpdate=true;G.add(m)})}
+   gr.count=a;bu.count=b;rk.count=k;[gr,bu,rk].forEach(m=>{m.instanceMatrix.needsUpdate=true;if(m.instanceColor)m.instanceColor.needsUpdate=true;G.add(m)});regAttr(gr.instanceColor,'veg');regAttr(bu.instanceColor,'veg');regAttr(rk.instanceColor,'rock')}
   /* muelle */
   {const x=PX1+1,z=zc(PX1),y=-13.0,g=new THREE.Group();g.position.set(x,y,z);G.add(g);
    for(let i=0;i<7;i++){const p=new THREE.Mesh(new BoxGeometry(.9,.12,2.2),wood);p.position.set(i*.95,.15,0);g.add(p)}
