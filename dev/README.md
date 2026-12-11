@@ -57,3 +57,9 @@ El sendero del bambú ya no termina en un claro: sube por una escalinata de pied
 - Claro y paseo en la casa del samurái: `gladeCut` quita los cerezos del centro y `clearAt` (world.js) los árboles y arbustos del terreno en el claro. `jardinYashiki` devuelve la zona caminable (`rects` en unión: jardín, patio, escalones, galería, sala; más `holes`/`boxes` y `yf` que sigue el terreno y la rampa de los escalones). La primera vista de la visita empieza en la orilla; `visit.js` admite `walk.rects` y `walk.indoorAt`. La cerca del patio tiene la puerta más ancha.
 
 - Casa del samurái, ajustes: la visita tiene tres vistas (jardín a pie, sala, galería) con su propia etiqueta en el botón de vista (antes la tercera no tenía texto y congelaba el juego); sin hojas de estrella ni estandartes ni banco rojo: mojones de piedra (sekihi) con el nombre en la entrada y peñascos con musgo en su lugar.
+
+### Clima por estación (Río 3D)
+- `season.js`: cada estación tiene `wx` (duración de lluvia y pausa, intensidad máxima, niebla extra, atenuación de luz, aviso). Invierno usa `snow:1`.
+- `rio/weather.js`: en invierno la lluvia se sustituye por 1500 copos (`Points` con sprite suave, deriva lateral, ocultos en interiores); no hay ondas en el agua. En las demás estaciones sigue la llovizna: primavera suave y frecuente, verano corta y escasa, otoño larga, fría y con más niebla.
+- `audio-rio.js`: `setRain(r,snow)`: con nieve solo queda un siseo muy suave y no suenan gotas.
+- Paisaje de invierno: suelo y orillas casi blancos (`gk .94`), sombras azuladas en vez de flores doradas (`terrain.js`), copas, pinos, arbustos y sombrillas en tonos nevados (`season.js`, `props.js`). El jardín de sakura sigue rosado.

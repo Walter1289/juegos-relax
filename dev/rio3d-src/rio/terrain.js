@@ -4,6 +4,7 @@ import {vn,hash,sm} from './util.js';
 import {COLS,ROWS,BACK,DX,DZ,bambooAt,bambooClear,gardenAt,forestAt,H,cx,hw,SE,clearAt,castleClear,castleMask,BLOCK} from './world.js';
 import {tmp,cBed,cG1,cG2,cSand,cHi,cTop,cBam,cSeasG,cGold,cGold2,cPetal,cGravel,MAXT,V3,Q,UP,S3,M4,crownM,trunkM,BLOS,SBLOS,SBBLOS,BRD,umbM,UMB,pineM,PINE,bushM,BBLOS,BUSH,bambM,BAMB,bleafM,BLEAF,reedM,REED,padM,lotM,tPos,tCol,tGeo} from './props.js';
 let anchor={a:1e9,b:1e9};
+const cSnA=new THREE.Color('#dfe8f2'),cSnB=new THREE.Color('#cfdcec');   // invierno: sombras azuladas de la nieve en lugar de flores doradas
 const tPosS=new Float32Array(COLS*ROWS*3),tColS=new Float32Array(COLS*ROWS*3),STG=new Map();
 const FULL=new Map();let cullDirty=true;
 function stg(mesh){let s=STG.get(mesh);if(!s){const n=mesh.instanceMatrix.array.length;s={m:new Float32Array(n),c:new Float32Array(n/16*3)};STG.set(mesh,s)}return s}
@@ -27,7 +28,7 @@ function* rebuild(ax,as){
         tmp.lerp(cHi,sm(6,13,y)*.8);tmp.lerp(cTop,sm(13,24,y));if(bam>0)tmp.lerp(cBam,bam*sm(0,5,d)*.65);if(SE.gk)tmp.lerp(cSeasG,SE.gk*sm(.4,3,d)*(1-bam*.6));
         if(ga>.05){const pk=vn(x*.11+3,s*.11+7);if(pk>.5)tmp.lerp(cPetal,ga*sm(.5,.8,pk)*.42*sm(.4,3,d))}
         {const cm=castleMask(x,s);if(cm>0)tmp.lerp(cGravel,cm*.9)}
-        {const gn=vn(x*.03+50,s*.03+20);const gk=sm(.5,.72,gn)*sm(.4,2.5,d)*(1-sm(9,26,d));if(gk>0)tmp.lerp(vn(x*.2,s*.2)>.5?cGold:cGold2,gk*.85)}
+        {const gn=vn(x*.03+50,s*.03+20);const gk=sm(.5,.72,gn)*sm(.4,2.5,d)*(1-sm(9,26,d));if(gk>0)tmp.lerp(SE.snow?(vn(x*.2,s*.2)>.5?cSnA:cSnB):(vn(x*.2,s*.2)>.5?cGold:cGold2),gk*(SE.snow?.7:.85))}
       }
       tColS[o]=tmp.r+j2;tColS[o+1]=tmp.g+j2;tColS[o+2]=tmp.b+j2;
       // árboles

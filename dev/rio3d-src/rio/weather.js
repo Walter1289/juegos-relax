@@ -3,7 +3,7 @@ import {A} from '../audio-rio.js';
 import * as THREE from 'three';
 import {vn,sm,clamp,lerp,hash} from './util.js';
 import {S,P} from './state.js';
-import {mistAt,cx,hw} from './world.js';
+import {mistAt,cx,hw,SE} from './world.js';
 import {glowTex,scene,hemi,dir} from './core.js';
 import {env,water,sky} from './env.js';
 import {spawnRipple,rippleMat} from './ripples.js';
@@ -19,7 +19,15 @@ for(let i=0;i<RN;i++)rv.push([Math.random()*40-20,Math.random()*14,Math.random()
 rainG.setAttribute('position',new THREE.BufferAttribute(rainP,3));
 const rainM=new THREE.LineBasicMaterial({color:0xdde8ff,transparent:true,opacity:0,depthWrite:false});
 const rainL=new THREE.LineSegments(rainG,rainM);rainL.frustumCulled=false;rainL.visible=false;scene.add(rainL);
-export const W={rain:0,target:0,t:50,on:false};
+export const W={rain:0,target:0,t:50,on:false,snow:!!SE.wx.snow};
+const WX=SE.wx;
+// nieve (invierno): copos suaves que se mecen, en lugar de la lluvia
+const SN=1500,snG=new THREE.BufferGeometry(),snP=new Float32Array(SN*3),sv=[];
+for(let i=0;i<SN;i++)sv.push([Math.random()*44-22,Math.random()*14,Math.random()*44-26,Math.random()*6.28,.7+Math.random()*.9]);
+snG.setAttribute('position',new THREE.BufferAttribute(snP,3));
+const snTex=(()=>{const c=document.createElement('canvas');c.width=c.height=32;const x=c.getContext('2d'),g=x.createRadialGradient(16,16,0,16,16,15);g.addColorStop(0,'rgba(255,255,255,1)');g.addColorStop(.45,'rgba(255,255,255,.85)');g.addColorStop(1,'rgba(255,255,255,0)');x.fillStyle=g;x.fillRect(0,0,32,32);return new THREE.CanvasTexture(c)})();
+const snM=new THREE.PointsMaterial({map:snTex,color:0xffffff,size:.27,transparent:true,opacity:0,depthWrite:false,fog:false,sizeAttenuation:true});
+const snL=new THREE.Points(snG,snM);snL.frustumCulled=false;snL.visible=false;scene.add(snL);
 // montañas kársticas de tinta en el horizonte
 const ridges=[[480,150,.55,3.1],[545,200,.4,7.7],[610,260,.28,12.9]].map(([r,hb,t,seed])=>{
   const N=220,pos=new Float32Array((N+1)*2*3),idx=[];
@@ -39,17 +47,17 @@ ${DITHER}
 export const _c=new THREE.Color(),_c2=new THREE.Color();
 export function weather(dt,s){
   // ciclo de llovizna
-  if(S.started){W.t-=dt;if(W.t<=0){W.target=W.target?0:1;W.t=W.target?60+Math.random()*40:100+Math.random()*70;if(W.target)toast('Empieza una llovizna suave')}}
+  if(S.started){W.t-=dt;if(W.t<=0){W.target=W.target?0:WX.max;const r=W.target?WX.on:WX.off;W.t=r[0]+Math.random()*r[1];if(W.target)toast(WX.msg)}}
   W.rain+=(W.target-W.rain)*Math.min(1,dt*.25);
-  const on=W.rain>.15;if(on!==W.on){W.on=on;A.rain(on)}
+  const on=W.rain>.15;if(on!==W.on){W.on=on;A.rain(on,W.snow)}
   const dawn=1-sm(.08,.3,S.tod);
-  const f=clamp(Math.max(mistAt(s)*.95,W.rain*.4,dawn*.4,.2));W.fog=f;
+  const f=clamp(Math.max(mistAt(s)*.95,W.rain*(.4+WX.fog),dawn*.4,.2));W.fog=f;
   scene.fog.near=lerp(22,5,f);scene.fog.far=lerp(250,85,f);
   _c.set(0xe6e4ee).multiplyScalar(1-env.night*.7);scene.fog.color.copy(env.fog).lerp(_c,f*.55);
-  const u=water.material.uniforms;u.fogN.value=scene.fog.near;u.fogF.value=scene.fog.far;u.fog.value.copy(scene.fog.color);u.ruf.value=W.rain||0;rippleMat.uniforms.fogF.value=scene.fog.far;
+  const u=water.material.uniforms;u.fogN.value=scene.fog.near;u.fogF.value=scene.fog.far;u.fog.value.copy(scene.fog.color);u.ruf.value=W.snow?0:(W.rain||0);rippleMat.uniforms.fogF.value=scene.fog.far;
   sky.material.uniforms.hor.value.lerp(scene.fog.color,f*.8);sky.material.uniforms.top.value.lerp(scene.fog.color,f*.35);
   SU.mist.value=f;SU.cover.value=clamp(.24+.16*Math.sin(P.t*.012)+W.rain*.55+f*.2);   // nubes: cielo más cubierto con llovizna y bruma
-  hemi.intensity*=1-.22*W.rain;dir.intensity*=1-.45*W.rain;
+  hemi.intensity*=1-.22*WX.dim*W.rain;dir.intensity*=1-.45*WX.dim*W.rain;
   // niebla de calidad: parámetros compartidos por todos los materiales (ver fogfx.js)
   {const sd=sky.material.uniforms.sunDir.value;FU.sunDir.value.copy(sd).normalize();
     _c.copy(env.sun).convertLinearToSRGB();FU.sunCol.value.set(_c.r,_c.g,_c.b);
@@ -66,8 +74,12 @@ export function weather(dt,s){
     const x=cx(ss)+(hash(i,3)-.5)*hw(ss)*1.5;sp.position.set(x+Math.sin(P.t*.05+i)*3,1.2+hash(i,4)*2.2,-ss);
     const dx=sp.position.x-P.px,dz=sp.position.z-P.pz,d=Math.hypot(dx,dz);
     sp.material.opacity=f*.38*sm(6,22,d)*(1-sm(300,380,d))*(.7+.3*hash(i,5));sp.material.color.copy(scene.fog.color).multiplyScalar(1.05)}
+  // nieve
+  snL.visible=W.snow&&W.rain>.03&&!S.indoor;snM.opacity=.9*Math.min(1,W.rain*1.4)*(1-env.night*.25);
+  if(snL.visible){for(let i=0;i<SN;i++){const v=sv[i];v[1]-=(.9+.7*v[4])*dt*(1+.5*(W.rain||0));if(v[1]<0){v[1]=13+Math.random()*2;v[0]=Math.random()*44-22;v[2]=Math.random()*44-26}
+    snP[i*3]=P.px+v[0]+Math.sin(P.t*.55*v[4]+v[3])*.9;snP[i*3+1]=v[1];snP[i*3+2]=P.pz+v[2]+Math.cos(P.t*.4+v[3])*.6}snG.attributes.position.needsUpdate=true}
   // lluvia
-  rainL.visible=W.rain>.03;rainM.opacity=.3*W.rain;
+  rainL.visible=!W.snow&&W.rain>.03;rainM.opacity=.3*W.rain;
   if(rainL.visible){for(let i=0;i<RN;i++){const v=rv[i];v[1]-=16*dt;if(v[1]<0){v[1]=13+Math.random()*2;v[0]=Math.random()*40-20;v[2]=Math.random()*40-24}
     const x=P.px+v[0],z=P.pz+v[2];rainP.set([x,v[1],z,x-.05,v[1]+.65,z],i*6)}rainG.attributes.position.needsUpdate=true;
     {let n=dt*26*W.rain;while(Math.random()<n){n-=1;spawnRipple(P.px+(Math.random()-.5)*26,P.pz-Math.random()*22+4,.26+Math.random()*.22,1.3+Math.random()*.6,1)}}}

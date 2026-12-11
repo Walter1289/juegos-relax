@@ -60,7 +60,7 @@ const umbGeo=(()=>{const gs=[];const tk=trunkGeo(.13,.26,4.3,5,4,{bend:.2,seed:2
   gs[0]=gs[0].toNonIndexed();gs[0].deleteAttribute('uv');gs.forEach(g=>g.deleteAttribute('normal'));const mg=mergeGeometries(gs);mg.computeVertexNormals();return mg})();
 export const umbM=new THREE.InstancedMesh(umbGeo,windify(new THREE.MeshToonMaterial({gradientMap:toonGrad,color:0xffffff,vertexColors:true}),{H:4.6,amp:.2,pow:2,fl:.02}),560);
 [reedM,umbM].forEach(o=>{o.frustumCulled=false;scene.add(o)});
-export const UMB=['#5d7a64','#4f6b5c','#6a8a6e','#566f5d'],REED=['#ffffff','#f0e0b0','#e6c98a','#d6b070'];
+export const UMB=SE.umb||['#5d7a64','#4f6b5c','#6a8a6e','#566f5d'],REED=['#ffffff','#f0e0b0','#e6c98a','#d6b070'];
 export const M4=new THREE.Matrix4(),Q=new THREE.Quaternion(),V3=new THREE.Vector3(),S3=new THREE.Vector3(),UP=new THREE.Vector3(0,1,0);
 export const cSeasG=new THREE.Color(SE.gnd);
 export const PINE=SE.pine,BLOS=SE.blos,SBLOS=SAKURA.blos,SBBLOS=SAKURA.bblos;
@@ -68,7 +68,7 @@ export const PINE=SE.pine,BLOS=SE.blos,SBLOS=SAKURA.blos,SBBLOS=SAKURA.bblos;
 const bushGeo=(()=>{const g=mergeGeometries([[.86,0,.4,0,1],[.6,.56,.26,.22,2],[.52,-.48,.24,-.4,3]].map(([r,x,y,z,sd])=>lumpy(new THREE.IcosahedronGeometry(r,1),.2,1.8/r,sd*2.7,.7).scale(1,.84,1).translate(x,y,z))).toNonIndexed();
   const p=g.attributes.position,c=new Float32Array(p.count*3);for(let i=0;i<p.count;i++){const k=.7+.36*clamp((p.getY(i)+.2)/1.2);c[i*3]=c[i*3+1]=c[i*3+2]=k}g.setAttribute('color',new THREE.BufferAttribute(c,3));g.computeVertexNormals();return g})();
 export const bushM=new THREE.InstancedMesh(bushGeo,windify(new THREE.MeshToonMaterial({gradientMap:toonGrad,color:0xffffff,vertexColors:true,map:tex('leaf')}),{H:1.2,amp:.07,pow:1,fl:.03}),2380);bushM.frustumCulled=false;scene.add(bushM);
-export const BUSH=['#6fa383','#7fb592','#5f957a','#8cc09a'],BBLOS=SE.bblos;
+export const BUSH=SE.bush||['#6fa383','#7fb592','#5f957a','#8cc09a'],BBLOS=SE.bblos;
 const bambGeo=(()=>{const g=new THREE.CylinderGeometry(.11,.15,1,5,8,true).translate(0,.5,0).toNonIndexed();const p=g.attributes.position,c=new Float32Array(p.count*3);for(let i=0;i<p.count;i++){const y=p.getY(i),k=(Math.round(y*8)%3===0)?.68:1;c[i*3]=k;c[i*3+1]=k;c[i*3+2]=k*.95}g.setAttribute('color',new THREE.BufferAttribute(c,3));g.deleteAttribute('uv');g.computeVertexNormals();return g})();
 export const bambM=new THREE.InstancedMesh(bambGeo,windify(new THREE.MeshToonMaterial({gradientMap:toonGrad,color:0xffffff,vertexColors:true}),{H:1,amp:.5,pow:2}),2800);
 export const bleafM=new THREE.InstancedMesh(sprayGeo(10,1).scale(1.15,1,1.15),windify(new THREE.MeshToonMaterial({gradientMap:toonGrad,color:0xffffff,vertexColors:true,side:THREE.DoubleSide}),{H:1,amp:.5,pow:1,base:1,fl:.05}),2800);

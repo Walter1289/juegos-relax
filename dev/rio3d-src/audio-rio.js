@@ -5,7 +5,7 @@ const SC=[293.66,329.63,349.23,440,466.16,587.33,659.25,698.46,880,932.33];
 const rnd=(a,b)=>a+Math.random()*(b-a);
 export const A={
   on:true,resume(){if(this.ctx&&this.ctx.state!=='running')this.ctx.resume()},setOn(v){this.on=v;if(this.ctx)this.mute(!v)},
-  rain(on){this.setRain(on?1:0)},update(){},scrub(){},
+  rain(on,snow){this.setRain(on?1:0,snow)},update(){},scrub(){},
   chime(){this.discover()},lantern(x){hap(9);if(!this.ok())return;this.cap('Nota de linterna');const t=this.ctx.currentTime;this.pluck(SC[3+((Math.random()*4)|0)],.1,t,(x||0)*3,-2);this.bell(SC[6+((Math.random()*3)|0)],t+.2,.05,false,(x||0)*3,-3)},
   plop(x){if(!this.ok())return;this.cap('Salpicadura');const c=this.ctx,t=c.currentTime,o=c.createOscillator(),g=c.createGain(),d=this.dest((x||0)*4,-3);o.frequency.setValueAtTime(520,t);o.frequency.exponentialRampToValueAtTime(190,t+.12);g.gain.setValueAtTime(.0001,t);g.gain.linearRampToValueAtTime(.03,t+.01);g.gain.exponentialRampToValueAtTime(.0001,t+.22);o.connect(g);g.connect(d);o.start(t);o.stop(t+.25)},
   vol:1,ctx:null,master:null,bus:null,nbuf:null,muted:false,idx:3,
@@ -80,7 +80,7 @@ export const A={
       this.music();this.padInit();
     }catch(e){this.ctx=null}
   },
-  setRain(r){if(!this.rgs)return;if(r>.5)this.cap('Lluvia suave');this.rainLvl=r;const t=this.ctx.currentTime;this.rgs.forEach(([g,v])=>g.gain.setTargetAtTime(r*v,t,.6))},
+  setRain(r,snow){if(!this.rgs)return;if(r>.5)this.cap(snow?'Nevada suave':'Lluvia suave');this.rainLvl=snow?0:r;const t=this.ctx.currentTime,k=snow?.22:1;this.rgs.forEach(([g,v])=>g.gain.setTargetAtTime(r*v*k,t,snow?1.4:.6))},   // nieve: solo un siseo muy suave, sin gotas
   ok(){return this.ctx&&this.ctx.state==='running'},
   breathTone(up,dur){
     if(!this.ok())return;const c=this.ctx,t=c.currentTime;

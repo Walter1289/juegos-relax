@@ -20,7 +20,7 @@ const D=[
 ['Jardín de hortensias','Hydrangea garden','あじさいの庭'],['Jardín de arces','Maple garden','もみじの庭'],['Jardín de ciruelos','Plum garden','梅の庭'],
 ['Primavera','Spring','春'],['Verano','Summer','夏'],['Otoño','Autumn','秋'],['Invierno','Winter','冬'],
 ['Cada linterna es una nota. Sigue el río a tu ritmo.','Every lantern is a note. Follow the river at your own pace.','ランタンはひとつひとつが音です。自分のペースで川を進みましょう。'],
-['De vuelta al inicio del río','Back at the start of the river','川の始まりに戻りました'],['Empieza una llovizna suave','A soft drizzle begins','やさしい霧雨が降りはじめました'],
+['De vuelta al inicio del río','Back at the start of the river','川の始まりに戻りました'],['Pasa una llovizna ligera de verano','A light summer drizzle passes by','夏のやさしい霧雨が通りすぎます'],['Cae una llovizna fría de otoño','A cold autumn drizzle falls','秋の冷たい霧雨が降っています'],['Empieza a nevar','It begins to snow','雪が降りはじめました'],['Nevada suave','Soft snowfall','やさしい雪の音'],['Empieza una llovizna suave','A soft drizzle begins','やさしい霧雨が降りはじめました'],
 ['Las garzas alzan el vuelo a tu paso','Herons take flight as you pass','通り過ぎるとサギが飛び立ちます'],['Llevas un buen rato en el río: respira hondo y estira un poco los hombros.','You have been on the river a while: breathe deeply and stretch your shoulders.','しばらく川にいますね。深呼吸して、肩を少しのばしましょう。'],
 ['Los peces se acercan a nadar contigo','Fish swim up to keep you company','魚が寄ってきて一緒に泳ぎます'],['Un pato decide acompañarte','A duck decides to join you','カモがついてきます'],['Una libélula se posó en la proa de tu canoa','A dragonfly landed on the bow of your canoe','トンボがカヌーの船首にとまりました'],
 ['Festival de linternas: la aldea celebra esta noche','Lantern festival: the village celebrates tonight','ランタン祭り：今夜、村がお祝いしています'],
