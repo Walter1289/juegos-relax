@@ -49,7 +49,7 @@ const BUSHIDO=[
  {es:'名誉 Meiyo, honor: tú eres el testigo de tus propios actos.',en:'名誉 Meiyo, honour: you are the witness of your own actions.',ja:'名誉：自分の行いの証人は、自分自身。'},
  {es:'忠義 Chūgi, lealtad: cuidar aquello a lo que diste tu palabra.',en:'忠義 Chūgi, loyalty: looking after what you gave your word to.',ja:'忠義：約束したものを、守りつづける。'}];
 const FURIN={es:'Tocar las campanillas',en:'Ring the wind chimes',ja:'風鈴を鳴らす'},FURIN_L={es:'El viento no pide permiso para sonar. Tú tampoco para descansar.',en:'The wind does not ask permission to ring. Neither do you to rest.',ja:'風は鳴るのに許しを求めません。あなたも、休むのに許しはいりません。'};
-const VACT={incense:{es:'Ofrecer incienso',en:'Offer incense',ja:'お香をたてる'},bowl:{es:'Hacer sonar el cuenco',en:'Strike the singing bowl',ja:'おりんを鳴らす'},rake:{es:'Rastrillar la arena',en:'Rake the sand',ja:'砂に筋を引く'},lord:{es:'Inclinarte ante el señor ausente',en:'Bow to the absent lord',ja:'不在の殿に一礼する'}};
+const VACT={arrow:{es:'Tensar el arco',en:'Draw the bow',ja:'弓を引く'},incense:{es:'Ofrecer incienso',en:'Offer incense',ja:'お香をたてる'},bowl:{es:'Hacer sonar el cuenco',en:'Strike the singing bowl',ja:'おりんを鳴らす'},rake:{es:'Rastrillar la arena',en:'Rake the sand',ja:'砂に筋を引く'},lord:{es:'Inclinarte ante el señor ausente',en:'Bow to the absent lord',ja:'不在の殿に一礼する'}};
 const RAKE=[{es:'Los surcos nuevos borran los de antes. Nadie echa de menos los viejos.',en:'The new furrows erase the old ones. No one misses the old.',ja:'新しい筋が前の筋を消します。古い筋を惜しむ人はいません。'},
  {es:'Tres piedras y arena: no hace falta más para un mar.',en:'Three stones and sand: nothing more is needed for a sea.',ja:'石が三つと砂。海をつくるのに、それ以上はいりません。'},
  {es:'Rastrillar no termina nunca, y por eso no hay prisa.',en:'Raking is never finished, and so there is no hurry.',ja:'砂を掻く仕事に終わりはなく、だから急ぐこともありません。'},
@@ -62,6 +62,10 @@ const PAGODA_L=[{es:'Desde la pagoda el río es una sola línea tranquila. Ya re
  {es:'Cuatro techos, y ninguno tiene prisa por llegar al cielo.',en:'Four roofs, and none of them is in a hurry to reach the sky.',ja:'四つの屋根のどれも、空へ急ぎはしません。'},
  {es:'El cuenco suena y se apaga. Lo que dejas ir también se apaga así.',en:'The bowl rings and fades. What you let go fades the same way.',ja:'おりんは鳴って、消えていきます。手放したものも、そうして消えます。'},
  {es:'Abajo está el templo, más allá el agua. Entre los dos, tú, respirando.',en:'Below is the temple, beyond it the water. Between the two, you, breathing.',ja:'下には寺、その先には水。そのあいだで、あなたが息をしています。'}];
+const ARCHER=[{es:'Respira, levanta el arco, suelta. El blanco no se mueve, tú tampoco.',en:'Breathe, raise the bow, release. The target does not move, neither do you.',ja:'息を吸い、弓を上げ、放つ。的は動かず、あなたも動かない。'},
+ {es:'Aquí no se cuentan los aciertos. Importa cómo estás al soltar.',en:'Hits are not counted here. What matters is how you are at the release.',ja:'ここでは的中を数えません。大切なのは、放つときの心です。'},
+ {es:'Cada flecha es una sola. La anterior ya terminó.',en:'Every arrow is a single one. The last one has already finished.',ja:'一本一本が、ただ一本。前の矢はもう終わりました。'},
+ {es:'Mira el blanco sin mirarlo. Deja que la flecha encuentre su camino.',en:'See the target without staring. Let the arrow find its way.',ja:'的を見すぎずに見る。矢が道を見つけるにまかせましょう。'}];
 const LORD=[{es:'El señor ya no está, y el salón sigue en calma. El poder también se suelta.',en:'The lord is gone, and the hall is still calm. Power, too, is let go.',ja:'殿はもうおらず、広間は静かなまま。権力もまた、手放されるものです。'},
  {es:'Quien se sentaba aquí también dudaba. Nadie manda sobre su propia inquietud a la fuerza.',en:'The one who sat here also had doubts. No one rules over their own unrest by force.',ja:'ここに座った人にも迷いはありました。心のざわめきは、力では治められません。'},
  {es:'No necesitas ganar hoy. Basta con haber llegado.',en:'You do not need to win today. Having arrived is enough.',ja:'今日は勝たなくていい。ここに来ただけで十分です。'},
@@ -143,6 +147,7 @@ function act(){if(!V)return;const d=V.d,va=d.views[V.vi].act;
   if(va==='rake'){if(V.bell&&V.t-V.bell<2.5)return;V.bell=V.t;const G=d.garden;G.n=G.n%6+1;through(()=>{G.sand.material.map=paintTex('sand',G.n);G.sand.material.needsUpdate=true});try{A.bowl(174.61,.05,0,-2)}catch(e){}say(RAKE[(V.ri=(V.ri||0)+1)%RAKE.length],13);return}
   if(va==='incense'){if(V.bell&&V.t-V.bell<3)return;V.bell=V.t;V.sip=V.t;try{A.bowl(130.81,.07,0,-2);A.bowl(196,.03,0,-2)}catch(e){}say(INCENSE[(V.ii=(V.ii||0)+1)%INCENSE.length],13);return}
   if(va==='bowl'){if(V.bell&&V.t-V.bell<4)return;V.bell=V.t;try{A.bowl(220,.08,0,-2);A.bowl(329.63,.035,0,-2)}catch(e){}say(PAGODA_L[(V.pi=(V.pi||0)+1)%PAGODA_L.length],13);return}
+  if(va==='arrow'){if(V.bell&&V.t-V.bell<2.6)return;V.bell=V.t;const hit=d.shoot?d.shoot():0;try{A.bowl(98,.03,0,-2);setTimeout(()=>{try{A.bowl(hit?73.4:65.4,.07,0,-2)}catch(e){}},880)}catch(e){}say(ARCHER[(V.ai=(V.ai||0)+1)%ARCHER.length],13);return}
   if(va==='lord'){if(V.bell&&V.t-V.bell<3)return;V.bell=V.t;V.sip=V.t;try{A.bowl(146.83,.08,0,-2)}catch(e){}say(LORD[(V.lo=(V.lo||0)+1)%LORD.length],13);return}
   if(d.kind===2){if(V.lit>=d.lamps.length)return;d.lamps[V.lit].on=1;say(SOMBRAS[V.lit%SOMBRAS.length],9);V.lit++;try{A.bowl([293.66,329.63,392,440,523.25,587.33,659.25,783.99][V.lit-1],.07,0,-2);UX.hap(10)}catch(e){}
     if(V.lit>=d.lamps.length)setTimeout(()=>{if(V&&V.d===d)say(FIN2,16)},9500)}
@@ -190,7 +195,7 @@ export function visitStep(dt){
   if(!V.g.parent){try{A.brook(false)}catch(e){}V=null;S.visit=false;S.indoor=false;STILL.on=wasStill;document.body.classList.remove('visiting');box.classList.remove('in');cap.style.opacity=0;return}
   V.t+=dt;STILL.t=0;{const cv=V.d.views[V.vi];bAct.textContent=T3(cv.act?VACT[cv.act]:(ctx8()?ACT8[ctx8().a]:ACT[V.d.kind]));bAct2.textContent=T3(FURIN);bBack.textContent=T3(BACK);if(V.d.views.length>1)bView.textContent=T3(cv.label||(V.d.kind===3&&V.d.views.length===3?[VIEW_GARDEN,VIEW[0],VIEW_BACK][V.vi]:VIEW[V.vi])||VIEW[0])}
   /* frases sin prisa: llegan solas cada cierto tiempo */
-  if(V.t>V.next){const va=V.d.views[V.vi].act,L=va==='rake'?RAKE:va==='lord'?LORD:va==='incense'?INCENSE:va==='bowl'?PAGODA_L:LINES[V.d.kind];say(L[V.li++%L.length],V.d.kind===2?14:13)}
+  if(V.t>V.next){const va=V.d.views[V.vi].act,L=va==='rake'?RAKE:va==='lord'?LORD:va==='incense'?INCENSE:va==='bowl'?PAGODA_L:va==='arrow'?ARCHER:LINES[V.d.kind];say(L[V.li++%L.length],V.d.kind===2?14:13)}
   /* cámara sentada: respira apenas, y se puede mirar alrededor */
   const v=V.d.views[V.vi];v.ref.updateWorldMatrix(true,false);_a.fromArray(v.eye);_b.fromArray(v.look);v.ref.localToWorld(_a);v.ref.localToWorld(_b);
   const dx=_b.x-_a.x,dy=_b.y-_a.y,dz=_b.z-_a.z,yaw=Math.atan2(dx,-dz),pit=Math.atan2(dy,Math.hypot(dx,dz)),cm=(window.UX&&UX.calm&&UX.calm())?.3:1;

@@ -70,3 +70,4 @@ El sendero del bambú ya no termina en un claro: sube por una escalinata de pied
 
 ## Templo de la campana (Río 3D)
 `rio/lm-tera.js` añade al templo una terraza ajardinada al lado opuesto de la pagoda: jardín seco con arena rastrillable, sala de meditación (tatami, shoji, tokonoma, incienso, campanillas), jardín de arces y musgo con estanque, pila de loto de bronce, puerta con tejas, muros blancos y techo artesonado en el campanario. Vistas: jardín (a pie) → sala → mirador de la pagoda → campanario. Los colores de los arces siguen la estación elegida al cargar.
+`rio/lm-dojo.js` (junto a la pagoda): galería de tiro con arco con blanco sobre montículo (acción «Tensar el arco», flechas que vuelan y quedan clavadas), ruedo de paja, postes de golpeo, armero y estandartes. El suelo de tierra sigue el relieve. Además: peces koi en el estanque (no en invierno), puestos de amuletos y tablillas votivas en la plaza, y la sala de meditación enciende sus shoji al anochecer.

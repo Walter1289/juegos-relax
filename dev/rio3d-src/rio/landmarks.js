@@ -85,5 +85,5 @@ export function updateLandmarks(ps){
   dragonU.value=P.t;fallMat.uniforms.t.value=P.t;fallMat.uniforms.fogCol.value.copy(scene.fog.color);
   /* la cascada bate el agua: ondas que nacen al pie de la caída */
   if(P.t>fallNext){fallNext=P.t+.4+Math.random()*.4;for(const [,g] of lmMade){const f=g.userData.fall;if(f&&Math.abs(g.position.z-P.pz)<150){_fv.set(f[0]+(Math.random()-.5)*2.5,0,f[1]+(Math.random()-.5)*6);g.localToWorld(_fv);spawnRipple(_fv.x,_fv.z,1.2+Math.random()*.5,3.6,.75)}}}
-  for(const q of lmAnim){if(q.nk)q.nk.rotation.x=Math.sin(P.t*.5+q.ph)*.08+Math.pow(Math.max(0,Math.sin(P.t*.23+q.ph*3)),6)*.9;else q.b.rotation.y=Math.sin(P.t*1.1+q.ph)*.12}
+  for(const q of lmAnim){if(q.fn)q.fn(P.t);else if(q.nk)q.nk.rotation.x=Math.sin(P.t*.5+q.ph)*.08+Math.pow(Math.max(0,Math.sin(P.t*.23+q.ph*3)),6)*.9;else q.b.rotation.y=Math.sin(P.t*1.1+q.ph)*.12}
 }

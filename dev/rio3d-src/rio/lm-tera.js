@@ -9,6 +9,9 @@ import {MT,spr} from './core.js';
 import {SE} from './world.js';
 import {hash} from './util.js';
 import {bx,cyl,gl,rock,rockGeo,tourou,hipRoof} from './lm-parts.js';
+import {dojoTemplo} from './lm-dojo.js';
+import {lmAnim} from './lm-data.js';
+import {S as ST,P} from './state.js';
 import {paintTex,pic,niwaki,tsukubai,takegaki,chochin,furin,zabuton,moss,shokudai,ikebana} from './lm-deco.js';
 
 const TAU=Math.PI*2;
@@ -27,7 +30,7 @@ const shojiTex=()=>cv(256,256,(x,W,H)=>{x.fillStyle='#f6f1e3';x.fillRect(0,0,W,H
   x.strokeStyle='#6a4a38';x.lineWidth=4;for(let i=0;i<=6;i++){x.beginPath();x.moveTo(i*W/6,0);x.lineTo(i*W/6,H*.78);x.stroke()}for(let j=0;j<=4;j++){x.beginPath();x.moveTo(0,j*H*.78/4);x.lineTo(W,j*H*.78/4);x.stroke()}x.strokeRect(2,2,W-4,H-4)});
 const cofferTex=()=>cv(256,256,(x,W,H)=>{x.fillStyle='#e9e3d0';x.fillRect(0,0,W,H);x.fillStyle='#f4efe2';x.fillRect(14,14,W-28,H-28);x.strokeStyle='#5a3d30';x.lineWidth=12;x.strokeRect(0,0,W,H);x.lineWidth=2;x.strokeRect(14,14,W-28,H-28)},[4,3]);
 
-export function jardinTemplo(h,k,side,pg){
+export function jardinTemplo(h,k,side,pg,gh){
   const S=side,X=x=>S*x,LV=1.0,stone=0x9a9894,TK={map:tex('rock')},GY=()=>LV;
   const holes=[],steam=[],furins=[];
   const B=(a,b,z0,z1)=>{const p=X(a),q=X(b);return[Math.min(p,q),Math.max(p,q),z0,z1]};
@@ -119,21 +122,54 @@ export function jardinTemplo(h,k,side,pg){
   /* ---------- techo artesonado del campanario (como en la torre de Kumamoto) ---------- */
   {const ct=new THREE.Mesh(new THREE.PlaneGeometry(8.6,6.4).rotateX(Math.PI/2),new THREE.MeshToonMaterial({gradientMap:toonGrad,map:cofferTex(),side:THREE.DoubleSide}));ct.position.set(0,7.02,0);h.add(ct)}
 
+  /* ---------- peces koi en el estanque (se esconden bajo el hielo en invierno) ---------- */
+  const koi=[];
+  if(!SN){const px=16.8,pz=6.4,cols=[0xe8793a,0xf1ece0,0x2a2a2e,0xe8b04a,0xd9573a];
+    for(let i=0;i<5;i++){const g=new THREE.Group();g.userData.noMerge=true;
+      const b=new THREE.Mesh(new THREE.SphereGeometry(1,8,6),MT(cols[i]));b.scale.set(.34,.07,.11);b.userData.noMerge=true;g.add(b);
+      const tl=new THREE.Mesh(new THREE.ConeGeometry(.1,.26,4).rotateZ(Math.PI/2),MT(cols[i]));tl.position.x=-.4;tl.scale.y=.3;tl.userData.noMerge=true;g.add(tl);g.userData.tl=tl;
+      if(i%2==0){const sp=new THREE.Mesh(new THREE.SphereGeometry(1,6,4),MT(0xf4efe0));sp.scale.set(.12,.075,.07);sp.position.x=.05;sp.userData.noMerge=true;g.add(sp)}
+      g.position.set(X(px),LV+.05,pz);h.add(g);koi.push(g);
+      const ph=i*1.37,sp2=.22+i*.03,dir=i%2?1:-1,rx=1.1+(i%3)*.4,rz=.6+(i%2)*.3,cx0=(i-2)*.25;
+      const at=t=>{const a=ph+t*sp2*dir;return[X(px+cx0+Math.cos(a)*rx),pz+Math.sin(a)*rz]};
+      lmAnim.push({b:g,ph,fn:t=>{const[x0,z0]=at(t),[x1,z1]=at(t+.05);g.position.x=x0;g.position.z=z0;g.rotation.y=-Math.atan2(z1-z0,x1-x0);g.userData.tl.rotation.y=Math.sin(t*5+ph)*.5}})}}
+
+  /* ---------- puestos de ofrendas en la plaza: amuletos (omamori) y tablillas votivas (ema) ---------- */
+  {const stripes=cv(128,64,(x,W,H)=>{for(let i=0;i<8;i++){x.fillStyle=i%2?'#f4efe1':'#b3322b';x.fillRect(i*W/8,0,W/8,H)}},null);
+   const sx=6.6,sz=7.95;
+   bx(h,1.9,.9,.8,0x8a6a4c,X(sx),LV+.45,sz,{map:tex('plank')});bx(h,2.0,.06,.9,0xa88460,X(sx),LV+.93,sz);
+   for(const dx of[-.9,.9])for(const dz of[-.4,.4])cyl(h,.05,.05,2.3,0x6a4a3a,X(sx+dx),LV+1.15,sz+dz,6);
+   const aw=new THREE.Mesh(new THREE.PlaneGeometry(2.2,1.1),new THREE.MeshToonMaterial({gradientMap:toonGrad,map:stripes,side:THREE.DoubleSide}));aw.rotation.x=-Math.PI/2+.38;aw.position.set(X(sx),LV+2.3,sz+.05);aw.userData.noMerge=true;h.add(aw);
+   for(let i=0;i<7;i++)bx(h,.14,.2,.04,[0xb3322b,0x3f4a6b,0xd9a85a,0x5f6a45,0xf2ecdc,0x7a3b3b,0x3f4a6b][i],X(sx-.8+i*.27),LV+1.06,sz+.1);
+   chochin(h,X(sx-.9),LV+2.05,sz+.5,0xd9453a,.8,true);chochin(h,X(sx+.9),LV+2.05,sz+.5,0xd9453a,.8,true);hole(sx,sz,1.25);
+   const rx=-6.4,rz=8.0;for(const dx of[-1.2,1.2])cyl(h,.07,.08,2.2,0x6a4a3a,X(rx+dx),LV+1.1,rz,6);bx(h,2.8,.12,.14,0x4a3a32,X(rx),LV+2.15,rz);hipRoof(h,3.2,1.2,.5,LV+2.2,0x4c4a5a,{x:X(rx),z:rz});
+   for(let i=0;i<9;i++){const e=bx(h,.26,.32,.03,0xc9a06a,X(rx-1.1+i*.275),LV+1.78-(i%3)*.08,rz);e.rotation.z=(hash(k,i+500)-.5)*.2;bx(h,.01,.3,.01,0x6a4a3a,X(rx-1.1+i*.275),LV+2.0,rz)}
+   hole(rx,rz,1.0)}
+
+  /* ---------- al atardecer la sala se enciende ---------- */
+  const shj=[];h.traverse(o=>{if(o.isMesh&&o.material&&o.material.emissiveMap===sj)shj.push(o)});
+  if(shj.length)lmAnim.push({b:shj[0],ph:0,fn:()=>{const n=Math.max(0,(ST.glowK-.25)/.75);for(const m of shj)m.material.emissiveIntensity=.12+1.15*n}});
+  shj.forEach(m=>m.userData.noMerge=true);
+
+  /* ---------- dojo de entrenamiento ---------- */
+  const D=dojoTemplo(h,k,S,koi[0]||shj[0],gh);
+
   const garden={sand,n:1};
   /* vistas: jardín (a pie), sala de meditación, mirador de la pagoda y campanario (la vista de siempre, junto a la campana) */
   const floor=(x,z)=>{const xg=S*x;let y=LV;if(z>10.45)y=z>17.5?-.24:LV-(z-10.45)*.15;if(z>-7&&z<4.8)y+=.5*Math.max(0,Math.min(1,(xg-23.4)/1.2));return y};
-  const tr=-7.6,tz=6.6;
+  
   const pillar=[[26.6,-2.95,.3],[26.6,.7,.3],[26.6,HZ0,.3],[26.6,HZ1,.3]].map(([a,z,r])=>[X(a),z,r]);
   const views=bell=>{
     const bellV=Object.assign({},bell,{label:{es:'Volver al jardín',en:'Back to the garden',ja:'庭に戻る'},act:null});
     return[
       {label:{es:'Ir a la sala de meditación',en:'Go to the meditation hall',ja:'瞑想の間へ'},act:'rake',ref:h,eye:[0,2.6,18.2],look:[0,3.2,0],
-       walk:{rects:[[-2.8,2.8,10.2,18.1],B(-8.3,24.6,6.7,10.2),B(9.3,24.6,-8.3,10.2),B(24.6,37.4,4.9,10.2),B(24.4,36.4,-6.4,4.3)],
+       walk:{rects:[[-2.8,2.8,10.2,18.1],B(-8.3,24.6,6.7,10.2),B(-8.0,-16.8,6.6,10.2),B(9.3,24.6,-8.3,10.2),B(24.6,37.4,4.9,10.2),B(24.4,36.4,-6.4,4.3)],
          boxes:[[-7.6,7.6,-6.6,6.6],B(12.0,24.3,-5.4,4.2),B(8.75,9.25,-8.5,6.25)],holes:[...holes,...pillar,[-4.6,9.3,.6],[4.6,9.3,.6],[-3.7,15.2,.7],[3.7,15.2,.7]],yf:(x,z)=>floor(x,z)+1.62}},
       {label:{es:'Subir a la pagoda',en:'Climb the pagoda',ja:'塔にのぼる'},act:'incense',ref:h,eye:[X(28.1)-S*1.6,LV+1.6,-1.2],look:[X(12),LV+.7,-.6],
        walk:{rects:[B(24.4,36.4,-6.4,4.3)],holes:[...pillar,[X(28.1),-1.2,.6],[X(36.1),-.2,.4]],up:.55,yf:(x,z)=>floor(x,z)+1.1}},
-      {label:{es:'Ir al campanario',en:'Go to the bell tower',ja:'鐘楼へ'},act:'bowl',ref:h,eye:[pg.position.x,1.5+3.05*1.1,pg.position.z+2.45*1.1],look:[pg.position.x-S*2,4.4,40]},
+      {label:{es:'Ir al dojo de entrenamiento',en:'Go to the training dojo',ja:'稽古場へ'},act:'bowl',ref:h,eye:[pg.position.x,1.5+3.05*1.1,pg.position.z+2.45*1.1],look:[pg.position.x-S*2,4.4,40]},
+      Object.assign({ref:h,act:'arrow',walk:{rects:D.rects,holes:D.holes,yf:()=>LV+1.62}},D.view),
       bellV];
   };
-  return{views,steam,furin:furins,garden};
+  return{views,steam,furin:furins,garden,shoot:D.shoot};
 }
