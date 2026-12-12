@@ -10,6 +10,7 @@ import {bladeGeo,reedM,V3,Q,UP,S3,M4,tmp,REED,padM,lotM} from './props.js';
 import {camino} from '../lightmsg.js';
 import {buildNara} from './lm-nara.js';
 import {jardinYashiki,gladeCut} from './lm-yashiki.js';
+import {jardinTemplo} from './lm-tera.js';
 import {paintTex,pic,byobu,ranma,yoroi,irori,ikebana,niwaki,tsukubai,takegaki,chochin,furin,zabuton,moss,shokudai,katanaKake} from './lm-deco.js';
 import {optimizeLM,bx,gl,cyl,roof,signs,farCabin,mkHeron,tourou,torii,pagoda,fallMat,kanjiTex,hipRoof,rock,rockGeo,fallGeo} from './lm-parts.js';
 import {CylinderGeometry,ConeGeometry,SphereGeometry} from '../smooth.js';
@@ -154,8 +155,8 @@ function buildLM0(k){
     const mist=spr(0xffffff,10);mist.material.blending=THREE.NormalBlending;mist.material.opacity=.25;mist.position.set(0,1.2,0);g.add(mist)}
   else if(type===5){signs(g,gy,hwv,'鐘',true,'#9a3a30');
     const lx=side*(hwv+19),y=gy(lx,0),h=new THREE.Group();h.position.set(lx,y,0);h.rotation.y=-side*Math.PI/2;g.add(h);const stn=0x9a9894;
-    bx(h,17,3,15,stn,0,-.5,0);bx(h,15,.5,13,0xb4b1ac,0,1.25,0);bx(h,13,.5,11,0xc2bfb8,0,1.75,0);
-    for(let i=0;i<7;i++)bx(h,6,.4,1.1,stn,0,1.5-i*.28,7.9+i*.95);
+    bx(h,17,3,15,stn,0,-.5,0);bx(h,17,3,3,stn,0,-.5,9);bx(h,15,.5,13,0xb4b1ac,0,1.25,0);bx(h,13,.5,11,0xc2bfb8,0,1.75,0);
+    for(let i=0;i<7;i++){const t=.86-i*.14;bx(h,6,3,1.1,stn,0,t-1.5,11+i*.95)}
     for(const [x,z]of[[-4,-3.2],[4,-3.2],[-4,3.2],[4,3.2],[-4,0],[4,0]])cyl(h,.34,.38,5,0xc23f33,x,4.6,z,8);
     bx(h,9.4,.5,.7,0xc23f33,0,7.3,3.4);bx(h,9.4,.5,.7,0xc23f33,0,7.3,-3.4);bx(h,.7,.5,7.2,0xc23f33,-4.2,7.3,0);bx(h,.7,.5,7.2,0xc23f33,4.2,7.3,0);bx(h,9,.35,.6,0xd9a85a,0,6.7,3.4);
     bx(h,9,.2,7,0x7a5a4c,0,2.15,0);roof(h,9.6,2.7,9.1,0x4c4a5a);bx(h,5.2,1.5,5.2,0xefe3cd,0,8.7,0);bx(h,5.5,.2,5.5,0xc23f33,0,7.9,0);roof(h,5.3,2,11.2,0x3f3d4d);
@@ -167,9 +168,10 @@ function buildLM0(k){
       const s=spr(0xffffff,.5);s.material.blending=THREE.NormalBlending;s.material.opacity=0;s.position.set(1.3,2.9,1.1);s.userData.y0=2.75;s.userData.ph=1;h.add(s);st.push(s);
       g.userData.visit={kind:5,bell,log:lg,steam:st,views:[{ref:h,eye:[3.15,3.3,-2.55],look:[-1.7,4.05,5],walk:{rect:[-3.55,3.55,-2.85,2.85],up:.55,holes:[[0,0,1.5],[0,1.5,.6],[0,2.4,.6],[0,3.2,.6],[1.3,1.1,.4],[-2.6,-1.7,.5],[4,-3.2,.8],[-4,-3.2,.8],[4,0,.8],[-4,0,.8],[4,3.2,.8],[-4,3.2,.8]]}}]}}cyl(h,.025,.025,1.6,0xe6d8a0,0,4.6,2.2,4);
     for(const x of[-4,4])for(const z of[3.4,-3.4]){const ln=new THREE.Mesh(new SphereGeometry(.34,8,6),MT(0xd9604a,{emissive:0x8a2a1a}));ln.scale.y=1.3;ln.position.set(x*1.12,6.2,z*1.05);h.add(ln);gl(h,0xff9a6a,3,x*1.12,6.2,z*1.05,.85)}
-    for(const x of[-3.4,3.4])for(const z of[10.4,14.5])tourou(h,()=>0,x,z,1.15).position.y=-.1;
-    for(let i=0;i<5;i++)bx(h,2.6,.12,1.6,stn,0,-.3,10+i*2.1);torii(h,0,-.4,17.5,1.1,0xc23f33);
+    for(const x of[-4.6,4.6])tourou(h,()=>1,x,9.3,1.15);for(const x of[-3.7,3.7]){bx(h,1.2,2,1.2,stn,x,-1,15.2);tourou(h,()=>0,x,15.2,1);}
+    for(let i=3;i<5;i++)bx(h,2.6,.12,1.6,stn,0,-.3,10+i*2.1);torii(h,0,-.4,17.5,1.1,0xc23f33);
     const pg=pagoda(h,0,1.5,-3.5);pg.position.set(side>0?-11.5:11.5,1.5,-2.5);pg.scale.setScalar(1.1);
+    {const T=jardinTemplo(h,k,side,pg),V=g.userData.visit;V.views=T.views(V.views[0]);V.steam.push(...T.steam);V.furin=T.furin;V.act2=true;V.garden=T.garden}
     if(camino()){
       /* camino de piedras y faroles hasta la cabaña de la colina; al inicio, su maqueta */
       const x0=side*(hwv+33),pts=[];

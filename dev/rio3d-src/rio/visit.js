@@ -24,7 +24,7 @@ const BACK={es:'Volver a la canoa',en:'Back to the canoe',ja:'カヌーに戻る
 const VIEW=[{es:'Salir al balcón',en:'Go out to the balcony',ja:'縁側に出る'},{es:'Entrar a la sala',en:'Go into the room',ja:'座敷に入る'}],VIEW_GARDEN={es:'Ir a la sala',en:'Go to the room',ja:'座敷へ行く'},VIEW_BACK={es:'Volver al jardín',en:'Back to the garden',ja:'庭に戻る'};
 const INTRO={
  2:{es:'La piedra guarda a la aldea. Cada farol que enciendes aleja una sombra de las que pesan sobre las personas. Mantén presionado para caminar por la plaza.',en:'The stone watches over the village. Each lantern you light drives away one of the shadows that weigh on people. Press and hold to walk around the square.',ja:'この石は村を見守っています。灯籠をひとつともすたび、人にのしかかる影がひとつ遠ざかります。長押しで広場を歩けます。'},
- 5:{es:'Siéntate junto a la campana. Aquí no hay nada que hacer. Si quieres recorrer el templo, mantén presionado.',en:'Sit beside the bell. There is nothing to do here. To walk around the temple, press and hold.',ja:'鐘のそばに座りましょう。ここでは、何もしなくていいのです。長押しで寺の中を歩けます。'},
+ 5:{es:'Aquí empieza el camino. Pasea por el jardín seco y el de arces, entra a la sala de meditación, sube a la pagoda o siéntate junto a la campana. No hay nada que hacer. Mantén presionado para caminar.',en:'This is where the path begins. Stroll the dry garden and the maple garden, enter the meditation hall, climb the pagoda or sit beside the bell. There is nothing to do. Press and hold to walk.',ja:'ここから道がはじまります。枯山水と紅葉の庭を歩き、瞑想の間に入り、塔にのぼり、鐘のそばに座りましょう。何もしなくていいのです。長押しで歩けます。'},
  7:{es:'El té está caliente. Sostén la taza con las dos manos. Si quieres moverte por la casa, mantén presionado.',en:'The tea is hot. Hold the cup with both hands. To move around the house, press and hold.',ja:'お茶は温かい。両手で湯のみを包みましょう。長押しで茶屋の中を歩けます。'}};
 INTRO[8]={es:'Un sendero de piedra entra en el bambú y sube por una escalinata cubierta de musgo hasta un pequeño santuario. Mantén presionado para caminar; sube sin prisa. Junto al camino, el agua marca el paso del tiempo.',en:'A stone path enters the bamboo and climbs a moss-covered stairway to a small shrine. Press and hold to walk; climb without hurry. Beside the path, water keeps the time.',ja:'石の小道が竹林に入り、苔むした石段をのぼって小さな社へ続きます。長押しで歩きましょう。急がずに、のぼっていきます。道のそばでは、水が時を刻んでいます。'};
 INTRO[10]={es:'Desde lo alto del castillo se ve el río que has recorrido. Mantén presionado para rodear el mirador.',en:'From the top of the castle you can see the river you have travelled. Press and hold to walk around the gallery.',ja:'天守の上から、たどってきた川が見えます。長押しで回廊を歩けます。'};
@@ -49,11 +49,19 @@ const BUSHIDO=[
  {es:'名誉 Meiyo, honor: tú eres el testigo de tus propios actos.',en:'名誉 Meiyo, honour: you are the witness of your own actions.',ja:'名誉：自分の行いの証人は、自分自身。'},
  {es:'忠義 Chūgi, lealtad: cuidar aquello a lo que diste tu palabra.',en:'忠義 Chūgi, loyalty: looking after what you gave your word to.',ja:'忠義：約束したものを、守りつづける。'}];
 const FURIN={es:'Tocar las campanillas',en:'Ring the wind chimes',ja:'風鈴を鳴らす'},FURIN_L={es:'El viento no pide permiso para sonar. Tú tampoco para descansar.',en:'The wind does not ask permission to ring. Neither do you to rest.',ja:'風は鳴るのに許しを求めません。あなたも、休むのに許しはいりません。'};
-const VACT={rake:{es:'Rastrillar la arena',en:'Rake the sand',ja:'砂に筋を引く'},lord:{es:'Inclinarte ante el señor ausente',en:'Bow to the absent lord',ja:'不在の殿に一礼する'}};
+const VACT={incense:{es:'Ofrecer incienso',en:'Offer incense',ja:'お香をたてる'},bowl:{es:'Hacer sonar el cuenco',en:'Strike the singing bowl',ja:'おりんを鳴らす'},rake:{es:'Rastrillar la arena',en:'Rake the sand',ja:'砂に筋を引く'},lord:{es:'Inclinarte ante el señor ausente',en:'Bow to the absent lord',ja:'不在の殿に一礼する'}};
 const RAKE=[{es:'Los surcos nuevos borran los de antes. Nadie echa de menos los viejos.',en:'The new furrows erase the old ones. No one misses the old.',ja:'新しい筋が前の筋を消します。古い筋を惜しむ人はいません。'},
  {es:'Tres piedras y arena: no hace falta más para un mar.',en:'Three stones and sand: nothing more is needed for a sea.',ja:'石が三つと砂。海をつくるのに、それ以上はいりません。'},
  {es:'Rastrillar no termina nunca, y por eso no hay prisa.',en:'Raking is never finished, and so there is no hurry.',ja:'砂を掻く仕事に終わりはなく、だから急ぐこともありません。'},
  {es:'El orden de fuera va ordenando lo de dentro.',en:'The order outside slowly orders what is inside.',ja:'外を整えるうちに、内も整っていきます。'}];
+const INCENSE=[{es:'El humo sube sin prisa y no pide nada. Tú tampoco tienes que pedir.',en:'The smoke rises without hurry and asks for nothing. Neither do you have to.',ja:'煙は急がず立ちのぼり、何も求めません。あなたも求めなくていい。'},
+ {es:'Mira el jardín desde aquí: el arce, la arena, la piedra. Nada falta.',en:'Look at the garden from here: the maple, the sand, the stone. Nothing is missing.',ja:'ここから庭を眺めましょう。楓、砂、石。足りないものはありません。'},
+ {es:'Sobre el tatami el tiempo pesa menos. Quédate hasta que el humo se acabe.',en:'On the tatami time weighs less. Stay until the smoke is gone.',ja:'畳の上では時間が軽くなります。煙が消えるまで、ここにいましょう。'},
+ {es:'Escucha lo que hay detrás de los sonidos: el aire, el techo, tu respiración.',en:'Listen to what is behind the sounds: the air, the roof, your breath.',ja:'音の向こうを聴きましょう。空気、屋根、あなたの呼吸。'}];
+const PAGODA_L=[{es:'Desde la pagoda el río es una sola línea tranquila. Ya recorriste cada una de sus curvas.',en:'From the pagoda the river is a single calm line. You have already travelled each of its bends.',ja:'塔から見る川は、静かな一本の線。その曲がりを、あなたはすべてたどってきました。'},
+ {es:'Cuatro techos, y ninguno tiene prisa por llegar al cielo.',en:'Four roofs, and none of them is in a hurry to reach the sky.',ja:'四つの屋根のどれも、空へ急ぎはしません。'},
+ {es:'El cuenco suena y se apaga. Lo que dejas ir también se apaga así.',en:'The bowl rings and fades. What you let go fades the same way.',ja:'おりんは鳴って、消えていきます。手放したものも、そうして消えます。'},
+ {es:'Abajo está el templo, más allá el agua. Entre los dos, tú, respirando.',en:'Below is the temple, beyond it the water. Between the two, you, breathing.',ja:'下には寺、その先には水。そのあいだで、あなたが息をしています。'}];
 const LORD=[{es:'El señor ya no está, y el salón sigue en calma. El poder también se suelta.',en:'The lord is gone, and the hall is still calm. Power, too, is let go.',ja:'殿はもうおらず、広間は静かなまま。権力もまた、手放されるものです。'},
  {es:'Quien se sentaba aquí también dudaba. Nadie manda sobre su propia inquietud a la fuerza.',en:'The one who sat here also had doubts. No one rules over their own unrest by force.',ja:'ここに座った人にも迷いはありました。心のざわめきは、力では治められません。'},
  {es:'No necesitas ganar hoy. Basta con haber llegado.',en:'You do not need to win today. Having arrived is enough.',ja:'今日は勝たなくていい。ここに来ただけで十分です。'},
@@ -133,6 +141,8 @@ function act2(){if(!V||!V.d.furin||(V.f2&&V.t-V.f2<2))return;V.f2=V.t;for(const 
   try{A.cap('Campanillas de viento');const t=A.ctx.currentTime;[1568,1760,2093,2349,1976].forEach((f,i)=>{A.bell(f,t+.05+i*.16+Math.random()*.1,.035,false,(i-2)*1.2,-2);if(i%2)A.bell(f*1.5,t+.9+i*.2,.02,false,(i-2)*1.2,-2)});UX.hap(8)}catch(e){}say(FURIN_L,11)}
 function act(){if(!V)return;const d=V.d,va=d.views[V.vi].act;
   if(va==='rake'){if(V.bell&&V.t-V.bell<2.5)return;V.bell=V.t;const G=d.garden;G.n=G.n%6+1;through(()=>{G.sand.material.map=paintTex('sand',G.n);G.sand.material.needsUpdate=true});try{A.bowl(174.61,.05,0,-2)}catch(e){}say(RAKE[(V.ri=(V.ri||0)+1)%RAKE.length],13);return}
+  if(va==='incense'){if(V.bell&&V.t-V.bell<3)return;V.bell=V.t;V.sip=V.t;try{A.bowl(130.81,.07,0,-2);A.bowl(196,.03,0,-2)}catch(e){}say(INCENSE[(V.ii=(V.ii||0)+1)%INCENSE.length],13);return}
+  if(va==='bowl'){if(V.bell&&V.t-V.bell<4)return;V.bell=V.t;try{A.bowl(220,.08,0,-2);A.bowl(329.63,.035,0,-2)}catch(e){}say(PAGODA_L[(V.pi=(V.pi||0)+1)%PAGODA_L.length],13);return}
   if(va==='lord'){if(V.bell&&V.t-V.bell<3)return;V.bell=V.t;V.sip=V.t;try{A.bowl(146.83,.08,0,-2)}catch(e){}say(LORD[(V.lo=(V.lo||0)+1)%LORD.length],13);return}
   if(d.kind===2){if(V.lit>=d.lamps.length)return;d.lamps[V.lit].on=1;say(SOMBRAS[V.lit%SOMBRAS.length],9);V.lit++;try{A.bowl([293.66,329.63,392,440,523.25,587.33,659.25,783.99][V.lit-1],.07,0,-2);UX.hap(10)}catch(e){}
     if(V.lit>=d.lamps.length)setTimeout(()=>{if(V&&V.d===d)say(FIN2,16)},9500)}
@@ -180,7 +190,7 @@ export function visitStep(dt){
   if(!V.g.parent){try{A.brook(false)}catch(e){}V=null;S.visit=false;S.indoor=false;STILL.on=wasStill;document.body.classList.remove('visiting');box.classList.remove('in');cap.style.opacity=0;return}
   V.t+=dt;STILL.t=0;{const cv=V.d.views[V.vi];bAct.textContent=T3(cv.act?VACT[cv.act]:(ctx8()?ACT8[ctx8().a]:ACT[V.d.kind]));bAct2.textContent=T3(FURIN);bBack.textContent=T3(BACK);if(V.d.views.length>1)bView.textContent=T3(cv.label||(V.d.kind===3&&V.d.views.length===3?[VIEW_GARDEN,VIEW[0],VIEW_BACK][V.vi]:VIEW[V.vi])||VIEW[0])}
   /* frases sin prisa: llegan solas cada cierto tiempo */
-  if(V.t>V.next){const va=V.d.views[V.vi].act,L=va==='rake'?RAKE:va==='lord'?LORD:LINES[V.d.kind];say(L[V.li++%L.length],V.d.kind===2?14:13)}
+  if(V.t>V.next){const va=V.d.views[V.vi].act,L=va==='rake'?RAKE:va==='lord'?LORD:va==='incense'?INCENSE:va==='bowl'?PAGODA_L:LINES[V.d.kind];say(L[V.li++%L.length],V.d.kind===2?14:13)}
   /* cámara sentada: respira apenas, y se puede mirar alrededor */
   const v=V.d.views[V.vi];v.ref.updateWorldMatrix(true,false);_a.fromArray(v.eye);_b.fromArray(v.look);v.ref.localToWorld(_a);v.ref.localToWorld(_b);
   const dx=_b.x-_a.x,dy=_b.y-_a.y,dz=_b.z-_a.z,yaw=Math.atan2(dx,-dz),pit=Math.atan2(dy,Math.hypot(dx,dz)),cm=(window.UX&&UX.calm&&UX.calm())?.3:1;

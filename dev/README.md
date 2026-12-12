@@ -67,3 +67,6 @@ El sendero del bambú ya no termina en un claro: sube por una escalinata de pied
 ### Clima por estación (Cabaña 3D)
 - `cabin/estacion.js`: registro de colores (terreno, hierba, arbustos, árboles, rocas, llanura lejana) que se mezclan en vivo hacia el tinte de la estación al cambiarla: otoño cálido, invierno nevado (camino y orilla menos cubiertos). Usa `seasonNow()` de `story.js`.
 - `cabin/fx.js`: con el tejado reparado, invierno = 700 copos suaves; primavera/otoño/verano = llovizna (verano más ligera, otoño más densa). `audio.js`: `A.snow` hace el sonido del techo un siseo muy suave con el subtítulo "Nieve sobre el tejado".
+
+## Templo de la campana (Río 3D)
+`rio/lm-tera.js` añade al templo una terraza ajardinada al lado opuesto de la pagoda: jardín seco con arena rastrillable, sala de meditación (tatami, shoji, tokonoma, incienso, campanillas), jardín de arces y musgo con estanque, pila de loto de bronce, puerta con tejas, muros blancos y techo artesonado en el campanario. Vistas: jardín (a pie) → sala → mirador de la pagoda → campanario. Los colores de los arces siguen la estación elegida al cargar.
