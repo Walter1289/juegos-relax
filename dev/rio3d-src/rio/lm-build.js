@@ -12,6 +12,7 @@ import {buildNara} from './lm-nara.js';
 import {jardinYashiki,gladeCut} from './lm-yashiki.js';
 import {jardinTemplo} from './lm-tera.js';
 import {toriiAdornos} from './lm-torii.js';
+import {puente} from './lm-puente.js';
 import {cascada} from './lm-cascada.js';
 import {paintTex,pic,byobu,ranma,yoroi,irori,ikebana,niwaki,tsukubai,takegaki,chochin,furin,zabuton,moss,shokudai,katanaKake} from './lm-deco.js';
 import {optimizeLM,bx,gl,cyl,roof,signs,farCabin,mkHeron,tourou,torii,pagoda,fallMat,kanjiTex,hipRoof,rock,rockGeo,fallGeo} from './lm-parts.js';
@@ -29,34 +30,14 @@ function buildLM0(k){
   g.position.set(cx(s),0,-s);g.rotation.y=-a;
   const gy=(lx,lz)=>{const th=-a;return H(cx(s)+lx*Math.cos(th)+lz*Math.sin(th),s-(-lx*Math.sin(th)+lz*Math.cos(th)))};
   const red=0xc9674f,wood=0xb0876c,dark=0x7a5a4c,pink=SAKURA.c,green=0x7fb08a;
-  if(type===0){const W2=hwv*2+12,n=18,red2=0xb5473a,stone=0x9d9c9a;
-    const deckY=t=>3.4+1.7*(1-t*t);
-    for(let i=0;i<n;i++){const t=(i+.5)/n*2-1,x=t*W2/2,y=deckY(t);const d=bx(g,W2/n+.4,.34,4.2,wood,x,y,0,{map:tex('plank')});d.rotation.z=-t*.4;
-      bx(g,.07,.34,4.3,dark,x-W2/n/2,y,0).rotation.z=-t*.4}
-    // vigas curvas bajo el tablero
-    for(const z of[-1.7,1.7])for(let i=0;i<n;i++){const t=(i+.5)/n*2-1,x=t*W2/2;const bm=bx(g,W2/n+.5,.4,.3,0x6f4a3a,x,deckY(t)-.4,z);bm.rotation.z=-t*.4}
-    // barandales rojos, postes con remate y linternas
-    for(const z of[-2,2]){for(let i=0;i<=n;i++){const t=i/n*2-1,x=t*W2/2,y=deckY(t);bx(g,.18,1.5,.18,red2,x,y+.95,z);const cap=new THREE.Mesh(new SphereGeometry(.16,8,6),MT(0xd9a85a));cap.position.set(x,y+1.8,z);g.add(cap);
-        if(i%3===0){const ln=new THREE.Mesh(new CylinderGeometry(.22,.22,.45,8),new THREE.MeshBasicMaterial({color:0xffd9a0}));ln.position.set(x,y+2.35,z);g.add(ln);const cp=new THREE.Mesh(new ConeGeometry(.3,.2,8),MT(red2));cp.position.set(x,y+2.68,z);g.add(cp);gl(g,0xffc77a,3,x,y+2.35,z,.8)}}
-      for(let i=0;i<n;i++){const t=(i+.5)/n*2-1,x=t*W2/2,y=deckY(t);const r1=bx(g,W2/n+.2,.14,.14,red2,x,y+1.5,z);r1.rotation.z=-t*.4;const r2=bx(g,W2/n+.2,.1,.1,red2,x,y+.7,z);r2.rotation.z=-t*.4}}
+  if(type===0){const W2=hwv*2+12,n=18,red2=0xb5473a,stone=0x9d9c9a,R=2.2;
+    const deckY=t=>3.4+R*(1-t*t);
     g.userData.visit={kind:0,views:[{ref:g,eye:[0,deckY(0)+1.77,0],look:[0,deckY(0)-3,-70],walk:{rect:[-W2/2+2.5,W2/2-2.5,-1.45,1.45],yf:x=>deckY(x/(W2/2))+1.77}}]};
-    // pabellón central con techo
-    const py=deckY(0);for(const [x,z] of[[-2.6,-1.8],[2.6,-1.8],[-2.6,1.8],[2.6,1.8]])cyl(g,.22,.26,4.2,red2,x,py+2.1,z,8);
-    hipRoof(g,8,6.2,2.1,py+4.45,0x5b4a4f,{lift:.7});cyl(g,.05,.14,.9,0xd9a85a,0,py+7,0,6);
-    bx(g,6.4,.3,.3,0xd9a85a,0,py+4.35,-1.8);bx(g,6.4,.3,.3,0xd9a85a,0,py+4.35,1.8);
+    // tablero, barandales, pabellón, pilas, estribos y capa estacional: lm-puente.js
+    puente(g,{W2,deckY,R,gy,wood,dark});const py=deckY(0);
     /* campanillas de viento bajo el alero, a los dos lados */
     g.userData.visit.furin=[[-1.5,-1.8,0x9fd8e6],[0,-1.8,0xf5b8c8],[1.5,-1.8,0xbfe6b0],[-.8,1.8,0xf3e0a0],[.8,1.8,0x9fd8e6]].map(([x,z,c],i)=>{const f=furin(g,x,py+4.2,z,c);f.userData.ph=i*1.3;return f});g.userData.visit.act2='furin';
-    const lb=new THREE.Mesh(new SphereGeometry(.4,10,8),new THREE.MeshBasicMaterial({color:0xffcf8a}));lb.position.set(0,py+3.6,0);g.add(lb);gl(g,0xffc77a,6,0,py+3.6,0,.9);
-    // banderines de colores
-    const fc=[0xe8a09a,0xf2d08a,0x9cc7b0,0x9fb3dc];for(let i=0;i<12;i++){const t=(i+.5)/12*2-1,x=t*(W2/2-2),y=deckY(t)+2.7+Math.sin(i*1.7)*.06;const fl=new THREE.Mesh(new THREE.PlaneGeometry(.5,.7),MT(fc[i%4],{side:THREE.DoubleSide}));fl.position.set(x,y,0);fl.rotation.set(0,0,Math.PI);g.add(fl)}
-    bx(g,W2-4,.04,.04,0x6f4a3a,0,deckY(0)+3.1,0).scale.y=1;
-    // pilares de piedra con escalones y estatuas-leon
-    [-1,1].forEach(sd=>{const px=sd*(W2/2+.6);bx(g,3.4,5.5,5,stone,px,.3,0,{map:tex('stone')});bx(g,3.6,.35,5.3,0x7d7b7a,px,3.2,0);
-      for(let k=0;k<3;k++)bx(g,1.2,.3,4.2,stone,sd*(W2/2+2.6+k*1.1),.2+k*.0,0).position.y=2.2-k*.8;
-      const li=new THREE.Mesh(new SphereGeometry(.5,8,6),MT(0xb7b3aa));li.scale.set(.9,1.1,1);li.position.set(px,3.9,2.2);g.add(li);const li2=li.clone();li2.position.z=-2.2;g.add(li2)});
-    // pilas en el agua
-    /* pilas con tajamar: prisma de seis lados más ancho abajo, que llega hasta las vigas, con losa de coronación */
-    [-.28,.28].forEach(t=>{const y1=deckY(t)-.62,pr=cyl(g,1.0,1.3,y1+1.6,stone,t*W2,(y1-1.6)/2,0,6,{map:tex('stone')});pr.scale.z=2.1;const cp=cyl(g,1.15,1.1,.3,0x7d7b7a,t*W2,y1-.1,0,6);cp.scale.z=2.1})}
+    const lb=new THREE.Mesh(new SphereGeometry(.4,10,8),new THREE.MeshBasicMaterial({color:0xffcf8a}));lb.position.set(0,py+3.6,0);g.add(lb);gl(g,0xffc77a,6,0,py+3.6,0,.9);}
   else if(type===1){torii(g,0,-.7,0,1.45,red,{w:2.5,water:true,rope:true});g.userData.obs=[[-3.63,0,.65],[3.63,0,.65],...toriiAdornos(g,k,hwv,gy)];gl(g,0xffc77a,3,0,6,0,.6)}
   else if(type===2){
     const house=(h,lx,lz,w,d,ht,roof,rot,thatch)=>{const y=gy(lx,lz);h.position.set(lx,y-.2,lz);h.rotation.y=rot;g.add(h);
