@@ -14,6 +14,7 @@ import {jardinTemplo} from './lm-tera.js';
 import {toriiAdornos,toriiDetalle} from './lm-torii.js';
 import {puente} from './lm-puente.js';
 import {casaEdo,aldeaEdo,canaveralEdo,lotosEdo,canalClaro} from './lm-edo.js';
+import {tallerFuera,tallerInterior} from './lm-taller.js';
 import {cascada} from './lm-cascada.js';
 import {paintTex,pic,byobu,ranma,yoroi,irori,ikebana,niwaki,tsukubai,takegaki,chochin,furin,zabuton,moss,shokudai,katanaKake} from './lm-deco.js';
 import {optimizeLM,bx,gl,cyl,roof,signs,farCabin,mkHeron,tourou,torii,pagoda,fallMat,kanjiTex,hipRoof,rock,rockGeo,fallGeo} from './lm-parts.js';
@@ -52,11 +53,13 @@ function buildLM0(k){
       const ch=bx(h,.7,1.6,.7,0x8a7a72,w*.25,ht+1.1,-d*.2);const sm_=spr(0xffffff,3);sm_.material.blending=THREE.NormalBlending;sm_.material.opacity=.3;sm_.position.set(w*.25,ht+2.8,-d*.2);h.add(sm_);
       casaEdo(h,{w,d,ht,thatch,seed:lx*7+lz})};
     const roofs=[0x5a5862,0x4a4952,0x655f66,0x514f58];let n=0;
-    for(const sd of[-1,1])for(let i=0;i<7;i++){if(sd===side&&i===3)continue;const lz=-26+i*8.5+hash(k,i+sd*9)*3+(sd===side?(i===2?-1.5:i===4?1.5:0):0),off=hwv+7+hash(k,i+30+sd)*6+(i%2)*5,w=4+hash(k,i+50)*2.5,d=3.6+hash(k,i+60)*2,ht=2.6+hash(k,i+70)*1.6,thatch=hash(k,i+90+sd)>.45;
+    for(const sd of[-1,1])for(let i=0;i<7;i++){if(sd===side&&(i===3||i===5))continue;const lz=-26+i*8.5+hash(k,i+sd*9)*3+(sd===side?(i===2?-1.5:i===4?1.5:0):0),off=hwv+7+hash(k,i+30+sd)*6+(i%2)*5,w=4+hash(k,i+50)*2.5,d=3.6+hash(k,i+60)*2,ht=2.6+hash(k,i+70)*1.6,thatch=hash(k,i+90+sd)>.45;
       house(new THREE.Group(),sd*off,lz,w,d,ht,thatch?[0xb59a6a,0xa48a5e][i%2]:roofs[(i+n)%4],(sd>0?-Math.PI/2:Math.PI/2)+(hash(k,i+80+sd)-.5)*.35,thatch);n++}
+    /* taller de faroles: ocupa el lugar de la casa 5 del lado de la plaza */
+    {const i=5,sd=side,lz=-26+i*8.5+hash(k,i+sd*9)*3,off=hwv+7+hash(k,i+30+sd)*6+(i%2)*5,w=7.6,d=5.6,ht=3.4,th=new THREE.Group();house(th,sd*off,lz,w,d,ht,0x4a4952,sd>0?-Math.PI/2:Math.PI/2,false);tallerFuera(th,{w,d,ht});g.userData.tallerAt=[sd*off,lz]}
     // muelles con botes amarrados y postes con faroles
     g.userData.obs=[[-(hwv-.5),-34,.5],[hwv-.5,-34,.5]];
-    for(const [sd,lz] of[[-1,-10],[1,6],[-1,18]]){const dk=new THREE.Group();dk.position.set(sd*(hwv-3.2),.35,lz);g.add(dk);g.userData.obs.push(sd>0?[hwv-3.4,hwv+2,lz-1.2,lz+1.2]:[-hwv-2,-(hwv-3.4),lz-1.2,lz+1.2],[sd*(hwv-6.4),lz+1.3,.75],[sd*(hwv-6.4),lz+3.1,.75]);
+    for(const [sd,lz] of[[-1,-10],[1,6],[-1,18]]){const dk=new THREE.Group();dk.position.set(sd*(hwv-3.2),.35,lz);g.add(dk);if(sd===side&&!g.userData.dockRef)g.userData.dockRef=dk;g.userData.obs.push(sd>0?[hwv-3.4,hwv+2,lz-1.2,lz+1.2]:[-hwv-2,-(hwv-3.4),lz-1.2,lz+1.2],[sd*(hwv-6.4),lz+1.3,.75],[sd*(hwv-6.4),lz+3.1,.75]);
       bx(dk,8,.25,2.2,0xb0876c,sd*-0+0,0,0,{map:tex('plank')}).position.x=sd*4;for(const px of[0,3,6.4])for(const pz of[-1,1])cyl(dk,.1,.12,1.8,0x6f4a3a,sd*px+0,.2,pz,5);
       const ln=new THREE.Mesh(new SphereGeometry(.26,8,6),new THREE.MeshBasicMaterial({color:0xffd59a}));ln.position.set(sd*6.4,1.5,1);dk.add(ln);gl(dk,0xffc77a,3.6,sd*6.4,1.5,1,.9);
       const bt=new THREE.Mesh(new SphereGeometry(1,10,6),MT(0x6a4a3a));bt.scale.set(.6,.3,1.9);bt.position.set(sd*-3.2,-.15,2.2);dk.add(bt)}
@@ -81,6 +84,14 @@ function buildLM0(k){
         const s=spr(0xffc77a,2.6);s.material.opacity=0;s.position.set(x,1.3,z);pz.add(s);lamps.push({b,s,k:0,on:0,d:x*side})}
       lamps.sort((p,q)=>q.d-p.d);
       g.userData.visit={kind:2,lamps,stone:st,views:[{ref:pz,eye:[-side*4.4,1.55,1.2],look:[0,2.1,-.1],walk:{r:4.45,holes:[[0,0,2.15],[-side*2.2,0,1],[-side*2.6,3.95,.85],[-side*2.6,-3.95,.85],...lamps.map(l=>[l.b.position.x,l.b.position.z,.38])]}}]}}
+    /* visita: la plaza (vista 0), el taller de faroles (vista 1, interior) y el muelle donde se suelta el farol (vista 2) */
+    {const V=g.userData.visit,dk=g.userData.dockRef,sd=side;
+      if(V&&dk){const T=tallerInterior(g,{side,hwv});V.wl=T;
+        V.views[0].label={es:'Entrar al taller de faroles',en:'Step into the lantern workshop',ja:'灯籠工房に入る'};
+        V.views.push({label:{es:'Ir al muelle',en:'Go to the dock',ja:'船着き場へ'},act:'taller',ref:T.ref,eye:[0,1.0,2.4],look:[0,.65,-.4],indoor:1,walk:{rect:[-3.4,3.4,.9,3.0],up:.6,holes:[[0,-.4,1.5]]},
+            intro:{es:'Huele a bambú húmedo y a engrudo de arroz. El maestro no habla: te alcanza el primer aro. Un farol se hace sin prisa, y se hace para soltarlo.',en:'It smells of damp bamboo and rice paste. The master does not speak: he hands you the first ring. A lantern is made without hurry, and made to be let go.',ja:'濡れた竹と米のりの匂い。親方は黙って最初の輪を渡してくれる。灯籠は急がずに作り、手放すために作る。'}},
+          {label:{es:'Volver a la plaza',en:'Back to the square',ja:'広場に戻る'},act:'muelle',ref:dk,eye:[sd*1.3,1.55,0],look:[-sd*9,.4,-1.2],
+            intro:{es:'El agua pasa y no se detiene a mirar. Si traes un farol, este es el lugar de soltarlo.',en:'The water passes and does not stop to look. If you carry a lantern, this is where you let it go.',ja:'水は立ち止まらずに流れていく。灯籠があるなら、ここで手放しましょう。'}})}}
     // arco de bienvenida con faroles sobre el río
     torii(g,0,-.5,-34,1.08,0xb5473a,{w:(hwv-.5)/1.08,water:true});gl(g,0xffc77a,4,-hwv*.5,5.2,-34,.9);gl(g,0xffc77a,4,hwv*.5,5.2,-34,.9);gl(g,0xffc77a,4,0,5.2,-34,.9);aldeaEdo(g,{k,hwv,gy,side})}
   else if(type===3){

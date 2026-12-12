@@ -15,6 +15,8 @@ import {A} from '../audio-rio.js';
 import {splash} from './shore.js';
 import {lang} from '../i18n.js';
 import {vueltas,camino,sumaPractica,avisarSubida} from '../lightmsg.js';
+import {kanjiTex} from './lm-parts.js';
+import {PALABRAS} from './lm-taller.js';
 import {env} from '../daycycle.js';
 const T3=a=>a[lang()]||a.es;
 S.visit=false;
@@ -129,6 +131,33 @@ LINES[3]=[{es:'La espada mejor cuidada es la que se queda en su funda.',en:'The 
  {es:'Los pétalos caen sin resistirse. Por eso el samurái amaba el cerezo.',en:'The petals fall without resisting. That is why the samurai loved the cherry tree.',ja:'花びらは抗わずに散ります。だから侍は桜を愛しました。'},
  {es:'La calma no es falta de fuerza: es fuerza que no necesita mostrarse.',en:'Calm is not a lack of strength: it is strength that has no need to show itself.',ja:'静けさは力の不足ではなく、見せる必要のない力です。'},
  {es:'Siéntate derecho, sin rigidez. Así se sentaba él a escribir.',en:'Sit upright, without stiffness. That is how he sat to write.',ja:'背すじを伸ばし、力まずに座りましょう。彼もそうして筆をとりました。'}];
+const TLAB=[{es:'Enrollar el bambú',en:'Wind the bamboo',ja:'竹を巻く'},{es:'Pegar el papel',en:'Glue the paper',ja:'紙を貼る'},{es:'Pintar la palabra',en:'Paint the word',ja:'字を書く'},{es:'Encender la vela',en:'Light the candle',ja:'蝋燭をともす'},{es:'Llevar el farol al muelle',en:'Carry the lantern to the dock',ja:'灯籠を船着き場へ'}];
+VACT.muelle={es:'Soltar el farol al río',en:'Let the lantern go',ja:'灯籠を流す'};
+const TLN=[null,
+ {es:'Una sola tira de bambú, sin cortes, vuelta tras vuelta. El armazón ya está. Ahora el papel: tan fino que deja pasar la luz y no la retiene.',en:'One strip of bamboo, no cuts, turn after turn. The frame is done. Now the paper: so thin it lets light through and holds none of it.',ja:'一本の竹ひごを、切らずに、巻き重ねる。骨組みができた。次は紙。光を通し、とどめない薄さ。'},
+ {es:'Elige una palabra: lo que hoy quieres soltar, o agradecer antes de soltar. Puedes cambiarla hasta que el pincel toque el papel.',en:'Choose a word: what you want to let go of today, or thank before letting go. You can change it until the brush touches the paper.',ja:'ひとつ言葉を選びます。今日手放したいもの、または手放す前に感謝したいこと。筆が紙に触れるまでは変えられます。'},
+ {es:'Un solo trazo de pincel, sin corregir. Lo escrito queda como quedó. No hace falta que sea perfecto.',en:'One brush stroke, no corrections. What is written stays as it came out. It does not need to be perfect.',ja:'筆はひと息で、直さずに。書いたものは書いたまま。上手でなくていい。'},
+ {es:'Una llama pequeña. Mientras la miras es tuya, y ya empieza a dejar de serlo. Llévalo al muelle.',en:'A small flame. While you watch it, it is yours, and already it begins to stop being so. Take it to the dock.',ja:'小さな炎。見ているあいだはあなたのもの。もう、そうでなくなり始めている。船着き場へ。'}];
+const TSOL=[{es:'Lo sueltas. No hace falta seguirlo con la vista: el río sabrá qué hacer con él.',en:'You let it go. You do not need to follow it with your eyes: the river will know what to do with it.',ja:'手放しました。目で追わなくていい。川がどうするか知っています。'},
+ {es:'Se aleja despacio. Lo que soltaste pesa menos en el agua que en las manos.',en:'It drifts away slowly. What you let go weighs less on the water than in your hands.',ja:'ゆっくり遠ざかる。手放したものは、手の中より水の上のほうが軽い。'},
+ {es:'Una luz menos que cargar. Otra cosa que aprender, y otra que soltar cuando llegue su momento.',en:'One less light to carry. Something else to learn, and something else to let go when its time comes.',ja:'背負う灯りがひとつ減った。また学び、また手放す時が来る。'}];
+const TLP=[{es:'El maestro afina un aro sin levantar la vista.',en:'The master trues a ring without looking up.',ja:'親方は目を上げずに輪を整える。'},{es:'Cada farol sale distinto porque cada mano es distinta.',en:'Every lantern comes out different because every hand is different.',ja:'灯籠はひとつひとつ違う。手が違うから。'},{es:'Lo que se hace con calma ya empezó a soltarse.',en:'What is made calmly has already begun to be let go.',ja:'静かに作ったものは、もう手放し始めている。'}];
+function goView(i){through(()=>{V.vi=i;V.w=null;V.hd=0;V.vel=0;LOOK.yaw=LOOK.pitch=0;const nv=V.d.views[i];if(nv.intro)say(nv.intro,12)})}
+function tallerAct(d){const tl=d.tl||(d.tl={s:0,n:0,ki:0}),W=d.wl,ch=()=>PALABRAS[tl.ki].c;if(!W||(V.bell&&V.t-V.bell<1.1))return;V.bell=V.t;
+  if(tl.s===0){tl.n+=4;W.set(0,tl.n,ch());try{A.pluck(293.66*Math.pow(1.06,tl.n/4),.05)}catch(e){}if(tl.n>=12){tl.s=1;say(TLN[1],13)}return}
+  if(tl.s===1){tl.s=2;W.set(2,12,ch());try{A.bowl(392,.04,0,-2)}catch(e){}say(TLN[2],14);return}
+  if(tl.s===2){tl.s=3;W.set(3,12,ch());try{A.bowl(293.66,.06,0,-2);UX.hap(8)}catch(e){}say(TLN[3],12);return}
+  if(tl.s===3){tl.s=4;W.set(4,12,ch());try{A.bowl(523.25,.05,0,-2);A.bowl(784,.025,0,-2)}catch(e){}say(TLN[4],13);return}
+  if(!busy)goView(2)}
+function muelleAct(d){const tl=d.tl;if(V.bell&&V.t-V.bell<2.5)return;V.bell=V.t;
+  if(!tl||tl.s<4){say({es:'Aún no traes un farol. En el taller puedes hacer uno, sin prisa.',en:'You carry no lantern yet. In the workshop you can make one, unhurried.',ja:'まだ灯籠がありません。工房でゆっくり作れます。'},9);return}
+  const ref=d.views[V.vi].ref,sd=Math.sign(d.views[V.vi].eye[0]),p0=new THREE.Vector3(-sd*3.2,-.3,0),p1=new THREE.Vector3(-sd*3.2,-.3,-1);ref.localToWorld(p0);ref.localToWorld(p1);
+  const lg=mkLantern();lg.scale.setScalar(1.25);lg.userData.glow.material.opacity=.7;const ch=PALABRAS[tl.ki].c,tx=kanjiTex(ch,'#ebdcb4','#8d2a23',128,160);
+  for(let i=0;i<4;i++){const m=new THREE.Mesh(new THREE.PlaneGeometry(.26,.32),new THREE.MeshBasicMaterial({map:tx,side:THREE.DoubleSide}));const a=i*Math.PI/2;m.position.set(Math.sin(a)*.178,.31,Math.cos(a)*.178);m.rotation.y=a;lg.add(m)}
+  lg.position.copy(p0);scene.add(lg);boats.push({g:lg,t:0,x:p0.x,z:p0.z,dx:p1.x-p0.x,dz:p1.z-p0.z,r:0});
+  try{spawnRipple(p0.x,p0.z,.8,3.2,.7);A.plop(0);A.bowl(220,.05,0,-2);UX.hap(10)}catch(e){}
+  try{const L=JSON.parse(localStorage.getItem('tomo-soltados')||'[]');L.push(ch);localStorage.setItem('tomo-soltados',JSON.stringify(L.slice(-40)))}catch(e){}
+  d.tl={s:0,n:0,ki:tl.ki};d.wl.set(0,0,ch);say(TSOL[(V.sl=(V.sl||0)+1)%TSOL.length],14)}
 const sky=[],boats=[];
 const BELL={es:'La campana se lleva lejos lo que ya no necesitas cargar.',en:'The bell carries far away what you no longer need to carry.',ja:'鐘の音が、もう背負わなくていいものを遠くへ運びます。'};
 /* ---------- interfaz ---------- */
@@ -151,15 +180,19 @@ function say(t,hold=11){cap.style.opacity=0;clearTimeout(say.h);say.h=setTimeout
 function through(fn){if(busy)return;busy=true;fade.style.opacity=1;setTimeout(()=>{try{fn()}finally{fade.style.opacity=0;setTimeout(()=>{busy=false},500)}},640)}
 function enter(g){if(!g||V||busy)return;const d=g.userData.visit;
   through(()=>{V={g,d,vi:0,t:0,next:0,li:0,lit:0,bell:0,w:null,hd:0,vel:0,bob:0};S.visit=true;wasStill=STILL.on;STILL.on=true;LOOK.yaw=LOOK.pitch=0;document.body.classList.add('visiting');box.classList.add('in');
+    if(d.wl&&d.wl.tick)d.wl.tick(P.t);
     if(d.lamps)for(const l of d.lamps){l.on=0;l.k=0}
     try{A.zen(d.kind===5||d.kind===10?1:d.kind===7||d.kind===3?3:2)}catch(e){}cap.textContent='';say(INTRO[d.kind],12)})}
 function leave(){if(!V||busy)return;through(()=>{V=null;S.visit=false;S.indoor=false;STILL.on=wasStill;LOOK.yaw=LOOK.pitch=0;document.body.classList.remove('visiting');box.classList.remove('in');cap.style.opacity=0;cap.textContent='';try{A.zen(0)}catch(e){}})}
 /* subir a la cabaña de la colina: fundido y, al volver a la cabaña, ella recibe la práctica de hoy */
 function toCabin(){if(!V||busy||V.d.kind!==5||!camino())return;through(()=>{avisarSubida();location.href='../cabana3d/'})}
-function swap(){if(!V||busy||V.d.views.length<2)return;through(()=>{V.vi=(V.vi+1)%V.d.views.length;V.w=null;V.hd=0;V.vel=0;LOOK.yaw=LOOK.pitch=0})}
-function act2(){if(!V||!V.d.furin||(V.f2&&V.t-V.f2<2))return;V.f2=V.t;for(const f of V.d.furin)f.userData.hit=P.t+Math.random()*.5;
+function swap(){if(!V||busy||V.d.views.length<2)return;through(()=>{V.vi=(V.vi+1)%V.d.views.length;V.w=null;V.hd=0;V.vel=0;LOOK.yaw=LOOK.pitch=0;const nv=V.d.views[V.vi];if(nv.intro)say(nv.intro,12)})}
+function act2(){if(V&&V.d.views[V.vi].act==='taller'){const tl=V.d.tl;if(tl&&tl.s===2&&!(V.bell&&V.t-V.bell<.6)){V.bell=V.t;tl.ki=(tl.ki+1)%PALABRAS.length;const w=PALABRAS[tl.ki];V.d.wl.set(2,12,w.c);try{A.pluck(523.25,.04)}catch(e){}say({es:w.c+' · '+w.es,en:w.c+' · '+w.en,ja:w.c+' · '+w.ja},8)}return}
+  if(!V||!V.d.furin||(V.f2&&V.t-V.f2<2))return;V.f2=V.t;for(const f of V.d.furin)f.userData.hit=P.t+Math.random()*.5;
   try{A.cap('Campanillas de viento');const t=A.ctx.currentTime;[1568,1760,2093,2349,1976].forEach((f,i)=>{A.bell(f,t+.05+i*.16+Math.random()*.1,.035,false,(i-2)*1.2,-2);if(i%2)A.bell(f*1.5,t+.9+i*.2,.02,false,(i-2)*1.2,-2)});UX.hap(8)}catch(e){}say(FURIN_L,11)}
 function act(){if(!V)return;const d=V.d,va=d.views[V.vi].act;
+  if(va==='taller'){tallerAct(d);return}
+  if(va==='muelle'){muelleAct(d);return}
   if(va==='rake'){if(V.bell&&V.t-V.bell<2.5)return;V.bell=V.t;const G=d.garden;G.n=G.n%6+1;through(()=>{G.sand.material.map=paintTex('sand',G.n);G.sand.material.needsUpdate=true});try{A.bowl(174.61,.05,0,-2)}catch(e){}say(RAKE[(V.ri=(V.ri||0)+1)%RAKE.length],13);return}
   if(va==='incense'){if(V.bell&&V.t-V.bell<3)return;V.bell=V.t;if(d.kind===5)sumaPractica('med');V.sip=V.t;try{A.bowl(130.81,.07,0,-2);A.bowl(196,.03,0,-2)}catch(e){}say(INCENSE[(V.ii=(V.ii||0)+1)%INCENSE.length],13);return}
   if(va==='bowl'){if(V.bell&&V.t-V.bell<4)return;V.bell=V.t;if(d.kind===5)sumaPractica('med');try{A.bowl(220,.08,0,-2);A.bowl(329.63,.035,0,-2)}catch(e){}say(PAGODA_L[(V.pi=(V.pi||0)+1)%PAGODA_L.length],13);return}
@@ -188,7 +221,7 @@ export function visitStep(dt){
   const ps=P.dist||-P.pz;near=null;
   if(S.started&&!V&&!S.walk&&!S.cine&&!S.X.photo&&vueltas()>=1)for(const [k,g] of lmMade){if(g.userData.visit&&!g.userData.job&&Math.abs(lmPos(k)-ps)<(g.userData.visit.range||46)){near=g;break}}
   bEnter.style.display=near&&!busy?'block':'none';if(near)bEnter.textContent=T3(ENTER[near.userData.visit.kind]);
-  const on=!!V;bBack.style.display=on?'block':'none';bAct.style.display=on&&!(V.d.kind===2&&V.lit>=V.d.lamps.length)?'block':'none';bView.style.display=on&&V.d.views.length>1?'block':'none';bUp.style.display=on&&V.d.kind===5&&camino()?'block':'none';bAct2.style.display=on&&V.d.furin&&(V.d.act2||V.d.kind===3||V.d.kind===7)&&!V.d.views[V.vi].indoor?'block':'none';
+  const on=!!V;bBack.style.display=on?'block':'none';bAct.style.display=on&&!(V.d.kind===2&&V.lit>=V.d.lamps.length&&!V.d.views[V.vi].act)?'block':'none';bView.style.display=on&&V.d.views.length>1?'block':'none';bUp.style.display=on&&V.d.kind===5&&camino()?'block':'none';bAct2.style.display=on&&V.d.furin&&(V.d.act2||V.d.kind===3||V.d.kind===7)&&!V.d.views[V.vi].indoor||on&&V.d.views[V.vi].act==='taller'&&V.d.tl&&V.d.tl.s===2?'block':'none';
   /* faroles, campana y vapor siguen animándose aunque ya no estés dentro (se apagan solos al salir) */
   for(const [,g] of lmMade){const d=g.userData.visit;if(!d)continue;const here=V&&V.d===d;
     if(d.lamps)for(const l of d.lamps){const tg=here?l.on:0;if(Math.abs(tg-l.k)>.002||l.k>0){l.k+=(tg-l.k)*Math.min(1,dt*1.6);l.b.material.color.copy(_c.copy(C0).lerp(C1,l.k));l.s.material.opacity=l.k*(.62+.08*Math.sin(P.t*5.3+l.d))}}
@@ -212,9 +245,9 @@ export function visitStep(dt){
     if(t>44)q.g.scale.setScalar(Math.max(.01,(50-t)/6));if(t>=50){scene.remove(q.g);q.g.traverse(o=>{if(o.geometry)o.geometry.dispose()});q.g.children[0].material.dispose();boats.splice(i,1)}}
   if(!V)return;
   if(!V.g.parent){try{A.brook(false)}catch(e){}V=null;S.visit=false;S.indoor=false;STILL.on=wasStill;document.body.classList.remove('visiting');box.classList.remove('in');cap.style.opacity=0;return}
-  V.t+=dt;STILL.t=0;{const cv=V.d.views[V.vi];bAct.textContent=T3(cv.act?VACT[cv.act]:(ctx8()?ACT8[ctx8().a]:ACT[V.d.kind]));bAct2.textContent=T3(FURIN);bBack.textContent=T3(BACK);bUp.textContent=T3(UPCAB);if(V.d.views.length>1)bView.textContent=T3(cv.label||(V.d.kind===3&&V.d.views.length===3?[VIEW_GARDEN,VIEW[0],VIEW_BACK][V.vi]:VIEW[V.vi])||VIEW[0])}
+  V.t+=dt;STILL.t=0;{const cv=V.d.views[V.vi];bAct.textContent=T3(cv.act==='taller'?TLAB[(V.d.tl||{s:0}).s]:cv.act?VACT[cv.act]:(ctx8()?ACT8[ctx8().a]:ACT[V.d.kind]));bAct2.textContent=cv.act==='taller'?T3({es:'Cambiar la palabra · ',en:'Change the word · ',ja:'言葉を変える · '})+PALABRAS[(V.d.tl||{ki:0}).ki].c:T3(FURIN);bBack.textContent=T3(BACK);bUp.textContent=T3(UPCAB);if(V.d.views.length>1)bView.textContent=T3(cv.label||(V.d.kind===3&&V.d.views.length===3?[VIEW_GARDEN,VIEW[0],VIEW_BACK][V.vi]:VIEW[V.vi])||VIEW[0])}
   /* frases sin prisa: llegan solas cada cierto tiempo */
-  if(V.t>V.next){const va=V.d.views[V.vi].act,L=va==='rake'?RAKE:va==='lord'?LORD:va==='incense'?INCENSE:va==='bowl'?PAGODA_L:va==='arrow'?ARCHER:va==='koi'?KOI:va==='feet'?LINES[6]:LINES[V.d.kind];say(L[V.li++%L.length],V.d.kind===2?14:13)}
+  if(V.t>V.next){const va=V.d.views[V.vi].act,L=va==='rake'?RAKE:va==='lord'?LORD:va==='incense'?INCENSE:va==='bowl'?PAGODA_L:va==='arrow'?ARCHER:va==='koi'?KOI:va==='feet'?LINES[6]:(va==='taller'||va==='muelle')?TLP:LINES[V.d.kind];say(L[V.li++%L.length],V.d.kind===2?14:13)}
   /* cámara sentada: respira apenas, y se puede mirar alrededor */
   const v=V.d.views[V.vi];v.ref.updateWorldMatrix(true,false);_a.fromArray(v.eye);_b.fromArray(v.look);v.ref.localToWorld(_a);v.ref.localToWorld(_b);
   const dx=_b.x-_a.x,dy=_b.y-_a.y,dz=_b.z-_a.z,yaw=Math.atan2(dx,-dz),pit=Math.atan2(dy,Math.hypot(dx,dz)),cm=(window.UX&&UX.calm&&UX.calm())?.3:1;
