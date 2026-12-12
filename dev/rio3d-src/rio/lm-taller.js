@@ -23,7 +23,7 @@ export function tallerFuera(h,{w,d,ht}){
   for(let i=0;i<5;i++)bx(h,.03,.6,.5,0xf6f1e3,-w/2-.3,1.45,-1.3+i*.65)}
 /* interior: devuelve {ref, wl:{set(paso,progreso,palabra), tab(palabra)}} */
 export function tallerInterior(g,{side,hwv}){
-  const ti=new THREE.Group();ti.position.set(-side*(hwv+70),34,0);g.add(ti);
+  const ti=new THREE.Group();ti.position.set(-side*(hwv+70),34,0);g.add(ti);ti.userData.noMerge=true;ti.visible=false;
   const E={emissive:0x5a452c},wallM=MT(0xe3cf9a,{side:THREE.BackSide,emissive:0x5a4a26}),R=new THREE.Mesh(new THREE.BoxGeometry(9.4,3.6,7.4),wallM);R.position.y=1.8;ti.add(R);
   bx(ti,9.38,.06,7.38,0xb0876c,0,.03,0,{map:tex('plank'),emissive:0x3a2a18});bx(ti,4,.05,3,0xcdc490,0,.07,-1.7,{map:tex('straw'),emissive:0x4a3c20});
   for(let i=-3;i<=3;i++)bx(ti,.16,.16,7.3,0x3a2a24,i*1.45,3.45,0);for(const z of[-2.4,0,2.4])bx(ti,9.3,.16,.16,0x3a2a24,0,3.3,z);

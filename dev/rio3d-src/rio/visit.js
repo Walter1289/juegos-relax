@@ -180,7 +180,6 @@ function say(t,hold=11){cap.style.opacity=0;clearTimeout(say.h);say.h=setTimeout
 function through(fn){if(busy)return;busy=true;fade.style.opacity=1;setTimeout(()=>{try{fn()}finally{fade.style.opacity=0;setTimeout(()=>{busy=false},500)}},640)}
 function enter(g){if(!g||V||busy)return;const d=g.userData.visit;
   through(()=>{V={g,d,vi:0,t:0,next:0,li:0,lit:0,bell:0,w:null,hd:0,vel:0,bob:0};S.visit=true;wasStill=STILL.on;STILL.on=true;LOOK.yaw=LOOK.pitch=0;document.body.classList.add('visiting');box.classList.add('in');
-    if(d.wl&&d.wl.tick)d.wl.tick(P.t);
     if(d.lamps)for(const l of d.lamps){l.on=0;l.k=0}
     try{A.zen(d.kind===5||d.kind===10?1:d.kind===7||d.kind===3?3:2)}catch(e){}cap.textContent='';say(INTRO[d.kind],12)})}
 function leave(){if(!V||busy)return;through(()=>{V=null;S.visit=false;S.indoor=false;STILL.on=wasStill;LOOK.yaw=LOOK.pitch=0;document.body.classList.remove('visiting');box.classList.remove('in');cap.style.opacity=0;cap.textContent='';try{A.zen(0)}catch(e){}})}
@@ -224,6 +223,7 @@ export function visitStep(dt){
   const on=!!V;bBack.style.display=on?'block':'none';bAct.style.display=on&&!(V.d.kind===2&&V.lit>=V.d.lamps.length&&!V.d.views[V.vi].act)?'block':'none';bView.style.display=on&&V.d.views.length>1?'block':'none';bUp.style.display=on&&V.d.kind===5&&camino()?'block':'none';bAct2.style.display=on&&V.d.furin&&(V.d.act2||V.d.kind===3||V.d.kind===7)&&!V.d.views[V.vi].indoor||on&&V.d.views[V.vi].act==='taller'&&V.d.tl&&V.d.tl.s===2?'block':'none';
   /* faroles, campana y vapor siguen animándose aunque ya no estés dentro (se apagan solos al salir) */
   for(const [,g] of lmMade){const d=g.userData.visit;if(!d)continue;const here=V&&V.d===d;
+    if(d.wl){d.wl.ref.visible=!!(here&&d.views[V.vi].act==='taller');if(d.wl.tick)d.wl.tick(P.t)}
     if(d.lamps)for(const l of d.lamps){const tg=here?l.on:0;if(Math.abs(tg-l.k)>.002||l.k>0){l.k+=(tg-l.k)*Math.min(1,dt*1.6);l.b.material.color.copy(_c.copy(C0).lerp(C1,l.k));l.s.material.opacity=l.k*(.62+.08*Math.sin(P.t*5.3+l.d))}}
     if(d.stone){let n=0;for(const l of d.lamps)n+=l.k;d.stone.material.emissive.setRGB(.085*n/8,.055*n/8,.025*n/8)}
     if(d.steam)for(const s of d.steam){const u=(P.t*.22+s.userData.ph)%1;s.position.y=s.userData.y0+u*.5;s.material.opacity=here?.3*Math.sin(u*Math.PI):0;s.scale.setScalar((d.kind===5?.3:.14)+u*(d.kind===5?.5:.2))}
