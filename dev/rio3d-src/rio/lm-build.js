@@ -12,6 +12,7 @@ import {buildNara} from './lm-nara.js';
 import {jardinYashiki,gladeCut} from './lm-yashiki.js';
 import {jardinTemplo} from './lm-tera.js';
 import {toriiAdornos} from './lm-torii.js';
+import {cascada} from './lm-cascada.js';
 import {paintTex,pic,byobu,ranma,yoroi,irori,ikebana,niwaki,tsukubai,takegaki,chochin,furin,zabuton,moss,shokudai,katanaKake} from './lm-deco.js';
 import {optimizeLM,bx,gl,cyl,roof,signs,farCabin,mkHeron,tourou,torii,pagoda,fallMat,kanjiTex,hipRoof,rock,rockGeo,fallGeo} from './lm-parts.js';
 import {CylinderGeometry,ConeGeometry,SphereGeometry} from '../smooth.js';
@@ -190,26 +191,9 @@ function buildLM0(k){
       farCabin(hc,k+700)}}
   else if(type===6){
     const lx=side*(hwv+3.6),y=gy(lx,0),h=new THREE.Group();h.position.set(lx,y,0);g.add(h);signs(g,gy,hwv,'滝',false,'#3f7a8a');
-    const rc=(c)=>MT(c);for(let i=0;i<22;i++){const rr=3+hash(k,i)*3.5,rx=side*(7.8+hash(k,i+5)*9),ry=hash(k,i+9)*15+(rx*side<8?3:0),rz=(hash(k,i+13)-.5)*17;const r=new THREE.Mesh(rockGeo(rr,i*1.3,1,1.2),MT(i%3?0x7a8a7e:0x6c8f78,{map:tex('rock')}));r.position.set(rx,ry,rz);r.rotation.y=i*1.9;h.add(r);
-      const mo=new THREE.Mesh(lumpy(new THREE.IcosahedronGeometry(rr*.78,1),.22,1.6/rr,i,.5),rc(i%2?0x7fb36a:0x8cbf74));mo.position.set(rx,ry+rr*.7,rz);mo.scale.set(1.05,.42,1.05);h.add(mo)}
-    for(let i=0;i<10;i++){const rr=1+hash(k,i+60)*1.2,r=new THREE.Mesh(rockGeo(rr,i*2.1,1,.8),rc(0x7a8a7e));r.position.set(-side*(.5+hash(k,i+70)*3),rr*.4,(hash(k,i+80)-.5)*12);h.add(r)}
-    /* caída escalonada en tres repisas de roca, con estratos, helechos y una soga sagrada */
-    [[19,13.4,-.2,3.6],[13.4,7,-1.5,5.6],[7,0,-2.9,7.2]].forEach(([ya,yb,xo,wd],i)=>{
-      const f=new THREE.Mesh(fallGeo(wd,ya-yb+.5,-side*.55,.14),fallMat);f.position.set(-side*(.5+i*1.35),(ya+yb)/2-.25,0);f.rotation.y=Math.PI/2;h.add(f);
-      /* repisa: losas de roca irregulares con musgo, en vez de una caja */
-      for(let q=0;q<3;q++){const lz=(q-1)*(wd*.42),lg=new THREE.Mesh(rockGeo(1.9,i*3+q,1,.45),MT(i%2?0x7a8a7e:0x6c8f78,{map:tex('rock')}));lg.position.set(-side*(.5+i*1.35-1.2)+hash(k,i*3+q+200)*.5,yb-.25,lz);lg.scale.set(1,1,wd*.26);h.add(lg);
-        const mo=new THREE.Mesh(lumpy(new THREE.IcosahedronGeometry(1.3,1),.25,1.2,q+i,.4),MT(0x7fb36a));mo.position.set(lg.position.x+side*.5,yb+.2,lz);mo.scale.set(1,.3,wd*.24);h.add(mo)}});
-    for(let i=0;i<12;i++){const f=new THREE.Mesh(tuftGeo(6,1.3+hash(k,i+120)*.9,.5,i),MT(i%2?0x6fa86a:0x8cc27a,{side:THREE.DoubleSide}));f.position.set(side*(5.5+hash(k,i+130)*7),3+hash(k,i+140)*12,(hash(k,i+150)-.5)*14);f.rotation.z=(hash(k,i)-.5)*.8;h.add(f)}
-    {const br=new THREE.Mesh(rockGeo(2.2,5,1,1.15),MT(0x77857a,{map:tex('rock')}));br.position.set(-side*7.2,1.4,3.6);h.add(br);
-     const rp=new THREE.Mesh(new THREE.TorusGeometry(2.3,.1,5,16),MT(0xe6d8a0));rp.position.set(-side*7.2,1.9,3.6);rp.rotation.x=Math.PI/2;h.add(rp);
-     for(let i=0;i<6;i++){const sh=new THREE.Mesh(new THREE.PlaneGeometry(.34,.8),new THREE.MeshToonMaterial({gradientMap:toonGrad,color:0xffffff,side:THREE.DoubleSide}));const an=i/6*6.283;sh.position.set(-side*7.2+Math.cos(an)*2.3,1.45,3.6+Math.sin(an)*2.3);h.add(sh)}}
-    for(let i=0;i<5;i++){rock(h,.6+hash(k,i+160)*.25,0x9d9c9a,-side*(2+i*1.7),.08,-3.4+i*.4,i,.22)}
-    for(let i=0;i<4;i++){const ft=spr(0xffffff,4);ft.material.blending=THREE.NormalBlending;ft.material.opacity=.55;ft.position.set(-side*(3+i*1.3),.5,(hash(k,i+170)-.5)*6);h.add(ft)}
-    const fw2=new THREE.Mesh(fallGeo(3,14,-side*.4,.1),fallMat);fw2.position.set(-side*.7,7,-5.6);fw2.rotation.y=Math.PI/2;fw2.rotation.z=.04;h.add(fw2);
-    const pool=new THREE.Mesh(new THREE.CircleGeometry(6.5,24).rotateX(-Math.PI/2),new THREE.MeshBasicMaterial({color:0xcfeef2,transparent:true,opacity:.6,depthWrite:false}));pool.position.set(-side*3.6,.1,0);h.add(pool);
-    g.userData.fall=[lx-side*4.2,0];
-    for(let i=0;i<6;i++){const f=spr(0xffffff,5+hash(k,i)*3);f.material.blending=THREE.NormalBlending;f.material.opacity=.5;f.position.set(-side*(1+hash(k,i+3)*4),.5+hash(k,i)*.8,(hash(k,i+9)-.5)*7);h.add(f)}
-    const mist=spr(0xffffff,26);mist.material.blending=THREE.NormalBlending;mist.material.opacity=.5;mist.position.set(-side*3,4,0);h.add(mist)}
+    const C=cascada(h,k,side,(x,z)=>gy(lx+x,z)-y);
+    g.userData.fall=[lx+C.fall[0],C.fall[1]];
+    g.userData.visit={kind:6,range:60,views:C.views}}
   else if(type===7){signs(g,gy,hwv,'茶',true,'#a9453a');
     const lx=side*(hwv-3),h=new THREE.Group();h.position.set(lx,0,0);g.add(h);g.userData.lx=lx;g.userData.obs=[side>0?[hwv-6.9,hwv+2,-3.4,3.4]:[-hwv-2,-(hwv-6.9),-3.4,3.4],[lx-1.5,lx+1.5,3.4,5.7]];
     const pl={map:tex('plank')},pw=0x4b342a;

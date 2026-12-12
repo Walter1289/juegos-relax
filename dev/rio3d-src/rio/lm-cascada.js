@@ -1,0 +1,128 @@
+/* lm-cascada.js — Cascadita de musgo: un barranco con dos saltos de agua que caen a una poza turquesa; un riachuelo sale de la poza,
+   cruza bajo un puente curvo y llega al río. Pasarelas y escalinatas de madera bajan desde el mirador alto, con faroles y musgo.
+   Marco local h del lugar (side = 1): x hacia tierra adentro (el río queda en x < -3,6), z lateral, y relativa al suelo del lugar.
+   `gh(x,z)` da la altura del terreno en ese marco. Devuelve {views,path,fall} para la visita (kind 6). */
+import * as THREE from 'three';
+import {tex,toonGrad,lumpy,tuftGeo} from '../style.js';
+import {MT,spr} from './core.js';
+import {SE} from './world.js';
+import {hash} from './util.js';
+import {bx,cyl,rockGeo,tourou,fallGeo,fallMat} from './lm-parts.js';
+
+const SN=!!SE.snow,NM=SE.name;
+const MOSS=SN?[0xf1f5f8,0xe6edf2,0xf6f9fb]:NM==='Otoño'?[0x7fa04c,0x8ea850,0x6f9244]:[0x5f9a46,0x6fae52,0x558a3e,0x7cbb5a];
+const ROCK=[0x6f7f74,0x7a8a7e,0x667a6c];
+const WOOD=0xa9774f,POST=0x6a4a34,RAIL=0x8a5a3c;
+
+export function cascada(h,k,side,gh){
+  const X=x=>side*x,V3=(x,y,z)=>new THREE.Vector3(x,y,z);
+  const plank={map:tex('plank')},TK={map:tex('rock')};
+  const tube=(P,Q,r,col)=>{const d=Q.clone().sub(P),L=d.length(),m=new THREE.Mesh(new THREE.CylinderGeometry(r,r,L,6),MT(col));m.position.copy(P).add(Q).multiplyScalar(.5);m.quaternion.setFromUnitVectors(V3(0,1,0),d.normalize());h.add(m);return m};
+  const post=(x,z,y0,y1,r=.07,col=POST)=>{if(y1-y0<.05)return;cyl(h,r,r*1.1,y1-y0,col,X(x),(y0+y1)/2,z,6)};
+  const ground=(x,z)=>Math.max(-.2,gh(X(x),z));
+  const moss=(x,y,z,r,seed,sy=.4)=>{const m=new THREE.Mesh(lumpy(new THREE.IcosahedronGeometry(r,1),r*.2,1.7/r,seed,.45),MT(MOSS[seed%MOSS.length]));m.scale.set(1.1,sy,1.1);m.position.set(X(x),y,z);h.add(m)};
+  const rock=(x,y,z,r,seed,sx=1,sy=1,sz=1,mo=true)=>{const m=new THREE.Mesh(rockGeo(r,seed,1,1),MT(ROCK[seed%3],TK));m.scale.set(sx,sy,sz);m.position.set(X(x),y,z);m.rotation.y=seed*1.7;h.add(m);
+    if(mo)moss(x+(hash(k,seed)-.5)*r*.4,y+r*sy*.72,z+(hash(k,seed+3)-.5)*r*.4,r*.52*Math.max(sx,sz),seed+5,.24);return m};
+
+  /* ---------- trazado de la ruta: nodos [x,z,y] de arriba (mirador) a abajo (puente) ---------- */
+  const zc=x=>2.4+.15*(6.2-x)+.35*Math.sin(.5*x),zb=zc(1.0),BY=1.5,BA=.85,BL=2.0;
+  const T0=[15.4,-9.2,12.4],T1=[12.4,-9.2,12.4],M0=[7.2,-9.2,7.6],M1=[2.5,-9.2,7.6],M2=[2.5,-7.7,7.6],S2=[2.5,-.7,BY],N4=[2.5,.4,BY],PI=[8.2,.4,BY],N5=[1,.4,BY],B0=[1,zb-BL,BY],B1=[1,zb+BL,BY],E0=[1,zb+BL+2.6,.2],E1=[1,zb+BL+4.2,.1];
+  const path=[T0,T1,M0,M1,M2,S2,N4,PI,N4,N5,B0];
+  const NB=9;for(let i=1;i<NB;i++){const u=i/NB;path.push([1,zb-BL+2*BL*u,BY+BA*(1-Math.pow(2*u-1,2))])}
+  path.push(B1,E0,E1);
+
+  /* ---------- piezas de madera ---------- */
+  const rail=(a,b,y,both=true)=>{ /* barandilla a la altura y entre dos puntos [x,z] de una cubierta */
+    const L=Math.hypot(b[0]-a[0],b[1]-a[1]),n=Math.max(1,Math.round(L/1.1));for(let i=0;i<=n;i++){const x=a[0]+(b[0]-a[0])*i/n,z=a[1]+(b[1]-a[1])*i/n;post(x,z,y,y+1.05,.065,POST)}
+    for(const hh of[.55,1.02])tube(V3(X(a[0]),y+hh,a[1]),V3(X(b[0]),y+hh,b[1]),.045,RAIL)};
+  const deck=(cx,cz,w,d,y,open)=>{ /* cubierta w (x) por d (z), con barandilla salvo en los lados "open" (e/o/n/s) */
+    bx(h,w,.16,d,WOOD,X(cx),y-.08,cz,plank);bx(h,w,.12,.18,POST,X(cx),y-.22,cz-d/2+.1);bx(h,w,.12,.18,POST,X(cx),y-.22,cz+d/2-.1);
+    const x0=cx-w/2,x1=cx+w/2,z0=cz-d/2,z1=cz+d/2;
+    if(!open.includes('n'))rail([x0,z0],[x1,z0],y);if(!open.includes('s'))rail([x0,z1],[x1,z1],y);if(!open.includes('w'))rail([x0,z0],[x0,z1],y);if(!open.includes('e'))rail([x1,z0],[x1,z1],y);
+    for(const [px,pz] of[[x0+.2,z0+.2],[x1-.2,z0+.2],[x0+.2,z1-.2],[x1-.2,z1-.2],[cx,z0+.2],[cx,z1-.2]]){post(px,pz,ground(px,pz)-.3,y-.16,.12)}};
+  const stairs=(A,B,wd=1.9)=>{ /* escalera de A a B ([x,z,y]); sube de B a A */
+    const dx=B[0]-A[0],dz=B[1]-A[1],L=Math.hypot(dx,dz),rise=A[2]-B[2],n=Math.max(3,Math.round(rise/.22)),sr=L/n,sh=rise/n,ux=dx/L,uz=dz/L,nx=-uz,nz=ux;
+    for(let i=0;i<n;i++){const t=(i+.5)/n,x=A[0]+dx*t,z=A[1]+dz*t,y=A[2]-rise*t;const m=bx(h,wd,.1,sr*.96,WOOD,0,0,0,plank);m.position.set(X(x),y-.05,z);m.rotation.y=Math.atan2(X(dx),dz)}
+    for(const sd of[-1,1]){const ox=nx*sd*(wd/2-.1),oz=nz*sd*(wd/2-.1);
+      tube(V3(X(A[0]+ox),A[2]-.28,A[1]+oz),V3(X(B[0]+ox),B[2]-.28,B[1]+oz),.09,POST);
+      for(let i=0;i<=n;i+=2){const t=i/n,x=A[0]+dx*t+ox,z=A[1]+dz*t+oz,y=A[2]-rise*t;post(x,z,y,y+1.02,.06)}
+      tube(V3(X(A[0]+ox),A[2]+1.0,A[1]+oz),V3(X(B[0]+ox),B[2]+1.0,B[1]+oz),.045,RAIL);tube(V3(X(A[0]+ox),A[2]+.55,A[1]+oz),V3(X(B[0]+ox),B[2]+.55,B[1]+oz),.04,RAIL)}
+    for(let i=0;i<=n;i+=3){const t=i/n,x=A[0]+dx*t,z=A[1]+dz*t,y=A[2]-rise*t;for(const sd of[-1,1])post(x+nx*sd*(wd/2-.1),z+nz*sd*(wd/2-.1),ground(x,z)-.3,y-.28,.1)}};
+  const lantern=(x,z,y,sc=.9)=>{tourou(h,()=>y,X(x),z,sc)};
+
+  /* mirador alto, cubierta intermedia y escalinatas */
+  deck(14.0,-9.2,3.2,3.0,12.4,['w']);deck(4.6,-9.2,5.2,3.0,7.6,['e','s']);rail([3.7,-7.7],[7.2,-7.7],7.6);
+  stairs([12.4,-9.2,12.4],[7.2,-9.2,7.6]);          // mirador → cubierta intermedia
+  stairs([2.5,-7.7,7.6],[2.5,-.7,BY],2.0);        // cubierta intermedia → pasarela baja
+  /* pasarela baja, malecón sobre la poza y acceso al puente */
+  deck(2.5,.4,2.4,2.2,BY,['n','s']);
+  bx(h,5.8,.14,2.0,WOOD,X(5.4),BY-.07,.4,plank);rail([5.4,-.6],[8.2,-.6],BY);rail([5.4,1.4],[8.2,1.4],BY);rail([8.2,-.6],[8.2,1.4],BY);for(const x of[4,6,8])post(x,-.5,.2,BY-.14,.11);
+  bx(h,1.9,.14,1.6,WOOD,X(1),BY-.07,.6,plank);
+
+  /* ---------- puente curvo de madera sobre el riachuelo ---------- */
+  {const n=12,len=2*BL,seg=len/n;
+    for(let i=0;i<n;i++){const u=(i+.5)/n,z=zb-BL+len*u,y=BY+BA*(1-Math.pow(2*u-1,2)),sl=-BA*4*(2*u-1)/len,m=bx(h,1.9,.1,seg*1.08,WOOD,X(1),y-.05,z,plank);m.rotation.x=-Math.atan(sl)}
+    for(const sd of[-1,1]){const px=1+sd*.9,pts=[];for(let i=0;i<=n;i++){const u=i/n,z=zb-BL+len*u,y=BY+BA*(1-Math.pow(2*u-1,2));pts.push([z,y]);if(i%2===0)post(px,z,y,y+1.0,.06)}
+      for(let i=0;i<n;i++){tube(V3(X(px),pts[i][1]+1.0,pts[i][0]),V3(X(px),pts[i+1][1]+1.0,pts[i+1][0]),.045,RAIL);tube(V3(X(px),pts[i][1]+.5,pts[i][0]),V3(X(px),pts[i+1][1]+.5,pts[i+1][0]),.04,RAIL)}
+      tube(V3(X(px),BY-.25,zb-BL),V3(X(px),BY+BA-.2,zb),.1,POST);tube(V3(X(px),BY+BA-.2,zb),V3(X(px),BY-.25,zb+BL),.1,POST)}
+    for(const sg of[-1,1]){const z=zb+sg*(BL+.5);bx(h,3,1.5,1.7,0x8b8d88,X(1),BY-.85,z,TK);moss(1.2,BY-.05,z,.9,7+sg);}}
+  /* salida: peldaños de madera y losas hasta el suelo */
+  stairs([1,zb+BL,BY],[1,zb+BL+2.6,.2],1.7);for(let i=0;i<3;i++){const z=E0[1]+.9+i*.85;cyl(h,.5,.55,.14,0x8a8a86,X(1+(i%2?.2:-.2)),.1,z,8)}
+
+  /* ---------- faroles de piedra a lo largo de la ruta ---------- */
+  lantern(15.9,-10.9,12.4);lantern(6.8,-7.2,7.6);lantern(4.1,1.9,BY);lantern(-.3,zb-BL-.6,BY,.85);lantern(2.4,zb+BL+.7,BY,.85);lantern(7.0,-.6,BY,.85);
+
+  /* ---------- la roca: murallas del barranco, cornisa del segundo salto y cima ---------- */
+  for(let i=0;i<9;i++){const z=-11+i*2.7,y=8.0+hash(k,i)*.8;rock(21.8,y,z,5.2,i+10,1.15,.95,1,i%2===0)}              // macizo del fondo
+  for(let i=0;i<4;i++)rock(17.4,3.3,-4.2+i*2.8,3.3,i+30,1.15,1.15,1.1,true);                                           // cornisa (borde del segundo salto)
+  for(let i=0;i<7;i++){const x=6+i*2.4,y=3.1+i*1.2+hash(k,i+40)*.6;rock(x,y,-13.7+hash(k,i+50)*.9,3.4+hash(k,i+60)*.8,i+70,1.05,1.3,1)}  // muralla izquierda
+  for(let i=0;i<5;i++){const x=7+i*2.7;rock(x,2.2+i*1.1,8.6+hash(k,i+80)*.8,3.1+hash(k,i+90)*.6,i+100,1.05,1.2,1)}      // muralla derecha
+  for(let i=0;i<4;i++)rock(-1.6,2.3+hash(k,i+110)*.5,-9+i*2.9,2.5,i+120,1,1.2,1.05);                                       // contrafuerte junto a la escalera
+  rock(-.4,1.2,-13,2.8,140,1,1,1);
+  /* helechos y matas en los muros */
+  for(let i=0;i<26;i++){const x=3+hash(k,i+200)*17,z=(hash(k,i+230)>.5?-1:1)*(7.8+hash(k,i+260)*3.2);const y=Math.max(.2,ground(x,z))+hash(k,i+290)*3;
+    const f=new THREE.Mesh(tuftGeo(6,.9+hash(k,i+320)*.8,.5,i),MT(SN?0xe6edf2:i%2?0x6fa86a:0x8cc27a,{side:THREE.DoubleSide}));f.position.set(X(x),y,z);f.rotation.z=(hash(k,i+350)-.5)*.6;h.add(f)}
+
+  /* ---------- poza turquesa con borde de rocas, caída doble y espuma ---------- */
+  const PX=10,PZ=0,PRX=4.4,PRZ=3.8,PY=1.15;
+  const pool=new THREE.Mesh(new THREE.CircleGeometry(1,28).rotateX(-Math.PI/2),new THREE.MeshBasicMaterial({color:SN?0xcfe6ee:0x5fc1c6,transparent:true,opacity:.92,depthWrite:false}));pool.scale.set(PRX,1,PRZ);pool.position.set(X(PX),PY,PZ);h.add(pool);
+  const deep=new THREE.Mesh(new THREE.CircleGeometry(1,24).rotateX(-Math.PI/2),new THREE.MeshBasicMaterial({color:SN?0xb9d6e2:0x2f8f9a,transparent:true,opacity:.55,depthWrite:false}));deep.scale.set(PRX*.62,1,PRZ*.62);deep.position.set(X(PX+.8),PY+.01,PZ);h.add(deep);
+  for(let i=0;i<20;i++){const a=i/20*6.283+hash(k,i+400)*.3,rr=.9+hash(k,i+420)*.7,x=PX+Math.cos(a)*(PRX+.2),z=PZ+Math.sin(a)*(PRZ+.2);
+    if(x>13.2&&Math.abs(z)<2.4)continue;if(x<7.2&&z>1.7&&z<3.2)continue;rock(x,PY-.1,z,rr,i+450,1.1,.75,1,i%2===0)}
+  /* los dos saltos: el alto cae a la cornisa y el bajo a la poza */
+  const fa=new THREE.Mesh(fallGeo(3,5.9,-.55,.14),fallMat);fa.position.set(X(16.2),(7.7+13.4)/2,0);fa.rotation.y=Math.PI/2;h.add(fa);
+  const fb=new THREE.Mesh(fallGeo(4.2,7.0,-.55,.14),fallMat);fb.position.set(X(13.9),(7.6+PY)/2-.15,0);fb.rotation.y=Math.PI/2;h.add(fb);
+  /* cauce de arriba */
+  {const st=new THREE.Mesh(new THREE.PlaneGeometry(7,2.2).rotateX(-Math.PI/2),new THREE.MeshBasicMaterial({color:0xcfeef2,transparent:true,opacity:.8,depthWrite:false}));st.position.set(X(19.6),13.5,0);h.add(st)}
+  /* espuma y bruma al pie de cada salto */
+  for(const [x,y,z,s,o] of[[13.3,PY+.3,0,4.2,.6],[13.0,PY+.2,-1.3,3,.5],[13.0,PY+.2,1.3,3,.5],[15.2,8.0,0,3.4,.5]]){const f=spr(0xffffff,s);f.material.blending=THREE.NormalBlending;f.material.opacity=o;f.material.depthWrite=false;f.userData.noMerge=true;f.position.set(X(x),y,z);h.add(f)}
+  {const m=spr(0xffffff,22);m.material.blending=THREE.NormalBlending;m.material.opacity=.3;m.material.depthWrite=false;m.userData.noMerge=true;m.position.set(X(12.5),3.4,0);h.add(m)}
+  /* roca sagrada con soga y papeles (shimenawa) en el borde de la poza */
+  {const sx=6.6,sz=-2.9;rock(sx,PY+.7,sz,1.5,160,1,1.15,1,true);
+   const rp=new THREE.Mesh(new THREE.TorusGeometry(1.7,.09,5,16),MT(0xe6d8a0));rp.position.set(X(sx),PY+1.35,sz);rp.rotation.x=Math.PI/2;h.add(rp);
+   for(let i=0;i<6;i++){const sh=new THREE.Mesh(new THREE.PlaneGeometry(.3,.7),new THREE.MeshToonMaterial({gradientMap:toonGrad,color:0xffffff,side:THREE.DoubleSide}));const an=i/6*6.283;sh.position.set(X(sx)+Math.cos(an)*1.7,PY+.95,sz+Math.sin(an)*1.7);h.add(sh)}}
+
+  /* ---------- riachuelo: vertedero de piedra, cascada pequeña y cauce meandroso hasta el río ---------- */
+  {const pts=[];for(let x=5.1;x>=-4.4;x-=.5)pts.push(x);
+   const NP=pts.length,pos=[],idx=[],uv=[];
+   pts.forEach((x,i)=>{const z=zc(x),w=1.0+(5.1-x)*.04,y=gh(X(x),z)+.1;for(const sd of[-1,1]){pos.push(X(x),y,z+sd*w);uv.push(sd>0?1:0,i/NP)}if(i>0){const a=(i-1)*2,b=i*2;idx.push(a,b,a+1,a+1,b,b+1)}});
+   const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.Float32BufferAttribute(pos,3));g.setAttribute('uv',new THREE.Float32BufferAttribute(uv,2));g.setIndex(idx);g.computeVertexNormals();
+   const rb=new THREE.Mesh(g,new THREE.MeshBasicMaterial({color:SN?0xd6e8ef:0x6fc7cc,transparent:true,opacity:.88,depthWrite:false,side:THREE.DoubleSide}));rb.userData.noMerge=true;h.add(rb);
+   for(let i=0;i<pts.length;i++){const x=pts[i],z=zc(x);for(const sd of[-1,1]){const w=1.15+(5.1-x)*.04+hash(k,i*2+sd+500)*.25;rock(x+hash(k,i+520)*.3,gh(X(x),z+sd*w)+.05,z+sd*w,.35+hash(k,i+540)*.3,i*2+(sd>0?1:0)+560,1,.7,1,i%2===0)}}}
+  {const f=new THREE.Mesh(fallGeo(1.8,.85,-.2,.1),fallMat);f.position.set(X(5.4),PY-.45,zc(5.4));f.rotation.y=Math.PI/2;h.add(f);for(const dz of[-1.1,1.1])rock(6.3,PY-.15,zc(6.3)+dz,.55,590+(dz>0?1:0),1.2,.8,1)}
+  /* ---------- losas de paso y musgo en el sendero al pie ---------- */
+  for(let i=0;i<8;i++){moss(.4+hash(k,i+600)*5,Math.max(0,ground(1,-3))+.05,-3.2+hash(k,i+620)*7.8,.5+hash(k,i+640)*.5,i+660,.35)}
+
+  /* ---------- vistas (la primera es el mirador alto: se camina toda la ruta bajando) ---------- */
+  const PWID=1.45;
+  const yPath=(x,z)=>{let bd=1e9,by=path[0][2];for(let i=1;i<path.length;i++){const a=path[i-1],b=path[i],dx=b[0]-a[0],dz=b[1]-a[1],L2=dx*dx+dz*dz;if(L2<1e-6)continue;const t=Math.max(0,Math.min(1,((x-a[0])*dx+(z-a[1])*dz)/L2)),qx=a[0]+dx*t,qz=a[1]+dz*t,dd=Math.hypot(x-qx,z-qz);if(dd<bd){bd=dd;by=a[2]+(b[2]-a[2])*t}}return by};
+  const pxy=path.map(p=>[X(p[0]),p[1]]);
+  const W=(seated)=>({path:pxy,pw:PWID,yf:(x,z)=>yPath(X(x),z)+(seated?1.1:1.62),up:seated?.55:0});
+  const views=[
+    {ref:h,eye:[X(13.4),0,-9.2],look:[X(16.2),10.6,0],act:'pebble',tgt:[X(10),PY,0.5],label:{es:'Ir al puente curvo',en:'Go to the arched bridge',ja:'太鼓橋へ'},walk:W(false)},
+    {ref:h,eye:[X(1),BY+BA+1.62,zb],look:[X(12.5),6.2,0],act:'pebble',tgt:[X(1.4),.3,zb],label:{es:'Sentarte junto a la poza',en:'Sit by the pool',ja:'滝つぼのほとりへ'},walk:W(false)},
+    {ref:h,eye:[X(8.0),BY+1.1,.4],look:[X(14),6.4,0],act:'feet',tgt:[X(7.4),PY,1.2],label:{es:'Subir al mirador',en:'Climb to the lookout',ja:'展望台へ'},walk:W(true)}];
+  /* el primer salto de la ruta es el mirador: el ojo parte de la cubierta alta */
+  views[0].eye[1]=12.4+1.62;
+  return{views,fall:[X(-3.2),zc(-3.2)]};
+}

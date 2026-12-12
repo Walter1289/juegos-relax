@@ -12,6 +12,7 @@ import {lmMade} from './lm-data.js';
 import {STILL} from '../still.js';
 import {LOOK,IN} from './input.js';
 import {A} from '../audio-rio.js';
+import {splash} from './shore.js';
 import {lang} from '../i18n.js';
 import {vueltas} from '../lightmsg.js';
 import {env} from '../daycycle.js';
@@ -35,8 +36,10 @@ const ACT8={suzu:{es:'Sacudir el cascabel',en:'Shake the bell cord',ja:'鈴を�
 const ctx8=()=>{if(!V||V.d.kind!==8||!V.w||!V.d.spots)return null;let b=null,bd=1e9;for(const sp of V.d.spots){const d=Math.hypot(V.w[0]-sp.x,V.w[1]-sp.z);if(d<sp.r&&d<bd){bd=d;b=sp}}return b};
 const FLAUTA={es:'El bambú está hueco, y por eso canta. Deja también un hueco en ti.',en:'Bamboo is hollow, and that is why it sings. Leave a hollow in yourself too.',ja:'竹は空ろだからこそ歌います。あなたの中にも、空きを残しましょう。'};
 const LUZ={es:'Una luz sube desde la torre y se lleva lo que querías demostrar.',en:'A light rises from the tower and takes with it what you wanted to prove.',ja:'灯が天守から昇り、証明したかったものを連れていきます。'};
+ENTER[6]={es:'Subir al mirador de la cascada',en:'Climb to the waterfall lookout',ja:'滝の展望台にのぼる'};ACT[6]={es:'Lanzar una piedrita',en:'Toss a pebble',ja:'小石を投げる'};
 ENTER[0]={es:'Subir al puente',en:'Go up onto the bridge',ja:'橋に上がる'};ENTER[3]={es:'Visitar la casa del samurái',en:'Visit the samurai house',ja:'武家屋敷を訪ねる'};
 ACT[0]={es:'Soltar un barquito de papel',en:'Set a paper boat adrift',ja:'紙の舟を流す'};ACT[3]={es:'Inclinarte ante la armadura',en:'Bow before the armour',ja:'鎧に一礼する'};
+INTRO[6]={es:'Desde el mirador el agua cae en dos saltos hasta una poza turquesa. Baja por las escalinatas de madera sin prisa, cruza el puente curvo sobre el riachuelo o siéntate junto a la poza. Mantén presionado para caminar.',en:'From the lookout the water falls in two steps into a turquoise pool. Walk down the wooden stairs without hurry, cross the arched bridge over the creek, or sit by the pool. Press and hold to walk.',ja:'展望台から、水は二段になって青い滝つぼへ落ちます。木の階段をゆっくり降り、小川にかかる太鼓橋を渡り、滝つぼのほとりに座りましょう。長押しで歩けます。'};
 INTRO[0]={es:'Desde el puente el río pasa por debajo sin detenerse. Mantén presionado para cruzarlo de orilla a orilla.',en:'From the bridge the river passes beneath without stopping. Press and hold to cross from bank to bank.',ja:'橋の上から見ると、川は止まらず下を流れていきます。長押しで岸から岸へ渡れます。'};
 INTRO[3]={es:'La casa de un guerrero, abierta al jardín de cerezos. Su armadura descansa; él ya no la necesita. Mantén presionado para pasear por el jardín, subir a la galería y entrar a la sala.',en:'A warrior’s house, open to the cherry garden. His armour rests; he no longer needs it. Press and hold to stroll through the garden, climb to the veranda and enter the room.',ja:'桜の庭にひらいた、武士の家。鎧は休んでいます。もう必要がないのです。長押しで庭を歩き、縁側から座敷へ上がれます。'};
 const BARCO={es:'El barquito se va con la corriente. No hace falta seguirlo.',en:'The little boat leaves with the current. There is no need to follow it.',ja:'小さな舟は流れとともに去ります。追いかけなくていいのです。'};
@@ -49,7 +52,7 @@ const BUSHIDO=[
  {es:'名誉 Meiyo, honor: tú eres el testigo de tus propios actos.',en:'名誉 Meiyo, honour: you are the witness of your own actions.',ja:'名誉：自分の行いの証人は、自分自身。'},
  {es:'忠義 Chūgi, lealtad: cuidar aquello a lo que diste tu palabra.',en:'忠義 Chūgi, loyalty: looking after what you gave your word to.',ja:'忠義：約束したものを、守りつづける。'}];
 const FURIN={es:'Tocar las campanillas',en:'Ring the wind chimes',ja:'風鈴を鳴らす'},FURIN_L={es:'El viento no pide permiso para sonar. Tú tampoco para descansar.',en:'The wind does not ask permission to ring. Neither do you to rest.',ja:'風は鳴るのに許しを求めません。あなたも、休むのに許しはいりません。'};
-const VACT={arrow:{es:'Tensar el arco',en:'Draw the bow',ja:'弓を引く'},incense:{es:'Ofrecer incienso',en:'Offer incense',ja:'お香をたてる'},bowl:{es:'Hacer sonar el cuenco',en:'Strike the singing bowl',ja:'おりんを鳴らす'},rake:{es:'Rastrillar la arena',en:'Rake the sand',ja:'砂に筋を引く'},lord:{es:'Inclinarte ante el señor ausente',en:'Bow to the absent lord',ja:'不在の殿に一礼する'}};
+const VACT={pebble:{es:'Lanzar una piedrita',en:'Toss a pebble',ja:'小石を投げる'},feet:{es:'Mojarte los pies',en:'Dip your feet',ja:'足を水にひたす'},arrow:{es:'Tensar el arco',en:'Draw the bow',ja:'弓を引く'},incense:{es:'Ofrecer incienso',en:'Offer incense',ja:'お香をたてる'},bowl:{es:'Hacer sonar el cuenco',en:'Strike the singing bowl',ja:'おりんを鳴らす'},rake:{es:'Rastrillar la arena',en:'Rake the sand',ja:'砂に筋を引く'},lord:{es:'Inclinarte ante el señor ausente',en:'Bow to the absent lord',ja:'不在の殿に一礼する'}};
 const RAKE=[{es:'Los surcos nuevos borran los de antes. Nadie echa de menos los viejos.',en:'The new furrows erase the old ones. No one misses the old.',ja:'新しい筋が前の筋を消します。古い筋を惜しむ人はいません。'},
  {es:'Tres piedras y arena: no hace falta más para un mar.',en:'Three stones and sand: nothing more is needed for a sea.',ja:'石が三つと砂。海をつくるのに、それ以上はいりません。'},
  {es:'Rastrillar no termina nunca, y por eso no hay prisa.',en:'Raking is never finished, and so there is no hurry.',ja:'砂を掻く仕事に終わりはなく、だから急ぐこともありません。'},
@@ -66,6 +69,8 @@ const ARCHER=[{es:'Respira, levanta el arco, suelta. El blanco no se mueve, tú 
  {es:'Aquí no se cuentan los aciertos. Importa cómo estás al soltar.',en:'Hits are not counted here. What matters is how you are at the release.',ja:'ここでは的中を数えません。大切なのは、放つときの心です。'},
  {es:'Cada flecha es una sola. La anterior ya terminó.',en:'Every arrow is a single one. The last one has already finished.',ja:'一本一本が、ただ一本。前の矢はもう終わりました。'},
  {es:'Mira el blanco sin mirarlo. Deja que la flecha encuentre su camino.',en:'See the target without staring. Let the arrow find its way.',ja:'的を見すぎずに見る。矢が道を見つけるにまかせましょう。'}];
+const FEET=[{es:'El agua está fría y clara. Todo lo que traías sube y se va con la espuma.',en:'The water is cold and clear. Everything you carried rises and leaves with the foam.',ja:'水は冷たく澄んでいます。抱えてきたものが、泡といっしょに消えていきます。'},
+ {es:'Siente los pies: solo eso, solo ahora.',en:'Feel your feet: only that, only now.',ja:'足の感覚だけに。ただ、いまだけに。'}];
 const LORD=[{es:'El señor ya no está, y el salón sigue en calma. El poder también se suelta.',en:'The lord is gone, and the hall is still calm. Power, too, is let go.',ja:'殿はもうおらず、広間は静かなまま。権力もまた、手放されるものです。'},
  {es:'Quien se sentaba aquí también dudaba. Nadie manda sobre su propia inquietud a la fuerza.',en:'The one who sat here also had doubts. No one rules over their own unrest by force.',ja:'ここに座った人にも迷いはありました。心のざわめきは、力では治められません。'},
  {es:'No necesitas ganar hoy. Basta con haber llegado.',en:'You do not need to win today. Having arrived is enough.',ja:'今日は勝たなくていい。ここに来ただけで十分です。'},
@@ -105,6 +110,10 @@ LINES[10]=[{es:'Desde arriba, lo que parecía grande cabe en una mirada.',en:'Fr
  {es:'El orgullo pesa como una armadura. Puedes dejarla en este piso.',en:'Pride weighs like armour. You can leave it on this floor.',ja:'誇りは鎧のように重いもの。この階に置いていけます。'},
  {es:'Cada curva del río fue un momento tuyo. Ya pasaron, y están bien donde están.',en:'Every bend of the river was a moment of yours. They have passed, and they are fine where they are.',ja:'川の曲がりひとつひとつが、あなたの時間でした。もう過ぎて、あるべきところにあります。'},
  {es:'Respira con el viento de la altura.',en:'Breathe with the wind of the heights.',ja:'高みの風といっしょに息をしましょう。'}];
+LINES[6]=[{es:'El agua no tiene prisa por llegar. Cae, se detiene en la poza y sigue.',en:'The water is in no hurry to arrive. It falls, rests in the pool, and moves on.',ja:'水は急ぎません。落ちて、滝つぼで休み、また流れていきます。'},
+ {es:'Mira el musgo: crece donde nadie lo apura.',en:'Look at the moss: it grows where no one rushes it.',ja:'苔を見てください。誰にも急かされない場所で育ちます。'},
+ {es:'Bajar también es avanzar. Cada peldaño te acerca al agua.',en:'Going down is also moving forward. Each step brings you closer to the water.',ja:'降りることも前に進むこと。一段ごとに水が近づきます。'},
+ {es:'Bajo el puente el riachuelo lleva la poza hasta el río. Todo termina en el mismo mar.',en:'Under the bridge the creek carries the pool to the river. Everything ends in the same sea.',ja:'橋の下で小川は滝つぼを川へ運びます。すべては同じ海へ。'}];
 LINES[0]=[{es:'El agua que ves ya no es la que viste hace un momento.',en:'The water you see is no longer the water you saw a moment ago.',ja:'いま見ている水は、さっきの水ではありません。'},
  {es:'Un puente no retiene nada: solo une dos orillas.',en:'A bridge holds on to nothing: it only joins two banks.',ja:'橋は何も引きとめません。ふたつの岸をつなぐだけです。'},
  {es:'Lo que sueltas río abajo no se pierde; sigue su camino.',en:'What you let go downstream is not lost; it goes its own way.',ja:'下流へ手放したものは失われません。自分の道を行くのです。'},
@@ -148,6 +157,8 @@ function act(){if(!V)return;const d=V.d,va=d.views[V.vi].act;
   if(va==='incense'){if(V.bell&&V.t-V.bell<3)return;V.bell=V.t;V.sip=V.t;try{A.bowl(130.81,.07,0,-2);A.bowl(196,.03,0,-2)}catch(e){}say(INCENSE[(V.ii=(V.ii||0)+1)%INCENSE.length],13);return}
   if(va==='bowl'){if(V.bell&&V.t-V.bell<4)return;V.bell=V.t;try{A.bowl(220,.08,0,-2);A.bowl(329.63,.035,0,-2)}catch(e){}say(PAGODA_L[(V.pi=(V.pi||0)+1)%PAGODA_L.length],13);return}
   if(va==='arrow'){if(V.bell&&V.t-V.bell<2.6)return;V.bell=V.t;const hit=d.shoot?d.shoot():0;try{A.bowl(98,.03,0,-2);setTimeout(()=>{try{A.bowl(hit?73.4:65.4,.07,0,-2)}catch(e){}},880)}catch(e){}say(ARCHER[(V.ai=(V.ai||0)+1)%ARCHER.length],13);return}
+  if(va==='pebble'||va==='feet'){if(V.bell&&V.t-V.bell<2)return;V.bell=V.t;const v=d.views[V.vi],t=v.tgt,p=new THREE.Vector3(t[0]+(Math.random()-.5)*1.2,t[1],t[2]+(Math.random()-.5)*1.2);v.ref.localToWorld(p);
+    try{splash(p.x,p.y,p.z,va==='feet'?7:4);A.plop(0)}catch(e){}if(va==='feet'){V.sip=V.t;say(FEET[(V.fi=(V.fi||0)+1)%FEET.length],12)}else say(LINES[6][(V.pi6=(V.pi6||0)+1)%LINES[6].length],12);return}
   if(va==='lord'){if(V.bell&&V.t-V.bell<3)return;V.bell=V.t;V.sip=V.t;try{A.bowl(146.83,.08,0,-2)}catch(e){}say(LORD[(V.lo=(V.lo||0)+1)%LORD.length],13);return}
   if(d.kind===2){if(V.lit>=d.lamps.length)return;d.lamps[V.lit].on=1;say(SOMBRAS[V.lit%SOMBRAS.length],9);V.lit++;try{A.bowl([293.66,329.63,392,440,523.25,587.33,659.25,783.99][V.lit-1],.07,0,-2);UX.hap(10)}catch(e){}
     if(V.lit>=d.lamps.length)setTimeout(()=>{if(V&&V.d===d)say(FIN2,16)},9500)}
@@ -195,7 +206,7 @@ export function visitStep(dt){
   if(!V.g.parent){try{A.brook(false)}catch(e){}V=null;S.visit=false;S.indoor=false;STILL.on=wasStill;document.body.classList.remove('visiting');box.classList.remove('in');cap.style.opacity=0;return}
   V.t+=dt;STILL.t=0;{const cv=V.d.views[V.vi];bAct.textContent=T3(cv.act?VACT[cv.act]:(ctx8()?ACT8[ctx8().a]:ACT[V.d.kind]));bAct2.textContent=T3(FURIN);bBack.textContent=T3(BACK);if(V.d.views.length>1)bView.textContent=T3(cv.label||(V.d.kind===3&&V.d.views.length===3?[VIEW_GARDEN,VIEW[0],VIEW_BACK][V.vi]:VIEW[V.vi])||VIEW[0])}
   /* frases sin prisa: llegan solas cada cierto tiempo */
-  if(V.t>V.next){const va=V.d.views[V.vi].act,L=va==='rake'?RAKE:va==='lord'?LORD:va==='incense'?INCENSE:va==='bowl'?PAGODA_L:va==='arrow'?ARCHER:LINES[V.d.kind];say(L[V.li++%L.length],V.d.kind===2?14:13)}
+  if(V.t>V.next){const va=V.d.views[V.vi].act,L=va==='rake'?RAKE:va==='lord'?LORD:va==='incense'?INCENSE:va==='bowl'?PAGODA_L:va==='arrow'?ARCHER:va==='feet'?LINES[6]:LINES[V.d.kind];say(L[V.li++%L.length],V.d.kind===2?14:13)}
   /* cámara sentada: respira apenas, y se puede mirar alrededor */
   const v=V.d.views[V.vi];v.ref.updateWorldMatrix(true,false);_a.fromArray(v.eye);_b.fromArray(v.look);v.ref.localToWorld(_a);v.ref.localToWorld(_b);
   const dx=_b.x-_a.x,dy=_b.y-_a.y,dz=_b.z-_a.z,yaw=Math.atan2(dx,-dz),pit=Math.atan2(dy,Math.hypot(dx,dz)),cm=(window.UX&&UX.calm&&UX.calm())?.3:1;
