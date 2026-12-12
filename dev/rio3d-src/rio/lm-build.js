@@ -11,6 +11,7 @@ import {camino} from '../lightmsg.js';
 import {buildNara} from './lm-nara.js';
 import {jardinYashiki,gladeCut} from './lm-yashiki.js';
 import {jardinTemplo} from './lm-tera.js';
+import {toriiAdornos} from './lm-torii.js';
 import {paintTex,pic,byobu,ranma,yoroi,irori,ikebana,niwaki,tsukubai,takegaki,chochin,furin,zabuton,moss,shokudai,katanaKake} from './lm-deco.js';
 import {optimizeLM,bx,gl,cyl,roof,signs,farCabin,mkHeron,tourou,torii,pagoda,fallMat,kanjiTex,hipRoof,rock,rockGeo,fallGeo} from './lm-parts.js';
 import {CylinderGeometry,ConeGeometry,SphereGeometry} from '../smooth.js';
@@ -55,7 +56,7 @@ function buildLM0(k){
     // pilas en el agua
     /* pilas con tajamar: prisma de seis lados más ancho abajo, que llega hasta las vigas, con losa de coronación */
     [-.28,.28].forEach(t=>{const y1=deckY(t)-.62,pr=cyl(g,1.0,1.3,y1+1.6,stone,t*W2,(y1-1.6)/2,0,6,{map:tex('stone')});pr.scale.z=2.1;const cp=cyl(g,1.15,1.1,.3,0x7d7b7a,t*W2,y1-.1,0,6);cp.scale.z=2.1})}
-  else if(type===1){torii(g,0,-.7,0,1.45,red,{w:2.5,water:true,rope:true});g.userData.obs=[[-3.63,0,.65],[3.63,0,.65]];gl(g,0xffc77a,3,0,6,0,.6)}
+  else if(type===1){torii(g,0,-.7,0,1.45,red,{w:2.5,water:true,rope:true});g.userData.obs=[[-3.63,0,.65],[3.63,0,.65],...toriiAdornos(g,k,hwv,gy)];gl(g,0xffc77a,3,0,6,0,.6)}
   else if(type===2){
     const house=(h,lx,lz,w,d,ht,roof,rot,thatch)=>{const y=gy(lx,lz);h.position.set(lx,y-.2,lz);h.rotation.y=rot;g.add(h);
       bx(h,w,ht,d,0xe8d3b6,0,ht/2,0,{map:tex('plank')});bx(h,w+.3,.35,d+.3,0x6f4a3a,0,.1,0);
