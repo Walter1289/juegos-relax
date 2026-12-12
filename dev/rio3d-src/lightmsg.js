@@ -66,3 +66,12 @@ export const CARTAS_UMBRAL=[
   ja:'最後の灯が昇り、小屋はすべてが収まるべきところに収まったように静まりました。鍵は縁側の灯の下に置いておきます。ここはあなたの小屋。私は川を下っていきます。'}];
 export const cartaUmbral=(n)=>{const c=CARTAS_UMBRAL[n-1];return c?(c[lang()]||c.es):''};
 export const primeraFrase=t=>(t||'').split(/(?<=[.!?。])\s*/)[0];
+/* ---------- ida y vuelta entre la cabaña y el templo de la campana ---------- */
+/* la cabaña pide bajar al templo; el río lo lee al arrancar y te deja en el templo. Al subir, el río avisa a la cabaña con 'tomo-llegada'. */
+export const pedirTemplo=()=>{try{localStorage.setItem('rio3d-arrive','templo')}catch(e){}};
+export const avisarSubida=()=>{try{localStorage.setItem('tomo-llegada','templo')}catch(e){}};
+/* prácticas del día en el templo (meditar en la sala o la pagoda, entrenar en el dojo): cuentan como parte de la vida en la cabaña */
+const diaK=()=>{const d=new Date();return d.getFullYear()+'-'+(d.getMonth()+1)+'-'+d.getDate()};
+export const practica=()=>{try{const o=JSON.parse(localStorage.getItem('tomo-practica')||'{}');if(o&&o.d===diaK())return o}catch(e){}return{d:diaK(),med:0,dojo:0,pm:0,pd:0}};
+export const sumaPractica=k=>{const o=practica();o[k]=(o[k]||0)+1;try{localStorage.setItem('tomo-practica',JSON.stringify(o))}catch(e){}return o};
+export const guardaPractica=o=>{try{localStorage.setItem('tomo-practica',JSON.stringify(o))}catch(e){}};

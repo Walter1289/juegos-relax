@@ -14,13 +14,14 @@ import {LOOK,IN} from './input.js';
 import {A} from '../audio-rio.js';
 import {splash} from './shore.js';
 import {lang} from '../i18n.js';
-import {vueltas} from '../lightmsg.js';
+import {vueltas,camino,sumaPractica,avisarSubida} from '../lightmsg.js';
 import {env} from '../daycycle.js';
 const T3=a=>a[lang()]||a.es;
 S.visit=false;
 /* ---------- textos ---------- */
 const ENTER={2:{es:'Bajar a la plaza de la piedra',en:'Step ashore to the stone square',ja:'石の広場に上がる'},5:{es:'Entrar al templo a meditar',en:'Enter the temple to meditate',ja:'寺に入って瞑想する'},7:{es:'Entrar a la casa de té',en:'Enter the tea house',ja:'茶屋に入る'},8:{es:'Entrar al sendero de bambú',en:'Enter the bamboo path',ja:'竹林の小道に入る'},10:{es:'Subir a la torre del castillo',en:'Climb the castle tower',ja:'天守に登る'}};
 const ACT={2:{es:'Encender un farol',en:'Light a lantern',ja:'灯籠をともす'},5:{es:'Tocar la campana',en:'Ring the bell',ja:'鐘をつく'},7:{es:'Tomar un sorbo de té',en:'Take a sip of tea',ja:'お茶をひと口'},8:{es:'Tocar la flauta de bambú',en:'Play the bamboo flute',ja:'竹の笛を吹く'},10:{es:'Soltar una luz desde la torre',en:'Release a light from the tower',ja:'天守から灯を放つ'}};
+const UPCAB={es:'Subir a la cabaña de la colina',en:'Walk up to the hill cabin',ja:'丘の小屋へのぼる'};
 const BACK={es:'Volver a la canoa',en:'Back to the canoe',ja:'カヌーに戻る'};
 const VIEW=[{es:'Salir al balcón',en:'Go out to the balcony',ja:'縁側に出る'},{es:'Entrar a la sala',en:'Go into the room',ja:'座敷に入る'}],VIEW_GARDEN={es:'Ir a la sala',en:'Go to the room',ja:'座敷へ行く'},VIEW_BACK={es:'Volver al jardín',en:'Back to the garden',ja:'庭に戻る'};
 const INTRO={
@@ -131,7 +132,7 @@ LINES[3]=[{es:'La espada mejor cuidada es la que se queda en su funda.',en:'The 
 const sky=[],boats=[];
 const BELL={es:'La campana se lleva lejos lo que ya no necesitas cargar.',en:'The bell carries far away what you no longer need to carry.',ja:'鐘の音が、もう背負わなくていいものを遠くへ運びます。'};
 /* ---------- interfaz ---------- */
-let box=null,bEnter,bAct,bAct2,bView,bBack,cap,fade,near=null,V=null,wasStill=false,busy=false;
+let box=null,bEnter,bAct,bAct2,bView,bUp,bBack,cap,fade,near=null,V=null,wasStill=false,busy=false;
 const _a=new THREE.Vector3(),_b=new THREE.Vector3(),_c=new THREE.Color();
 const C0=new THREE.Color(0x6b645c),C1=new THREE.Color(0xffd9a0);
 function init(){
@@ -140,7 +141,7 @@ function init(){
   document.head.appendChild(st);
   box=document.createElement('div');box.id='visitBox';
   const mk=(f,soft)=>{const b=document.createElement('button');b.type='button';if(soft)b.className='soft';b.onclick=f;box.appendChild(b);return b};
-  bEnter=mk(()=>enter(near));bAct=mk(act);bAct2=mk(act2);bView=mk(swap,true);bBack=mk(leave,true);
+  bEnter=mk(()=>enter(near));bAct=mk(act);bAct2=mk(act2);bView=mk(swap,true);bUp=mk(toCabin,true);bBack=mk(leave,true);
   cap=document.createElement('div');cap.id='visitCap';cap.setAttribute('aria-live','polite');
   fade=document.createElement('div');fade.id='visitFade';
   document.body.append(fade,cap,box);
@@ -153,14 +154,16 @@ function enter(g){if(!g||V||busy)return;const d=g.userData.visit;
     if(d.lamps)for(const l of d.lamps){l.on=0;l.k=0}
     try{A.zen(d.kind===5||d.kind===10?1:d.kind===7||d.kind===3?3:2)}catch(e){}cap.textContent='';say(INTRO[d.kind],12)})}
 function leave(){if(!V||busy)return;through(()=>{V=null;S.visit=false;S.indoor=false;STILL.on=wasStill;LOOK.yaw=LOOK.pitch=0;document.body.classList.remove('visiting');box.classList.remove('in');cap.style.opacity=0;cap.textContent='';try{A.zen(0)}catch(e){}})}
+/* subir a la cabaña de la colina: fundido y, al volver a la cabaña, ella recibe la práctica de hoy */
+function toCabin(){if(!V||busy||V.d.kind!==5||!camino())return;through(()=>{avisarSubida();location.href='../cabana3d/'})}
 function swap(){if(!V||busy||V.d.views.length<2)return;through(()=>{V.vi=(V.vi+1)%V.d.views.length;V.w=null;V.hd=0;V.vel=0;LOOK.yaw=LOOK.pitch=0})}
 function act2(){if(!V||!V.d.furin||(V.f2&&V.t-V.f2<2))return;V.f2=V.t;for(const f of V.d.furin)f.userData.hit=P.t+Math.random()*.5;
   try{A.cap('Campanillas de viento');const t=A.ctx.currentTime;[1568,1760,2093,2349,1976].forEach((f,i)=>{A.bell(f,t+.05+i*.16+Math.random()*.1,.035,false,(i-2)*1.2,-2);if(i%2)A.bell(f*1.5,t+.9+i*.2,.02,false,(i-2)*1.2,-2)});UX.hap(8)}catch(e){}say(FURIN_L,11)}
 function act(){if(!V)return;const d=V.d,va=d.views[V.vi].act;
   if(va==='rake'){if(V.bell&&V.t-V.bell<2.5)return;V.bell=V.t;const G=d.garden;G.n=G.n%6+1;through(()=>{G.sand.material.map=paintTex('sand',G.n);G.sand.material.needsUpdate=true});try{A.bowl(174.61,.05,0,-2)}catch(e){}say(RAKE[(V.ri=(V.ri||0)+1)%RAKE.length],13);return}
-  if(va==='incense'){if(V.bell&&V.t-V.bell<3)return;V.bell=V.t;V.sip=V.t;try{A.bowl(130.81,.07,0,-2);A.bowl(196,.03,0,-2)}catch(e){}say(INCENSE[(V.ii=(V.ii||0)+1)%INCENSE.length],13);return}
-  if(va==='bowl'){if(V.bell&&V.t-V.bell<4)return;V.bell=V.t;try{A.bowl(220,.08,0,-2);A.bowl(329.63,.035,0,-2)}catch(e){}say(PAGODA_L[(V.pi=(V.pi||0)+1)%PAGODA_L.length],13);return}
-  if(va==='arrow'){if(V.bell&&V.t-V.bell<2.6)return;V.bell=V.t;const hit=d.shoot?d.shoot():0;try{A.bowl(98,.03,0,-2);setTimeout(()=>{try{A.bowl(hit?73.4:65.4,.07,0,-2)}catch(e){}},880)}catch(e){}say(ARCHER[(V.ai=(V.ai||0)+1)%ARCHER.length],13);return}
+  if(va==='incense'){if(V.bell&&V.t-V.bell<3)return;V.bell=V.t;if(d.kind===5)sumaPractica('med');V.sip=V.t;try{A.bowl(130.81,.07,0,-2);A.bowl(196,.03,0,-2)}catch(e){}say(INCENSE[(V.ii=(V.ii||0)+1)%INCENSE.length],13);return}
+  if(va==='bowl'){if(V.bell&&V.t-V.bell<4)return;V.bell=V.t;if(d.kind===5)sumaPractica('med');try{A.bowl(220,.08,0,-2);A.bowl(329.63,.035,0,-2)}catch(e){}say(PAGODA_L[(V.pi=(V.pi||0)+1)%PAGODA_L.length],13);return}
+  if(va==='arrow'){if(V.bell&&V.t-V.bell<2.6)return;V.bell=V.t;if(d.kind===5)sumaPractica('dojo');const hit=d.shoot?d.shoot():0;try{A.bowl(98,.03,0,-2);setTimeout(()=>{try{A.bowl(hit?73.4:65.4,.07,0,-2)}catch(e){}},880)}catch(e){}say(ARCHER[(V.ai=(V.ai||0)+1)%ARCHER.length],13);return}
   if(va==='pebble'||va==='feet'){if(V.bell&&V.t-V.bell<2)return;V.bell=V.t;const v=d.views[V.vi],t=v.tgt,p=new THREE.Vector3(t[0]+(Math.random()-.5)*1.2,t[1],t[2]+(Math.random()-.5)*1.2);v.ref.localToWorld(p);
     try{splash(p.x,p.y,p.z,va==='feet'?7:4);A.plop(0)}catch(e){}if(va==='feet'){V.sip=V.t;say(FEET[(V.fi=(V.fi||0)+1)%FEET.length],12)}else say(LINES[6][(V.pi6=(V.pi6||0)+1)%LINES[6].length],12);return}
   if(va==='koi'){if(V.bell&&V.t-V.bell<4)return;V.bell=V.t;if(d.feed)d.feed();if(d.feedPt){const p=new THREE.Vector3(...d.feedPt);d.views[V.vi].ref.localToWorld(p);try{splash(p.x,p.y,p.z,5);A.plop(0)}catch(e){}}say(KOI[(V.ki=(V.ki||0)+1)%KOI.length],13);return}
@@ -185,7 +188,7 @@ export function visitStep(dt){
   const ps=P.dist||-P.pz;near=null;
   if(S.started&&!V&&!S.walk&&!S.cine&&!S.X.photo&&vueltas()>=1)for(const [k,g] of lmMade){if(g.userData.visit&&!g.userData.job&&Math.abs(lmPos(k)-ps)<(g.userData.visit.range||46)){near=g;break}}
   bEnter.style.display=near&&!busy?'block':'none';if(near)bEnter.textContent=T3(ENTER[near.userData.visit.kind]);
-  const on=!!V;bBack.style.display=on?'block':'none';bAct.style.display=on&&!(V.d.kind===2&&V.lit>=V.d.lamps.length)?'block':'none';bView.style.display=on&&V.d.views.length>1?'block':'none';bAct2.style.display=on&&V.d.furin&&(V.d.act2||V.d.kind===3||V.d.kind===7)&&!V.d.views[V.vi].indoor?'block':'none';
+  const on=!!V;bBack.style.display=on?'block':'none';bAct.style.display=on&&!(V.d.kind===2&&V.lit>=V.d.lamps.length)?'block':'none';bView.style.display=on&&V.d.views.length>1?'block':'none';bUp.style.display=on&&V.d.kind===5&&camino()?'block':'none';bAct2.style.display=on&&V.d.furin&&(V.d.act2||V.d.kind===3||V.d.kind===7)&&!V.d.views[V.vi].indoor?'block':'none';
   /* faroles, campana y vapor siguen animándose aunque ya no estés dentro (se apagan solos al salir) */
   for(const [,g] of lmMade){const d=g.userData.visit;if(!d)continue;const here=V&&V.d===d;
     if(d.lamps)for(const l of d.lamps){const tg=here?l.on:0;if(Math.abs(tg-l.k)>.002||l.k>0){l.k+=(tg-l.k)*Math.min(1,dt*1.6);l.b.material.color.copy(_c.copy(C0).lerp(C1,l.k));l.s.material.opacity=l.k*(.62+.08*Math.sin(P.t*5.3+l.d))}}
@@ -209,7 +212,7 @@ export function visitStep(dt){
     if(t>44)q.g.scale.setScalar(Math.max(.01,(50-t)/6));if(t>=50){scene.remove(q.g);q.g.traverse(o=>{if(o.geometry)o.geometry.dispose()});q.g.children[0].material.dispose();boats.splice(i,1)}}
   if(!V)return;
   if(!V.g.parent){try{A.brook(false)}catch(e){}V=null;S.visit=false;S.indoor=false;STILL.on=wasStill;document.body.classList.remove('visiting');box.classList.remove('in');cap.style.opacity=0;return}
-  V.t+=dt;STILL.t=0;{const cv=V.d.views[V.vi];bAct.textContent=T3(cv.act?VACT[cv.act]:(ctx8()?ACT8[ctx8().a]:ACT[V.d.kind]));bAct2.textContent=T3(FURIN);bBack.textContent=T3(BACK);if(V.d.views.length>1)bView.textContent=T3(cv.label||(V.d.kind===3&&V.d.views.length===3?[VIEW_GARDEN,VIEW[0],VIEW_BACK][V.vi]:VIEW[V.vi])||VIEW[0])}
+  V.t+=dt;STILL.t=0;{const cv=V.d.views[V.vi];bAct.textContent=T3(cv.act?VACT[cv.act]:(ctx8()?ACT8[ctx8().a]:ACT[V.d.kind]));bAct2.textContent=T3(FURIN);bBack.textContent=T3(BACK);bUp.textContent=T3(UPCAB);if(V.d.views.length>1)bView.textContent=T3(cv.label||(V.d.kind===3&&V.d.views.length===3?[VIEW_GARDEN,VIEW[0],VIEW_BACK][V.vi]:VIEW[V.vi])||VIEW[0])}
   /* frases sin prisa: llegan solas cada cierto tiempo */
   if(V.t>V.next){const va=V.d.views[V.vi].act,L=va==='rake'?RAKE:va==='lord'?LORD:va==='incense'?INCENSE:va==='bowl'?PAGODA_L:va==='arrow'?ARCHER:va==='koi'?KOI:va==='feet'?LINES[6]:LINES[V.d.kind];say(L[V.li++%L.length],V.d.kind===2?14:13)}
   /* cámara sentada: respira apenas, y se puede mirar alrededor */

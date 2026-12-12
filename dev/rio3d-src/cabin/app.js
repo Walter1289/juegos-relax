@@ -42,6 +42,7 @@ import {initHabitar,habStep,resetHab,addHabTexts,addStoryTexts,addSeasonTexts} f
 import {liberadas as luces,offered,setOffered} from '../lightmsg.js';
 import {lang} from '../i18n.js';
 import {star,fest,initSpecial,shootStar,starStep,startFest,festStep,fl2} from './special.js';
+import './llegada.js';
 
 /* ---- construcción de la escena (el orden fija la secuencia de Math.random y de materiales) ---- */
 initLights();
