@@ -9,7 +9,7 @@ import {measure,progress,status} from './dirt.js';
 import {TOOLS,MATS,canCraft,nextTool,stageGoal} from './tools.js';
 let toastT=0;
 let tq=null;
-export function toast(m){if(!tq)tq=toaster(el('toast'),{show:e=>e.classList.add('show'),hide:e=>e.classList.remove('show'),sound:()=>A.papiro()});tq(m)}
+export function toast(m){if(!tq)tq=toaster(el('toast'),{show:e=>e.classList.add('show'),hide:e=>e.classList.remove('show'),sound:()=>{}});tq(m)}
 const chipEls={};
 const lootBox=document.createElement('div');lootBox.className='grp';
 // onPick(o): lo que ocurre al tocar el chip de un objeto (inyectado: enfocar + intentar reparar)

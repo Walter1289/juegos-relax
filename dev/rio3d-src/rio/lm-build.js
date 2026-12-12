@@ -173,7 +173,7 @@ function buildLM0(k){
     for(const x of[-4.6,4.6])tourou(h,()=>1,x,9.3,1.15);for(const x of[-3.7,3.7]){bx(h,1.2,2,1.2,stn,x,-1,15.2);tourou(h,()=>0,x,15.2,1);}
     for(let i=3;i<5;i++)bx(h,2.6,.12,1.6,stn,0,-.3,10+i*2.1);torii(h,0,-.4,17.5,1.1,0xc23f33);
     const pg=pagoda(h,0,1.5,-3.5);pg.position.set(side>0?-11.5:11.5,1.5,-2.5);pg.scale.setScalar(1.1);
-    {const T=jardinTemplo(h,k,side,pg,(x,z)=>gy(h.position.x-side*z,side*x)-h.position.y),V=g.userData.visit;V.views=T.views(V.views[0]);V.steam.push(...T.steam);V.furin=T.furin;V.act2=true;V.garden=T.garden;V.shoot=T.shoot}
+    {const T=jardinTemplo(h,k,side,pg,(x,z)=>gy(h.position.x-side*z,side*x)-h.position.y),V=g.userData.visit;V.views=T.views(V.views[0]);V.steam.push(...T.steam);V.furin=T.furin;V.act2=true;V.garden=T.garden;V.shoot=T.shoot;V.feed=T.feed;V.feedPt=T.feedPt}
     if(camino()){
       /* camino de piedras y faroles hasta la cabaña de la colina; al inicio, su maqueta */
       const x0=side*(hwv+33),pts=[];
