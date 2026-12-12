@@ -13,6 +13,7 @@ import {jardinYashiki,gladeCut} from './lm-yashiki.js';
 import {jardinTemplo} from './lm-tera.js';
 import {toriiAdornos,toriiDetalle} from './lm-torii.js';
 import {puente} from './lm-puente.js';
+import {casaEdo,aldeaEdo,canaveralEdo,lotosEdo,canalClaro} from './lm-edo.js';
 import {cascada} from './lm-cascada.js';
 import {paintTex,pic,byobu,ranma,yoroi,irori,ikebana,niwaki,tsukubai,takegaki,chochin,furin,zabuton,moss,shokudai,katanaKake} from './lm-deco.js';
 import {optimizeLM,bx,gl,cyl,roof,signs,farCabin,mkHeron,tourou,torii,pagoda,fallMat,kanjiTex,hipRoof,rock,rockGeo,fallGeo} from './lm-parts.js';
@@ -49,8 +50,8 @@ function buildLM0(k){
       const wm=new THREE.MeshBasicMaterial({color:0xffe0a0});const wn=bx(h,.9,.9,.12,0xffe0a0,-w*.22,ht*.55,d/2+.02);wn.material=wm;const wn2=bx(h,.9,.9,.12,0xffe0a0,w*.22,ht*.55,d/2+.02);wn2.material=wm;bx(h,.8,1.5,.14,0x7a4a3a,0,.85,d/2+.04);
       gl(h,0xffc77a,4.2,-w*.22,ht*.55,d/2+.6,.85);gl(h,0xffc77a,4.2,w*.22,ht*.55,d/2+.6,.85);
       const ch=bx(h,.7,1.6,.7,0x8a7a72,w*.25,ht+1.1,-d*.2);const sm_=spr(0xffffff,3);sm_.material.blending=THREE.NormalBlending;sm_.material.opacity=.3;sm_.position.set(w*.25,ht+2.8,-d*.2);h.add(sm_);
-      const lan=new THREE.Mesh(new SphereGeometry(.22,8,6),MT(0xd9604a,{emissive:0x7a2a1a}));lan.position.set(w/2-.2,ht*.78,d/2+.5);h.add(lan);gl(h,0xff9a6a,2.4,w/2-.2,ht*.78,d/2+.5,.8)};
-    const roofs=[0xb3706a,0x8f6a5f,0xa8805a,0x7d6a72];let n=0;
+      casaEdo(h,{w,d,ht,thatch,seed:lx*7+lz})};
+    const roofs=[0x5a5862,0x4a4952,0x655f66,0x514f58];let n=0;
     for(const sd of[-1,1])for(let i=0;i<7;i++){if(sd===side&&i===3)continue;const lz=-26+i*8.5+hash(k,i+sd*9)*3+(sd===side?(i===2?-1.5:i===4?1.5:0):0),off=hwv+7+hash(k,i+30+sd)*6+(i%2)*5,w=4+hash(k,i+50)*2.5,d=3.6+hash(k,i+60)*2,ht=2.6+hash(k,i+70)*1.6,thatch=hash(k,i+90+sd)>.45;
       house(new THREE.Group(),sd*off,lz,w,d,ht,thatch?[0xb59a6a,0xa48a5e][i%2]:roofs[(i+n)%4],(sd>0?-Math.PI/2:Math.PI/2)+(hash(k,i+80+sd)-.5)*.35,thatch);n++}
     // muelles con botes amarrados y postes con faroles
@@ -81,7 +82,7 @@ function buildLM0(k){
       lamps.sort((p,q)=>q.d-p.d);
       g.userData.visit={kind:2,lamps,stone:st,views:[{ref:pz,eye:[-side*4.4,1.55,1.2],look:[0,2.1,-.1],walk:{r:4.45,holes:[[0,0,2.15],[-side*2.2,0,1],[-side*2.6,3.95,.85],[-side*2.6,-3.95,.85],...lamps.map(l=>[l.b.position.x,l.b.position.z,.38])]}}]}}
     // arco de bienvenida con faroles sobre el río
-    torii(g,0,-.5,-34,1.08,0xb5473a,{w:(hwv-.5)/1.08,water:true});gl(g,0xffc77a,4,-hwv*.5,5.2,-34,.9);gl(g,0xffc77a,4,hwv*.5,5.2,-34,.9);gl(g,0xffc77a,4,0,5.2,-34,.9)}
+    torii(g,0,-.5,-34,1.08,0xb5473a,{w:(hwv-.5)/1.08,water:true});gl(g,0xffc77a,4,-hwv*.5,5.2,-34,.9);gl(g,0xffc77a,4,hwv*.5,5.2,-34,.9);gl(g,0xffc77a,4,0,5.2,-34,.9);aldeaEdo(g,{k,hwv,gy,side})}
   else if(type===3){
     /* Jardín de sakura: cerezos rosados en flor en TODAS las estaciones, alfombra de pétalos, linternas y nobori 桜 */
     /* entrada del jardín: farolas de piedra y dos mojones de piedra (sekihi) con el nombre grabado, en vez de estandartes */
@@ -128,14 +129,14 @@ function buildLM0(k){
   else if(type===4){
     signs(g,gy,hwv,'鷺',false,'#5f8aa8');
     const NR=900,rm=new THREE.InstancedMesh(bladeGeo,reedM.material,NR);rm.frustumCulled=false;let nr2=0;
-    for(let i=0;i<NR;i++){const sd=i%2?1:-1,lx=sd*(hwv-5.5+hash(k,i)*13),lz=(hash(k,i+50)-.5)*84;if(Math.abs(lx)<hwv-5.8)continue;
+    for(let i=0;i<NR;i++){const sd=i%2?1:-1,lx=sd*(hwv-5.5+hash(k,i)*13),lz=(hash(k,i+50)-.5)*84;if(Math.abs(lx)<hwv-5.8||canalClaro(k,hwv,lx,lz))continue;
       const sc=.7+hash(k,i+70)*.6,y=Math.max(-.25,gy(lx,lz)-.15);V3.set(lx,y,lz);Q.setFromAxisAngle(UP,hash(k,i+90)*6.28);S3.set(sc,sc*(1+hash(k,i+30)*.5),sc);/* cañas de 1,5 a 4 m: antes llegaban a 10 m y tapaban a las garzas */M4.compose(V3,Q,S3);rm.setMatrixAt(nr2,M4);rm.setColorAt(nr2,tmp.set(REED[(hash(k,i+4)*4)|0]));nr2++}
     rm.count=nr2;rm.userData.keep=true;g.add(rm);
     g.userData.hp=[];
     for(let i=0;i<20;i++){const sd=i%2?1:-1,wade=i%3!==0,lx=sd*(hwv-(wade?2.2+hash(k,i)*3.5:-1.5+hash(k,i)*2)),lz=(hash(k,i+10)-.5)*70,sc=.95+hash(k,i+5)*.5,ry=hash(k,i+3)*6.28,py=wade?-.12:gy(lx,lz)-.1;
       if(i>=12){g.userData.hp.push([lx,py,lz,ry,sc,{gone:0}]);continue}if(wade)(g.userData.obs=g.userData.obs||[]).push([lx,lz,.4]);
       const he=mkHeron(sc,hash(k,i)*6.28);he.position.set(lx,py,lz);he.rotation.y=ry;g.add(he)}
-    const mist=spr(0xffffff,10);mist.material.blending=THREE.NormalBlending;mist.material.opacity=.25;mist.position.set(0,1.2,0);g.add(mist)}
+    const mist=spr(0xffffff,10);mist.material.blending=THREE.NormalBlending;mist.material.opacity=.25;mist.position.set(0,1.2,0);g.add(mist);canaveralEdo(g,{k,hwv,gy})}
   else if(type===5){signs(g,gy,hwv,'鐘',true,'#9a3a30');
     const lx=side*(hwv+19),y=gy(lx,0),h=new THREE.Group();h.position.set(lx,y,0);h.rotation.y=-side*Math.PI/2;g.add(h);const stn=0x9a9894;
     bx(h,17,3,15,stn,0,-.5,0);bx(h,17,3,3,stn,0,-.5,9);bx(h,15,.5,13,0xb4b1ac,0,1.25,0);bx(h,13,.5,11,0xc2bfb8,0,1.75,0);
@@ -267,6 +268,6 @@ function buildLM0(k){
     for(let i=0;i<NP;i++){const lx=(hash(k,i)-.5)*hwv*1.5,lz=(hash(k,i+40)-.5)*36,sc=1.2+hash(k,i+7)*1.5;
       V3.set(lx,.05,lz);Q.setFromAxisAngle(UP,hash(k,i+11)*6.28);S3.set(sc,1,sc);M4.compose(V3,Q,S3);pm.setMatrixAt(i,M4);pm.setColorAt(i,tmp.set(PC[i%4]));
       if(i%4===0&&nf<16){const fs=1.5+hash(k,i+17)*.9;V3.set(lx+.2,.06,lz+.1);S3.set(fs,fs,fs);M4.compose(V3,Q,S3);fm.setMatrixAt(nf,M4);fm.setColorAt(nf,tmp.set(FC[nf%4]));nf++;gl(g,0xff9fc0,1.8,lx,.5,lz,.35)}}
-    fm.count=nf;g.add(pm,fm)}
+    fm.count=nf;g.add(pm,fm);g.userData.obs=lotosEdo(g,{k,hwv,gy})}
   return g;
 }
