@@ -12,6 +12,7 @@ import {tex} from '../style.js';
 import {MT} from './core.js';
 import {SAKURA} from '../season.js';
 import {buildFestival} from './festival.js';
+import {castleEdo} from './castle-edo.js';
 import {scene} from './core.js';
 import {env} from './env.js';
 import {P as PL,S} from './state.js';
@@ -254,7 +255,7 @@ export function* castleJob(g,k,ctx){
   for(const [tx,tz] of cs){if(tz>12&&tz<38&&Math.abs(tx-SX)<7&&Math.abs(tx-SX)>1)continue;if(Math.abs(tx)<39&&tz>-42&&tz<19&&!(tz>12&&Math.abs(tx-SX)>7))continue;if(tz>37&&Math.abs(tx-SX)<10)continue;cherry(X,tx,PH+.05,tz,.8+rnd()*.5,rnd);if((++nt)%9===0)yield}
   for(const [tx,tz] of[[-17.5,-15],[-11,-18],[-17,-2.5],[-3.5,-16],[-4.5,-2.5]])cherry(X,tx,Y0+.05,tz,.75+rnd()*.3,rnd);
   for(let i=0;i<12;i++){const tx=-61+i*10.4+rnd()*2;if(Math.abs(tx-SX)<10)continue;tourouB(X,tx,PH+.05,36,.9)}
-  mark('arboles');yield;yield* buildFestival(X);mark('festival');yield;
+  mark('arboles');yield;yield* buildFestival(X);mark('festival');yield;yield* castleEdo(X);mark('edo');yield;
   /* mallas finales */
   const M=makeMats();h.add(Pl.mesh(M.plaster));mark('m-pl');yield;h.add(S.mesh(M.solid));mark('m-s');yield;h.add(G.mesh(M.gold),E.mesh(M.emis),CL.mesh(M.cloth));mark('m-rest');yield;
   /* focos dorados que bañan los muros (aditivos; casi invisibles de día) */

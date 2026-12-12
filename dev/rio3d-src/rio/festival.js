@@ -6,6 +6,8 @@ import {CAS} from './world.js';
 import {gl} from './lm-parts.js';
 import {tint} from './batch.js';
 import {C,seg,nobori} from './castle.js';
+import {fiestaId} from './fiesta-id.js';
+import {temaFiesta} from './matsuri.js';
 const KIM=[0xc2453a,0x3d5f9a,0xe8c15a,0x4f8f6a,0xd98aa6,0x7a4a9a,0xf0f0e6,0x2f3a5a,0xe58a3a],SKIN=[0xf0cfae,0xe8c09a,0xf3d6bb],LAN=[];
 /* persona de pie (kimono, cabeza, pelo, farol de mano opcional) */
 function person(X,x,y,z,ry,col,lan,arms){const{S,E,rnd}=X;
@@ -69,5 +71,8 @@ export function* buildFestival(X){
   for(const hx of SB){const r=fr.river(hx);crowd(X,hx,r.zc+r.hw+1.2,2,3,Math.PI);yield}
   crowd(X,-10,CAS.PO+1.0,2,1.2,0);crowd(X,-16,CAS.PO-6,4,3,0);crowd(X,-4,CAS.PO-6,4,3,0);
   /* taiko junto al puente + koinobori */
-  odaiko(X,-24,CAS.PO-4.5);odaiko(X,4,CAS.PO-4.5);koinobori(X,-17,CAS.PO-1.6);koinobori(X,-3,CAS.PO-1.6);
+  odaiko(X,-24,CAS.PO-4.5);odaiko(X,4,CAS.PO-4.5);
+  /* koinobori: solo en su fecha (Kodomo no hi) o sin festividad; no se mezclan con las demás */
+  const fid=fiestaId();if(!fid||fid==='kodomo'){koinobori(X,-17,CAS.PO-1.6);koinobori(X,-3,CAS.PO-1.6)}
+  yield* temaFiesta(X,fid);
 }
