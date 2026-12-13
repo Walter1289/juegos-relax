@@ -23,6 +23,9 @@ export function buildChips(onPick){
       b.onclick=()=>onPick(o);grp.appendChild(b);chipEls[o.id]=b});
     el('chips').appendChild(grp)});
   el('chips').appendChild(lootBox);
+  const pn=el('panel'),rb=el('repB');let on=false;try{on=localStorage.getItem('tomo-rep')==='1'}catch(e){}
+  const set=v=>{on=v;pn.classList.toggle('off',!v);document.body.classList.toggle('rep-off',!v);rb.setAttribute('aria-expanded',String(v));try{localStorage.setItem('tomo-rep',v?'1':'0')}catch(e){}addEventListener('resize',()=>{});dispatchEvent(new Event('resize'))};
+  rb.onclick=()=>set(!on);set(on);
 }
 if(!document.getElementById('lpk')){const s=document.createElement('style');s.id='lpk';s.textContent='@keyframes lootpulse{50%{box-shadow:0 0 0 5px rgba(230,190,110,.35)}}';document.head.appendChild(s)}
 export const UIH={craft:null};     // lo inyecta app.js (abre el taller sin dependencia circular)
@@ -43,6 +46,7 @@ export function updateUI(){
   el('fill').style.width=(p*100).toFixed(1)+'%';sT(el('pct'),Math.round(p*100)+'%');
   sT(el('mats'),'Tablas: '+Math.max(0,avail()));
   ITEMS.forEach(o=>{const s=status(o),b=chipEls[o.id],c='chip '+s.k;if(b.className!==c)b.className=c;sT(b.lastChild,s.t)});
+  {const rb=el('repB');if(rb)rb.classList.toggle('lista',ITEMS.some(o=>status(o).k==='ready'))}
 }
 // guía del siguiente paso
 let nextB,nextP,nextO=null;const sNext=t=>nextP.set(t);
