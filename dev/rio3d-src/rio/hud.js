@@ -7,6 +7,8 @@ import {LMS,lmPos,lmType} from './world.js';
 import {todName} from './env.js';
 import {LM,lmFound} from './lm-data.js';
 import {papiro,toaster} from '../papiro.js';
+import {datosBtn} from '../datos.js';
+datosBtn(el('menu'));
 let tq=null,np=null;
 export function toast(m){if(!tq)tq=toaster(el('toast'),{show:t=>{t.style.opacity=1},hide:t=>{t.style.opacity=0},sound:()=>{}});tq(m)}
 /* ---------- diario de lugares ---------- */

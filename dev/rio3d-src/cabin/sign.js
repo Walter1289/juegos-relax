@@ -20,7 +20,8 @@ function open(){
   panel.querySelector('.meta').textContent=T({es:'Fragmentos descifrados: '+n+' / 8 · ceremonias: '+ceremonias()+' · luces liberadas: '+liberadas(),en:'Fragments deciphered: '+n+' / 8 · ceremonies: '+ceremonias()+' · lights released: '+liberadas(),ja:'解読した断片：'+n+' / 8 ・儀式：'+ceremonias()+' ・放った灯：'+liberadas()});
   panel.querySelector('.hint').textContent=done?T({es:'El cartel está completo. Gracias por cada luz que liberaste al cielo.',en:'The sign is complete. Thank you for every light you released into the sky.',ja:'看板が完成しました。空へ放ったすべての灯に感謝します。'}):T({es:'Cada vuelta completa al Río termina con una ceremonia de liberación que descifra una línea. Sigue el agua y deja que te lleve.',en:'Each full lap of the River ends with a release ceremony that deciphers one line. Follow the water and let it carry you.',ja:'川を一周するたびに放灯の儀式が行われ、一行が解読されます。水の流れに身をまかせましょう。'});
   if(tw){const pr=practica(),ok=n=>n>0?'✓':'·';tw.style.display=camino()?'flex':'none';
-    tw.querySelector('.pr').textContent=T({es:'Hoy en el templo · meditar '+ok(pr.med)+' · entrenar en el dojo '+ok(pr.dojo),en:'Today at the temple · meditate '+ok(pr.med)+' · train at the dojo '+ok(pr.dojo),ja:'今日の寺 ・ 瞑想 '+ok(pr.med)+' ・ 稽古 '+ok(pr.dojo)});
+    {const m=pr.med>0,d=pr.dojo>0,q=tw.querySelector('.pr');q.style.display=(m||d)?'block':'none';
+    q.textContent=T(m&&d?{es:'Hoy meditaste y entrenaste en el templo.',en:'Today you meditated and trained at the temple.',ja:'今日は寺で瞑想し、稽古をした。'}:m?{es:'Hoy meditaste en el templo.',en:'Today you meditated at the temple.',ja:'今日は寺で瞑想した。'}:{es:'Hoy entrenaste en el dojo del templo.',en:'Today you trained at the temple dojo.',ja:'今日は寺の道場で稽古をした。'})}
     tw.querySelector('.dn').textContent=T({es:'Bajar al Templo de la campana',en:'Go down to the Bell Temple',ja:'鐘の寺へ下りる'})}
   panel.style.display='flex';
 }

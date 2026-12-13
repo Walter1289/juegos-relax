@@ -1,5 +1,6 @@
 /* ui.js — interfaz: avisos (toast), chips de objetos, colección, HUD de progreso, guía "siguiente", sonido y respiración guiada */
 import {RT} from './core.js';
+import {datosBtn} from '../datos.js';
 import {A} from '../audio.js';
 import {el,sT} from './util.js';
 import {papiro,toaster} from '../papiro.js';
@@ -71,6 +72,7 @@ export function startBreath(onEnd){if(breathOn)return false;breathEnd=onEnd||nul
 // enlaza botones del HUD superior: menú "más", sonido, reinicio (onReset) y respiración
 export function bindHud(onReset){
   PZ.more(el('top'),[el('brt'),el('snd'),el('rst')].concat(UX.btns('',{hand:true,wear:true})));
+  datosBtn(document.getElementById('pzMore'));
   el('snd').onclick=()=>{A.on=!A.on;if(A.ctx)A.setOn(A.on);el('snd').textContent='Sonido: '+(A.on?'sí':'no')};
   el('rst').onclick=onReset;
   el('brt').onclick=()=>{breathEnd=null;breathOn=!breathOn;el('breath').hidden=!breathOn;clearTimeout(breathTm);if(breathOn){el('bcircle').style.transform='scale(.7)';breathStep(0)}};
