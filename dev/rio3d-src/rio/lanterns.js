@@ -15,7 +15,9 @@ import {reward} from './rewards.js';
 import {glowEvento} from './calendario.js';
 /* ---------- linternas flotantes ---------- */
 const LSP=38;const lanterns=new Map(),pool=[];let collected=new Set();try{JSON.parse(localStorage.getItem('rio3d-coll')||'[]').forEach(i=>collected.add(i))}catch(e){}try{S.count=+localStorage.getItem('rio3d-lant')||0}catch(e){}
-export const lanternPos=k=>{const s=70+k*LSP+hash(k,1)*20,e=(hash(k,2)*2-1)*.5*hw(s);return[cx(s)+e,-s]};
+/* Las linternas dibujan un camino suave de lado a lado (una S larga, ~360 m por onda): seguirlas es dejarse llevar por la mejor línea del río,
+   sin giros bruscos. Cada una se desvía solo un poco de esa línea. */
+export const lanternPos=k=>{const s=70+k*LSP+hash(k,1)*8,h=hw(s),e=h*(.34*Math.sin(s*.0175+1.1)+.1*Math.sin(s*.0071))+(hash(k,2)-.5)*.1*h;return[cx(s)+e,-s]};
 export function mkLantern(){
   const g=new THREE.Group();
   /* tōrō nagashi: farol cuadrado de papel (36 cm) con armazón de madera sobre una balsita; el armazón va fusionado en una sola malla */
@@ -57,7 +59,7 @@ export function collectLanterns(){
       if(S.count===5&&acto()===3&&!reenc()){reenc(1);const w=(ofrendas().find(x=>x[0]===1)||[])[1],W=w&&PALABRAS[w];
         reward({pulse:6,audio:true,n:3,msg:W?{es:'Reconoces esta luz: es la de «'+W.es+'», la que dejaste al salir',en:'You know this light: the one of “'+W.en+'” you left when you set out',ja:'この灯に見覚えがあります。歩き出すときに置いた「'+W.ja+'」の灯です'}:{es:'Reconoces esta luz: es de las primeras que soltaste',en:'You know this light: one of the first you let go',ja:'この灯に見覚えがあります。最初のころに流した灯です'}})}
       else if(S.count===UMBRAL&&!camino()){toast(({es:'Llevas 33 luces, como los 33 templos de Kannon. Cierra tu vuelta en el templo de la campana',en:'You carry 33 lights, like the 33 temples of Kannon. Close your lap at the bell temple',ja:'33の灯を携えました。観音霊場三十三所のように。鐘の寺で一周を締めくくりましょう'}[lang()])||'')}
-      else if(S.count===1)toast('Cada linterna es una nota. Sigue el río a tu ritmo.')
+      else if(S.count===1)toast('Cada linterna es una nota. Déjate guiar por ellas: marcan el camino más suave del río.')
       else if(S.count===11)reward({pulse:8,audio:true,n:1,msg:{es:'11 luces: tu proa respira con más fuerza',en:'11 lights: your bow glows a little stronger',ja:'11の灯。舳先の灯が少し強くなりました'}})
       else if(S.count===22)reward({pulse:8,audio:true,n:2,msg:{es:'22 luces: ya casi llevas las que el templo espera',en:'22 lights: you almost carry what the temple awaits',ja:'22の灯。寺が待つ数にあと少しです'}})
       else if(S.count===3)toast(({es:'Las linternas guardan luz. Reúnelas: quizá tengan un destino',en:'Lanterns hold light. Gather them: perhaps they have a destination',ja:'ランタンは灯を宿します。集めてみましょう。行き先があるかもしれません'}[lang()])||'')}}
