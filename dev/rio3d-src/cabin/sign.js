@@ -26,7 +26,7 @@ function open(){
   panel.style.display='flex';
 }
 export function initSign(toast){
-  btn=document.createElement('button');btn.type='button';btn.textContent=T({es:'Cartel',en:'Sign',ja:'看板'});
+  btn=document.createElement('button');btn.type='button';btn.id='signB';btn.textContent=T({es:'Cartel',en:'Sign',ja:'看板'});
   btn.style.cssText='position:fixed;right:max(10px,env(safe-area-inset-right));top:216px;z-index:6;min-height:44px;padding:8px 14px;border-radius:99px;border:1px solid var(--line);background:var(--panel);color:var(--ink);font:600 .85rem system-ui;cursor:pointer;touch-action:manipulation';
   btn.onclick=e=>{e.stopPropagation();open()};document.body.appendChild(btn);
   panel=document.createElement('div');panel.style.cssText='position:fixed;inset:0;z-index:30;display:none;align-items:center;justify-content:center;background:rgba(30,20,28,.55);padding:20px';

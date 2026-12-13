@@ -7,6 +7,7 @@ import {buildDragon,dragonU} from './dragon.js';
 import {scene} from './core.js';
 import {toast,updateDiary} from './hud.js';
 import {spawnRipple} from './ripples.js';
+const ann=new Set();
 import {lmMade,lmFound,retaken,lmSeen,LM,saveFound,lmG,lmAnim} from './lm-data.js';
 import {disposeLM,glowMat,fallMat} from './lm-parts.js';
 import {buildLM} from './lm-build.js';
@@ -45,7 +46,7 @@ export function updateLandmarks(ps){
   updateDragons(ps,k0,k1);
   for(const [k,g] of lmMade)if(k<k0||k>k1){if(g.parent)scene.remove(g);disposeLM(g);lmMade.delete(k)}
   for(let k=k0;k<=k1;k++){let g=lmMade.get(k);if(!g){g=buildLM(k);lmMade.set(k,g)}if(!g.parent)scene.add(g);
-    {const t=lmType(k);if(lmPos(k)-ps<(t===2?70:t===10?130:55)&&ps-lmPos(k)<25&&(!lmFound.has(t)||(!S.X.hasSnap(t)&&!retaken.has(t)))){const first=!lmFound.has(t);lmFound.add(t);retaken.add(t);lmSeen.add(k);startCine(k);if(t===4)albumSee('garza');if(t===9)albumSee('loto');if(first){toast('Descubriste: '+LM[t]);try{A.chime(0,k%5)}catch(e){}saveFound();updateDiary(ps);S.X.found(t);const lf=LETTER_FIRST[t];if(lf)reward({msg:{es:'Mara: «'+lf.es+'»',en:'Mara: “'+lf.en+'”',ja:'マラ：「'+lf.ja+'」'},delay:3200})}}}}
+    {const t=lmType(k);if(lmFound.has(t)&&!ann.has(k)&&lmPos(k)-ps<(t===2?70:t===10?130:55)&&ps-lmPos(k)<25){ann.add(k);toast(LM[t])}if(lmPos(k)-ps<(t===2?70:t===10?130:55)&&ps-lmPos(k)<25&&(!lmFound.has(t)||(!S.X.hasSnap(t)&&!retaken.has(t)))){const first=!lmFound.has(t);lmFound.add(t);retaken.add(t);lmSeen.add(k);startCine(k);if(t===4)albumSee('garza');if(t===9)albumSee('loto');if(first){toast('Descubriste: '+LM[t]);try{A.chime(0,k%5)}catch(e){}saveFound();updateDiary(ps);S.X.found(t);const lf=LETTER_FIRST[t];if(lf)reward({msg:{es:'Mara: «'+lf.es+'»',en:'Mara: “'+lf.en+'”',ja:'マラ：「'+lf.ja+'」'},delay:3200})}}}}
   /* recompensas intermedias por lugar de la vuelta: mojón (3.º, 6.º y 9.º lugar) y descanso a mitad de camino (5.º) */
   {const lk=lapK();if(lk>=0)for(let k=Math.max(k0,lk+1);k<=k1;k++){
     if(k<=(window.__rwK||(window.__rwK=+(localStorage.getItem('rio3d-rwk')||-1))))continue;

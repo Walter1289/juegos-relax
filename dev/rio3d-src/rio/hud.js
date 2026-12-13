@@ -8,7 +8,10 @@ import {todName} from './env.js';
 import {LM,lmFound} from './lm-data.js';
 import {papiro,toaster} from '../papiro.js';
 import {datosBtn} from '../datos.js';
+import {guia,ayudaBtn} from '../guia.js';
+import {RIO} from '../guia-pasos.js';
 datosBtn(el('menu'));
+ayudaBtn(el('menu'),RIO,'tomo-guia-rio');
 let tq=null,np=null;
 export function toast(m){if(!tq)tq=toaster(el('toast'),{show:t=>{t.style.opacity=1},hide:t=>{t.style.opacity=0},sound:()=>{}});tq(m)}
 /* ---------- diario de lugares ---------- */
@@ -24,7 +27,7 @@ if(S.savedS>150){el('go').textContent='Continuar ('+S.savedS+' m)';el('go2').hid
 el('go').onclick=()=>{
   if(S.savedS>150)goAt(S.savedS);
   try{A.init();A.resume()}catch(e){}
-  el('start').hidden=true;el('hud').hidden=false;el('places-row').hidden=false;updateDiary(0);el('hint').hidden=false;S.started=true;
+  el('start').hidden=true;el('hud').hidden=false;el('places-row').hidden=false;updateDiary(0);el('hint').hidden=false;S.started=true;setTimeout(()=>guia(RIO,'tomo-guia-rio'),3500);
   setTimeout(()=>{try{if(localStorage.getItem('rio3d-ob')==='1')el('hint').style.opacity=0}catch(e){el('hint').style.opacity=0}},9000);
 };
 /* marcadores periódicos (cada 0.4 s): diario, ambiente sonoro, distancia y hora */

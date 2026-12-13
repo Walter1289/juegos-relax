@@ -1,4 +1,6 @@
 /* app.js — orquestador de la Cabaña 3D: construye la escena en orden, enlaza módulos y corre el bucle de animación */
+import {guia} from '../guia.js';
+import {CAB} from '../guia-pasos.js';
 import {R,RT,IT,scene,cam,resize} from './core.js';
 import {A} from '../audio.js';
 import {addVignette,bake} from '../style.js';
@@ -73,7 +75,7 @@ bindHud(askReset);
 el('go').onclick=()=>{try{A.init();A.resume();A.rain(RT.rainOn);A.setMood(progress(),1)}catch(e){}el('start').hidden=true;RT.started=true;
   {const n=luces(),o=offered();if(n>o){setOffered(n);const d=n-o;setTimeout(()=>toast(({es:'La cabaña recibió '+d+(d>1?' luces':' luz')+' del río',en:'The cabin received '+d+(d>1?' lights':' light')+' from the river',ja:'小屋は川から'+d+'つの灯を受け取りました'}[lang()])||''),1800)}}
   if(secreto()&&!secretoVisto()){setSecretoVisto();setTimeout(()=>toast(({es:'Tu llegada despertó un estanque en el jardín del acantilado: la maqueta del río',en:'Your arrival woke a pond in the cliff garden: a model of the river',ja:'あなたの到着で崖の庭に池が目覚めました：川の模型です'}[lang()])||''),4800)}
-  signStart();
+  signStart();setTimeout(()=>guia(CAB,'tomo-guia-cab'),3500);
   if(doneCount()===ITEMS.length)fest.armT=RT.T+3;
   setTimeout(()=>{el('hint').style.opacity=0},12000);};
 bindKeys();
