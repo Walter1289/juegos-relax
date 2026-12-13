@@ -53,10 +53,10 @@ function buildLM0(k){
       const ch=bx(h,.7,1.6,.7,0x8a7a72,w*.25,ht+1.1,-d*.2);const sm_=spr(0xffffff,3);sm_.material.blending=THREE.NormalBlending;sm_.material.opacity=.3;sm_.position.set(w*.25,ht+2.8,-d*.2);h.add(sm_);
       casaEdo(h,{w,d,ht,thatch,seed:lx*7+lz})};
     const roofs=[0x5a5862,0x4a4952,0x655f66,0x514f58];let n=0;
-    for(const sd of[-1,1])for(let i=0;i<7;i++){if(sd===side&&(i===3||i===5))continue;const lz=-26+i*8.5+hash(k,i+sd*9)*3+(sd===side?(i===2?-1.5:i===4?1.5:0):0),off=hwv+7+hash(k,i+30+sd)*6+(i%2)*5,w=4+hash(k,i+50)*2.5,d=3.6+hash(k,i+60)*2,ht=2.6+hash(k,i+70)*1.6,thatch=hash(k,i+90+sd)>.45;
+    for(const sd of[-1,1])for(let i=0;i<7;i++){if(sd===side&&(i===3||i===0))continue;const lz=-26+i*8.5+hash(k,i+sd*9)*3+(sd===side?(i===2?-1.5:i===4?1.5:0):0),off=hwv+7+hash(k,i+30+sd)*6+(i%2)*5,w=4+hash(k,i+50)*2.5,d=3.6+hash(k,i+60)*2,ht=2.6+hash(k,i+70)*1.6,thatch=hash(k,i+90+sd)>.45;
       house(new THREE.Group(),sd*off,lz,w,d,ht,thatch?[0xb59a6a,0xa48a5e][i%2]:roofs[(i+n)%4],(sd>0?-Math.PI/2:Math.PI/2)+(hash(k,i+80+sd)-.5)*.35,thatch);n++}
-    /* taller de faroles: ocupa el lugar de la casa 5 del lado de la plaza */
-    {const i=5,sd=side,lz=-26+i*8.5+hash(k,i+sd*9)*3,off=hwv+7+hash(k,i+30+sd)*6+(i%2)*5,w=7.6,d=5.6,ht=3.4,th=new THREE.Group();house(th,sd*off,lz,w,d,ht,0x4a4952,sd>0?-Math.PI/2:Math.PI/2,false);tallerFuera(th,{w,d,ht});g.userData.tallerAt=[sd*off,lz]}
+    /* taller de faroles: último solar de la orilla antes de salir de la aldea (río abajo), a pie de agua y a ras de suelo; ocupa el lugar de la casa 0 */
+    {const sd=side,lz=-27.5,off=hwv+5.2,w=7.6,d=5.6,ht=3.4,th=new THREE.Group();house(th,sd*off,lz,w,d,ht,0x4a4952,sd>0?-Math.PI/2:Math.PI/2,false);tallerFuera(th,{w,d,ht});g.userData.tallerAt=[sd*off,lz]}
     // muelles con botes amarrados y postes con faroles
     g.userData.obs=[[-(hwv-.5),-34,.5],[hwv-.5,-34,.5]];
     for(const [sd,lz] of[[-1,-10],[1,6],[-1,18]]){const dk=new THREE.Group();dk.position.set(sd*(hwv-3.2),.35,lz);g.add(dk);if(sd===side&&!g.userData.dockRef)g.userData.dockRef=dk;g.userData.obs.push(sd>0?[hwv-3.4,hwv+2,lz-1.2,lz+1.2]:[-hwv-2,-(hwv-3.4),lz-1.2,lz+1.2],[sd*(hwv-6.4),lz+1.3,.75],[sd*(hwv-6.4),lz+3.1,.75]);
