@@ -37,7 +37,7 @@ UX.add([
  ['Los farolillos suben al cielo','Lanterns drift up into the sky','ランタンが夜空へ昇っていきます'],
  // subtítulos de ambiente propios de la cabaña
  ['Cascada a lo lejos','Distant waterfall','遠くの滝'],['Tablillas de madera a lo lejos','Wooden clappers far away','遠くの拍子木'],['Campanilla de viento','Wind chime','風鈴'],['Perro a lo lejos','Distant dog','遠くの犬'],['Búho a lo lejos','Distant owl','遠くのフクロウ'],['Crepitar del fuego','Crackling fire','薪のはぜる音'],
- ['Campanita','Little bell','小さな鈴'],['Lluvia en el techo','Rain on the roof','屋根の雨音'],['Nieve sobre el tejado','Snow on the roof','屋根に降る雪'],['Croar de ranas','Frogs croaking','カエルの鳴き声'],['Murmullo de agua','Water murmur','水のせせらぎ'],['Maullido suave','Soft meow','やさしい鳴き声'],
+ ['Campanita','Little bell','小さな鈴'],['Grillos','Crickets','コオロギ'],['Koto','Koto','琴'],['Flauta shakuhachi','Shakuhachi flute','尺八'],['Lluvia en el techo','Rain on the roof','屋根の雨音'],['Nieve sobre el tejado','Snow on the roof','屋根に降る雪'],['Croar de ranas','Frogs croaking','カエルの鳴き声'],['Murmullo de agua','Water murmur','水のせせらぎ'],['Maullido suave','Soft meow','やさしい鳴き声'],
 ]);
 const lcn=(x,i)=>{const r=LCN.get(x);return r?r[i]:x};
 const LCN=new Map(NM.concat(ZN).map(r=>[r[0].toLowerCase(),[r[0],r[1].toLowerCase(),r[2]]]));

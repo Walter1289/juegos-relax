@@ -1,6 +1,7 @@
 // Audio del río 3D: mismo paisaje sonoro del río 2D (arroyo burbujeante, bordón, shakuhachi, suzu, koto, campana de templo).
 import {hap} from './hap.js';
-import {koto,shaku} from './instr.js';
+import {koto,shaku,rana,campana,taiko} from './instr.js';
+import {MEL,tocar} from './melodias.js';
 const clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
 const SC=[293.66,329.63,349.23,440,466.16,587.33,659.25,698.46,880,932.33];
 const rnd=(a,b)=>a+Math.random()*(b-a);
@@ -45,13 +46,13 @@ export const A={
         if(!this.ctx)return;
         if(this.ok()&&Math.random()<.75){
           const side=Math.random()*(Math.abs(this.bkx['-1'])+Math.abs(this.bkx['1']))<Math.abs(this.bkx['1'])?-1:1;
-          const t=c.currentTime,o=c.createOscillator(),gn=c.createGain(),f=rnd(450,1100);
+          const t=c.currentTime,o=c.createOscillator(),gn=c.createGain(),f=Math.random()<.25?rnd(220,450):rnd(450,1100);
           const pn=this.panner(this.bkx[side],0,rnd(-4,2),2,.6,true);pn.connect(m);
           o.frequency.setValueAtTime(f,t);o.frequency.exponentialRampToValueAtTime(f*rnd(1.4,2),t+.07);
-          gn.gain.setValueAtTime(0,t);gn.gain.linearRampToValueAtTime(rnd(.01,.026),t+.012);gn.gain.exponentialRampToValueAtTime(.0001,t+.1);
-          o.connect(gn);gn.connect(pn);o.start(t);o.stop(t+.12);
+          gn.gain.setValueAtTime(0,t);gn.gain.linearRampToValueAtTime(rnd(.01,.026),t+.012);gn.gain.exponentialRampToValueAtTime(.0001,t+(f<450?.18:.1));
+          o.connect(gn);gn.connect(pn);o.start(t);o.stop(t+.22);
         }
-        setTimeout(blip,rnd(90,260));
+        setTimeout(blip,Math.random()<.7?rnd(50,150):rnd(350,1500));
       };blip();
       // Cascadita: ruido que se acerca por delante cuando te aproximas al lugar
       const wn=this.noise(Math.random()*1.5,1.21),wh=c.createBiquadFilter();wh.type='highpass';wh.frequency.value=380;
@@ -113,33 +114,20 @@ export const A={
       this.setPos(this.wfP,-ox/40,0,-dz/40);
     }
   },
-  pluck(f,vol,when,x,z){
+  pluck(f,vol,when,x,z,bend){
     if(!this.ok())return;const c=this.ctx;
-    koto(c,{dst:this.dest(x,z),f,t:when||c.currentTime,vol:vol*.8});   // koto de cuerda pulsada (modelo físico, ver instr.js)
+    koto(c,{dst:this.dest(x,z),f,t:when||c.currentTime,vol:vol*.8,bend});   // koto de cuerda pulsada (modelo físico, ver instr.js)
   },
   flute(f,t,dur,vol,x,z){
     if(!this.ok())return;
     shaku(this.ctx,{dst:this.dest(x,z),nb:this.nbuf,f,t,dur,vol});   // shakuhachi con soplo (ver instr.js)
   },
   drum(t,vol,p){
-    if(!this.ok()||this.zenK||(window.UX&&UX.quiet))return;const c=this.ctx;
-    const o=c.createOscillator(),gn=c.createGain();o.type='sine';
-    vol*=.42;o.frequency.setValueAtTime(115*p,t);o.frequency.exponentialRampToValueAtTime(48*p,t+.28);
-    const dl=c.createBiquadFilter();dl.type='lowpass';dl.frequency.value=700;
-    gn.gain.setValueAtTime(.0001,t);gn.gain.linearRampToValueAtTime(vol,t+.04);gn.gain.exponentialRampToValueAtTime(.0001,t+.9);
-    o.connect(gn);gn.connect(dl);dl.connect(this.bus);o.start(t);o.stop(t+1);
-    const s=c.createBufferSource();s.buffer=this.nbuf;const lp=c.createBiquadFilter();lp.type='lowpass';lp.frequency.value=500;
-    const ng=c.createGain();ng.gain.setValueAtTime(vol*.5,t);ng.gain.exponentialRampToValueAtTime(.0001,t+.1);
-    s.connect(lp);lp.connect(ng);ng.connect(this.bus);s.start(t,Math.random());s.stop(t+.15);
+    if(!this.ok()||this.zenK||(window.UX&&UX.quiet))return;
+    taiko(this.ctx,{dst:this.bus,nb:this.nbuf,t,vol:vol*.42,p});   // tambor de piel con membrana y golpe de palillo (ver instr.js)
   },
   bell(f,t,vol,long,x,z){
-    if(!this.ok())return;const c=this.ctx,dst=this.dest(x,z);
-    [[1,1,1],[2.01,.3,.6],[2.76,.22,.4],[5.4,.08,.2]].forEach(([k,a,d])=>{
-      const o=c.createOscillator(),gn=c.createGain();o.type='sine';o.frequency.value=f*k;
-      const D=(long?7:3)*d;
-      gn.gain.setValueAtTime(0,t);gn.gain.linearRampToValueAtTime(vol*a,t+.005);gn.gain.exponentialRampToValueAtTime(.0001,t+D);
-      o.connect(gn);gn.connect(dst);o.start(t);o.stop(t+D+.1);
-    });
+    if(!this.ok())return;campana(this.ctx,{dst:this.dest(x,z),f,t,vol,long,nb:this.nbuf});   // parciales inarmónicos, pareja que late y golpe de badajo
   },
   next(vol,x,z){this.idx=clamp(this.idx+Math.floor(Math.random()*4)-1,3,SC.length-1);this.bell(SC[this.idx]*(Math.random()<.5?1:2),this.ctx?this.ctx.currentTime:0,vol*.9,false,x,z)},
   paddle(side){
@@ -190,20 +178,6 @@ export const A={
       }
       setTimeout(drums,950);
     };setTimeout(drums,3000);
-    // shakuhachi: frases de 2 a 4 notas
-    let fi=3;
-    const phrase=()=>{
-      if(!this.ctx)return;
-      let t=c.currentTime+.2,tot=0;
-      if(this.ok()){this.cap('Flauta shakuhachi');
-        const n=2+Math.floor(Math.random()*3),px=rnd(-3,3);
-        for(let i=0;i<n;i++){
-          fi=clamp(fi+Math.floor(Math.random()*5)-2,0,7);
-          const d=rnd(1.8,3.4);this.flute(SC[fi],t,d,.06,px+rnd(-.3,.3),-2.5);t+=d*.88;tot+=d*.88;
-        }
-      }
-      setTimeout(phrase,(tot+rnd(6,11))*1000);
-    };setTimeout(phrase,5000);
     // campanillas (suzu) y koto ocasional
     const bells=()=>{
       if(!this.ctx)return;
@@ -213,9 +187,26 @@ export const A={
       }
       setTimeout(bells,rnd(3500,8000));
     };setTimeout(bells,2500);
-    const koto=()=>{if(!this.ctx)return;if(this.ok()){this.cap('Koto');const t=c.currentTime+.05;let i=Math.floor(Math.random()*6),kx=rnd(-4,4);for(let j=0;j<3;j++){this.pluck(SC[clamp(i+[0,2,1][j],0,9)],.06,t+j*.28,kx,-2)}}setTimeout(koto,rnd(14000,24000))};setTimeout(koto,9000);
+    this.melodias();   // koto y shakuhachi tocan el tema del lugar (melodias.js)
     // campana de templo, muy de vez en cuando
     const temple=()=>{if(!this.ctx)return;if(this.ok()){this.cap('Campana de templo');this.bell(146.83,c.currentTime+.05,.08,true,rnd(-6,6),-8)}setTimeout(temple,rnd(35000,55000))};setTimeout(temple,16000);
+  },
+  /* Melodías por lugar (melodias.js): cada cierto tiempo suena una frase del tema del lugar más cercano; entre lugares, el tema del río. De noche, más despacio y más suave. */
+  melodias(){
+    const env={
+      koto:(f,t,vol,x,bend)=>{this.cap('Koto');this.pluck(f,vol/.8,t,x,-2,bend)},
+      shaku:(f,t,dur,vol,x)=>{this.cap('Flauta shakuhachi');this.flute(f,t,dur,vol,x,-2.5)}
+    },st={};
+    const go=()=>{
+      if(!this.ctx)return;let wait=15000;
+      if(this.ok()&&!this.zenK&&!(window.UX&&UX.quiet)){
+        const m=this.mood||{},lm=(m.lm!=null&&MEL[m.lm])?m.lm:-1,mel=MEL[lm],night=m.el!=null&&m.el<-.05;
+        const i=st[lm]=((st[lm]==null?-1:st[lm])+1)%mel.f.length;
+        const d=tocar(env,mel,mel.f[i],{t0:this.ctx.currentTime+.3,tempo:night?.9:1,vol:night?.85:1});
+        wait=(d+rnd(mel.gap[0],mel.gap[1]))*1000;
+      }
+      setTimeout(go,wait);
+    };setTimeout(go,4500);
   },
   /* Capa musical lenta: acordes de escala hirajoshi (re) que cambian con la hora, el lugar y la estación */
   padInit(){
@@ -225,8 +216,12 @@ export const A={
       const a=c.createOscillator(),b=c.createOscillator(),ga=c.createGain(),gb=c.createGain(),l=c.createOscillator(),lg=c.createGain();
       a.type='sine';b.type='triangle';b.detune.value=(i%2?7:-7);ga.gain.value=.5;gb.gain.value=.18;
       l.frequency.value=.04+i*.017;lg.gain.value=.25;l.connect(lg);lg.connect(ga.gain);
-      a.connect(ga);b.connect(gb);ga.connect(f);gb.connect(f);a.start();b.start();l.start();vs.push([a,b]);
+      a.connect(ga);b.connect(gb);ga.connect(f);gb.connect(f);a.start();b.start();l.start();
+      {const dl=c.createOscillator(),dg=c.createGain();dl.frequency.value=.05+i*.023;dg.gain.value=6;dl.connect(dg);dg.connect(a.detune);dg.connect(b.detune);dl.start()}   // la afinación respira, como un órgano de boca (shō)
+      vs.push([a,b]);
     }
+    {const nz=c.createBufferSource();nz.buffer=this.nbuf;nz.loop=true;const nbp=c.createBiquadFilter();nbp.type='bandpass';nbp.frequency.value=420;nbp.Q.value=.7;const ngp=c.createGain();ngp.gain.value=.05;
+      const nl=c.createOscillator(),nlg=c.createGain();nl.frequency.value=.11;nlg.gain.value=.03;nl.connect(nlg);nlg.connect(ngp.gain);nz.connect(nbp);nbp.connect(ngp);ngp.connect(f);nz.start(0,Math.random());nl.start()}   // aliento
     this.pad={f,pg,vs,ch:0,t0:0};this.mood={el:.5,lm:-1,sn:0};this.padChord(true);
     const tick=()=>{if(!this.ctx)return;if(this.ok())this.padChord();setTimeout(tick,15000+Math.random()*4000)};setTimeout(tick,9000);
   },
@@ -262,9 +257,7 @@ export const A={
   onCap:null,
   cap(k){if(!this.onCap)return;const n=performance.now(),l=this._cl||(this._cl={}),gap={'Golpe suave de la canoa':1500,'Fuegos artificiales':1500,'Salpicadura':9000,'Lluvia suave':40000,'Cascada cercana':30000,'Cascabel del santuario':1500,'Campana del bosque':3000}[k]||9000;if(l[k]&&n-l[k]<gap)return;l[k]=n;this.onCap(k)},
   mute(on){this.muted=on;if(this.master)this.master.gain.setTargetAtTime(on?0:.6*this.vol,this.ctx.currentTime,.05);if(this.pad)this.padFilter()},
-  croak(x){if(!this.ok())return;this.cap('Croar de rana');const c=this.ctx,t=c.currentTime,d=this.dest((x||0)*4,-3);
-    [0,.3].forEach((dl,n)=>{const o=c.createOscillator(),bp=c.createBiquadFilter(),g=c.createGain(),f=n?250:230;o.type='sawtooth';o.frequency.setValueAtTime(f,t+dl);o.frequency.linearRampToValueAtTime(f*1.12,t+dl+.2);bp.type='bandpass';bp.frequency.value=1250;bp.Q.value=3;
-      g.gain.setValueAtTime(0,t+dl);for(let i=0;i<5;i++){g.gain.linearRampToValueAtTime(.018,t+dl+i*.04+.012);g.gain.linearRampToValueAtTime(.002,t+dl+i*.04+.036)}g.gain.linearRampToValueAtTime(0,t+dl+.22);o.connect(bp);bp.connect(g);g.connect(d);o.start(t+dl);o.stop(t+dl+.25)})},
+  croak(x){if(!this.ok())return;this.cap('Croar de rana');rana(this.ctx,{dst:this.dest((x||0)*4,-3),t:this.ctx.currentTime,vol:.02})},
   quack(x){if(!this.ok())return;this.cap('Cuac de pato');const c=this.ctx,t=c.currentTime,d=this.dest((x||0)*4,-3);
     [[0,420,300],[.14,360,250]].forEach(([dl,f0,f1])=>{const o=c.createOscillator(),bp=c.createBiquadFilter(),g=c.createGain();o.type='sawtooth';o.frequency.setValueAtTime(f0,t+dl);o.frequency.exponentialRampToValueAtTime(f1,t+dl+.1);bp.type='bandpass';bp.frequency.value=1000;bp.Q.value=2.5;g.gain.setValueAtTime(0,t+dl);g.gain.linearRampToValueAtTime(.03,t+dl+.015);g.gain.exponentialRampToValueAtTime(.0001,t+dl+.12);o.connect(bp);bp.connect(g);g.connect(d);o.start(t+dl);o.stop(t+dl+.14)})},
   flap(x){hap([6,40,6,40,6]);if(!this.ok())return;this.cap('Aleteo de garza');const c=this.ctx,t=c.currentTime,d=this.dest((x||0)*4,-3),s=c.createBufferSource();s.buffer=this.nbuf;const bp=c.createBiquadFilter();bp.type='bandpass';bp.frequency.value=700;bp.Q.value=.8;const g=c.createGain();g.gain.setValueAtTime(0,t);

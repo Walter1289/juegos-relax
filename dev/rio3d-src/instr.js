@@ -64,3 +64,61 @@ export function shaku(C,o){
   const stop=end+.55;
   os.forEach(({n})=>{n.start(t);n.stop(stop)});vb.start(t);vb.stop(stop);dr.start(t);dr.stop(stop);ns.start(t,Math.random()*1.5);ns.stop(stop);
 }
+
+/* Rana: tren de pulsos (la vibración de las cuerdas vocales) filtrado por el saco vocal; las pequeñas varían de tono y de ritmo cada vez. o: dst, rv (opcional), t, vol, big */
+export function rana(C,o){
+  const big=o.big==null?Math.random()<.4:o.big,f0=big?rnd(170,230):rnd(300,420),n=1+((Math.random()*3)|0),vol=o.vol==null?.02:o.vol;
+  for(let k=0;k<n;k++){
+    const t=o.t+k*(big?rnd(.24,.32):rnd(.15,.2)),pl=big?4+((Math.random()*4)|0):3+((Math.random()*3)|0),sp=1/(big?rnd(32,42):rnd(38,52)),T=pl*sp;
+    const sw=C.createOscillator();sw.type='sawtooth';sw.frequency.setValueAtTime(f0*rnd(1,1.08),t);sw.frequency.exponentialRampToValueAtTime(f0*rnd(.82,.92),t+T+.06);
+    const f1=C.createBiquadFilter(),f2=C.createBiquadFilter(),g=C.createGain(),g2=C.createGain();
+    f1.type=f2.type='bandpass';f1.frequency.value=big?rnd(700,900):rnd(1100,1400);f1.Q.value=3.2;f2.frequency.value=big?rnd(1500,1900):rnd(2300,2900);f2.Q.value=4;g2.gain.value=.5;
+    g.gain.setValueAtTime(0,t);
+    for(let i=0;i<pl;i++){const u=t+i*sp;g.gain.linearRampToValueAtTime(vol*(1-i/(pl*1.6))*rnd(.8,1.1),u+.006);g.gain.linearRampToValueAtTime(vol*.12,u+sp*.8)}
+    g.gain.linearRampToValueAtTime(0,t+T+.05);
+    sw.connect(f1);sw.connect(f2);f1.connect(g);f2.connect(g2);g2.connect(g);g.connect(o.dst);if(o.rv)g.connect(o.rv);
+    sw.start(t);sw.stop(t+T+.1);
+  }
+}
+
+/* Grillo: un canto de 3 a 5 chirridos, cada uno una ráfaga de micro-pulsos con dos tonos casi iguales que laten entre sí. o: dst, t, vol, f */
+export function grillo(C,o){
+  const f=o.f||rnd(4200,4800),np=3+((Math.random()*3)|0),sp=rnd(.085,.115),vol=o.vol==null?.012:o.vol;
+  for(let k=0;k<np;k++){
+    const t=o.t+k*sp,a=C.createOscillator(),b=C.createOscillator(),g=C.createGain();a.type=b.type='sine';
+    a.frequency.setValueAtTime(f*.985,t);a.frequency.linearRampToValueAtTime(f,t+.03);b.frequency.setValueAtTime(f*1.007,t);b.frequency.linearRampToValueAtTime(f*1.012,t+.03);
+    g.gain.setValueAtTime(0,t);
+    for(let j=0;j<4;j++){g.gain.linearRampToValueAtTime(vol*(1-j*.12)*.55,t+j*.011+.004);g.gain.linearRampToValueAtTime(vol*.06,t+j*.011+.009)}
+    g.gain.linearRampToValueAtTime(0,t+.06);a.connect(g);b.connect(g);g.connect(o.dst);a.start(t);b.start(t);a.stop(t+.08);b.stop(t+.08);
+  }
+}
+
+/* Campana: parciales que no son múltiplos exactos (con leve desafinación al azar), el parcial grave en pareja que "late", y el golpe seco del badajo. o: dst, f, t, vol, long, nb */
+export function campana(C,o){
+  const D0=o.long?7:3;
+  [[1,1,1],[2.01,.3,.6],[2.76,.22,.4],[4.07,.1,.25],[5.4,.08,.2]].forEach(([k,a,d],idx)=>{
+    const dd=D0*d*rnd(.92,1.08),fr=o.f*k*(1+rnd(-.0012,.0012)),par=idx===0||(o.long&&idx<3);
+    (par?[-1,1]:[0]).forEach(sg=>{
+      const os=C.createOscillator(),g=C.createGain();os.type='sine';os.frequency.value=fr+sg*rnd(.15,.45);
+      g.gain.setValueAtTime(0,o.t);g.gain.linearRampToValueAtTime(o.vol*a*(par?.5:1),o.t+.005);g.gain.exponentialRampToValueAtTime(.0001,o.t+dd);
+      os.connect(g);g.connect(o.dst);os.start(o.t);os.stop(o.t+dd+.1);
+    });
+  });
+  if(o.nb){const s=C.createBufferSource();s.buffer=o.nb;const bp=C.createBiquadFilter();bp.type='bandpass';bp.frequency.value=Math.min(o.f*3.2,6000);bp.Q.value=1.1;
+    const g=C.createGain();g.gain.setValueAtTime(o.vol*.28,o.t);g.gain.exponentialRampToValueAtTime(.0001,o.t+.03);s.connect(bp);bp.connect(g);g.connect(o.dst);s.start(o.t,Math.random()*1.5);s.stop(o.t+.05)}
+}
+
+/* Taiko: piel de tambor (tono que cae rápido y un parcial de membrana), golpe del palillo y cuerpo grave; nunca dos golpes idénticos. o: dst, nb, t, vol, p */
+export function taiko(C,o){
+  const t=o.t,v=o.vol*rnd(.88,1.08),p=o.p||1,lp=C.createBiquadFilter();lp.type='lowpass';lp.frequency.value=700;lp.connect(o.dst);
+  [[1,1,.9],[1.59,.35,.35],[2.14,.18,.2]].forEach(([r,a,d])=>{
+    const os=C.createOscillator(),g=C.createGain();os.type='sine';
+    os.frequency.setValueAtTime(115*p*r*1.25,t);os.frequency.exponentialRampToValueAtTime(48*p*r,t+.12+.2*d);
+    g.gain.setValueAtTime(.0001,t);g.gain.linearRampToValueAtTime(v*a,t+.012);g.gain.exponentialRampToValueAtTime(.0001,t+d);
+    os.connect(g);g.connect(lp);os.start(t);os.stop(t+d+.05);
+  });
+  const s=C.createBufferSource();s.buffer=o.nb;const bp=C.createBiquadFilter();bp.type='bandpass';bp.frequency.value=240*p;bp.Q.value=.8;
+  const ng=C.createGain();ng.gain.setValueAtTime(v*.5,t);ng.gain.exponentialRampToValueAtTime(.0001,t+.09);s.connect(bp);bp.connect(ng);ng.connect(lp);s.start(t,Math.random());s.stop(t+.12);
+  const s2=C.createBufferSource();s2.buffer=o.nb;const hp=C.createBiquadFilter();hp.type='bandpass';hp.frequency.value=1800;hp.Q.value=1;
+  const ng2=C.createGain();ng2.gain.setValueAtTime(v*.12,t);ng2.gain.exponentialRampToValueAtTime(.0001,t+.03);s2.connect(hp);hp.connect(ng2);ng2.connect(o.dst);s2.start(t,Math.random());s2.stop(t+.05);
+}

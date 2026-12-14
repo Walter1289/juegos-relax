@@ -1,5 +1,6 @@
 // Audio generado (sin archivos): agua, drone, flauta tipo shakuhachi, campanillas, remo, cascada lejana, fuego. Ambiente de la era Edo (sin sonidos modernos).
-import {koto,shaku} from './instr.js';
+import {koto,shaku,rana,grillo,campana} from './instr.js';
+import {MEL,tocar} from './melodias.js';
 const SC=[0,2,3,7,8]; // hirajoshi
 const clamp=(x,a,b)=>Math.min(b,Math.max(a,x));
 /* subtítulo de ambiente (UX es global; si falta, no pasa nada) */
@@ -111,14 +112,20 @@ export const A={
     koto(C,{dst:p,rv:this.rv,f:hz(deg,oct),t:when,vol:vol*.9});
   },
   motif(){
-    const t=this.ctx.currentTime+.1,n=2+((Math.random()*3)|0);let d=(this.kd==null?5+((Math.random()*5)|0):this.kd),tt=t;
-    for(let i=0;i<n;i++){d=clamp(d+((Math.random()*5)|0)-2,3,11);this.key(d,1+(d>=10?0:1),tt,.05,Math.random()*.8-.4);tt+=.55+Math.random()*.7}
-    this.kd=d;
+    /* tema de la cabaña (melodias.js): del polvo al hogar según el avance de la reparación */
+    const pr=(this.mood&&this.mood.prog)||0,k=pr<.34?'c0':pr<.67?'c1':'c2',mel=MEL[k];
+    this.mi=this.mi||{};const i=this.mi[k]=((this.mi[k]==null?-1:this.mi[k])+1)%mel.f.length,C=this.ctx;
+    const env={
+      koto:(f,t,vol,x,bend)=>{cap('Koto');const[p]=this.pan(x||0);koto(C,{dst:p,rv:this.rv,f,t,vol:vol*.9,bend})},
+      shaku:(f,t,dur,vol,x)=>{cap('Flauta shakuhachi');const[p]=this.pan(x||0);shaku(C,{dst:p,rv:this.rv,nb:this.nb,f,t,dur,vol})}
+    };
+    return tocar(env,mel,mel.f[i],{t0:C.currentTime+.2,tempo:1,vol:1});
   },
   /* ---- aldea y valle de la era Edo: tablillas del vigía nocturno, campanilla de viento, perro, búho y fuego ---- */
   cityStep(n){
     if(!this.nClap){this.nClap=n+45;this.nFurin=n+20;this.nDog=n+55;this.nOwl=n+70;this.nCrk=n+2}
-    if(n>this.nextKey){this.nextKey=n+4.5+Math.random()*6;this.motif()}
+    if(n>this.nextKey){const d=this.motif()||6;this.nextKey=n+d+14+Math.random()*12}
+    if((this._night||0)>.3&&n>(this.nGri||0)){this.nGri=n+3+Math.random()*7;const C=this.ctx,[p]=this.pan(Math.random()*1.4-.7);cap('Grillos');grillo(C,{dst:p,t:C.currentTime+.05,vol:.012})}
     if(n>this.nClap){this.nClap=n+55+Math.random()*50;this.hyoshigi()}
     if(n>this.nFurin){this.nFurin=n+28+Math.random()*30;this.furin()}
     if(n>this.nDog){this.nDog=n+45+Math.random()*60;this.dog()}
@@ -185,21 +192,11 @@ export const A={
   },
   frog(x,day){
     cap('Croar de ranas',14000);
-    const C=this.ctx,t=C.currentTime+.05,[p]=this.pan(x),big=Math.random()<.4,f0=big?210+Math.random()*40:340+Math.random()*80,nn=1+((Math.random()*3)|0);
-    for(let i=0;i<nn;i++){const tt=t+i*(big?.26:.17);
-      const o=C.createOscillator(),g=C.createGain(),f=C.createBiquadFilter();o.type='triangle';
-      o.frequency.setValueAtTime(f0,tt);o.frequency.exponentialRampToValueAtTime(f0*1.35,tt+.06);o.frequency.exponentialRampToValueAtTime(f0*.85,tt+.14);
-      f.type='bandpass';f.frequency.value=f0*2;f.Q.value=2;
-      g.gain.setValueAtTime(0,tt);g.gain.linearRampToValueAtTime((day?.012:.02)*(big?1.2:.8),tt+.03);g.gain.exponentialRampToValueAtTime(.0001,tt+.16);
-      o.connect(f);f.connect(g);g.connect(p);g.connect(this.rv);o.start(tt);o.stop(tt+.2)}
+    const C=this.ctx,[p]=this.pan(x);rana(C,{dst:p,rv:this.rv,t:C.currentTime+.05,vol:day?.012:.02});
   },
   bell(){
     cap('Campana de templo');
-    const C=this.ctx,t=C.currentTime+.1,[p]=this.pan(Math.random()*1.2-.6),f=hz(Math.floor(Math.random()*3),0)*2;
-    [[1,1,7],[2.01,.35,5],[2.76,.28,4],[4.07,.12,2.5],[5.4,.08,2]].forEach(([r,a,d])=>{
-      const o=C.createOscillator(),g=C.createGain();o.type='sine';o.frequency.value=f*r;
-      g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(.022*a,t+.01);g.gain.exponentialRampToValueAtTime(.0001,t+d);
-      o.connect(g);g.connect(p);g.connect(this.rv);o.start(t);o.stop(t+d+.1)})
+    const C=this.ctx,[p]=this.pan(Math.random()*1.2-.6);campana(C,{dst:p,f:hz(Math.floor(Math.random()*3),0)*2,t:C.currentTime+.1,vol:.022,long:true,nb:this.nb});
   },
   paddle(side){
     if(!this.ctx||!this.on)return;const C=this.ctx,t=C.currentTime,[p]=this.pan(side*.7);
