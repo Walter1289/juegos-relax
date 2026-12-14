@@ -149,12 +149,15 @@ export const A={
   milestone(n){hap([10,60,10]);if(!this.ok())return;this.cap('Koto y campana');const t=this.ctx.currentTime+.05,b=Math.max(0,Math.min(3,n|0));for(let j=0;j<5;j++)this.pluck(SC[Math.min(9,b+j)],.08,t+j*.24,0,-2);this.bell(146.83*(b%2?1.5:1),t+1.4,.06,true,0,-8)},
   music(){
     const c=this.ctx;
-    // bordón grave y suave
-    [[73.42,.03],[110,.02],[146.83,.012]].forEach(([f,v],i)=>{
-      const o=c.createOscillator(),gn=c.createGain(),l=c.createOscillator(),lg=c.createGain();
-      o.type='sine';o.frequency.value=f;gn.gain.value=v;l.frequency.value=.05+i*.03;lg.gain.value=v*.6;l.connect(lg);lg.connect(gn.gain);
-      o.connect(gn);gn.connect(this.bus);o.start();l.start();
-    });
+    // bordón grave: dos voces casi iguales que laten despacio, con aire; el volumen respira de forma irregular (sin subir a un pico)
+    {const lp=c.createBiquadFilter();lp.type='lowpass';lp.frequency.value=320;lp.Q.value=.3;lp.connect(this.bus);
+      [[73.42,.026],[110,.016],[146.83,.009]].forEach(([f,v],i)=>{
+        const gn=c.createGain();gn.gain.value=v;gn.connect(lp);
+        [-1,1].forEach(sg=>{const o=c.createOscillator();o.type=i?'sine':'triangle';o.frequency.value=f*(1+sg*.0012*(i+1));o.connect(gn);o.start()});
+        const walk=()=>{if(!this.ctx)return;gn.gain.setTargetAtTime(v*rnd(.75,1.15),c.currentTime,rnd(3,6));setTimeout(walk,rnd(6000,13000))};setTimeout(walk,rnd(2000,6000));
+      });
+      const nz=c.createBufferSource();nz.buffer=this.nbuf;nz.loop=true;const nb2=c.createBiquadFilter();nb2.type='bandpass';nb2.frequency.value=180;nb2.Q.value=.8;const ng=c.createGain();ng.gain.value=.03;
+      nz.connect(nb2);nb2.connect(ng);ng.connect(lp);nz.start(0,Math.random());}
     // taiko: compás lento de 8 pasos con silencios
     let step=0;
     const drums=()=>{
