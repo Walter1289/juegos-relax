@@ -206,3 +206,32 @@ export function buho(C,o){
     fl.connect(g);g.connect(o.dst);if(o.rv)g.connect(o.rv);
   });
 }
+
+/* Variación lenta e irregular de un parámetro (en lugar de una onda seno que se repite igual): cambia de objetivo cada tmin..tmax s. */
+export function jitter(C,param,base,depth,tmin,tmax){
+  const go=()=>{try{param.setTargetAtTime(Math.max(0,base*(1+rnd(-depth,depth))),C.currentTime,rnd(tmin,tmax)*.5)}catch(e){}setTimeout(go,rnd(tmin,tmax)*1000)};
+  setTimeout(go,rnd(0,tmin)*1000);
+}
+
+/* Bordón grave: dos voces casi iguales por nota que laten despacio, un poco de aire y un volumen que respira sin repetirse. o: dst, rv, nb, k (volumen) */
+export function bordon(C,o){
+  const k=o.k==null?1:o.k,lp=C.createBiquadFilter();lp.type='lowpass';lp.frequency.value=320;lp.Q.value=.3;lp.connect(o.dst);if(o.rv){const s=C.createGain();s.gain.value=.4;lp.connect(s);s.connect(o.rv)}
+  [[73.42,.026],[110,.016],[146.83,.009]].forEach(([f,v],i)=>{
+    const gn=C.createGain();gn.gain.value=v*k;gn.connect(lp);
+    [-1,1].forEach(sg=>{const os=C.createOscillator(),vg=C.createGain();os.type=i?'sine':'triangle';os.frequency.value=f*(1+sg*.0012*(i+1));vg.gain.value=sg<0?1:.25;os.connect(vg);vg.connect(gn);os.start()});   // la segunda voz más baja: el latido es leve, nunca se anula del todo
+    jitter(C,gn.gain,v*k,.1,6,13);
+  });
+  if(o.nb){const nz=C.createBufferSource();nz.buffer=o.nb;nz.loop=true;const b2=C.createBiquadFilter();b2.type='bandpass';b2.frequency.value=180;b2.Q.value=.8;const ng=C.createGain();ng.gain.value=.03*k;nz.connect(b2);b2.connect(ng);ng.connect(lp);nz.start(0,Math.random())}
+  return lp;
+}
+
+/* Soplo de respiración: una nota fija (sin deslizar el tono) que crece al inhalar o se apaga al exhalar, con aire; tono de shō/shakuhachi suave. o: dst, rv, nb, t, dur, up, f, vol */
+export function soplo(C,o){
+  const t=o.t,dur=o.dur,f=o.f||220,v=o.vol==null?.05:o.vol,lp=C.createBiquadFilter();lp.type='lowpass';lp.frequency.setValueAtTime(up(o,500,900),t);lp.frequency.linearRampToValueAtTime(up(o,900,500),t+dur);
+  const g=C.createGain();g.gain.setValueAtTime(o.up?.0001:v,t);g.gain.exponentialRampToValueAtTime(o.up?v:.0001,t+dur);lp.connect(g);g.connect(o.dst);if(o.rv)g.connect(o.rv);
+  [[1,1,-4],[1,.7,5],[2,.18,0],[3,.06,0]].forEach(([k,a,d])=>{const os=C.createOscillator(),ag=C.createGain();os.type=k===1?'triangle':'sine';os.frequency.value=f*k;os.detune.value=d;ag.gain.value=a;
+    const l=C.createOscillator(),lg=C.createGain();l.frequency.value=rnd(.3,.6);lg.gain.value=f*k*.0025;l.connect(lg);lg.connect(os.frequency);l.start(t);l.stop(t+dur+.2);
+    os.connect(ag);ag.connect(lp);os.start(t);os.stop(t+dur+.2)});
+  if(o.nb){const s=C.createBufferSource();s.buffer=o.nb;s.loop=true;const bp=C.createBiquadFilter();bp.type='bandpass';bp.frequency.value=f*2;bp.Q.value=.9;const ng=C.createGain();ng.gain.value=.5;s.connect(bp);bp.connect(ng);ng.connect(lp);s.start(t,Math.random());s.stop(t+dur+.2)}
+}
+function up(o,a,b){return o.up?a:b}

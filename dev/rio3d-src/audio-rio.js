@@ -1,6 +1,6 @@
 // Audio del río 3D: mismo paisaje sonoro del río 2D (arroyo burbujeante, bordón, shakuhachi, suzu, koto, campana de templo).
 import {hap} from './hap.js';
-import {koto,shaku,rana,campana,taiko,gota,madera,pato,voz} from './instr.js';
+import {koto,shaku,rana,campana,taiko,gota,madera,pato,voz,bordon,soplo,jitter} from './instr.js';
 import {MEL,tocar} from './melodias.js';
 const clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
 const SC=[293.66,329.63,349.23,440,466.16,587.33,659.25,698.46,880,932.33];
@@ -28,7 +28,7 @@ export const A={
       // agua
       const w=this.noise(0,.37),lp=c.createBiquadFilter();lp.type='lowpass';lp.frequency.value=650;
       const wg=c.createGain();wg.gain.value=.07;
-      const lfo=c.createOscillator();lfo.frequency.value=.09;const lg=c.createGain();lg.gain.value=.04;lfo.connect(lg);lg.connect(wg.gain);lfo.start();
+      jitter(c,wg.gain,.07,.55,4,9);
       w.connect(lp);lp.connect(wg);wg.connect(m);
       const w2=this.noise(0,1.5),bp=c.createBiquadFilter();bp.type='bandpass';bp.frequency.value=2200;bp.Q.value=.7;
       const g2=c.createGain();g2.gain.value=.02;w2.connect(bp);bp.connect(g2);g2.connect(m);
@@ -38,7 +38,7 @@ export const A={
         const pn=this.panner(side*4,0,0,2,.6);pn.connect(m);this.bk[side]=pn;
         [[520,2,.7,.05],[1250,3,1.3,.03],[2600,4,2.1,.014]].forEach(([f,q,lf,v],i)=>{
           const n=this.noise(Math.random()*1.8,f<800?.71:f<1900?1.07:1.52),b=c.createBiquadFilter();b.type='bandpass';b.frequency.value=f;b.Q.value=q;
-          const gn=c.createGain();gn.gain.value=v;const l=c.createOscillator(),lg=c.createGain();l.frequency.value=lf*(side>0?1.13:.91);lg.gain.value=v*.7;l.connect(lg);lg.connect(gn.gain);l.start();
+          const gn=c.createGain();gn.gain.value=v;jitter(c,gn.gain,v,.7,.9/lf,1.8/lf);
           n.connect(b);b.connect(gn);gn.connect(pn);
         });
       });
@@ -85,12 +85,7 @@ export const A={
   setRain(r,snow){if(!this.rgs)return;if(r>.5)this.cap(snow?'Nevada suave':'Lluvia suave');this.rainLvl=snow?0:r;const t=this.ctx.currentTime,k=snow?.22:1;this.rgs.forEach(([g,v])=>g.gain.setTargetAtTime(r*v*k,t,snow?1.4:.6))},   // nieve: solo un siseo muy suave, sin gotas
   ok(){return this.ctx&&this.ctx.state==='running'},
   breathTone(up,dur){
-    if(!this.ok())return;const c=this.ctx,t=c.currentTime,f=c.createBiquadFilter();f.type='lowpass';f.frequency.value=700;
-    const g=c.createGain(),a0=up?0:1,a1=up?1:0;g.gain.setValueAtTime(a0,t);g.gain.linearRampToValueAtTime(a1,t+dur);f.connect(g);g.connect(this.bus);
-    [[1,.04],[1.5,.016]].forEach(([k,v],i)=>{const o=c.createOscillator(),gn=c.createGain();o.type='triangle';
-      o.frequency.setValueAtTime((up?196:262)*k,t);o.frequency.linearRampToValueAtTime((up?262:196)*k,t+dur);o.detune.value=i?6:-5;gn.gain.value=v;o.connect(gn);gn.connect(f);o.start(t);o.stop(t+dur+.1)});
-    const n=c.createBufferSource();n.buffer=this.nbuf;const bp=c.createBiquadFilter();bp.type='bandpass';bp.frequency.setValueAtTime(up?300:600,t);bp.frequency.linearRampToValueAtTime(up?600:300,t+dur);bp.Q.value=.8;const ng=c.createGain();ng.gain.value=.05;
-    n.connect(bp);bp.connect(ng);ng.connect(f);n.start(t,Math.random());n.stop(t+dur+.1);   // aire de la respiración
+    if(!this.ok())return;soplo(this.ctx,{dst:this.bus,nb:this.nbuf,t:this.ctx.currentTime,dur,up,f:220,vol:.06});
   },
   noise(off,k){const c=this.ctx;if(window.UX&&UX.pinkSrc){const g=UX.pinkSrc(c,k);g.start(0,(off||0)*3);return g}const s=c.createBufferSource();s.buffer=this.nbuf;s.loop=true;s.start(0,off||0);return s},
   panner(x,y,z,ref,roll,now){
@@ -136,6 +131,7 @@ export const A={
     const gn=c.createGain(),t=c.currentTime;
     gn.gain.setValueAtTime(0,t);gn.gain.linearRampToValueAtTime(.14,t+.05);gn.gain.exponentialRampToValueAtTime(.0001,t+.4);
     s.connect(bp);bp.connect(gn);gn.connect(pn);s.start(t,Math.random());s.stop(t+.45);
+    for(let i=0;i<3;i++)gota(c,{dst:pn,t:t+.18+i*rnd(.07,.16),vol:rnd(.012,.024),f:rnd(500,900),nb:this.nbuf});   // gotas que escurre el remo
   },
   papiro(){
     if(!this.ok()||(window.UX&&UX.quiet))return;const c=this.ctx,t=c.currentTime+.02,d=this.dest();
@@ -153,15 +149,7 @@ export const A={
   milestone(n){hap([10,60,10]);if(!this.ok())return;this.cap('Koto y campana');const t=this.ctx.currentTime+.05,b=Math.max(0,Math.min(3,n|0));for(let j=0;j<5;j++)this.pluck(SC[Math.min(9,b+j)],.08,t+j*.24,0,-2);this.bell(146.83*(b%2?1.5:1),t+1.4,.06,true,0,-8)},
   music(){
     const c=this.ctx;
-    // bordón grave: dos voces casi iguales que laten despacio, con aire; el volumen respira de forma irregular (sin subir a un pico)
-    {const lp=c.createBiquadFilter();lp.type='lowpass';lp.frequency.value=320;lp.Q.value=.3;lp.connect(this.bus);
-      [[73.42,.026],[110,.016],[146.83,.009]].forEach(([f,v],i)=>{
-        const gn=c.createGain();gn.gain.value=v;gn.connect(lp);
-        [-1,1].forEach(sg=>{const o=c.createOscillator();o.type=i?'sine':'triangle';o.frequency.value=f*(1+sg*.0012*(i+1));o.connect(gn);o.start()});
-        const walk=()=>{if(!this.ctx)return;gn.gain.setTargetAtTime(v*rnd(.75,1.15),c.currentTime,rnd(3,6));setTimeout(walk,rnd(6000,13000))};setTimeout(walk,rnd(2000,6000));
-      });
-      const nz=c.createBufferSource();nz.buffer=this.nbuf;nz.loop=true;const nb2=c.createBiquadFilter();nb2.type='bandpass';nb2.frequency.value=180;nb2.Q.value=.8;const ng=c.createGain();ng.gain.value=.03;
-      nz.connect(nb2);nb2.connect(ng);ng.connect(lp);nz.start(0,Math.random());}
+    bordon(c,{dst:this.bus,nb:this.nbuf});   // bordón grave orgánico (ver instr.js)
     // taiko: compás lento de 8 pasos con silencios
     let step=0;
     const drums=()=>{
@@ -256,10 +244,12 @@ export const A={
   croak(x){if(!this.ok())return;this.cap('Croar de rana');rana(this.ctx,{dst:this.dest((x||0)*4,-3),t:this.ctx.currentTime,vol:.02})},
   quack(x){if(!this.ok())return;this.cap('Cuac de pato');pato(this.ctx,{dst:this.dest((x||0)*4,-3),t:this.ctx.currentTime,vol:.09})},
   flap(x){hap([6,40,6,40,6]);if(!this.ok())return;this.cap('Aleteo de garza');const c=this.ctx,t=c.currentTime,d=this.dest((x||0)*4,-3),s=c.createBufferSource();s.buffer=this.nbuf;const bp=c.createBiquadFilter();bp.type='bandpass';bp.frequency.value=700;bp.Q.value=.8;const g=c.createGain();g.gain.setValueAtTime(0,t);
-    for(let i=0;i<5;i++){g.gain.linearRampToValueAtTime(.05,t+i*.16+.04);g.gain.linearRampToValueAtTime(.006,t+i*.16+.13)}g.gain.linearRampToValueAtTime(0,t+.95);s.connect(bp);bp.connect(g);g.connect(d);s.start(t,Math.random());s.stop(t+1)},
+    let u=0;for(let i=0;i<5;i++){u+=.13+Math.random()*.07;g.gain.linearRampToValueAtTime(.05*rnd(.65,1.1)*(1-i*.08),t+u+.04);g.gain.linearRampToValueAtTime(.006,t+u+.13);bp.frequency.setValueAtTime(rnd(550,900),t+u)}g.gain.linearRampToValueAtTime(0,t+u+.2);s.connect(bp);bp.connect(g);g.connect(d);s.start(t,Math.random());s.stop(t+1.3)},
   /* cuenco zen: parciales inarmónicos en parejas levemente desafinadas (batido lento) y cola larga */
   bowl(f,vol,x,z){if(!this.ok())return;const c=this.ctx,t=c.currentTime+.03,d=this.dest(x,z);
-    [[1,1,11],[2.71,.34,7],[5.15,.12,4]].forEach(([k,a,D])=>{for(const dd of[-.35,.35]){const o=c.createOscillator(),g=c.createGain();o.type='sine';o.frequency.value=f*k+dd*k;g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(vol*a*.5,t+.04);g.gain.exponentialRampToValueAtTime(.0001,t+D);o.connect(g);g.connect(d);o.start(t);o.stop(t+D+.1)}})},
+    [[1,1,11],[2.71,.34,7],[5.15,.12,4]].forEach(([k,a,D])=>{for(const dd of[-.35,.35]){const o=c.createOscillator(),g=c.createGain();o.type='sine';o.frequency.value=(f*k+dd*k)*rnd(.998,1.002);g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(vol*a*.5,t+.04);g.gain.exponentialRampToValueAtTime(.0001,t+D);o.connect(g);g.connect(d);o.start(t);o.stop(t+D+.1)}});
+    {const s=c.createBufferSource();s.buffer=this.nbuf;const bp=c.createBiquadFilter();bp.type='bandpass';bp.frequency.value=Math.min(f*3,4000);bp.Q.value=1.4;const ng=c.createGain();ng.gain.setValueAtTime(vol*.4,t);ng.gain.exponentialRampToValueAtTime(.0001,t+.03);s.connect(bp);bp.connect(ng);ng.connect(d);s.start(t,Math.random()*1.5);s.stop(t+.06)}   // golpe de maza
+  },
   /* la gran campana del templo, tocada por el jugador */
   gong(){hap([20,80,12]);if(!this.ok())return;this.cap('Campana de templo');const t=this.ctx.currentTime+.02;this.bell(110,t,.2,true,0,-2);this.bell(73.42,t,.16,true,0,-2);this.bowl(220,.05,0,-2)},
   /* ambiente de meditación en tierra: 0 apagado · 1 templo (cuencos graves) · 2 plaza · 3 casa de té (con koto suelto) */
@@ -283,7 +273,7 @@ export const A={
       const out=c.createGain();out.gain.value=0;const pn=c.createStereoPanner?c.createStereoPanner():null;if(pn){out.connect(pn);pn.connect(this.master)}else out.connect(this.master);
       const lay=[[480,.9,.09,.31,.71],[1100,1.6,.07,.47,1.07],[2300,2.2,.045,.83,1.52],[4200,1.4,.02,1.3,1.52]],nodes=[];
       lay.forEach(([f,q,v,lf,k])=>{const n=this.noise(Math.random()*1.8,k),b=c.createBiquadFilter();b.type='bandpass';b.frequency.value=f;b.Q.value=q;
-        const gn=c.createGain();gn.gain.value=v;const l=c.createOscillator(),lg=c.createGain();l.frequency.value=lf;lg.gain.value=v*.55;l.connect(lg);lg.connect(gn.gain);l.start();
+        const gn=c.createGain();gn.gain.value=v;jitter(c,gn.gain,v,.55,.9/lf,1.8/lf);
         const l2=c.createOscillator(),l2g=c.createGain();l2.frequency.value=lf*.37;l2g.gain.value=f*.18;l2.connect(l2g);l2g.connect(b.frequency);l2.start();
         n.connect(b);b.connect(gn);gn.connect(out);nodes.push(n,l,l2)});
       this._brk={out,pn,nodes};

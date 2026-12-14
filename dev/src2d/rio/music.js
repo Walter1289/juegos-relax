@@ -4,8 +4,27 @@ import {clamp,lerp,cap,rnd} from './util.js';
 import {V,G} from './state.js';
 import {lmIndexAt,lmPos,lmType,nearCastle} from './world.js';
 import {SC} from './audio.js';
+import {bordon} from '../../rio3d-src/instr.js';
+import {MEL,tocar} from '../../rio3d-src/melodias.js';
 
 export const musicMethods={
+  /* Melodías por lugar (melodias.js): cada cierto tiempo suena una frase del tema del lugar cercano; entre lugares, el tema del río. De noche, más lento y suave. */
+  melodias(){
+    const env={
+      koto:(f,t,vol,x,bend)=>{cap('Koto',12000);this.pluck(f,vol/.8,t,x,-2,bend)},
+      shaku:(f,t,dur,vol,x)=>{cap('Flauta shakuhachi',12000);this.flute(f,t,dur,vol,x,-2.5)}
+    },st={};
+    const go=()=>{
+      if(!this.ctx)return;let wait=15000;
+      if(this.ok()&&!(window.UX&&UX.quiet)){
+        const k=lmIndexAt(G.s),near=Math.abs(G.s-lmPos(k))<800,ty=near&&MEL[lmType(k)]?lmType(k):-1,mel=MEL[ty],night=V.dark>.5;
+        const i=st[ty]=((st[ty]==null?-1:st[ty])+1)%mel.f.length;
+        const d=tocar(env,mel,mel.f[i],{t0:this.ctx.currentTime+.3,tempo:night?.9:1,vol:night?.85:1});
+        wait=(d+rnd(mel.gap[0],mel.gap[1]))*1000;
+      }
+      setTimeout(go,wait);
+    };setTimeout(go,4500);
+  },
   /* Capa lenta tipo pad: acordes de la escala hirajoshi en re (D3 + {0,2,3,7,8}) que cambian cada ~15 s.
      La hora del juego (día brillante / noche grave y cerrada) y el lugar cercano modulan el acorde y el filtro. */
   pad(){
@@ -17,7 +36,7 @@ export const musicMethods={
     const V4=[];
     for(let i=0;i<4;i++){
       const vg=c.createGain();vg.gain.value=.25;vg.connect(lp);
-      const os=[['sine',0,.7],['triangle',5,.3]].map(([ty,cents,k])=>{
+      const os=[['sine',0,.8],['sawtooth',5,.1]].map(([ty,cents,k])=>{
         const o=c.createOscillator(),g2=c.createGain();o.type=ty;o.detune.value=cents*(i%2?1:-1);o.frequency.value=fr(i*2);g2.gain.value=k;o.connect(g2);g2.connect(vg);o.start();return o;
       });
       V4.push(os);
@@ -52,12 +71,7 @@ export const musicMethods={
   music(){
     const c=this.ctx;
     this.pad();
-    // bordón grave y suave
-    [[73.42,.03],[110,.02],[146.83,.012]].forEach(([f,v],i)=>{
-      const o=c.createOscillator(),gn=c.createGain(),l=c.createOscillator(),lg=c.createGain();
-      o.type='sine';o.frequency.value=f;gn.gain.value=v;l.frequency.value=.05+i*.03;lg.gain.value=v*.6;l.connect(lg);lg.connect(gn.gain);
-      o.connect(gn);gn.connect(this.bus);o.start();l.start();
-    });
+    bordon(c,{dst:this.bus,nb:this.nbuf});   // bordón grave orgánico
     // taiko: compás lento de 8 pasos con silencios; en el festival del castillo, patrón de 16 pasos vivo (don, ka, doko, redoble)
     let step=0,fs=0;
     const FEST=[[.4,1],0,[.1,1.55],[.15,1.3],[.26,1.1],0,[.1,1.55],[.1,1.45],[.36,.95],0,[.1,1.55],[.18,1.3],[.24,1.12],[.12,1.4],[.14,1.3],[.12,1.5]];
@@ -82,20 +96,7 @@ export const musicMethods={
       }
       setTimeout(drums,wait);
     };setTimeout(drums,3000);
-    // shakuhachi: frases de 2 a 4 notas
-    let fi=3;
-    const phrase=()=>{
-      if(!this.ctx)return;
-      let t=c.currentTime+.2,tot=0;
-      if(this.ok()){
-        cap('Flauta shakuhachi',12000);const n=2+Math.floor(Math.random()*3),px=rnd(-3,3);
-        for(let i=0;i<n;i++){
-          fi=clamp(fi+Math.floor(Math.random()*5)-2,0,7);
-          const d=rnd(1.8,3.4);this.flute(SC[fi],t,d,.06,px+rnd(-.3,.3),-2.5);t+=d*.88;tot+=d*.88;
-        }
-      }
-      setTimeout(phrase,(tot+rnd(6,11))*1000);
-    };setTimeout(phrase,5000);
+    this.melodias();   // koto y shakuhachi tocan el tema del lugar (melodias.js)
     // campanillas (suzu) y koto ocasional
     const bells=()=>{
       if(!this.ctx)return;
@@ -105,10 +106,9 @@ export const musicMethods={
       }
       setTimeout(bells,rnd(3500,8000));
     };setTimeout(bells,2500);
-    const koto=()=>{if(!this.ctx)return;if(this.ok()){cap('Koto',12000);const t=c.currentTime+.05;let i=Math.floor(Math.random()*6),kx=rnd(-4,4);for(let j=0;j<3;j++){this.pluck(SC[clamp(i+[0,2,1][j],0,9)],.06,t+j*.28,kx,-2)}}setTimeout(koto,rnd(14000,24000))};setTimeout(koto,9000);
     // campana de templo, muy de vez en cuando
     const temple=()=>{if(!this.ctx)return;if(this.ok()){cap('Campana de templo',15000);this.bell(146.83,c.currentTime+.05,.08,true,rnd(-6,6),-8)}setTimeout(temple,rnd(35000,55000))};setTimeout(temple,16000);
     // grillos de noche
-    const cr=()=>{if(!this.ctx)return;if(this.ok()&&V.dark>.3){cap('Grillos',30000);const t=c.currentTime;for(let i=0;i<3;i++)this.chirp(t+i*.11)}setTimeout(cr,1400+Math.random()*3000)};cr();
+    const cr=()=>{if(!this.ctx)return;if(this.ok()&&V.dark>.3){cap('Grillos',30000);const t=c.currentTime;this.chirp(t)}setTimeout(cr,1400+Math.random()*3000)};cr();
   },
 };

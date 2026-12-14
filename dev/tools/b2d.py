@@ -15,4 +15,17 @@ i=s.index('<header>')
 head=FONT.sub('',s[:i]).replace('</title>','</title>\n',1)
 head=head.replace('</title>\n','</title>\n'+META%(d,tt,d),1)
 open(DEST+'/cabana/index.html','w').write(H+head+'</head>\n<body>\n'+s[i:]+'\n'+SW+'</body>\n</html>\n')
+
+# Río de Linternas 2D: el paquete va incrustado en la página (como hasta ahora)
+RSRC=ROOT+'/dev/src2d/rio'
+subprocess.run(['npx','esbuild',RSRC+'/main.js','--bundle','--format=iife','--target=es2019','--outfile=/tmp/jr-rio.bundle.js','--log-level=warning'],check=True,cwd=ROOT+'/dev/rio3d-src')
+rt=open(RSRC+'/template.html').read()
+bundle=open('/tmp/jr-rio.bundle.js').read().replace('</script','<\\/script')
+assert '<!--BUNDLE-->' in rt
+rs=rt.replace('<!--BUNDLE-->','<script>\n'+bundle+'\n</script>')
+rd='Guía una canoa por un río infinito, enciende linternas y descubre lugares. Sin puntaje ni tiempo.';rtt='Río de Linternas · Tomoshibi'
+ri=rs.index('<header>')
+rhead=FONT.sub('',rs[:ri]).replace('</title>','</title>\n',1)
+rhead=rhead.replace('</title>\n','</title>\n'+META%(rd,rtt,rd),1)
+open(DEST+'/rio/index.html','w').write(H+rhead+'</head>\n<body>\n'+rs[ri:]+'\n'+SW+'</body>\n</html>\n')
 print('ok')

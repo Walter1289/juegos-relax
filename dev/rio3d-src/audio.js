@@ -1,5 +1,5 @@
 // Audio generado (sin archivos): agua, drone, flauta tipo shakuhachi, campanillas, remo, cascada lejana, fuego. Ambiente de la era Edo (sin sonidos modernos).
-import {koto,shaku,rana,grillo,campana,gota,madera,crujido,gato,perro,buho} from './instr.js';
+import {koto,shaku,rana,grillo,campana,gota,madera,crujido,gato,perro,buho,bordon,soplo,jitter} from './instr.js';
 import {MEL,tocar} from './melodias.js';
 const SC=[0,2,3,7,8]; // hirajoshi
 const clamp=(x,a,b)=>Math.min(b,Math.max(a,x));
@@ -29,11 +29,9 @@ export const A={
     const ch2=loop(1.2),chf2=C.createBiquadFilter();chf2.type='bandpass';chf2.frequency.value=680;chf2.Q.value=.7;
     this.cityG=C.createGain();this.cityG.gain.value=.026;ch.connect(chf);chf.connect(this.cityG);
     const c2g=C.createGain();c2g.gain.value=.3;ch2.connect(chf2);chf2.connect(c2g);c2g.connect(this.cityG);this.cityG.connect(this.m);
-    const cl=C.createOscillator(),clg=C.createGain();cl.frequency.value=.045;clg.gain.value=.005;cl.connect(clg);clg.connect(this.cityG.gain);cl.start();
+    jitter(C,this.cityG.gain,.026,.25,5,10);jitter(C,this.wg.gain,.03,.25,4,9);jitter(C,this.wg2.gain,.008,.45,1.2,3.5);   // el agua respira sin repetirse
     // drone
-    this.dg=C.createGain();this.dg.gain.value=.07;this.dg.connect(this.m);this.dg.connect(this.rv);
-    [1,1.5,2.0].forEach((r,i)=>{const o=C.createOscillator();o.type='sine';o.frequency.value=73.42*r*(i===2?1.003:1);const g=C.createGain();g.gain.value=i===1?.5:.7;o.connect(g);g.connect(this.dg);o.start()});
-    const dl=C.createOscillator(),dlg=C.createGain();dl.frequency.value=.07;dlg.gain.value=.02;dl.connect(dlg);dlg.connect(this.dg.gain);dl.start();
+    this.dg=bordon(C,{dst:this.m,rv:this.rv,nb,k:1.3});
     // fregado (ruido filtrado cuyo volumen sigue el movimiento) y lluvia
     const sc=loop(1.6),sf=C.createBiquadFilter();sf.type='bandpass';sf.frequency.value=2600;sf.Q.value=.8;this.sg=C.createGain();this.sg.gain.value=0;
     sc.connect(sf);sf.connect(this.sg);this.sg.connect(this.m);this.sf=sf;
@@ -41,9 +39,8 @@ export const A={
     rn.connect(rf);rf.connect(this.rg);this.rg.connect(this.m);
     // viento en el acantilado: ruido grave con ráfagas lentas
     const wd=loop(.71),wdf=C.createBiquadFilter();wdf.type='bandpass';wdf.frequency.value=420;wdf.Q.value=.6;this.wdg=C.createGain();this.wdg.gain.value=.012;
-    const wl=C.createOscillator(),wlg=C.createGain();wl.frequency.value=.09;wlg.gain.value=.009;wl.connect(wlg);wlg.connect(this.wdg.gain);wl.start();
-    const wl2=C.createOscillator(),wlg2=C.createGain();wl2.frequency.value=.023;wlg2.gain.value=180;wl2.connect(wlg2);wlg2.connect(wdf.frequency);wl2.start();
-    wd.connect(wdf);wdf.connect(this.wdg);this.wdg.connect(this.m);
+    jitter(C,this.wdg.gain,.012,.8,3,9);jitter(C,wdf.frequency,420,.45,5,12);   // ráfagas irregulares
+        wd.connect(wdf);wdf.connect(this.wdg);this.wdg.connect(this.m);
     this.nextFlute=C.currentTime+6;this.nextKey=C.currentTime+4;
     this.initPad();
   },
@@ -84,12 +81,7 @@ export const A={
     [0,2,4].forEach((k,i)=>this.pluck(hz((deg||0)+k+5,2),t+i*.15,.09,x));
   },
   breathTone(up,dur){
-    const c=this.ctx;if(!c||c.state!=='running'||!this.on)return;const t=c.currentTime,f=c.createBiquadFilter();f.type='lowpass';f.frequency.value=700;
-    const g=c.createGain();g.gain.setValueAtTime(up?0:1,t);g.gain.linearRampToValueAtTime(up?1:0,t+dur);f.connect(g);g.connect(this.m);
-    [[1,.04],[1.5,.016]].forEach(([k,v],i)=>{const o=c.createOscillator(),gn=c.createGain();o.type='triangle';
-      o.frequency.setValueAtTime((up?196:262)*k,t);o.frequency.linearRampToValueAtTime((up?262:196)*k,t+dur);o.detune.value=i?6:-5;gn.gain.value=v;o.connect(gn);gn.connect(f);o.start(t);o.stop(t+dur+.1)});
-    const n=c.createBufferSource();n.buffer=this.nb;const bp=c.createBiquadFilter();bp.type='bandpass';bp.frequency.setValueAtTime(up?300:600,t);bp.frequency.linearRampToValueAtTime(up?600:300,t+dur);bp.Q.value=.8;const ng=c.createGain();ng.gain.value=.05;
-    n.connect(bp);bp.connect(ng);ng.connect(f);n.start(t,Math.random());n.stop(t+dur+.1);
+    const c=this.ctx;if(!c||c.state!=='running'||!this.on)return;soplo(c,{dst:this.m,rv:this.rv,nb:this.nb,t:c.currentTime,dur,up,f:220,vol:.06});
   },
   resume(){if(this.ctx&&this.ctx.state!=='running')this.ctx.resume()},
   setOn(v){this.on=v;if(this.m)this.m.gain.setTargetAtTime(v?.8:0,this.ctx.currentTime,.2)},
@@ -160,6 +152,7 @@ export const A={
     for(let i=0;i<n;i++){const tt=t+Math.random()*.2,s=C.createBufferSource();s.buffer=this.nb;const f=C.createBiquadFilter();f.type='bandpass';f.frequency.value=1400+Math.random()*3200;f.Q.value=1.4;
       const g=C.createGain(),v=(.01+Math.random()*.03)*lvl;g.gain.setValueAtTime(0,tt);g.gain.linearRampToValueAtTime(v,tt+.002);g.gain.exponentialRampToValueAtTime(.0001,tt+.02+Math.random()*.05);
       s.connect(f);f.connect(g);g.connect(p);s.start(tt,Math.random()*2);s.stop(tt+.12)}
+    if(Math.random()<.12*lvl)madera(C,{dst:p,t:t+Math.random()*.2,f:rnd(150,260),d:.07,vol:.02*lvl,nb:this.nb});   // chasquido de leña
   },
   pan(x){const p=this.ctx.createStereoPanner();p.pan.value=Math.max(-1,Math.min(1,x));p.connect(this.m);const s=this.ctx.createGain();s.gain.value=.55;s.connect(this.rv);return[p]},
   pluck(f,when,vol,x){
@@ -191,6 +184,7 @@ export const A={
     const s=C.createBufferSource();s.buffer=this.nb;const f=C.createBiquadFilter();f.type='lowpass';f.frequency.setValueAtTime(1400,t);f.frequency.exponentialRampToValueAtTime(300,t+.5);
     const g=C.createGain();g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(.09,t+.05);g.gain.exponentialRampToValueAtTime(.0001,t+.6);
     s.connect(f);f.connect(g);g.connect(p);s.start(t,Math.random()*2);s.stop(t+.7);
+    for(let i=0;i<3;i++)gota(C,{dst:p,t:t+.2+i*rnd(.07,.16),vol:rnd(.012,.024),f:rnd(500,900),nb:this.nb});   // gotas que escurre el remo
   },
   plop(x){
     if(!this.ctx||!this.on)return;const [p]=this.pan(x||0);gota(this.ctx,{dst:p,t:this.ctx.currentTime,vol:.06,nb:this.nb,big:true});
