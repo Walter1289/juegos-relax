@@ -42,7 +42,7 @@ export const A={
         if(this.ok()&&Math.random()<.75){
           const side=Math.random()*(Math.abs(this.bkx['-1'])+Math.abs(this.bkx['1']))<Math.abs(this.bkx['1'])?-1:1;
           const t=c.currentTime,f=Math.random()<.25?rnd(220,450):rnd(450,1100);
-          const pn=this.panner(this.bkx[side],0,rnd(-4,2),2,.6,true);pn.connect(m);
+          const pn=this.bk[side];   // panner permanente de cada orilla (no se crea uno por gota)
           gota(c,{dst:pn,t,vol:rnd(.01,.026),f,nb:this.nbuf});
         }
         setTimeout(blip,Math.random()<.7?rnd(50,150):rnd(350,1500));
@@ -65,7 +65,7 @@ export const A={
       const dropT=()=>{
         if(!this.ctx)return;
         if(this.ok()&&this.rainLvl>.2){
-          const t=c.currentTime,pn=this.panner(rnd(-4,4),rnd(0,1),rnd(-4,1),1.5,.7,true);pn.connect(m);
+          const t=c.currentTime,pn=(this._rp||(this._rp=[0,1,2,3,4].map(()=>{const q=this.panner(rnd(-4,4),rnd(0,1),rnd(-4,1),1.5,.7,true);q.connect(m);return q})))[(Math.random()*5)|0];
           gota(c,{dst:pn,t,vol:.02*this.rainLvl,f:rnd(900,1800),nb:this.nbuf});
         }
         setTimeout(dropT,rnd(70,260));
@@ -87,7 +87,7 @@ export const A={
   setPos(p,x,y,z){
     if(p.positionX){const t=this.ctx.currentTime;p.positionX.setTargetAtTime(x,t,.2);p.positionY.setTargetAtTime(y,t,.2);p.positionZ.setTargetAtTime(z,t,.2)}else p.setPosition(x,y,z);
   },
-  dest(x,z){if(x==null)return this.bus;const p=this.panner(x,0,z==null?-1.5:z,2,.6);p.connect(this.bus);return p},
+  dest(x,z){if(x==null)return this.bus;const zz=z==null?-1.5:z,key=Math.round(x*2)+'|'+Math.round(zz),C=this._dc||(this._dc=new Map());let p=C.get(key);if(!p){p=this.panner(Math.round(x*2)/2,0,Math.round(zz),2,.6);p.connect(this.bus);C.set(key,p)}return p},   // panners reutilizados: un HRTF por posición, no uno por nota
   space(ox,hw,dz){
     if(!this.ctx)return;
     const L=Math.max(.9,(hw+ox)/40),R=Math.max(.9,(hw-ox)/40);

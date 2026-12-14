@@ -47,7 +47,7 @@ export const A={
         if(this.ok()&&Math.random()<.75){
           const side=Math.random()*(Math.abs(this.bkx['-1'])+Math.abs(this.bkx['1']))<Math.abs(this.bkx['1'])?-1:1;
           const t=c.currentTime,o=c.createOscillator(),gn=c.createGain(),f=Math.random()<.25?rnd(220,450):rnd(450,1100);
-          const pn=this.panner(this.bkx[side],0,rnd(-4,2),2,.6,true);pn.connect(m);
+          const pn=this.bk[side];   // panner permanente de cada orilla (no se crea uno por gota)
           o.frequency.setValueAtTime(f,t);o.frequency.exponentialRampToValueAtTime(f*rnd(1.4,2),t+.07);
           gn.gain.setValueAtTime(0,t);gn.gain.linearRampToValueAtTime(rnd(.01,.026),t+.012);gn.gain.exponentialRampToValueAtTime(.0001,t+(f<450?.18:.1));
           o.connect(gn);gn.connect(pn);o.start(t);o.stop(t+.22);
@@ -72,7 +72,7 @@ export const A={
       const dropT=()=>{
         if(!this.ctx)return;
         if(this.ok()&&this.rainLvl>.2){
-          const t=c.currentTime,pn=this.panner(rnd(-4,4),rnd(0,1),rnd(-4,1),1.5,.7,true);pn.connect(m);
+          const t=c.currentTime,pn=(this._rp||(this._rp=[0,1,2,3,4].map(()=>{const q=this.panner(rnd(-4,4),rnd(0,1),rnd(-4,1),1.5,.7,true);q.connect(m);return q})))[(Math.random()*5)|0];
           gota(c,{dst:pn,t,vol:.02*this.rainLvl,f:rnd(900,1800),nb:this.nbuf});
         }
         setTimeout(dropT,rnd(70,260));
@@ -94,7 +94,7 @@ export const A={
   setPos(p,x,y,z){
     if(p.positionX){const t=this.ctx.currentTime;p.positionX.setTargetAtTime(x,t,.2);p.positionY.setTargetAtTime(y,t,.2);p.positionZ.setTargetAtTime(z,t,.2)}else p.setPosition(x,y,z);
   },
-  dest(x,z){if(x==null)return this.bus;const p=this.panner(x,0,z==null?-1.5:z,2,.6);p.connect(this.bus);return p},
+  dest(x,z){if(x==null)return this.bus;const zz=z==null?-1.5:z,key=Math.round(x*2)+'|'+Math.round(zz),C=this._dc||(this._dc=new Map());let p=C.get(key);if(!p){p=this.panner(Math.round(x*2)/2,0,Math.round(zz),2,.6);p.connect(this.bus);C.set(key,p)}return p},   // panners reutilizados: un HRTF por posición, no uno por nota
   space(ox,hw,dz){
     if(!this.ctx)return;
     const L=Math.max(.9,(hw+ox)/40),R=Math.max(.9,(hw-ox)/40);
@@ -171,8 +171,46 @@ export const A={
       setTimeout(bells,rnd(3500,8000));
     };setTimeout(bells,2500);
     this.melodias();   // koto y shakuhachi tocan el tema del lugar (melodias.js)
+    this.asmr();       // microsonidos íntimos cerca del oído durante la navegación
     // campana de templo, muy de vez en cuando
     const temple=()=>{if(!this.ctx)return;if(this.ok()){this.cap('Campana de templo');this.bell(146.83,c.currentTime+.05,.08,true,rnd(-6,6),-8)}setTimeout(temple,rnd(35000,55000))};setTimeout(temple,16000);
+  },
+  /* ASMR de navegación: sonidos pequeños y cercanos, alrededor de la cabeza (oído izquierdo y derecho), muy suaves y distintos cada vez:
+     agua que lame el casco, gotas del remo, tic de madera, roce de cuerda, hojas de bambú y cañas. Ritmo lento; se calla en meditación o en modo tranquilo. */
+  asmr(){
+    const c=this.ctx,POS=[[-.7,0,.1],[.7,0,.1],[-.45,-.2,-.4],[.45,-.2,-.4],[-.9,.15,.5],[.9,.15,.5]];
+    const near=()=>{const P=this._ap||(this._ap=POS.map(([x,y,z])=>{const p=this.panner(x,y,z,.6,1.2);p.connect(this.master);return p}));return P[(Math.random()*P.length)|0]};
+    const rustle=(dst,t,dur,f,v)=>{   // roce suave: aire entre hojas o tela (ruido que sube y baja despacio)
+      const s=c.createBufferSource();s.buffer=this.nbuf;const bp=c.createBiquadFilter();bp.type='bandpass';bp.frequency.value=f;bp.Q.value=.8;
+      const g=c.createGain();g.gain.value=0;g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(v,t+dur*.4);g.gain.exponentialRampToValueAtTime(.0001,t+dur);
+      const sp=c.createStereoPanner?c.createStereoPanner():null;
+      if(sp){sp.pan.setValueAtTime(rnd(-.8,.8),t);sp.pan.linearRampToValueAtTime(rnd(-.8,.8),t+dur);s.connect(bp);bp.connect(g);g.connect(sp);sp.connect(this.master)}else{s.connect(bp);bp.connect(g);g.connect(dst)}
+      s.start(t,Math.random()*1.5);s.stop(t+dur+.05)};
+    const go=()=>{
+      if(!c)return;let wait=rnd(1400,3600);
+      if(this.ok()&&!this.zenK&&!(window.UX&&UX.quiet)){
+        const t=c.currentTime+.02,m=this.mood||{},sp=Math.min(3,Math.max(.2,(this.speed==null?1.2:this.speed)/1.2)),K=Math.random();
+        if(K<.3){   // el agua lame el casco
+          const d=near(),s=c.createBufferSource();s.buffer=this.nbuf;const bp=c.createBiquadFilter();bp.type='bandpass';bp.frequency.value=rnd(450,900);bp.Q.value=1.1;
+          const g=c.createGain();g.gain.value=0;const D=rnd(.18,.4);g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(.045*Math.min(1.4,.6+sp*.4),t+D*.35);g.gain.exponentialRampToValueAtTime(.0001,t+D);
+          s.connect(bp);bp.connect(g);g.connect(d);s.start(t,Math.random()*1.5);s.stop(t+D+.05);this.cap('Agua contra la canoa');
+        }else if(K<.5){   // gotas del remo
+          const d=near();for(let i=0,n=2+((Math.random()*3)|0);i<n;i++)gota(c,{dst:d,t:t+i*rnd(.09,.22),vol:rnd(.012,.026),f:rnd(450,950),nb:this.nbuf});this.cap('Gotas');
+        }else if(K<.64){   // la madera de la canoa, apenas un tic
+          madera(c,{dst:near(),t,f:rnd(170,300),d:rnd(.05,.1),vol:rnd(.015,.03),nb:this.nbuf});this.cap('Madera de la canoa');
+        }else if(K<.78){   // roce de cuerda y tela
+          rustle(this.master,t,rnd(.5,1),rnd(3200,5200),rnd(.012,.022));this.cap('Roce de cuerda');
+        }else if(m.lm===8||K<.9){   // hojas de bambú movidas por el aire, y a veces una caña que choca
+          rustle(this.master,t,rnd(1.2,2.4),rnd(2200,3800),rnd(.012,.026));this.cap('Hojas de bambú');
+          if(m.lm===8&&Math.random()<.5)madera(c,{dst:near(),t:t+rnd(.3,1.4),f:rnd(380,520),d:rnd(.25,.45),vol:rnd(.02,.04),nb:this.nbuf,rv:null});
+          wait=rnd(1200,3000);
+        }else{   // un gotear largo, como si algo escurriera
+          const d=near();for(let i=0;i<4;i++)gota(c,{dst:d,t:t+i*rnd(.35,.8),vol:rnd(.01,.02),f:rnd(520,820),nb:this.nbuf});
+        }
+        wait=wait/(.6+.4*sp);
+      }
+      setTimeout(go,wait);
+    };setTimeout(go,3000);
   },
   /* Melodías por lugar (melodias.js): cada cierto tiempo suena una frase del tema del lugar más cercano; entre lugares, el tema del río. De noche, más despacio y más suave. */
   melodias(){
@@ -270,10 +308,10 @@ export const A={
       lay.forEach(([f,q,v,lf,k])=>{const n=this.noise(Math.random()*1.8,k),b=c.createBiquadFilter();b.type='bandpass';b.frequency.value=f;b.Q.value=q;
         const gn=c.createGain();gn.gain.value=v;jitter(c,gn.gain,v,.55,.9/lf,1.8/lf);
         const l2=c.createOscillator(),l2g=c.createGain();l2.frequency.value=lf*.37;l2g.gain.value=f*.18;l2.connect(l2g);l2g.connect(b.frequency);l2.start();
-        n.connect(b);b.connect(gn);gn.connect(out);nodes.push(n,l,l2)});
+        n.connect(b);b.connect(gn);gn.connect(out);nodes.push(n,l2)});
       this._brk={out,pn,nodes};
       /* gotas y borbotones sueltos, siempre un poco distintos */
-      const plip=()=>{if(!this._brk)return;if(this.ok()&&this._brk.on&&Math.random()<.8){const o=c.createOscillator(),g=c.createGain(),f=rnd(500,1500),tt=c.currentTime;o.frequency.setValueAtTime(f,tt);o.frequency.exponentialRampToValueAtTime(f*rnd(1.5,2.3),tt+.07);g.gain.setValueAtTime(.0001,tt);g.gain.linearRampToValueAtTime(rnd(.008,.022)*(this._brk.lvl||0)*3,tt+.01);g.gain.exponentialRampToValueAtTime(.0001,tt+.12);o.connect(g);g.connect(out);o.start(tt);o.stop(tt+.15)}
+      const plip=()=>{if(!this._brk)return;if(this.ok()&&this._brk.on&&Math.random()<.8){gota(c,{dst:out,t:c.currentTime,vol:rnd(.008,.022)*(this._brk.lvl||0)*3,f:rnd(500,1500),nb:this.nbuf})}
         this._brk.pt=setTimeout(plip,rnd(180,900))};this._brk.pt=setTimeout(plip,400)}
     const B=this._brk;if(!B)return;B.on=!!on;
     if(!on){B.out.gain.setTargetAtTime(0,t,.8);B.lvl=0;return}
