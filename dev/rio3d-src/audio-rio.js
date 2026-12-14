@@ -144,6 +144,10 @@ export const A={
     n.connect(f);f.connect(g);g.connect(d);if(n.stop)n.stop(t+.55);
     madera(c,{dst:d,t:t+.6,f:95,d:.22,vol:.075,nb:this.nbuf});   // sello de madera
   },
+  bump(v=.6,dir=0){
+    hap(v>.5?22:12);if(!this.ok())return;this.cap('Golpe suave de la canoa');const c=this.ctx,t=c.currentTime,pn=this.panner((dir||0)*1.3,-.3,0,1.5,.8);pn.connect(this.master);
+    madera(c,{dst:pn,t,f:78,d:.32,vol:.2*v,nb:this.nbuf});   // casco de madera contra la orilla
+  },
   discover(){hap([14,70,14]);if(!this.ok())return;this.cap('Nota de linterna');const t=this.ctx.currentTime;[0,3,5,6].forEach((i,j)=>this.pluck(SC[i],.12,t+j*.2));this.bell(SC[8],t+.9,.07)},
   /* mojón del camino: frase breve de koto que sube y una campana suave; n cambia la altura para que no suene siempre igual */
   milestone(n){hap([10,60,10]);if(!this.ok())return;this.cap('Koto y campana');const t=this.ctx.currentTime+.05,b=Math.max(0,Math.min(3,n|0));for(let j=0;j<5;j++)this.pluck(SC[Math.min(9,b+j)],.08,t+j*.24,0,-2);this.bell(146.83*(b%2?1.5:1),t+1.4,.06,true,0,-8)},
