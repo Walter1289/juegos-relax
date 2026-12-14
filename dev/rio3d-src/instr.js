@@ -235,3 +235,23 @@ export function soplo(C,o){
   if(o.nb){const s=C.createBufferSource();s.buffer=o.nb;s.loop=true;const bp=C.createBiquadFilter();bp.type='bandpass';bp.frequency.value=f*2;bp.Q.value=.9;const ng=C.createGain();ng.gain.value=.5;s.connect(bp);bp.connect(ng);ng.connect(lp);s.start(t,Math.random());s.stop(t+dur+.2)}
 }
 function up(o,a,b){return o.up?a:b}
+
+/* Cascabel del santuario (suzu): un racimo de campanillas metálicas que chocan entre sí con ritmo irregular, y el roce de la cuerda de cáñamo. o: dst, nb, t, vol */
+export function suzu(C,o){
+  const v=o.vol==null?.03:o.vol,n=6+((Math.random()*3)|0);let u=o.t;
+  for(let i=0;i<n;i++){
+    campana(C,{dst:o.dst,nb:o.nb,t:u,f:rnd(1900,3100)+(i%3)*rnd(120,260),vol:v*(1-i*.07)*rnd(.7,1.1)});
+    u+=rnd(.035,.085)*(1+i*.12);
+  }
+  campana(C,{dst:o.dst,nb:o.nb,t:o.t+.02,f:rnd(1000,1200),vol:v*.9});
+  if(o.nb)for(let i=0;i<6;i++){
+    const t=o.t+i*rnd(.05,.09),s=C.createBufferSource();s.buffer=o.nb;const bp=C.createBiquadFilter();bp.type='bandpass';bp.frequency.value=rnd(3200,5200);bp.Q.value=.9;
+    const g=C.createGain();g.gain.value=0;g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(v*rnd(.4,.9),t+.015);g.gain.exponentialRampToValueAtTime(.0001,t+rnd(.05,.1));
+    s.connect(bp);bp.connect(g);g.connect(o.dst);s.start(t,Math.random()*1.5);s.stop(t+.14);   // roce de la cuerda
+  }
+}
+
+/* Gota de lluvia sobre un techo de madera o tejas: un golpecito seco y corto, cada uno distinto. o: dst, nb, t, vol */
+export function gotaTecho(C,o){
+  madera(C,{dst:o.dst,nb:o.nb,t:o.t,f:rnd(520,1500),d:rnd(.025,.05),vol:o.vol==null?.01:o.vol});
+}

@@ -1,6 +1,6 @@
 // Audio del río 3D: mismo paisaje sonoro del río 2D (arroyo burbujeante, bordón, shakuhachi, suzu, koto, campana de templo).
 import {hap} from './hap.js';
-import {koto,shaku,rana,campana,taiko,gota,madera,pato,voz,bordon,soplo,jitter} from './instr.js';
+import {koto,shaku,rana,campana,taiko,gota,madera,pato,voz,bordon,soplo,jitter,suzu} from './instr.js';
 import {MEL,tocar} from './melodias.js';
 const clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
 const SC=[293.66,329.63,349.23,440,466.16,587.33,659.25,698.46,880,932.33];
@@ -72,10 +72,8 @@ export const A={
       const dropT=()=>{
         if(!this.ctx)return;
         if(this.ok()&&this.rainLvl>.2){
-          const t=c.currentTime,o=c.createOscillator(),gn=c.createGain(),pn=this.panner(rnd(-4,4),rnd(0,1),rnd(-4,1),1.5,.7,true);pn.connect(m);
-          o.frequency.setValueAtTime(rnd(1800,3200),t);o.frequency.exponentialRampToValueAtTime(rnd(900,1400),t+.05);
-          gn.gain.setValueAtTime(0,t);gn.gain.linearRampToValueAtTime(.02*this.rainLvl,t+.004);gn.gain.exponentialRampToValueAtTime(.0001,t+.07);
-          o.connect(gn);gn.connect(pn);o.start(t);o.stop(t+.09);
+          const t=c.currentTime,pn=this.panner(rnd(-4,4),rnd(0,1),rnd(-4,1),1.5,.7,true);pn.connect(m);
+          gota(c,{dst:pn,t,vol:.02*this.rainLvl,f:rnd(900,1800),nb:this.nbuf});
         }
         setTimeout(dropT,rnd(70,260));
       };dropT();
@@ -200,7 +198,7 @@ export const A={
     const vs=[];for(let i=0;i<4;i++){
       const a=c.createOscillator(),b=c.createOscillator(),ga=c.createGain(),gb=c.createGain(),l=c.createOscillator(),lg=c.createGain();
       a.type='sine';b.type='sawtooth';b.detune.value=(i%2?7:-7);ga.gain.value=.5;gb.gain.value=.07;
-      l.frequency.value=.04+i*.017;lg.gain.value=.25;l.connect(lg);lg.connect(ga.gain);
+      jitter(c,ga.gain,.5,.5,5,13);
       a.connect(ga);b.connect(gb);ga.connect(f);gb.connect(f);a.start();b.start();l.start();
       {const dl=c.createOscillator(),dg=c.createGain();dl.frequency.value=.05+i*.023;dg.gain.value=6;dl.connect(dg);dg.connect(a.detune);dg.connect(b.detune);dl.start()}   // la afinación respira, como un órgano de boca (shō)
       vs.push([a,b]);
@@ -260,10 +258,7 @@ export const A={
         if(k===3&&Math.random()<.6){const t=this.ctx.currentTime+rnd(4,6),b=(Math.random()*4)|0;[0,2,4].forEach((i,j)=>this.pluck(SC[Math.min(SC.length-1,b+i)],.07,t+j*.55,rnd(-2,2),-2))}}
       this._zt=setTimeout(tick,rnd(7000,12000))};this._zt=setTimeout(tick,1200)},
   /* cascabel del santuario (suzu): ráfaga de campanillas metálicas muy cortas y un roce de cuerda */
-  suzu(){hap([8,30,8,30,8]);if(!this.ok())return;this.cap('Cascabel del santuario');const c=this.ctx,t=c.currentTime+.03;
-    for(let i=0;i<7;i++){const f=2050+Math.random()*900+(i%3)*230;this.bell(f,t+i*.055+Math.random()*.03,.03-i*.002,false,rnd(-1,1),-2)}
-    this.bell(1100,t+.02,.03,false,0,-2);
-    const n=this.noise(Math.random(),1.5),b=c.createBiquadFilter(),g=c.createGain();b.type='bandpass';b.frequency.value=4300;b.Q.value=.8;g.gain.setValueAtTime(.0001,t);g.gain.linearRampToValueAtTime(.05,t+.04);g.gain.exponentialRampToValueAtTime(.0001,t+.5);n.connect(b);b.connect(g);g.connect(this.dest(0,-2));setTimeout(()=>{try{n.stop()}catch(e){}},700)},
+  suzu(){hap([8,30,8,30,8]);if(!this.ok())return;this.cap('Cascabel del santuario');suzu(this.ctx,{dst:this.dest(0,-2),nb:this.nbuf,t:this.ctx.currentTime+.03,vol:.03})},
   /* campana de bronce del bosque (kane): más alta y clara que la del templo, con cola larga */
   kane(){hap([14,70,10]);if(!this.ok())return;this.cap('Campana del bosque');const t=this.ctx.currentTime+.02;this.bell(164.81,t,.2,true,rnd(-1,1),-3);this.bell(246.94,t+.04,.09,true,0,-3);this.bowl(329.63,.035,0,-3)},
   /* arroyo que corre sin parar (agua del santuario): capas de ruido filtrado con borbotones lentos; se acerca o aleja según la distancia (d en metros) y se escucha por el lado donde está (pan en -1..1) */

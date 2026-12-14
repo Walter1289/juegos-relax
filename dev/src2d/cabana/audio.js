@@ -2,7 +2,7 @@
 import {uCap} from './util.js';
 import {state} from './state.js';
 import {progress} from './rules.js';
-import {koto,shaku,campana,grillo,bordon,soplo,jitter} from '../../rio3d-src/instr.js';
+import {koto,shaku,campana,grillo,bordon,soplo,jitter,gotaTecho} from '../../rio3d-src/instr.js';
 import {MEL,tocar} from '../../rio3d-src/melodias.js';
 
 export const A={
@@ -109,6 +109,8 @@ export const A={
     const vs=[['sine',-3],['triangle',4],['sine',-5],['triangle',3],['sine',5]].map(([ty,d])=>{
       const o=c.createOscillator(),gn=c.createGain();o.type=ty;o.detune.value=d;o.frequency.value=D3;gn.gain.value=0;o.connect(gn);gn.connect(fl);o.start();jitter(c,o.detune,d,1.2,5,12);return {o,gn};
     });
+    {const nz=c.createBufferSource();nz.buffer=this.nb;nz.loop=true;const nbp=c.createBiquadFilter();nbp.type='bandpass';nbp.frequency.value=420;nbp.Q.value=.7;const ngp=c.createGain();ngp.gain.value=.05;
+      nz.connect(nbp);nbp.connect(ngp);ngp.connect(fl);nz.start(0,Math.random());jitter(c,ngp.gain,.05,.5,5,12)}   // aire, como un órgano de boca
     const deg=i=>{const n=SC.length,k=((i%n)+n)%n,oc=Math.floor(i/n);return D3*Math.pow(2,(SC[k]+12*oc)/12)};
     let root=0,n=0;
     const tune=tc=>{
@@ -129,7 +131,13 @@ export const A={
     },5000);
   },
   level(v){if(this.cleanG)this.cleanG.gain.setTargetAtTime(v,this.ctx.currentTime,.06)},
-  rain(on){if(this.rainGs)this.rainGs.forEach(g=>g.gain.setTargetAtTime(on?.035:0,this.ctx.currentTime,.8));if(on)uCap('Lluvia suave',45000)},
+  rain(on){this._rainOn=!!on;
+    if(this.ctx&&!this._rt){   // golpecitos de gotas sobre el techo, cada uno distinto
+      const tk=()=>{if(!this.ctx)return;if(this._rainOn&&this.ctx.state==='running'){
+        const ps=this._rps||(this._rps=[-2.4,0,2.4].map(x=>{const p=this.panner(x,2,-.5,2,.4);p.connect(this.master);return p}));
+        gotaTecho(this.ctx,{dst:ps[(Math.random()*3)|0],nb:this.nb,t:this.ctx.currentTime,vol:.012})}
+        setTimeout(tk,Math.random()<.7?40+Math.random()*120:200+Math.random()*500)};this._rt=1;tk()}
+    if(this.rainGs)this.rainGs.forEach(g=>g.gain.setTargetAtTime(on?.035:0,this.ctx.currentTime,.8));if(on)uCap('Lluvia suave',45000)},
   chime(x){
     if(!this.ctx)return;const t=this.ctx.currentTime,px=x==null?0:x;
     [[659.25,0,.09],[880,.12,.09],[1318.5,.26,.05]].forEach(([f,d,v])=>this.note(f,t+d,2,v,'sine',px,-1.5));

@@ -1,5 +1,5 @@
 // Audio generado (sin archivos): agua, drone, flauta tipo shakuhachi, campanillas, remo, cascada lejana, fuego. Ambiente de la era Edo (sin sonidos modernos).
-import {koto,shaku,rana,grillo,campana,gota,madera,crujido,gato,perro,buho,bordon,soplo,jitter} from './instr.js';
+import {koto,shaku,rana,grillo,campana,gota,madera,crujido,gato,perro,buho,bordon,soplo,jitter,gotaTecho} from './instr.js';
 import {MEL,tocar} from './melodias.js';
 const SC=[0,2,3,7,8]; // hirajoshi
 const clamp=(x,a,b)=>Math.min(b,Math.max(a,x));
@@ -52,7 +52,7 @@ export const A={
     const vs=[];for(let i=0;i<4;i++){
       const a=C.createOscillator(),b=C.createOscillator(),ga=C.createGain(),gb=C.createGain(),l=C.createOscillator(),lg=C.createGain();
       a.type='sine';b.type='sawtooth';b.detune.value=(i%2?7:-7);ga.gain.value=.5;gb.gain.value=.07;
-      l.frequency.value=.04+i*.017;lg.gain.value=.25;l.connect(lg);lg.connect(ga.gain);
+      jitter(C,ga.gain,.5,.5,5,13);
       a.connect(ga);b.connect(gb);ga.connect(f);gb.connect(f);a.start();b.start();l.start();vs.push([a,b]);
     }
     this.pad={f,pg,vs,ch:0};this.mood={prog:0,night:1};this.padChord(true);this.nextChord=C.currentTime+15;this.padFilter();
@@ -75,7 +75,8 @@ export const A={
     this.padFilter();
   },
   scrub(level){if(!this.ctx)return;if(level>.2&&this.on)cap('Fregado');this.sg.gain.setTargetAtTime(Math.min(.12,level*.12),this.ctx.currentTime,.05);this.sf.frequency.setTargetAtTime(1800+level*1800,this.ctx.currentTime,.1)},
-  rain(on){if(this.ctx&&on&&this.on)cap(this.snow?'Nieve sobre el tejado':'Lluvia en el techo',40000);if(this.ctx){const t=this.ctx.currentTime;this.rg.gain.setTargetAtTime(on?(this.snow?.008:.035):0,t,1.2);this.rf.frequency.setTargetAtTime(this.snow?3400:1800,t,1.2)}},   // nieve: siseo muy suave
+  rain(on){this._rainOn=!!on;if(this.ctx&&!this._rt){const tk=()=>{if(!this.ctx)return;if(this._rainOn&&!this.snow&&this.on&&this.ctx.state==='running'){const ps=this._rps||(this._rps=[-1.2,0,1.2].map(x=>this.pan(x)[0]));gotaTecho(this.ctx,{dst:ps[(Math.random()*3)|0],nb:this.nb,t:this.ctx.currentTime,vol:.012})}setTimeout(tk,Math.random()<.7?40+Math.random()*120:200+Math.random()*500)};this._rt=1;tk()}
+    if(this.ctx&&on&&this.on)cap(this.snow?'Nieve sobre el tejado':'Lluvia en el techo',40000);if(this.ctx){const t=this.ctx.currentTime;this.rg.gain.setTargetAtTime(on?(this.snow?.008:.035):0,t,1.2);this.rf.frequency.setTargetAtTime(this.snow?3400:1800,t,1.2)}},   // nieve: siseo muy suave
   chime(x,deg){
     if(!this.ctx||!this.on)return;cap('Campanita',2500);const t=this.ctx.currentTime;
     [0,2,4].forEach((k,i)=>this.pluck(hz((deg||0)+k+5,2),t+i*.15,.09,x));
@@ -149,7 +150,7 @@ export const A={
   crackle(lvl){
     const C=this.ctx,t=C.currentTime,[p]=this.pan(-.35+Math.random()*.2);if(lvl>.3)cap('Crepitar del fuego',30000);
     const n=1+((Math.random()*3)|0);
-    for(let i=0;i<n;i++){const tt=t+Math.random()*.2,s=C.createBufferSource();s.buffer=this.nb;const f=C.createBiquadFilter();f.type='bandpass';f.frequency.value=1400+Math.random()*3200;f.Q.value=1.4;
+    for(let i=0;i<n;i++){const tt=t+Math.random()*.2,s=C.createBufferSource();s.buffer=this.nb;const f=C.createBiquadFilter();f.type='bandpass';f.frequency.value=1400+Math.random()*3200;f.Q.value=1.4+Math.random()*3.6;
       const g=C.createGain(),v=(.01+Math.random()*.03)*lvl;g.gain.setValueAtTime(0,tt);g.gain.linearRampToValueAtTime(v,tt+.002);g.gain.exponentialRampToValueAtTime(.0001,tt+.02+Math.random()*.05);
       s.connect(f);f.connect(g);g.connect(p);s.start(tt,Math.random()*2);s.stop(tt+.12)}
     if(Math.random()<.12*lvl)madera(C,{dst:p,t:t+Math.random()*.2,f:rnd(150,260),d:.07,vol:.02*lvl,nb:this.nb});   // chasquido de leña
