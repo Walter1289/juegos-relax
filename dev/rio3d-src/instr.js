@@ -54,12 +54,12 @@ export function shaku(C,o){
   os.forEach(({n})=>{vg.connect(n.detune);dg.connect(n.detune)});
   // cuerpo: filtro que suaviza y ataque de aire gradual
   const lp=C.createBiquadFilter();lp.type='lowpass';lp.frequency.value=Math.min(f*5,6000);lp.Q.value=.3;
-  const g=C.createGain();g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(vol,t+a);g.gain.linearRampToValueAtTime(vol*rnd(.8,1.05),t+dur*.6);g.gain.linearRampToValueAtTime(vol*.7,end);g.gain.linearRampToValueAtTime(0,end+.4);
+  const g=C.createGain();g.gain.value=0;g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(vol,t+a);g.gain.linearRampToValueAtTime(vol*rnd(.8,1.05),t+dur*.6);g.gain.linearRampToValueAtTime(vol*.7,end);g.gain.linearRampToValueAtTime(0,end+.4);
   os.forEach(({gn})=>gn.connect(g));g.connect(lp);lp.connect(o.dst);if(o.rv)lp.connect(o.rv);
   // soplo: ruido con color cercano al tono, con un golpe de aire al inicio y un susurro que acompaña
   const ns=C.createBufferSource();ns.buffer=o.nb;ns.loop=true;
   const bp=C.createBiquadFilter();bp.type='bandpass';bp.frequency.value=f*1.7;bp.Q.value=1.4;
-  const ng=C.createGain();ng.gain.setValueAtTime(0,t);ng.gain.linearRampToValueAtTime(vol*.85,t+.04);ng.gain.linearRampToValueAtTime(vol*.3,t+.3);ng.gain.linearRampToValueAtTime(vol*.26,end-.2);ng.gain.linearRampToValueAtTime(0,end+.3);
+  const ng=C.createGain();ng.gain.value=0;ng.gain.setValueAtTime(0,t);ng.gain.linearRampToValueAtTime(vol*.85,t+.04);ng.gain.linearRampToValueAtTime(vol*.3,t+.3);ng.gain.linearRampToValueAtTime(vol*.26,end-.2);ng.gain.linearRampToValueAtTime(0,end+.3);
   ns.connect(bp);bp.connect(ng);ng.connect(o.dst);if(o.rv)ng.connect(o.rv);
   const stop=end+.55;
   os.forEach(({n})=>{n.start(t);n.stop(stop)});vb.start(t);vb.stop(stop);dr.start(t);dr.stop(stop);ns.start(t,Math.random()*1.5);ns.stop(stop);
@@ -105,7 +105,7 @@ export function campana(C,o){
     });
   });
   if(o.nb){const s=C.createBufferSource();s.buffer=o.nb;const bp=C.createBiquadFilter();bp.type='bandpass';bp.frequency.value=Math.min(o.f*3.2,6000);bp.Q.value=1.1;
-    const g=C.createGain();g.gain.setValueAtTime(o.vol*.28,o.t);g.gain.exponentialRampToValueAtTime(.0001,o.t+.03);s.connect(bp);bp.connect(g);g.connect(o.dst);s.start(o.t,Math.random()*1.5);s.stop(o.t+.05)}
+    const g=C.createGain();g.gain.value=0;g.gain.setValueAtTime(o.vol*.28,o.t);g.gain.exponentialRampToValueAtTime(.0001,o.t+.03);s.connect(bp);bp.connect(g);g.connect(o.dst);s.start(o.t,Math.random()*1.5);s.stop(o.t+.05)}
 }
 
 /* Taiko: piel de tambor (tono que cae rápido y un parcial de membrana), golpe del palillo y cuerpo grave; nunca dos golpes idénticos. o: dst, nb, t, vol, p */
@@ -118,7 +118,91 @@ export function taiko(C,o){
     os.connect(g);g.connect(lp);os.start(t);os.stop(t+d+.05);
   });
   const s=C.createBufferSource();s.buffer=o.nb;const bp=C.createBiquadFilter();bp.type='bandpass';bp.frequency.value=240*p;bp.Q.value=.8;
-  const ng=C.createGain();ng.gain.setValueAtTime(v*.5,t);ng.gain.exponentialRampToValueAtTime(.0001,t+.09);s.connect(bp);bp.connect(ng);ng.connect(lp);s.start(t,Math.random());s.stop(t+.12);
+  const ng=C.createGain();ng.gain.value=0;ng.gain.setValueAtTime(v*.5,t);ng.gain.exponentialRampToValueAtTime(.0001,t+.09);s.connect(bp);bp.connect(ng);ng.connect(lp);s.start(t,Math.random());s.stop(t+.12);
   const s2=C.createBufferSource();s2.buffer=o.nb;const hp=C.createBiquadFilter();hp.type='bandpass';hp.frequency.value=1800;hp.Q.value=1;
-  const ng2=C.createGain();ng2.gain.setValueAtTime(v*.12,t);ng2.gain.exponentialRampToValueAtTime(.0001,t+.03);s2.connect(hp);hp.connect(ng2);ng2.connect(o.dst);s2.start(t,Math.random());s2.stop(t+.05);
+  const ng2=C.createGain();ng2.gain.value=0;ng2.gain.setValueAtTime(v*.12,t);ng2.gain.exponentialRampToValueAtTime(.0001,t+.03);s2.connect(hp);hp.connect(ng2);ng2.connect(o.dst);s2.start(t,Math.random());s2.stop(t+.05);
+}
+
+/* Gota: una burbuja de agua que sube de tono al cerrarse, más el chapoteo de ruido. o: dst, t, vol, nb, f, big */
+export function gota(C,o){
+  const t=o.t,v=o.vol==null?.03:o.vol,f=o.f||(o.big?rnd(260,380):rnd(420,760)),dd=o.big?.26:.15;
+  const os=C.createOscillator(),g=C.createGain();os.type='sine';
+  os.frequency.setValueAtTime(f*.82,t);os.frequency.exponentialRampToValueAtTime(f*1.7,t+dd*.55);
+  g.gain.setValueAtTime(.0001,t);g.gain.linearRampToValueAtTime(v,t+.005);g.gain.exponentialRampToValueAtTime(.0001,t+dd);
+  os.connect(g);g.connect(o.dst);os.start(t);os.stop(t+dd+.05);
+  if(o.nb){const s=C.createBufferSource();s.buffer=o.nb;const bp=C.createBiquadFilter();bp.type='bandpass';bp.frequency.value=o.big?900:2200;bp.Q.value=.6;
+    const ng=C.createGain();ng.gain.value=0;ng.gain.setValueAtTime(v*(o.big?1.4:.35),t);ng.gain.exponentialRampToValueAtTime(.0001,t+(o.big?.22:.05));s.connect(bp);bp.connect(ng);ng.connect(o.dst);s.start(t,Math.random()*1.5);s.stop(t+.3)}
+}
+
+/* Madera/bambú hueco: modos no armónicos de decaimiento rápido y un clic seco de contacto. o: dst, rv, t, vol, f, d, nb */
+export function madera(C,o){
+  const t=o.t,f=o.f||rnd(700,900),v=o.vol==null?.03:o.vol,d=o.d||.12;
+  [[1,1,d],[2.45,.4,d*.5],[4.3,.15,d*.3]].forEach(([r,a,dd])=>{
+    const os=C.createOscillator(),g=C.createGain();os.type='sine';os.frequency.value=f*r*rnd(.99,1.01);
+    g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(v*a,t+.002);g.gain.exponentialRampToValueAtTime(.0001,t+dd);
+    os.connect(g);g.connect(o.dst);if(o.rv)g.connect(o.rv);os.start(t);os.stop(t+dd+.05)});
+  if(o.nb){const s=C.createBufferSource();s.buffer=o.nb;const bp=C.createBiquadFilter();bp.type='bandpass';bp.frequency.value=f*2.2;bp.Q.value=1.2;
+    const g=C.createGain();g.gain.value=0;g.gain.setValueAtTime(v*.5,t);g.gain.exponentialRampToValueAtTime(.0001,t+.014);s.connect(bp);bp.connect(g);g.connect(o.dst);s.start(t,Math.random()*1.5);s.stop(t+.04)}
+}
+
+/* Crujido de madera: fricción de pegar-y-soltar, una tanda de chasquidos irregulares que se espacian. o: dst, t, vol, nb */
+export function crujido(C,o){
+  const v=o.vol==null?.1:o.vol,N=10+((Math.random()*10)|0);let u=o.t,f=rnd(180,260);
+  for(let i=0;i<N;i++){
+    const s=C.createBufferSource();s.buffer=o.nb;const bp=C.createBiquadFilter();bp.type='bandpass';bp.frequency.value=f*rnd(.8,1.3);bp.Q.value=3.5;
+    const g=C.createGain(),sw=Math.sin(Math.PI*(i+.5)/N);g.gain.setValueAtTime(0,u);g.gain.linearRampToValueAtTime(v*(.4+.6*sw)*rnd(.6,1.2),u+.002);g.gain.exponentialRampToValueAtTime(.0001,u+rnd(.012,.03));
+    s.connect(bp);bp.connect(g);g.connect(o.dst);s.start(u,Math.random()*1.5);s.stop(u+.05);
+    u+=rnd(.012,.035)*(1+i/N);f*=1.04;
+  }
+}
+
+/* Voz con formantes: fuente de pulsos (sierra) y dos resonancias que se mueven; sirve para pato, gato y perro. */
+export function voz(C,o){
+  const t=o.t,T=o.T,sw=C.createOscillator();sw.type='sawtooth';
+  o.f0.forEach(([dt,f],i)=>i?sw.frequency.linearRampToValueAtTime(f,t+dt*T):sw.frequency.setValueAtTime(f,t));
+  if(o.vib){const l=C.createOscillator(),lg=C.createGain();l.frequency.value=o.vib[0];lg.gain.value=o.vib[1];l.connect(lg);lg.connect(sw.frequency);l.start(t);l.stop(t+T+.1)}
+  const mix=C.createGain(),env=C.createGain();
+  [o.f1,o.f2].forEach((F,i)=>{const bp=C.createBiquadFilter();bp.type='bandpass';bp.Q.value=o.q[i];F.forEach(([dt,f],j)=>j?bp.frequency.linearRampToValueAtTime(f,t+dt*T):bp.frequency.setValueAtTime(f,t));
+    const gg=C.createGain();gg.gain.value=i?.5:1;sw.connect(bp);bp.connect(gg);gg.connect(mix)});
+  if(o.am){const l=C.createOscillator(),lg=C.createGain();mix.gain.value=1-o.am/2;l.frequency.value=o.amHz||70;lg.gain.value=o.am/2;l.connect(lg);lg.connect(mix.gain);l.start(t);l.stop(t+T+.1)}
+  if(o.nz&&o.nb){const s=C.createBufferSource();s.buffer=o.nb;const bp=C.createBiquadFilter();bp.type='bandpass';bp.frequency.value=o.nzf||1500;bp.Q.value=.8;const gg=C.createGain();gg.gain.value=o.nz;s.connect(bp);bp.connect(gg);gg.connect(env);s.start(t,Math.random()*1.5);s.stop(t+T+.05)}
+  env.gain.setValueAtTime(0,t);env.gain.linearRampToValueAtTime(o.vol,t+(o.att||.015));env.gain.exponentialRampToValueAtTime(.0001,t+T);
+  mix.connect(env);env.connect(o.dst);if(o.rv)env.connect(o.rv);sw.start(t);sw.stop(t+T+.05);
+}
+
+/* Cuac: raspado (modulación a ~70 Hz) y resonancia nasal; uno a tres, cada uno un poco más bajo. */
+export function pato(C,o){
+  const n=o.n||(1+((Math.random()*3)|0)),v=o.vol==null?.03:o.vol;let t=o.t;
+  for(let k=0;k<n;k++){const f=rnd(300,360)*(1-k*.06),T=rnd(.11,.16);
+    voz(C,{dst:o.dst,rv:o.rv,t,T,vol:v*(1-k*.15),f0:[[0,f],[1,f*.72]],f1:[[0,900],[1,1050]],f2:[[0,2300],[1,2000]],q:[2.8,4],am:.7,amHz:rnd(60,80),att:.012});
+    t+=rnd(.19,.26)}
+}
+
+/* Maullido: voz con vibrato lento y vocal que va de "i" a "a" y a "o"; un poco de aire. o: dst, rv, t, vol, nb */
+export function gato(C,o){
+  const T=rnd(.5,.62),f=rnd(470,540);
+  voz(C,{dst:o.dst,rv:o.rv,nb:o.nb,t:o.t,T,vol:o.vol==null?.035:o.vol,f0:[[0,f],[.3,f*1.55],[1,f*.9]],f1:[[0,450],[.3,900],[1,600]],f2:[[0,2500],[.3,1700],[1,1200]],q:[3,4],vib:[6,9],nz:.05,nzf:2500,att:.08});
+}
+
+/* Ladrido lejano: golpe de aire con pulsos graves, dos o tres seguidos que van cayendo de tono. o: dst, rv, t, vol, nb */
+export function perro(C,o){
+  const n=2+((Math.random()*2)|0),v=o.vol==null?.02:o.vol;let t=o.t;const f=rnd(240,300);
+  for(let i=0;i<n;i++){
+    voz(C,{dst:o.dst,rv:o.rv,nb:o.nb,t,T:rnd(.15,.2),vol:v*(1-i*.1),f0:[[0,f*1.15*(1-i*.04)],[1,f*.7*(1-i*.04)]],f1:[[0,650],[1,500]],f2:[[0,1500],[1,1100]],q:[2.4,3],nz:.35,nzf:1000,att:.012});
+    t+=rnd(.38,.55)}
+}
+
+/* Búho: ulular redondo, con segundo armónico, aire y un leve temblor; patrón "uh-hu... uhhh". o: dst, rv, t, vol, nb */
+export function buho(C,o){
+  const v=o.vol==null?.014:o.vol,f=rnd(400,440);
+  [[0,.34,1],[.5,.2,.9],[1.15,.5,1.1]].forEach(([off,d,r],i)=>{
+    const tt=o.t+off,fe=f*r*(i===2?.94:1),fl=C.createBiquadFilter();fl.type='lowpass';fl.frequency.value=950;
+    const g=C.createGain();g.gain.value=0;g.gain.setValueAtTime(0,tt);g.gain.linearRampToValueAtTime(v,tt+.07);g.gain.exponentialRampToValueAtTime(.0001,tt+d+.15);
+    [[1,1],[2,.22]].forEach(([k,a])=>{const os=C.createOscillator(),ag=C.createGain();os.type='sine';ag.gain.value=a;
+      os.frequency.setValueAtTime(fe*k*1.02,tt);os.frequency.exponentialRampToValueAtTime(fe*k*(i===2?.86:.93),tt+d);
+      const l=C.createOscillator(),lg=C.createGain();l.frequency.value=6;lg.gain.value=fe*k*.006;l.connect(lg);lg.connect(os.frequency);l.start(tt);l.stop(tt+d+.2);
+      os.connect(ag);ag.connect(fl);os.start(tt);os.stop(tt+d+.2)});
+    if(o.nb){const s=C.createBufferSource();s.buffer=o.nb;const bp=C.createBiquadFilter();bp.type='bandpass';bp.frequency.value=fe*1.4;bp.Q.value=1.2;const ng=C.createGain();ng.gain.value=.22;s.connect(bp);bp.connect(ng);ng.connect(fl);s.start(tt,Math.random()*1.5);s.stop(tt+d+.2)}
+    fl.connect(g);g.connect(o.dst);if(o.rv)g.connect(o.rv);
+  });
 }

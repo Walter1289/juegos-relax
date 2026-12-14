@@ -1,6 +1,6 @@
 // Audio del río 3D: mismo paisaje sonoro del río 2D (arroyo burbujeante, bordón, shakuhachi, suzu, koto, campana de templo).
 import {hap} from './hap.js';
-import {koto,shaku,rana,campana,taiko} from './instr.js';
+import {koto,shaku,rana,campana,taiko,gota,madera,pato,voz} from './instr.js';
 import {MEL,tocar} from './melodias.js';
 const clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
 const SC=[293.66,329.63,349.23,440,466.16,587.33,659.25,698.46,880,932.33];
@@ -9,7 +9,7 @@ export const A={
   on:true,resume(){if(this.ctx&&this.ctx.state!=='running')this.ctx.resume()},setOn(v){this.on=v;if(this.ctx)this.mute(!v)},
   rain(on,snow){this.setRain(on?1:0,snow)},update(){},scrub(){},
   chime(){this.discover()},lantern(x){hap(9);if(!this.ok())return;this.cap('Nota de linterna');this.next(.17,(x||0)*3,-2)},
-  plop(x){if(!this.ok())return;this.cap('Salpicadura');const c=this.ctx,t=c.currentTime,o=c.createOscillator(),g=c.createGain(),d=this.dest((x||0)*4,-3);o.frequency.setValueAtTime(520,t);o.frequency.exponentialRampToValueAtTime(190,t+.12);g.gain.setValueAtTime(.0001,t);g.gain.linearRampToValueAtTime(.03,t+.01);g.gain.exponentialRampToValueAtTime(.0001,t+.22);o.connect(g);g.connect(d);o.start(t);o.stop(t+.25)},
+  plop(x){if(!this.ok())return;this.cap('Salpicadura');gota(this.ctx,{dst:this.dest((x||0)*4,-3),t:this.ctx.currentTime,vol:.05,nb:this.nbuf,big:true})},
   vol:1,ctx:null,master:null,bus:null,nbuf:null,muted:false,idx:3,
   init(){
     if(this.ctx)return;
@@ -85,13 +85,12 @@ export const A={
   setRain(r,snow){if(!this.rgs)return;if(r>.5)this.cap(snow?'Nevada suave':'Lluvia suave');this.rainLvl=snow?0:r;const t=this.ctx.currentTime,k=snow?.22:1;this.rgs.forEach(([g,v])=>g.gain.setTargetAtTime(r*v*k,t,snow?1.4:.6))},   // nieve: solo un siseo muy suave, sin gotas
   ok(){return this.ctx&&this.ctx.state==='running'},
   breathTone(up,dur){
-    if(!this.ok())return;const c=this.ctx,t=c.currentTime;
-    [[1,.05],[1.5,.022]].forEach(([k,v])=>{
-      const o=c.createOscillator(),gn=c.createGain();o.type='sine';
-      o.frequency.setValueAtTime((up?196:262)*k,t);o.frequency.linearRampToValueAtTime((up?262:196)*k,t+dur);
-      if(up){gn.gain.setValueAtTime(0,t);gn.gain.linearRampToValueAtTime(v,t+dur)}else{gn.gain.setValueAtTime(v,t);gn.gain.linearRampToValueAtTime(0,t+dur)}
-      o.connect(gn);gn.connect(this.bus);o.start(t);o.stop(t+dur+.1);
-    });
+    if(!this.ok())return;const c=this.ctx,t=c.currentTime,f=c.createBiquadFilter();f.type='lowpass';f.frequency.value=700;
+    const g=c.createGain(),a0=up?0:1,a1=up?1:0;g.gain.setValueAtTime(a0,t);g.gain.linearRampToValueAtTime(a1,t+dur);f.connect(g);g.connect(this.bus);
+    [[1,.04],[1.5,.016]].forEach(([k,v],i)=>{const o=c.createOscillator(),gn=c.createGain();o.type='triangle';
+      o.frequency.setValueAtTime((up?196:262)*k,t);o.frequency.linearRampToValueAtTime((up?262:196)*k,t+dur);o.detune.value=i?6:-5;gn.gain.value=v;o.connect(gn);gn.connect(f);o.start(t);o.stop(t+dur+.1)});
+    const n=c.createBufferSource();n.buffer=this.nbuf;const bp=c.createBiquadFilter();bp.type='bandpass';bp.frequency.setValueAtTime(up?300:600,t);bp.frequency.linearRampToValueAtTime(up?600:300,t+dur);bp.Q.value=.8;const ng=c.createGain();ng.gain.value=.05;
+    n.connect(bp);bp.connect(ng);ng.connect(f);n.start(t,Math.random());n.stop(t+dur+.1);   // aire de la respiración
   },
   noise(off,k){const c=this.ctx;if(window.UX&&UX.pinkSrc){const g=UX.pinkSrc(c,k);g.start(0,(off||0)*3);return g}const s=c.createBufferSource();s.buffer=this.nbuf;s.loop=true;s.start(0,off||0);return s},
   panner(x,y,z,ref,roll,now){
@@ -143,16 +142,7 @@ export const A={
     const n=this.noise(Math.random(),1.1),f=c.createBiquadFilter(),g=c.createGain();f.type='bandpass';f.frequency.setValueAtTime(1900,t);f.frequency.linearRampToValueAtTime(3300,t+.4);f.Q.value=.9;
     g.gain.setValueAtTime(0,t);for(let i=0;i<7;i++){const u=t+.03+i*.055;g.gain.linearRampToValueAtTime(.012+Math.random()*.02,u);g.gain.linearRampToValueAtTime(.002,u+.03)}g.gain.linearRampToValueAtTime(0,t+.5);
     n.connect(f);f.connect(g);g.connect(d);if(n.stop)n.stop(t+.55);
-    const ts=t+.6,o=c.createOscillator(),og=c.createGain(),k=this.noise(Math.random(),1.1),kf=c.createBiquadFilter(),kg=c.createGain();
-    o.type='sine';o.frequency.setValueAtTime(130,ts);o.frequency.exponentialRampToValueAtTime(58,ts+.14);og.gain.setValueAtTime(.075,ts);og.gain.exponentialRampToValueAtTime(.0001,ts+.2);o.connect(og);og.connect(d);o.start(ts);o.stop(ts+.25);
-    kf.type='lowpass';kf.frequency.value=1100;kg.gain.setValueAtTime(.05,ts);kg.gain.exponentialRampToValueAtTime(.0001,ts+.06);k.connect(kf);kf.connect(kg);kg.connect(d);if(k.stop)k.stop(ts+.08);
-  },
-  bump(v=.6,dir=0){
-    hap(v>.5?22:12);if(!this.ok())return;this.cap('Golpe suave de la canoa');const c=this.ctx,t=c.currentTime,pn=this.panner((dir||0)*1.3,-.3,0,1.5,.8);pn.connect(this.master);
-    const o=c.createOscillator(),gn=c.createGain();
-    o.frequency.setValueAtTime(140,t);o.frequency.exponentialRampToValueAtTime(70,t+.2);
-    gn.gain.setValueAtTime(.16*v,t);gn.gain.exponentialRampToValueAtTime(.0001,t+.3);
-    o.connect(gn);gn.connect(pn);o.start(t);o.stop(t+.35);
+    madera(c,{dst:d,t:t+.6,f:95,d:.22,vol:.075,nb:this.nbuf});   // sello de madera
   },
   discover(){hap([14,70,14]);if(!this.ok())return;this.cap('Nota de linterna');const t=this.ctx.currentTime;[0,3,5,6].forEach((i,j)=>this.pluck(SC[i],.12,t+j*.2));this.bell(SC[8],t+.9,.07)},
   /* mojón del camino: frase breve de koto que sube y una campana suave; n cambia la altura para que no suene siempre igual */
@@ -214,7 +204,7 @@ export const A={
     const pg=c.createGain();pg.gain.value=0;f.connect(pg);pg.connect(this.bus);
     const vs=[];for(let i=0;i<4;i++){
       const a=c.createOscillator(),b=c.createOscillator(),ga=c.createGain(),gb=c.createGain(),l=c.createOscillator(),lg=c.createGain();
-      a.type='sine';b.type='triangle';b.detune.value=(i%2?7:-7);ga.gain.value=.5;gb.gain.value=.18;
+      a.type='sine';b.type='sawtooth';b.detune.value=(i%2?7:-7);ga.gain.value=.5;gb.gain.value=.07;
       l.frequency.value=.04+i*.017;lg.gain.value=.25;l.connect(lg);lg.connect(ga.gain);
       a.connect(ga);b.connect(gb);ga.connect(f);gb.connect(f);a.start();b.start();l.start();
       {const dl=c.createOscillator(),dg=c.createGain();dl.frequency.value=.05+i*.023;dg.gain.value=6;dl.connect(dg);dg.connect(a.detune);dg.connect(b.detune);dl.start()}   // la afinación respira, como un órgano de boca (shō)
@@ -246,20 +236,18 @@ export const A={
     this.padFilter();
   },
   boom(x){if(!this.ok()||(window.UX&&UX.quiet))return;this.cap('Fuegos artificiales');const c=this.ctx,t=c.currentTime,d=this.dest((x||0)*5,-9);
-    const o=c.createOscillator(),g=c.createGain();o.frequency.setValueAtTime(95,t);o.frequency.exponentialRampToValueAtTime(38,t+.5);g.gain.setValueAtTime(.0001,t);g.gain.linearRampToValueAtTime(.07,t+.03);g.gain.exponentialRampToValueAtTime(.0001,t+.7);o.connect(g);g.connect(d);o.start(t);o.stop(t+.8);
-    const s=c.createBufferSource();s.buffer=this.nbuf;const hp=c.createBiquadFilter();hp.type='highpass';hp.frequency.value=2500;const ng=c.createGain();ng.gain.setValueAtTime(0,t+.5);ng.gain.linearRampToValueAtTime(.035,t+.55);ng.gain.exponentialRampToValueAtTime(.0001,t+1.6);s.connect(hp);hp.connect(ng);ng.connect(d);s.start(t+.5,Math.random());s.stop(t+1.7);hap(8)},
+    taiko(c,{dst:d,nb:this.nbuf,t,vol:.2,p:.55});   // trueno sordo de la pólvora
+    for(let i=0;i<16;i++){const u=t+.5+Math.pow(Math.random(),1.6)*1.2,s=c.createBufferSource();s.buffer=this.nbuf;const hp=c.createBiquadFilter();hp.type='bandpass';hp.frequency.value=rnd(2500,5500);hp.Q.value=1.2;
+      const ng=c.createGain();ng.gain.setValueAtTime(0,u);ng.gain.linearRampToValueAtTime(rnd(.008,.022)*(1-(u-t-.5)/1.6),u+.002);ng.gain.exponentialRampToValueAtTime(.0001,u+rnd(.02,.06));s.connect(hp);hp.connect(ng);ng.connect(d);s.start(u,Math.random());s.stop(u+.1)}   // chisporroteo de chispas
+    hap(8)},
   /* rugido del dragón: ruido grave filtrado con barrido descendente + retumbo */
   roar(){if(!this.ok()||(window.UX&&UX.quiet))return;hap([30,60,30,90,40]);this.cap('Rugido del dragón');const c=this.ctx,t=c.currentTime,d=this.dest(0,-12);
-    const o=c.createOscillator(),o2=c.createOscillator(),g=c.createGain(),lp=c.createBiquadFilter();o.type='sawtooth';o2.type='square';o.frequency.setValueAtTime(70,t);o.frequency.linearRampToValueAtTime(110,t+.5);o.frequency.exponentialRampToValueAtTime(48,t+2.2);o2.frequency.setValueAtTime(35,t);o2.frequency.exponentialRampToValueAtTime(24,t+2.2);
-    lp.type='lowpass';lp.frequency.setValueAtTime(260,t);lp.frequency.linearRampToValueAtTime(900,t+.5);lp.frequency.exponentialRampToValueAtTime(140,t+2.2);lp.Q.value=4;
-    g.gain.setValueAtTime(.0001,t);g.gain.linearRampToValueAtTime(.10,t+.3);g.gain.setValueAtTime(.10,t+.9);g.gain.exponentialRampToValueAtTime(.0001,t+2.4);o.connect(lp);o2.connect(lp);lp.connect(g);g.connect(d);o.start(t);o2.start(t);o.stop(t+2.5);o2.stop(t+2.5);
-    const s=c.createBufferSource();s.buffer=this.nbuf;const bp=c.createBiquadFilter();bp.type='bandpass';bp.frequency.value=420;bp.Q.value=1.2;const ng=c.createGain();ng.gain.setValueAtTime(.0001,t);ng.gain.linearRampToValueAtTime(.05,t+.3);ng.gain.exponentialRampToValueAtTime(.0001,t+1.8);s.connect(bp);bp.connect(ng);ng.connect(d);s.start(t,Math.random());s.stop(t+2)},
+    voz(c,{dst:d,nb:this.nbuf,t,T:2.3,vol:.12,att:.3,f0:[[0,70],[.22,110],[1,48]],f1:[[0,300],[.22,800],[1,250]],f2:[[0,700],[.22,1400],[1,500]],q:[2.2,2.5],am:.8,amHz:28,vib:[5,3],nz:.25,nzf:450})},
   onCap:null,
   cap(k){if(!this.onCap)return;const n=performance.now(),l=this._cl||(this._cl={}),gap={'Golpe suave de la canoa':1500,'Fuegos artificiales':1500,'Salpicadura':9000,'Lluvia suave':40000,'Cascada cercana':30000,'Cascabel del santuario':1500,'Campana del bosque':3000}[k]||9000;if(l[k]&&n-l[k]<gap)return;l[k]=n;this.onCap(k)},
   mute(on){this.muted=on;if(this.master)this.master.gain.setTargetAtTime(on?0:.6*this.vol,this.ctx.currentTime,.05);if(this.pad)this.padFilter()},
   croak(x){if(!this.ok())return;this.cap('Croar de rana');rana(this.ctx,{dst:this.dest((x||0)*4,-3),t:this.ctx.currentTime,vol:.02})},
-  quack(x){if(!this.ok())return;this.cap('Cuac de pato');const c=this.ctx,t=c.currentTime,d=this.dest((x||0)*4,-3);
-    [[0,420,300],[.14,360,250]].forEach(([dl,f0,f1])=>{const o=c.createOscillator(),bp=c.createBiquadFilter(),g=c.createGain();o.type='sawtooth';o.frequency.setValueAtTime(f0,t+dl);o.frequency.exponentialRampToValueAtTime(f1,t+dl+.1);bp.type='bandpass';bp.frequency.value=1000;bp.Q.value=2.5;g.gain.setValueAtTime(0,t+dl);g.gain.linearRampToValueAtTime(.03,t+dl+.015);g.gain.exponentialRampToValueAtTime(.0001,t+dl+.12);o.connect(bp);bp.connect(g);g.connect(d);o.start(t+dl);o.stop(t+dl+.14)})},
+  quack(x){if(!this.ok())return;this.cap('Cuac de pato');pato(this.ctx,{dst:this.dest((x||0)*4,-3),t:this.ctx.currentTime,vol:.09})},
   flap(x){hap([6,40,6,40,6]);if(!this.ok())return;this.cap('Aleteo de garza');const c=this.ctx,t=c.currentTime,d=this.dest((x||0)*4,-3),s=c.createBufferSource();s.buffer=this.nbuf;const bp=c.createBiquadFilter();bp.type='bandpass';bp.frequency.value=700;bp.Q.value=.8;const g=c.createGain();g.gain.setValueAtTime(0,t);
     for(let i=0;i<5;i++){g.gain.linearRampToValueAtTime(.05,t+i*.16+.04);g.gain.linearRampToValueAtTime(.006,t+i*.16+.13)}g.gain.linearRampToValueAtTime(0,t+.95);s.connect(bp);bp.connect(g);g.connect(d);s.start(t,Math.random());s.stop(t+1)},
   /* cuenco zen: parciales inarmónicos en parejas levemente desafinadas (batido lento) y cola larga */
@@ -300,6 +288,6 @@ export const A={
     /* nunca queda en silencio: un fondo suave en todo el santuario y más cerca de la fuente */
     const u=Math.max(0,Math.min(1,1-(d==null?30:d)/34)),lv=.38+.62*Math.pow(u,1.3);B.lvl=lv;B.out.gain.setTargetAtTime(lv,t,.5);if(B.pn)B.pn.pan.setTargetAtTime(Math.max(-.8,Math.min(.8,pan||0)),t,.3)},
   /* golpe seco de caña contra piedra (shishi-odoshi) */
-  tock(){if(!this.ok())return;this.cap('Caña de agua');const c=this.ctx,t=c.currentTime,o=c.createOscillator(),g=c.createGain();o.type='triangle';o.frequency.setValueAtTime(620,t);o.frequency.exponentialRampToValueAtTime(240,t+.07);g.gain.setValueAtTime(.16,t);g.gain.exponentialRampToValueAtTime(.0001,t+.16);o.connect(g);g.connect(this.dest(1,-2));o.start(t);o.stop(t+.2)},
+  tock(){if(!this.ok())return;this.cap('Caña de agua');madera(this.ctx,{dst:this.dest(1,-2),t:this.ctx.currentTime,f:340,d:.24,vol:.15,nb:this.nbuf})},
   setVol(v){this.vol=v;if(this.master&&!this.muted)this.master.gain.setTargetAtTime(.6*v,this.ctx.currentTime,.1);if(this.pad)this.padFilter()}
 };
