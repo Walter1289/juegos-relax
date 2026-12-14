@@ -1,4 +1,4 @@
-// Audio generado (sin archivos): agua, drone, flauta tipo shakuhachi, campanillas, remo, ciudad lejana, fuego.
+// Audio generado (sin archivos): agua, drone, flauta tipo shakuhachi, campanillas, remo, cascada lejana, fuego. Ambiente de la era Edo (sin sonidos modernos).
 const SC=[0,2,3,7,8]; // hirajoshi
 const clamp=(x,a,b)=>Math.min(b,Math.max(a,x));
 /* subtítulo de ambiente (UX es global; si falta, no pasa nada) */
@@ -21,7 +21,7 @@ export const A={
     // murmullo agudo del arroyo
     const w2=loop(1.46),wf2=C.createBiquadFilter();wf2.type='bandpass';wf2.frequency.value=2200;wf2.Q.value=1.2;this.wg2=C.createGain();this.wg2.gain.value=.008;
     w2.connect(wf2);wf2.connect(this.wg2);this.wg2.connect(this.m);
-    // ciudad lejana: zumbido grave y suave (como luces y calles al fondo del valle), con oleaje lento
+    // cascada lejana: rumor grave y suave (agua cayendo al fondo del valle), con oleaje lento
     const ch=loop(.9),chf=C.createBiquadFilter();chf.type='lowpass';chf.frequency.value=240;chf.Q.value=.4;
     const ch2=loop(1.2),chf2=C.createBiquadFilter();chf2.type='bandpass';chf2.frequency.value=680;chf2.Q.value=.7;
     this.cityG=C.createGain();this.cityG.gain.value=.026;ch.connect(chf);chf.connect(this.cityG);
@@ -88,12 +88,12 @@ export const A={
       o.connect(gn);gn.connect(this.m);o.start(t);o.stop(t+dur+.1)})},
   resume(){if(this.ctx&&this.ctx.state!=='running')this.ctx.resume()},
   setOn(v){this.on=v;if(this.m)this.m.gain.setTargetAtTime(v?.8:0,this.ctx.currentTime,.2)},
-  update(speed,night,t){const day=1-night;
+  update(speed,night,t){const day=1-night;this._night=night;
     if(!this.ctx)return;const n=this.ctx.currentTime;
     if(n>this.nextChord){this.nextChord=n+14+Math.random()*3;if(this.on)this.padChord()}
     // subtítulos de ambiente continuo (viento, grillos, agua), espaciados
     if(!this.nextAmb)this.nextAmb=n+6;
-    if(this.on&&n>this.nextAmb){this.nextAmb=n+18+Math.random()*10;const k=['Viento','Ciudad a lo lejos','Murmullo de agua'][this.ambI=((this.ambI||0)+1)%3];cap(k,30000)}
+    if(this.on&&n>this.nextAmb){this.nextAmb=n+18+Math.random()*10;const k=['Viento','Cascada a lo lejos','Murmullo de agua'][this.ambI=((this.ambI||0)+1)%3];cap(k,30000)}
     this.wg.gain.setTargetAtTime(.028+Math.min(speed,7)*.007,n,.3);
     this.wg2.gain.setTargetAtTime(.006+Math.min(speed,7)*.0016,n,.3);
     if(!this.nextFrog)this.nextFrog=n+4;
@@ -105,50 +105,52 @@ export const A={
   },
   /* ---- melodía suave (teclas tipo caja de música) sobre el pad ---- */
   key(deg,oct,when,vol,x){
-    const C=this.ctx,t=when,[p]=this.pan(x||0),f=hz(deg,oct);
-    [[1,1,2.8],[2,.16,1.6],[3.01,.05,.9]].forEach(([r,a,d])=>{
-      const o=C.createOscillator(),g=C.createGain();o.type=r===1?'triangle':'sine';o.frequency.value=f*r;
-      g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(vol*a,t+.03);g.gain.exponentialRampToValueAtTime(.0001,t+d);
+    /* koto: pulsado seco; los armónicos se apagan antes que el fundamental, con un leve descenso de tono y el roce de la uña (tsume) */
+    const C=this.ctx,t=when,[p]=this.pan(x||0),f=hz(deg,oct);vol*=.7;
+    [[1,1,2.4],[2,.5,1.3],[3,.26,.8],[4,.12,.5],[5,.06,.35]].forEach(([r,a,d])=>{
+      const o=C.createOscillator(),g=C.createGain();o.type='sine';
+      o.frequency.setValueAtTime(f*r*1.012,t);o.frequency.exponentialRampToValueAtTime(f*r,t+.06);
+      g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(vol*a,t+.006);g.gain.exponentialRampToValueAtTime(.0001,t+d);
       o.connect(g);g.connect(p);g.connect(this.rv);o.start(t);o.stop(t+d+.1)});
+    const s=C.createBufferSource();s.buffer=this.nb;const bf=C.createBiquadFilter();bf.type='bandpass';bf.frequency.value=Math.min(f*6,5000);bf.Q.value=1.2;const ng=C.createGain();
+    ng.gain.setValueAtTime(vol*.35,t);ng.gain.exponentialRampToValueAtTime(.0001,t+.03);s.connect(bf);bf.connect(ng);ng.connect(p);s.start(t,Math.random()*2);s.stop(t+.05);
   },
   motif(){
     const t=this.ctx.currentTime+.1,n=2+((Math.random()*3)|0);let d=(this.kd==null?5+((Math.random()*5)|0):this.kd),tt=t;
     for(let i=0;i<n;i++){d=clamp(d+((Math.random()*5)|0)-2,3,11);this.key(d,1+(d>=10?0:1),tt,.05,Math.random()*.8-.4);tt+=.55+Math.random()*.7}
     this.kd=d;
   },
-  /* ---- ciudad lejana y texturas ASMR: autos que pasan, tren, perro, tranvía, fuego ---- */
+  /* ---- aldea y valle de la era Edo: tablillas del vigía nocturno, campanilla de viento, perro, búho y fuego ---- */
   cityStep(n){
-    if(!this.nCar){this.nCar=n+7;this.nTrain=n+40;this.nDog=n+55;this.nTram=n+30;this.nCrk=n+2}
+    if(!this.nClap){this.nClap=n+45;this.nFurin=n+20;this.nDog=n+55;this.nOwl=n+70;this.nCrk=n+2}
     if(n>this.nextKey){this.nextKey=n+4.5+Math.random()*6;this.motif()}
-    if(n>this.nCar){this.nCar=n+9+Math.random()*14;this.car()}
-    if(n>this.nTrain){this.nTrain=n+75+Math.random()*60;this.train()}
+    if(n>this.nClap){this.nClap=n+55+Math.random()*50;this.hyoshigi()}
+    if(n>this.nFurin){this.nFurin=n+28+Math.random()*30;this.furin()}
     if(n>this.nDog){this.nDog=n+45+Math.random()*60;this.dog()}
-    if(n>this.nTram){this.nTram=n+60+Math.random()*60;this.tram()}
+    if(n>this.nOwl){this.nOwl=n+70+Math.random()*60;if((this._night||0)>.35)this.owl()}
     const fire=clamp((this.mood.prog-.2)/.5,0,1);
     if(fire>0&&n>this.nCrk){this.nCrk=n+.12+Math.random()*(1.1-.6*fire);this.crackle(fire)}
   },
-  car(){
-    const C=this.ctx,t=C.currentTime+.05,dur=4+Math.random()*3,dir=Math.random()<.5?-1:1;cap('Autos a lo lejos',20000);
-    const s=C.createBufferSource();s.buffer=this.nb;s.loop=true;const f=C.createBiquadFilter();f.type='bandpass';f.Q.value=1.1;
-    f.frequency.setValueAtTime(380,t);f.frequency.linearRampToValueAtTime(950,t+dur*.45);f.frequency.linearRampToValueAtTime(340,t+dur);
-    const g=C.createGain(),pk=.03*(.6+Math.random()*.6);g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(pk,t+dur*.45);g.gain.linearRampToValueAtTime(0,t+dur);
-    const p=C.createStereoPanner();p.pan.setValueAtTime(-dir*.9,t);p.pan.linearRampToValueAtTime(dir*.9,t+dur);
-    s.connect(f);f.connect(g);g.connect(p);p.connect(this.m);g.connect(this.rv);s.start(t,Math.random()*2);s.stop(t+dur+.1);
+  /* tablillas de madera (hyōshigi) del vigía nocturno, lejos y suaves: pares de golpes que se espacian */
+  hyoshigi(){
+    const C=this.ctx,t=C.currentTime+.1,[p]=this.pan(Math.random()*1.6-.8),lp=C.createBiquadFilter();lp.type='lowpass';lp.frequency.value=2600;lp.connect(p);cap('Tablillas de madera a lo lejos',60000);
+    for(let i=0;i<4;i++)[0,.16].forEach((off,k)=>{const tt=t+i*(1.3+i*.25)+off,s=C.createBufferSource();s.buffer=this.nb;const f=C.createBiquadFilter();f.type='bandpass';f.frequency.value=k?1500:1900;f.Q.value=2.2;
+      const o=C.createOscillator(),og=C.createGain(),g=C.createGain(),v=(.016-i*.002)*(k?.8:1);o.type='sine';o.frequency.value=k?760:920;og.gain.setValueAtTime(v*.6,tt);og.gain.exponentialRampToValueAtTime(.0001,tt+.06);o.connect(og);og.connect(lp);o.start(tt);o.stop(tt+.08);
+      g.gain.setValueAtTime(0,tt);g.gain.linearRampToValueAtTime(v,tt+.002);g.gain.exponentialRampToValueAtTime(.0001,tt+.07);s.connect(f);f.connect(g);g.connect(lp);g.connect(this.rv);s.start(tt,Math.random()*2);s.stop(tt+.1)});
   },
-  train(){
-    const C=this.ctx,t=C.currentTime+.1,dur=12,dir=Math.random()<.5?-1:1,N=34;cap('Tren a lo lejos',60000);
-    const p=C.createStereoPanner();p.pan.setValueAtTime(-dir*.85,t);p.pan.linearRampToValueAtTime(dir*.85,t+dur);p.connect(this.m);
-    // bocina suave al inicio
-    [261.6,311.1].forEach(fr=>{const o=C.createOscillator(),g=C.createGain(),lf=C.createBiquadFilter();o.type='triangle';o.frequency.value=fr;lf.type='lowpass';lf.frequency.value=900;
-      g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(.018,t+.25);g.gain.setTargetAtTime(0,t+1.3,.35);o.connect(lf);lf.connect(g);g.connect(p);g.connect(this.rv);o.start(t);o.stop(t+3.2)});
-    // traqueteo de las ruedas: pares de golpes que crecen y se alejan
-    for(let i=0;i<N;i++){const u=i/N,v=.035*Math.pow(Math.sin(Math.PI*(.04+.92*u)),1.4);
-      [0,.1].forEach((off,k)=>{const tt=t+.6+i*.3+off,s=C.createBufferSource();s.buffer=this.nb;const f=C.createBiquadFilter();f.type='bandpass';f.frequency.value=k?650:900;f.Q.value=.9;
-        const g=C.createGain();g.gain.setValueAtTime(0,tt);g.gain.linearRampToValueAtTime(v*(k?.7:1),tt+.004);g.gain.exponentialRampToValueAtTime(.0001,tt+.07);
-        s.connect(f);f.connect(g);g.connect(p);s.start(tt,Math.random()*2);s.stop(tt+.1)})}
-    // rumor grave
-    {const s=C.createBufferSource();s.buffer=this.nb;s.loop=true;const f=C.createBiquadFilter();f.type='lowpass';f.frequency.value=170;const g=C.createGain();
-     g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(.05,t+dur*.5);g.gain.linearRampToValueAtTime(0,t+dur);s.connect(f);f.connect(g);g.connect(p);s.start(t,Math.random()*2);s.stop(t+dur+.1)}
+  /* campanilla de viento (fūrin): notas metálicas sueltas que tintinean con la brisa */
+  furin(){
+    const C=this.ctx,t=C.currentTime+.1,[p]=this.pan(Math.random()*1.2-.6),n=3+((Math.random()*3)|0);cap('Campanilla de viento',60000);let tt=t;
+    for(let i=0;i<n;i++){tt+=.4+Math.random()*1.6;const f=1900+Math.random()*1500;
+      [[1,1,2.6],[2.32,.3,1.4]].forEach(([r,a,d])=>{const o=C.createOscillator(),g=C.createGain();o.type='sine';o.frequency.value=f*r;
+        g.gain.setValueAtTime(0,tt);g.gain.linearRampToValueAtTime(.009*a,tt+.004);g.gain.exponentialRampToValueAtTime(.0001,tt+d);o.connect(g);g.connect(p);g.connect(this.rv);o.start(tt);o.stop(tt+d+.1)})}
+  },
+  /* búho (fukurō) a lo lejos, solo de noche: "uh-hu" grave y redondo */
+  owl(){
+    const C=this.ctx,t=C.currentTime+.1,[p]=this.pan(Math.random()*1.4-.7);cap('Búho a lo lejos',60000);
+    [[0,.34],[.5,.2],[1.15,.5]].forEach(([off,d],i)=>{const tt=t+off,o=C.createOscillator(),f=C.createBiquadFilter(),g=C.createGain();o.type='sine';
+      o.frequency.setValueAtTime(i===2?400:430,tt);o.frequency.exponentialRampToValueAtTime(i===2?340:395,tt+d);f.type='lowpass';f.frequency.value=900;
+      g.gain.setValueAtTime(0,tt);g.gain.linearRampToValueAtTime(.014,tt+.06);g.gain.exponentialRampToValueAtTime(.0001,tt+d+.15);o.connect(f);f.connect(g);g.connect(p);g.connect(this.rv);o.start(tt);o.stop(tt+d+.2)});
   },
   dog(){
     const C=this.ctx,t=C.currentTime+.1,[p]=this.pan(Math.random()*1.4-.7),n=2+((Math.random()*2)|0);cap('Perro a lo lejos',40000);
@@ -156,11 +158,6 @@ export const A={
       o.frequency.setValueAtTime(330,tt);o.frequency.exponentialRampToValueAtTime(210,tt+.14);f.type='bandpass';f.frequency.value=800;f.Q.value=2.4;lf.type='lowpass';lf.frequency.value=1500;
       g.gain.setValueAtTime(0,tt);g.gain.linearRampToValueAtTime(.02,tt+.015);g.gain.exponentialRampToValueAtTime(.0001,tt+.17);
       o.connect(f);f.connect(lf);lf.connect(g);g.connect(p);g.connect(this.rv);o.start(tt);o.stop(tt+.2)}
-  },
-  tram(){
-    const C=this.ctx,t=C.currentTime+.1,[p]=this.pan(Math.random()*1.2-.6);cap('Tranvía a lo lejos',60000);
-    [0,.34].forEach(off=>[[1760,1,1.1],[2637,.3,.6]].forEach(([fr,a,d])=>{const o=C.createOscillator(),g=C.createGain(),tt=t+off;o.type='sine';o.frequency.value=fr;
-      g.gain.setValueAtTime(0,tt);g.gain.linearRampToValueAtTime(.012*a,tt+.004);g.gain.exponentialRampToValueAtTime(.0001,tt+d);o.connect(g);g.connect(p);g.connect(this.rv);o.start(tt);o.stop(tt+d+.1)}));
   },
   crackle(lvl){
     const C=this.ctx,t=C.currentTime,[p]=this.pan(-.35+Math.random()*.2);if(lvl>.3)cap('Crepitar del fuego',30000);

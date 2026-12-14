@@ -29,7 +29,7 @@ export const A={
         const n3=noise(Math.random()*1.8),rf=c.createBiquadFilter();rf.type='bandpass';rf.frequency.value=3200;rf.Q.value=.5;
         const rg=c.createGain();rg.gain.value=0;const rp=this.panner(px,2,-.5,2,.4);rp.connect(m);n3.connect(rf);rf.connect(rg);rg.connect(rp);this.rainGs.push(rg);
       });
-      // viento afuera (a la derecha) y rumor lejano de la ciudad (abajo a la derecha)
+      // viento afuera (a la derecha) y rumor lejano de una cascada en el valle (abajo a la derecha)
       const wnd=noise(Math.random()*1.8,.65),wb=c.createBiquadFilter();wb.type='bandpass';wb.frequency.value=380;wb.Q.value=.8;
       const wgn=c.createGain();wgn.gain.value=.05;const wl2=c.createOscillator(),wlg=c.createGain();wl2.frequency.value=.08;wlg.gain.value=.04;wl2.connect(wlg);wlg.connect(wgn.gain);wl2.start();
       const wp=this.panner(5,0,-1,2,.5);wp.connect(m);wnd.connect(wb);wb.connect(wgn);wgn.connect(wp);
