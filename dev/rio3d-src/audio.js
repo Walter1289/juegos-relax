@@ -1,4 +1,5 @@
 // Audio generado (sin archivos): agua, drone, flauta tipo shakuhachi, campanillas, remo, cascada lejana, fuego. Ambiente de la era Edo (sin sonidos modernos).
+import {koto,shaku} from './instr.js';
 const SC=[0,2,3,7,8]; // hirajoshi
 const clamp=(x,a,b)=>Math.min(b,Math.max(a,x));
 /* subtítulo de ambiente (UX es global; si falta, no pasa nada) */
@@ -105,15 +106,9 @@ export const A={
   },
   /* ---- melodía suave (teclas tipo caja de música) sobre el pad ---- */
   key(deg,oct,when,vol,x){
-    /* koto: pulsado seco; los armónicos se apagan antes que el fundamental, con un leve descenso de tono y el roce de la uña (tsume) */
-    const C=this.ctx,t=when,[p]=this.pan(x||0),f=hz(deg,oct);vol*=.7;
-    [[1,1,2.4],[2,.5,1.3],[3,.26,.8],[4,.12,.5],[5,.06,.35]].forEach(([r,a,d])=>{
-      const o=C.createOscillator(),g=C.createGain();o.type='sine';
-      o.frequency.setValueAtTime(f*r*1.012,t);o.frequency.exponentialRampToValueAtTime(f*r,t+.06);
-      g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(vol*a,t+.006);g.gain.exponentialRampToValueAtTime(.0001,t+d);
-      o.connect(g);g.connect(p);g.connect(this.rv);o.start(t);o.stop(t+d+.1)});
-    const s=C.createBufferSource();s.buffer=this.nb;const bf=C.createBiquadFilter();bf.type='bandpass';bf.frequency.value=Math.min(f*6,5000);bf.Q.value=1.2;const ng=C.createGain();
-    ng.gain.setValueAtTime(vol*.35,t);ng.gain.exponentialRampToValueAtTime(.0001,t+.03);s.connect(bf);bf.connect(ng);ng.connect(p);s.start(t,Math.random()*2);s.stop(t+.05);
+    /* koto de cuerda pulsada (modelo físico, ver instr.js) */
+    const C=this.ctx,[p]=this.pan(x||0);
+    koto(C,{dst:p,rv:this.rv,f:hz(deg,oct),t:when,vol:vol*.9});
   },
   motif(){
     const t=this.ctx.currentTime+.1,n=2+((Math.random()*3)|0);let d=(this.kd==null?5+((Math.random()*5)|0):this.kd),tt=t;
@@ -181,13 +176,7 @@ export const A={
     this.pluck(hz(a+5,2),t,.1,x);this.pluck(hz(a+7,2),t+.16,.07,x);
   },
   flute(deg,oct,when,dur,vol){
-    const C=this.ctx,f=hz(deg,oct),t=when;
-    const o=C.createOscillator();o.type='sine';o.frequency.value=f;
-    const vb=C.createOscillator(),vg=C.createGain();vb.frequency.value=4.6;vg.gain.value=f*.007;vb.connect(vg);vg.connect(o.frequency);
-    const nz=C.createBufferSource();nz.buffer=this.nb;nz.loop=true;const nf=C.createBiquadFilter();nf.type='bandpass';nf.frequency.value=f*2;nf.Q.value=4;const ng=C.createGain();ng.gain.value=vol*.5;
-    const g=C.createGain();g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(vol,t+.35);g.gain.setTargetAtTime(0,t+dur,.5);
-    o.connect(g);nz.connect(nf);nf.connect(ng);ng.connect(g);g.connect(this.m);g.connect(this.rv);
-    o.start(t);vb.start(t);nz.start(t);o.stop(t+dur+2.5);vb.stop(t+dur+2.5);nz.stop(t+dur+2.5);
+    shaku(this.ctx,{dst:this.m,rv:this.rv,nb:this.nb,f:hz(deg,oct),t:when,dur,vol});
   },
   phrase(){
     if(!this.on)return;cap('Flauta shakuhachi');const t=this.ctx.currentTime+.2;let tt=t;

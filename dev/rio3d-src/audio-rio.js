@@ -1,5 +1,6 @@
 // Audio del río 3D: mismo paisaje sonoro del río 2D (arroyo burbujeante, bordón, shakuhachi, suzu, koto, campana de templo).
 import {hap} from './hap.js';
+import {koto,shaku} from './instr.js';
 const clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
 const SC=[293.66,329.63,349.23,440,466.16,587.33,659.25,698.46,880,932.33];
 const rnd=(a,b)=>a+Math.random()*(b-a);
@@ -113,25 +114,12 @@ export const A={
     }
   },
   pluck(f,vol,when,x,z){
-    if(!this.ok())return;const c=this.ctx,t=when||c.currentTime,d=this.dest(x,z);
-    [[1,1],[2,.25],[3.01,.1]].forEach(([k,a],i)=>{
-      const o=c.createOscillator(),gn=c.createGain();o.type=i?'sine':'triangle';o.frequency.value=f*k;
-      gn.gain.setValueAtTime(0,t);gn.gain.linearRampToValueAtTime(vol*a,t+.01);gn.gain.exponentialRampToValueAtTime(.0001,t+(i?1.1:2));
-      o.connect(gn);gn.connect(d);o.start(t);o.stop(t+2.1);
-    });
+    if(!this.ok())return;const c=this.ctx;
+    koto(c,{dst:this.dest(x,z),f,t:when||c.currentTime,vol:vol*.8});   // koto de cuerda pulsada (modelo físico, ver instr.js)
   },
   flute(f,t,dur,vol,x,z){
-    if(!this.ok())return;const c=this.ctx,d=this.dest(x,z);
-    const o=c.createOscillator(),o2=c.createOscillator(),gn=c.createGain(),g2=c.createGain();
-    o.type='sine';o2.type='triangle';
-    o.frequency.setValueAtTime(f*.96,t);o.frequency.exponentialRampToValueAtTime(f,t+.18);o2.frequency.setValueAtTime(f*2*.96,t);o2.frequency.exponentialRampToValueAtTime(f*2,t+.18);
-    const vb=c.createOscillator(),vg=c.createGain();vb.frequency.value=4.8;vg.gain.setValueAtTime(0,t);vg.gain.linearRampToValueAtTime(f*.012,t+dur*.6);vb.connect(vg);vg.connect(o.frequency);vb.start(t);vb.stop(t+dur+.5);
-    g2.gain.value=.1;o2.connect(g2);g2.connect(gn);o.connect(gn);
-    gn.gain.setValueAtTime(0,t);gn.gain.linearRampToValueAtTime(vol,t+.35);gn.gain.setValueAtTime(vol*.85,t+dur*.7);gn.gain.linearRampToValueAtTime(0,t+dur);
-    const s=c.createBufferSource();s.buffer=this.nbuf;s.loop=true;const bp=c.createBiquadFilter();bp.type='bandpass';bp.frequency.value=f*2;bp.Q.value=4;
-    const ng=c.createGain();ng.gain.setValueAtTime(0,t);ng.gain.linearRampToValueAtTime(vol*.5,t+.2);ng.gain.linearRampToValueAtTime(0,t+dur);
-    s.connect(bp);bp.connect(ng);ng.connect(d);s.start(t);s.stop(t+dur+.1);
-    gn.connect(d);o.start(t);o2.start(t);o.stop(t+dur+.1);o2.stop(t+dur+.1);
+    if(!this.ok())return;
+    shaku(this.ctx,{dst:this.dest(x,z),nb:this.nbuf,f,t,dur,vol});   // shakuhachi con soplo (ver instr.js)
   },
   drum(t,vol,p){
     if(!this.ok()||this.zenK||(window.UX&&UX.quiet))return;const c=this.ctx;
