@@ -761,13 +761,13 @@ body{background-color:var(--bg)}
     const f = o.f, t = o.t, dur = Math.max(1.2, o.dur), vol = o.vol == null ? 0.05 : o.vol, end = t + dur;
     const a = rnd2(0.14, 0.26), sc = Math.pow(2, -rnd2(0.25, 0.5) / 12);
     const os = [["sine", 1, 0.8], ["triangle", 1, 0.2], ["sine", 2, 0.05]].map(([ty, m, gv]) => {
-      const n = C2.createOscillator(), gn = C2.createGain(), F3 = n.frequency;
+      const n = C2.createOscillator(), gn = C2.createGain(), F4 = n.frequency;
       n.type = ty;
       gn.gain.value = gv;
-      F3.setValueAtTime(f * m * sc, t);
-      F3.exponentialRampToValueAtTime(f * m, t + rnd2(0.1, 0.2));
-      F3.setValueAtTime(f * m, end - dur * 0.22);
-      F3.exponentialRampToValueAtTime(f * m * Math.pow(2, -rnd2(0.15, 0.55) / 12), end);
+      F4.setValueAtTime(f * m * sc, t);
+      F4.exponentialRampToValueAtTime(f * m, t + rnd2(0.1, 0.2));
+      F4.setValueAtTime(f * m, end - dur * 0.22);
+      F4.exponentialRampToValueAtTime(f * m * Math.pow(2, -rnd2(0.15, 0.55) / 12), end);
       n.connect(gn);
       return { n, gn };
     });
@@ -1015,11 +1015,11 @@ body{background-color:var(--bg)}
       l.stop(t + T3 + 0.1);
     }
     const mix = C2.createGain(), env = C2.createGain();
-    [o.f1, o.f2].forEach((F3, i) => {
+    [o.f1, o.f2].forEach((F4, i) => {
       const bp = C2.createBiquadFilter();
       bp.type = "bandpass";
       bp.Q.value = o.q[i];
-      F3.forEach(([dt, f], j) => j ? bp.frequency.linearRampToValueAtTime(f, t + dt * T3) : bp.frequency.setValueAtTime(f, t));
+      F4.forEach(([dt, f], j) => j ? bp.frequency.linearRampToValueAtTime(f, t + dt * T3) : bp.frequency.setValueAtTime(f, t));
       const gg = C2.createGain();
       gg.gain.value = i ? 0.5 : 1;
       sw.connect(bp);
@@ -1268,6 +1268,284 @@ body{background-color:var(--bg)}
     return t - o.t0;
   }
 
+  // temas.js
+  var D42 = 293.66;
+  var F2 = (s) => D42 * Math.pow(2, s / 12);
+  var rnd4 = (a, b) => a + Math.random() * (b - a);
+  var sm = (a, b, x) => {
+    const t = Math.max(0, Math.min(1, (x - a) / (b - a)));
+    return t * t * (3 - 2 * t);
+  };
+  var nota = (env, t, s, vol, x, bend) => env.koto(F2(s), t, vol * rnd4(0.9, 1.08), x == null ? rnd4(-1.4, 1.4) : x, bend == null ? 0 : bend);
+  var rasgueo = (env, t, arr, vol, x) => arr.forEach((s, j) => nota(env, t + j * rnd4(0.04, 0.07), s, vol * (j ? 0.82 : 1), x));
+  var golpes = (env, t02, B, pat, vol, p) => pat.forEach(([paso, v]) => env.drum(t02 + paso * B / 2 + rnd4(-8e-3, 8e-3), vol * v, p));
+  function frase(env, t02, B, notas, bar4, vol, I, x0) {
+    const a = bar4 * 4, e = a + 4;
+    notas.forEach(([p, s, d, ins]) => {
+      if (p < a || p >= e) return;
+      const t = t02 + (p - a) * B + rnd4(-0.012, 0.014), x = x0 + rnd4(-0.5, 0.5);
+      if (ins === "s") env.shaku(F2(s), t, Math.max(1.4, d * B * 0.98), 0.078 * I * vol, x);
+      else if (ins === "c") rasgueo(env, t, s, 0.1 * I * vol, x);
+      else if (ins === "d") {
+        nota(env, t, s, 0.11 * I * vol, x, 0);
+        nota(env, t + 0.02, s - 12, 0.07 * I * vol, x, 0);
+      } else nota(env, t, s, 0.1 * I * vol, x, ins === "o" && d >= 1.5 ? rnd4(0.5, 1) : 0);
+    });
+  }
+  var TP = [
+    [[0, 1], [4, 0.55]],
+    [[0, 1], [3, 0.3], [4, 0.6]],
+    [[0, 1], [4, 0.55], [6, 0.4]],
+    [[0, 1], [2, 0.3], [4, 0.7], [5, 0.4], [6, 0.55], [7, 0.75]]
+  ];
+  var TM = [
+    [[0, [-12, -5, 0], 0, "c"], [0, 7, 3, "s"], [3, 8, 1, "s"], [4, 12, 3, "s"], [4, 12, 1, "k"], [7, 8, 1, "s"], [8, [-9, -5, 3], 0, "c"], [8, 7, 2, "s"], [10, 3, 2, "s"], [12, [-10, -5, 2], 0, "c"], [12, 2, 2, "s"], [14, 0, 2, "s"]],
+    [[0, [-9, -5, 3, 7], 0, "c"], [0, 15, 2, "s"], [2, 19, 2, "s"], [4, 20, 3, "s"], [4, 20, 1, "k"], [7, 19, 1, "s"], [8, [-12, -5, 0, 7], 0, "c"], [8, 15, 2, "s"], [10, 14, 2, "s"], [12, [-12, -5, 0], 0, "c"], [12, 12, 4, "s"]]
+  ];
+  var TEMPLO = {
+    n: "Templo de la campana",
+    arco: (d) => ({ I: sm(-250, -25, d) * (1 - sm(70, 265, d)) }),
+    bar(env, t02, b, a) {
+      const I = a.I, B = 60 / 64, Ik = Math.pow(I, 0.8), bar4 = b % 4;
+      nota(env, t02, -12, 0.1 * Ik, 0, 0);
+      if (b % 2) nota(env, t02 + 2 * B, -5, 0.065 * Ik, 0, 0);
+      if (I > 0.16) golpes(env, t02, B, TP[bar4], 0.55 * Math.min(1, (I - 0.1) / 0.6), 0.85);
+      if (I > 0.3) frase(env, t02, B, TM[b >> 2 & 1], bar4, 1, Math.pow(I, 0.75), -0.4 + 0.8 * Math.sin(b * 0.7));
+      if (I > 0.45 && bar4 === 0) env.bell(F2(-12), t02 + 0.05, 0.1 * I, true, 0, -2);
+      if (I > 0.8 && b % 8 === 4) env.bell(F2(0), t02, 0.05 * I, true, 0.6, -2);
+      return 4 * B;
+    }
+  };
+  var SP = [[0, 1], [2, 0.4], [3, 0.6], [4, 0.8], [6, 0.4], [7, 0.5]];
+  var SF = [[0, 1], [1, 0.5], [2, 0.6], [3, 0.5], [4, 0.9], [5, 0.5], [6, 0.7], [7, 0.85]];
+  var SS = [[0, 3, 7, 12, 7, 3, 0, 3], [-4, 0, 3, 8, 3, 0, -4, 0], [-5, 0, 2, 7, 2, 0, -5, 0], [0, 3, 7, 12, 15, 12, 7, 3]];
+  var SM = [
+    [[0, 12, 1, "k"], [1, 14, 0.5, "k"], [1.5, 12, 0.5, "k"], [2, 8, 1, "k"], [3, 7, 1, "k"], [4, 3, 1, "k"], [5, 7, 1, "k"], [6, 8, 1.5, "o"], [7.5, 7, 0.5, "k"], [8, 12, 1, "k"], [9, 15, 1, "k"], [10, 14, 1, "k"], [11, 12, 1, "k"], [12, 8, 2, "k"], [14, 7, 2, "s"]],
+    [[0, 19, 1, "k"], [1, 20, 1, "k"], [2, 19, 0.5, "k"], [2.5, 15, 0.5, "k"], [3, 14, 1, "k"], [4, 12, 2, "o"], [6, 8, 1, "k"], [7, 7, 1, "k"], [8, 15, 1, "k"], [9, 14, 1, "k"], [10, 12, 1, "k"], [11, 8, 1, "k"], [12, 7, 2, "o"], [14, 3, 2, "s"]]
+  ];
+  var SAMURAI = {
+    n: "Casa del samur\xE1i",
+    arco: (d) => {
+      const Bt = sm(-262, -215, d) * (1 - sm(-95, -12, d)), Pc = sm(-70, -5, d) * (1 - sm(215, 295, d));
+      return { I: Math.max(Bt, Pc), Bt, Pc };
+    },
+    bar(env, t02, b, a, st2) {
+      const Bt = a.Bt, Pc = a.Pc, bpm = 100 - 48 * Pc, B = 60 / bpm, bar4 = b % 4;
+      if (Bt > 0.04) {
+        if (Bt > 0.12) golpes(env, t02, B, bar4 === 3 ? SF : SP, 0.5 * Bt, 1);
+        const sq = SS[bar4], x = Math.sin(b * 0.9) * 1.6;
+        sq.forEach((s, i) => nota(env, t02 + i * B / 2 + rnd4(-6e-3, 6e-3), s, (i ? 0.05 : 0.075) * Bt, x + (i % 2 ? 0.5 : -0.5), 0));
+        if (Bt > 0.3) frase(env, t02, B, SM[b >> 2 & 1], bar4, 1, Math.pow(Bt, 0.7), 0);
+      }
+      if (Pc > 0.04) {
+        if (!st2.paz) {
+          st2.paz = true;
+          st2.pc = 0;
+          st2.hasta = 0;
+          env.bell(F2(0), t02 + 0.1, 0.06 * Pc, true, -0.3, -2);
+        }
+        if (Pc > 0.25 && t02 >= st2.hasta) {
+          const d = tocar(env, Object.assign({}, MEL[3], { i: "s", vs: 0.09 }), MEL[3].f[st2.pc++ % 2], { t0: t02 + 0.2, tempo: 0.8, vol: Math.min(1, Pc * 1.1) });
+          st2.hasta = t02 + d + rnd4(1.5, 4);
+        }
+        if (b % 2 === 0) nota(env, t02, -12, 0.05 * Pc, 0, 0);
+        if (Pc > 0.5 && Math.random() < 0.3) nota(env, t02 + rnd4(0.5, 2.5) * B, [12, 15, 19][Math.random() * 3 | 0], 0.035 * Pc, rnd4(-1.5, 1.5), 0);
+        if (Pc > 0.92 && !st2.fin) {
+          st2.fin = true;
+          env.bell(F2(-5), t02 + B, 0.05, true, 0.4, -2);
+        }
+      }
+      return 4 * B;
+    }
+  };
+  var CP = [[0, 1], [3, 0.55], [4, 0.85], [6, 0.5]];
+  var CF = [[0, 1], [2, 0.5], [3, 0.5], [4, 0.9], [5, 0.45], [6, 0.6], [7, 1]];
+  var CC = [[-12, -5, 0, 7], [-9, -5, 3, 7], [-4, 3, 8, 12], [-5, 2, 7, 14]];
+  var CM = [
+    [[0, 7, 2, "d"], [2, 12, 2, "d"], [4, 15, 3, "d"], [4, 15, 3, "s"], [7, 14, 1, "k"], [8, 12, 2, "d"], [10, 8, 2, "k"], [12, 7, 4, "d"], [12, 7, 4, "s"]],
+    [[0, 15, 2, "d"], [2, 19, 2, "d"], [4, 20, 3, "d"], [4, 20, 3, "s"], [7, 19, 1, "k"], [8, 15, 2, "d"], [10, 12, 2, "k"], [12, 12, 4, "d"], [12, 12, 4, "s"]]
+  ];
+  var CASTILLO = {
+    n: "Castillo de la Garza Blanca",
+    arco: (d) => ({ I: sm(-260, -30, d) * (1 - sm(90, 275, d)) }),
+    bar(env, t02, b, a) {
+      const I = a.I, B = 60 / 58, bar4 = b % 4, Ik = Math.pow(I, 0.8);
+      rasgueo(env, t02, CC[bar4], 0.1 * Ik, 0);
+      if (I > 0.25) rasgueo(env, t02 + 2 * B, CC[bar4].slice(2), 0.06 * Ik, 0);
+      if (I > 0.18) golpes(env, t02, B, bar4 === 3 ? CF : CP, 0.6 * Math.min(1, (I - 0.1) / 0.6), 0.78);
+      if (I > 0.3) frase(env, t02, B, CM[b >> 2 & 1], bar4, 1, Math.pow(I, 0.75), 0.3 * Math.sin(b * 0.5));
+      if (I > 0.6 && bar4 === 0) env.bell(F2(-12), t02 + 0.05, 0.1 * I, true, 0, -2);
+      if (I > 0.75 && b % 8 === 4) env.bell(F2(0), t02, 0.06 * I, true, 0.8, -2);
+      return 4 * B;
+    }
+  };
+  var swell = (o) => ({
+    n: o.n,
+    arco: (d) => ({ I: (o.max || 1) * sm(o.ap[0], o.ap[1], d) * (1 - sm(o.ap[2], o.ap[3], d)) }),
+    bar(env, t02, b, a, st2) {
+      const I = a.I, B = 60 / o.bpm, bar4 = b % 4, Ik = Math.pow(I, 0.8), pc = o.perc;
+      if (o.bajo && I > 0.05) rasgueo(env, t02, o.bajo[bar4 % o.bajo.length], (o.bv || 0.09) * Ik, 0);
+      if (pc && I > (pc.th || 0.2)) {
+        const pt = pc.pat[bar4 % pc.pat.length], k = Math.min(1, (I - 0.1) / 0.6);
+        if (pc.wood) {
+          if (env.wood) pt.forEach(([p, v]) => env.wood(t02 + p * B / 2 + rnd4(-0.01, 0.01), pc.v * v * k, pc.f * rnd4(0.94, 1.06)));
+        } else golpes(env, t02, B, pt, pc.v * k, pc.p || 1);
+      }
+      if (o.mel && I > (o.mth || 0.3)) frase(env, t02, B, o.mel[(b >> 2) % o.mel.length], bar4, o.mv || 1, Math.pow(I, 0.75), (o.pan || 0.5) * Math.sin(b * 0.6));
+      if (o.camp) o.camp.forEach((c) => {
+        if (I > c.th && b % c.m === c.r) env.bell(F2(c.s), t02 + (c.off || 0.05), c.v * I, c.long !== false, c.x || 0, -2);
+      });
+      if (o.extra) o.extra(env, t02, B, I, b, bar4, st2);
+      return 4 * B;
+    }
+  });
+  var PUENTE = swell({
+    n: "Puente de madera",
+    bpm: 80,
+    ap: [-230, -20, 55, 235],
+    max: 0.9,
+    bajo: [[-12, -5], [-12, 0], [-9, -5], [-12, -5]],
+    bv: 0.14,
+    mv: 1.9,
+    perc: { pat: [[[0, 1], [2, 0.5], [4, 0.9], [6, 0.5]], [[0, 1], [2, 0.5], [4, 0.9], [6, 0.5]], [[0, 1], [2, 0.5], [4, 0.9], [5, 0.4], [6, 0.5]], [[0, 1], [2, 0.5], [3, 0.4], [4, 0.9], [6, 0.6], [7, 0.5]]], wood: true, v: 0.1, f: 240, th: 0.15 },
+    mel: [
+      [[0, 0, 1, "k"], [1, 2, 1, "k"], [2, 3, 2, "k"], [4, 2, 1, "k"], [5, 0, 1, "k"], [6, -5, 2, "k"], [8, 0, 1, "k"], [9, 3, 1, "k"], [10, 7, 2, "k"], [12, 3, 1, "k"], [13, 2, 1, "k"], [14, 0, 2, "o"]],
+      [[0, 7, 1, "k"], [1, 8, 1, "k"], [2, 7, 2, "k"], [4, 3, 1, "k"], [5, 2, 1, "k"], [6, 0, 2, "k"], [8, -5, 1, "k"], [9, 0, 1, "k"], [10, 2, 1, "k"], [11, 3, 1, "k"], [12, 7, 4, "s"]]
+    ],
+    camp: [{ th: 0.7, m: 4, r: 0, s: 12, v: 0.04 }]
+  });
+  var TORII = swell({
+    n: "Torii",
+    bpm: 46,
+    ap: [-240, -20, 65, 250],
+    max: 0.95,
+    bajo: [[-12, -5, 0], [-12, -5], [-9, -5, 3], [-12, -5]],
+    bv: 0.085,
+    perc: { pat: [[[0, 1]], [[0, 1], [5, 0.4]]], v: 0.45, p: 0.8, th: 0.4 },
+    mel: [
+      [[0, [-12, -5, 0], 0, "c"], [0, 7, 4, "s"], [4, 3, 3, "s"], [7, 2, 1, "s"], [8, 0, 6, "s"], [8, [-9, -5, 3], 0, "c"]],
+      [[0, [-12, 0, 7], 0, "c"], [0, 8, 3, "s"], [3, 7, 3, "s"], [6, 3, 2, "s"], [8, 2, 2, "s"], [10, 0, 2, "s"], [12, [-12, -5, 0], 0, "c"], [12, -5, 4, "s"]]
+    ],
+    mth: 0.25,
+    camp: [{ th: 0.4, m: 2, r: 0, s: -12, v: 0.07 }, { th: 0.8, m: 4, r: 2, s: 7, v: 0.04 }]
+  });
+  var ALDEA = swell({
+    n: "Aldea de farolillos",
+    bpm: 92,
+    ap: [-230, -25, 70, 250],
+    max: 0.95,
+    bajo: [[-12, 0, 7], [-9, 0, 3], [-12, -5, 2], [-12, 0, 7]],
+    bv: 0.07,
+    perc: { pat: [[[0, 1], [2, 0.35], [3, 0.5], [4, 0.8], [6, 0.35]], [[0, 1], [2, 0.35], [3, 0.5], [4, 0.8], [6, 0.35]], [[0, 1], [1, 0.4], [2, 0.5], [3, 0.5], [4, 0.9], [6, 0.4], [7, 0.5]], [[0, 1], [2, 0.4], [3, 0.5], [4, 0.9], [5, 0.4], [6, 0.6], [7, 0.8]]], v: 0.38, p: 1.15, th: 0.25 },
+    mel: [
+      [[0, 12, 0.5, "k"], [0.5, 15, 0.5, "k"], [1, 19, 1, "k"], [2, 15, 0.5, "k"], [2.5, 14, 0.5, "k"], [3, 12, 1, "k"], [4, 8, 0.5, "k"], [4.5, 7, 0.5, "k"], [5, 3, 1, "k"], [6, 7, 1, "k"], [7, 8, 1, "k"], [8, 12, 0.5, "k"], [8.5, 15, 0.5, "k"], [9, 19, 1, "k"], [10, 20, 1, "k"], [11, 19, 1, "k"], [12, 15, 2, "o"], [14, 12, 2, "s"]],
+      [[0, 19, 1, "k"], [1, 15, 0.5, "k"], [1.5, 14, 0.5, "k"], [2, 12, 2, "k"], [4, 8, 1, "k"], [5, 7, 1, "k"], [6, 3, 1, "k"], [7, 7, 1, "k"], [8, 12, 1, "k"], [9, 15, 0.5, "k"], [9.5, 19, 0.5, "k"], [10, 20, 2, "o"], [12, 19, 0.5, "k"], [12.5, 15, 0.5, "k"], [13, 12, 3, "s"]]
+    ],
+    mth: 0.28,
+    camp: [{ th: 0.5, m: 2, r: 0, s: 19, v: 0.03 }, { th: 0.7, m: 2, r: 1, s: 24, v: 0.025, long: false }],
+    extra(env, t02, B, I, b) {
+      if (I > 0.3) {
+        for (let i = 0; i < 8; i++) if (Math.random() < 0.45 * I) nota(env, t02 + i * B / 2, [12, 15, 19, 20][Math.random() * 4 | 0], 0.03 * I, rnd4(-2, 2), 0);
+      }
+    }
+  });
+  var GARZAS = swell({
+    n: "Ca\xF1averal de las garzas",
+    bpm: 40,
+    ap: [-230, -20, 60, 240],
+    max: 0.8,
+    bajo: [[-12, -5], [0], [-9, -5], [-12]],
+    bv: 0.13,
+    mel: [
+      [[0, 19, 3, "s"], [4, 15, 2, "k"], [6, 14, 1, "k"], [8, 12, 4, "s"], [13, 8, 2, "k"]],
+      [[0, 20, 3, "s"], [4, 19, 2, "k"], [6, 15, 2, "k"], [9, 14, 3, "s"], [13, 12, 3, "k"]]
+    ],
+    mth: 0.25,
+    mv: 2.8,
+    pan: 1.2,
+    camp: [{ th: 0.6, m: 4, r: 1, s: 19, v: 0.05 }],
+    extra(env, t02, B, I) {
+      if (env.drop && I > 0.2) {
+        for (let i = 0; i < 2; i++) if (Math.random() < 0.6) env.drop(t02 + rnd4(0.3, 3.3) * B, 0.014 * I, rnd4(520, 900));
+      }
+    }
+  });
+  var RUN = [[24, 20, 19, 15, 14, 12, 8, 7], [20, 19, 15, 14, 12, 8, 7, 3], [19, 15, 14, 12, 8, 7, 3, 2], [15, 14, 12, 8, 7, 3, 2, 0]];
+  var CASCADA = swell({
+    n: "Cascada",
+    bpm: 100,
+    ap: [-250, -30, 80, 260],
+    max: 1,
+    bajo: [[-12, -5, 0, 7], [-9, -5, 3], [-4, 3, 8], [-5, 2, 7]],
+    bv: 0.085,
+    perc: { pat: [[[0, 1], [1, 0.3], [2, 0.4], [3, 0.3], [4, 0.7], [5, 0.3], [6, 0.4], [7, 0.3]], [[0, 1], [1, 0.3], [2, 0.4], [3, 0.3], [4, 0.7], [5, 0.3], [6, 0.4], [7, 0.3]], [[0, 1], [1, 0.3], [2, 0.4], [3, 0.3], [4, 0.8], [5, 0.4], [6, 0.5], [7, 0.4]], [[0, 1], [1, 0.4], [2, 0.4], [3, 0.5], [4, 0.8], [5, 0.5], [6, 0.7], [7, 0.9]]], v: 0.4, p: 0.95, th: 0.3 },
+    mel: [
+      [[0, 19, 4, "s"], [4, 20, 4, "s"], [8, 24, 4, "s"], [12, 19, 4, "s"], [0, [-12, 0, 7], 0, "c"], [8, [-9, 3, 7], 0, "c"]],
+      [[0, 24, 3, "s"], [3, 20, 1, "s"], [4, 19, 4, "s"], [8, 15, 4, "s"], [12, 12, 4, "s"], [0, [-4, 3, 8], 0, "c"], [8, [-12, -5, 0], 0, "c"]]
+    ],
+    mth: 0.4,
+    pan: 1,
+    camp: [{ th: 0.7, m: 4, r: 0, s: -12, v: 0.07 }],
+    extra(env, t02, B, I, b, bar4) {
+      if (I > 0.22) RUN[bar4].forEach((s, i) => nota(env, t02 + i * B / 2 + rnd4(-5e-3, 5e-3), s, (i ? 0.04 : 0.06) * I, Math.sin(b * 0.8 + i * 0.7) * 1.8, 0));
+    }
+  });
+  var TE = swell({
+    n: "Casa de t\xE9",
+    bpm: 56,
+    ap: [-220, -15, 55, 230],
+    max: 0.78,
+    bajo: [[-12, -5, 0], [-9, -5, 3], [-12, 0, 7], [-12, -5, 0]],
+    bv: 0.13,
+    perc: { pat: [[[0, 0.8], [4, 0.5]], [[0, 0.8], [3, 0.4], [4, 0.5]]], wood: true, v: 0.09, f: 330, th: 0.25 },
+    mel: [
+      [[0, 7, 1, "k"], [1, 3, 1, "k"], [2, 2, 2, "k"], [4, 0, 1, "k"], [5, 2, 1, "k"], [6, 3, 2, "k"], [8, 7, 3, "o"], [11, 3, 1, "k"], [12, 2, 2, "k"], [14, 0, 2, "s"]],
+      [[0, 8, 1, "k"], [1, 7, 1, "k"], [2, 3, 2, "k"], [4, 2, 1, "k"], [5, 3, 1, "k"], [6, 7, 2, "k"], [8, 12, 4, "s"], [12, 8, 2, "k"], [14, 7, 2, "k"]]
+    ],
+    mth: 0.3,
+    mv: 2,
+    camp: [{ th: 0.6, m: 4, r: 0, s: 7, v: 0.05 }]
+  });
+  var BAMBU = swell({
+    n: "Bosque de bamb\xFA",
+    bpm: 62,
+    ap: [-240, -25, 65, 245],
+    max: 0.9,
+    bajo: [[0, 7], [-12, -5], [-9, -5], [-12, -5]],
+    bv: 0.12,
+    perc: { pat: [[[0, 1], [3, 0.5], [5, 0.7]], [[0, 1], [2, 0.5], [4, 0.8], [7, 0.4]], [[0, 1], [3, 0.5], [6, 0.6]], [[0, 1], [2, 0.5], [3, 0.4], [5, 0.7], [7, 0.6]]], wood: true, v: 0.1, f: 430, th: 0.15 },
+    mel: [
+      [[0, 0, 3, "s"], [3, 7, 1, "s"], [4, 8, 2, "s"], [6, 7, 2, "s"], [8, 3, 3, "s"], [11, 2, 1, "s"], [12, 0, 4, "s"], [0, [0, 7], 0, "c"], [8, [2, 7], 0, "c"]],
+      [[0, 12, 2, "s"], [2, 8, 2, "s"], [4, 7, 4, "s"], [8, 3, 2, "s"], [10, 7, 2, "s"], [12, 2, 4, "s"], [0, [3, 12], 0, "c"], [8, [0, 7], 0, "c"]]
+    ],
+    mth: 0.25,
+    mv: 1.6,
+    pan: 1.5,
+    camp: [{ th: 0.8, m: 8, r: 4, s: 12, v: 0.04 }]
+  });
+  var LOTOS = swell({
+    n: "Estanque de lotos",
+    bpm: 44,
+    ap: [-240, -20, 60, 250],
+    max: 0.75,
+    bajo: [[0, 7], [-9, -5], [-5, 2], [-12, -5]],
+    bv: 0.12,
+    mel: [
+      [[0, 19, 3, "k"], [4, 15, 2, "k"], [7, 12, 3, "k"], [11, 8, 2, "k"], [13, 7, 3, "s"]],
+      [[0, 20, 3, "k"], [4, 15, 3, "k"], [8, 14, 2, "k"], [10, 12, 6, "s"]]
+    ],
+    mth: 0.22,
+    mv: 2.3,
+    pan: 1.3,
+    camp: [{ th: 0.4, m: 2, r: 0, s: 24, v: 0.04, long: false }, { th: 0.7, m: 4, r: 2, s: 19, v: 0.05 }],
+    extra(env, t02, B, I) {
+      if (env.drop && I > 0.2) {
+        for (let i = 0; i < 3; i++) if (Math.random() < 0.55) env.drop(t02 + rnd4(0.2, 3.6) * B, 0.012 * I, rnd4(480, 820));
+      }
+    }
+  });
+  var TEMAS = { 0: PUENTE, 1: TORII, 2: ALDEA, 3: SAMURAI, 4: GARZAS, 5: TEMPLO, 6: CASCADA, 7: TE, 8: BAMBU, 9: LOTOS, 10: CASTILLO };
+
   // ../src2d/rio/music.js
   var musicMethods = {
     /* Melodías por lugar (melodias.js): cada cierto tiempo suena una frase del tema del lugar cercano; entre lugares, el tema del río. De noche, más lento y suave. */
@@ -1285,7 +1563,7 @@ body{background-color:var(--bg)}
       const go = () => {
         if (!this.ctx) return;
         let wait = 15e3;
-        if (this.ok() && !(window.UX && UX.quiet)) {
+        if (this.ok() && !(window.UX && UX.quiet) && !(this.tema && this.tema.I > 0.1)) {
           const k = lmIndexAt(G.s), near = Math.abs(G.s - lmPos(k)) < 800, ty = near && MEL[lmType(k)] ? lmType(k) : -1, mel = MEL[ty], night = V.dark > 0.5;
           const i = st2[ty] = ((st2[ty] == null ? -1 : st2[ty]) + 1) % mel.f.length;
           const d = tocar(env, mel, mel.f[i], { t0: this.ctx.currentTime + 0.3, tempo: night ? 0.9 : 1, vol: night ? 0.85 : 1 });
@@ -1294,6 +1572,58 @@ body{background-color:var(--bg)}
         setTimeout(go, wait);
       };
       setTimeout(go, 4500);
+    },
+    /* Canción protagonista de cada lugar (temas.js): crece al acercarte, culmina al llegar y se apaga al alejarte. La distancia del 2D (G.s) se pasa a "metros" del 3D con ×0,15,
+       así un lugar ocupa unos 600 m de música. Mientras suena, se callan las melodías suaves y el tambor lejano. En el castillo el tambor de la fiesta ya marca el ritmo. */
+    temas() {
+      const c = this.ctx, env = {
+        koto: (f, t, vol, x, bend) => {
+          cap("Koto", 12e3);
+          this.pluck(f, vol / 0.8, t, x, -2, bend);
+        },
+        shaku: (f, t, dur, vol, x) => {
+          cap("Flauta shakuhachi", 12e3);
+          this.flute(f, t, dur, vol, x, -2.5);
+        },
+        drum: (t, vol, p) => {
+          if (!nearCastle(G.s, 3e3)) this.drum(t, vol, p);
+        },
+        bell: (f, t, vol, long, x, z) => this.bell(f, t, vol, long, x, z),
+        wood: (t, vol, f) => {
+          if (this.ok()) madera(c, { dst: this.dest(rnd(-1.2, 1.2), -2), t, f, d: rnd(0.22, 0.4), vol, nb: this.nbuf, rv: null });
+        },
+        drop: (t, vol, f) => {
+          if (this.ok()) gota(c, { dst: this.dest(rnd(-2.5, 2.5), -2), t, vol, f, nb: this.nbuf });
+        }
+      }, st2 = {};
+      let nextT = 0, bar = 0, lmP = null;
+      const go = () => {
+        if (!this.ctx) return;
+        let wait = 1500;
+        const now = c.currentTime, k = lmIndexAt(G.s), ty = lmType(k), def = this.ok() && G.started && !(window.UX && UX.quiet) ? TEMAS[ty] : null;
+        if (def) {
+          const a = def.arco((G.s - lmPos(k)) * 0.15);
+          this.tema = { I: a.I };
+          if (a.I > 0.03) {
+            if (lmP !== k || nextT < now - 1) {
+              lmP = k;
+              bar = 0;
+              nextT = now + 0.2;
+              for (const q in st2) delete st2[q];
+            }
+            if (nextT < now + 1.6) {
+              const t02 = Math.max(nextT, now + 0.05), dur = def.bar(env, t02, bar++, a, st2);
+              nextT = t02 + dur;
+            }
+            wait = Math.max(250, Math.min(1500, (nextT - now - 1.3) * 1e3));
+          } else lmP = null;
+        } else {
+          this.tema = { I: 0 };
+          lmP = null;
+        }
+        setTimeout(go, wait);
+      };
+      setTimeout(go, 5e3);
     },
     /* Capa lenta tipo pad: acordes de la escala hirajoshi en re (D3 + {0,2,3,7,8}) que cambian cada ~15 s.
        La hora del juego (día brillante / noche grave y cerrada) y el lugar cercano modulan el acorde y el filtro. */
@@ -1405,7 +1735,8 @@ body{background-color:var(--bg)}
             fs++;
           } else {
             const p = step % 8, rest = (step >> 3) % 4 === 3;
-            if (!rest) {
+            if (this.tema && this.tema.I > 0.1) {
+            } else if (!rest) {
               if (p === 0) {
                 this.drum(t, 0.34, 1);
                 cap("Tambor lejano", 2e4);
@@ -1420,6 +1751,7 @@ body{background-color:var(--bg)}
       };
       setTimeout(drums, 3e3);
       this.melodias();
+      this.temas();
       const bells = () => {
         if (!this.ctx) return;
         if (this.ok()) {
@@ -2078,14 +2410,14 @@ body{background-color:var(--bg)}
   var DRAGON_DS = 750;
   var C = { stone: "#a9abb2", stoneD: "#7c7f8a", stoneL: "#c8c9ce", pl: "#f6f3ea", plS: "#d8d4c6", tile: "#56627d", tileL: "#7b8dae", tileD: "#363f58", gold: "#e8bd4e", goldD: "#b58a24", red: "#c63a30", redD: "#8d2620", wood: "#5a3b2a", jade: "#2fae86" };
   var LCOL = ["#e24b3c", "#f7efdf", "#f2b84a", "#f19ab7"];
-  var F2 = { s0: 0, y0: 0, k: 0, N: 0 };
+  var F3 = { s0: 0, y0: 0, k: 0, N: 0 };
   var px = (ds, side, off) => {
-    const s = F2.s0 + ds;
+    const s = F3.s0 + ds;
     return V.VW / 2 + center(s) - V.cs0 + (side ? side * (halfW(s) + off) : off);
   };
-  var py = (ds) => F2.y0 - ds;
+  var py = (ds) => F3.y0 - ds;
   var light = (x, y, r, a) => {
-    if (F2.N > 0.03) V.lights.push([x, y, r, a * F2.N]);
+    if (F3.N > 0.03) V.lights.push([x, y, r, a * F3.N]);
   };
   var SPR = /* @__PURE__ */ new Map();
   function sprite(key, w, h, ax, ay, fn) {
@@ -2427,7 +2759,7 @@ body{background-color:var(--bg)}
   function drawTower(g4, name, x, y, k, hasLights) {
     const s = towerSprite(name);
     blit(g4, s, x, y, k);
-    const N = F2.N;
+    const N = F3.N;
     if (N < 0.04) return;
     g4.fillStyle = "rgba(255,208,120," + 0.92 * N + ")";
     g4.beginPath();
@@ -2442,7 +2774,7 @@ body{background-color:var(--bg)}
       for (let i = 0; i < n; i++) {
         const u = (i + 0.5) / n, ex = (u - 0.5) * (rw - 14), dy = 4 * (1 - Math.pow(2 * u - 1, 2)), sw = Math.sin(V.t * 1.5 + i + ph + r) * 1.1;
         const lx = x + ex * k + sw, ly = y + (ey + dy + 8) * k, ci = cols[i % cols.length];
-        if (F2.N > 0.04) glowAt(g4, ci, lx, ly, 18 * k, 0.65 * F2.N);
+        if (F3.N > 0.04) glowAt(g4, ci, lx, ly, 18 * k, 0.65 * F3.N);
         g4.globalAlpha = 1;
         paperLantern(g4, lx, ly, ci, 0.56 * k);
       }
@@ -2752,7 +3084,7 @@ body{background-color:var(--bg)}
       g4.strokeStyle = "#4a3828";
       g4.lineWidth = 1;
       line(g4, x + 5, y - 8, x + 9 + sw, y - 12);
-      glowAt(g4, 0, x + 9 + sw, y - 8, 15, 0.55 * F2.N);
+      glowAt(g4, 0, x + 9 + sw, y - 8, 15, 0.55 * F3.N);
       g4.globalAlpha = 1;
       paperLantern(g4, x + 9 + sw, y - 6, 0, 0.62);
       light(x + 9, y - 8, 46, 0.55);
@@ -2788,9 +3120,9 @@ body{background-color:var(--bg)}
     line(g4, x + 34, y - 48, x + 34, y);
     paperLantern(g4, x - 30, y - 34, ci % 4, 0.9);
     paperLantern(g4, x + 30, y - 34, (ci + 2) % 4, 0.9);
-    if (F2.N > 0.04) {
-      glowAt(g4, ci % 4, x - 30, y - 34, 26, 0.7 * F2.N);
-      glowAt(g4, (ci + 2) % 4, x + 30, y - 34, 26, 0.7 * F2.N);
+    if (F3.N > 0.04) {
+      glowAt(g4, ci % 4, x - 30, y - 34, 26, 0.7 * F3.N);
+      glowAt(g4, (ci + 2) % 4, x + 30, y - 34, 26, 0.7 * F3.N);
       g4.globalAlpha = 1;
     }
     light(x, y - 24, 88, 0.8);
@@ -2875,7 +3207,7 @@ body{background-color:var(--bg)}
       g4.strokeStyle = "#3c2c22";
       g4.lineWidth = 0.9;
       line(g4, x, yy, x, yy + 5);
-      if (F2.N > 0.04) glowAt(g4, ci, x + bob, yy + 12, 20, 0.72 * F2.N);
+      if (F3.N > 0.04) glowAt(g4, ci, x + bob, yy + 12, 20, 0.72 * F3.N);
       paperLantern(g4, x + bob, yy + 12, ci, 1);
       if (i % 2 === 0) {
         g4.fillStyle = ["#e24b3c", "#f2b84a", "#4ea6a0"][i % 3];
@@ -2920,8 +3252,8 @@ body{background-color:var(--bg)}
     }
     [[xl + 10, y - 25], [xr - 10, y - 25], [xl + 10, y + 27], [xr - 10, y + 27]].forEach(([lx, ly], i) => {
       paperLantern(g4, lx, ly - 15, 0, 0.8);
-      if (F2.N > 0.04) {
-        glowAt(g4, 0, lx, ly - 15, 24, 0.7 * F2.N);
+      if (F3.N > 0.04) {
+        glowAt(g4, 0, lx, ly - 15, 24, 0.7 * F3.N);
         g4.globalAlpha = 1;
       }
       light(lx, ly - 15, 70, 0.8);
@@ -3022,9 +3354,9 @@ body{background-color:var(--bg)}
     });
     paperLantern(g4, x - 50, y - 26, 0, 0.8);
     paperLantern(g4, x + 50, y - 26, 2, 0.8);
-    if (F2.N > 0.04) {
-      glowAt(g4, 0, x - 50, y - 26, 22, 0.7 * F2.N);
-      glowAt(g4, 2, x + 50, y - 26, 22, 0.7 * F2.N);
+    if (F3.N > 0.04) {
+      glowAt(g4, 0, x - 50, y - 26, 22, 0.7 * F3.N);
+      glowAt(g4, 2, x + 50, y - 26, 22, 0.7 * F3.N);
       g4.globalAlpha = 1;
     }
     light(x, y - 26, 100, 0.8);
@@ -3365,11 +3697,11 @@ body{background-color:var(--bg)}
     blit(g4, sp, x, y, 1);
     const bs = sprite("drb", 230, 290, 115, 252, (c) => dragonBody(c)), by = y - 22;
     blit(g4, bs, x, by, SD);
-    const r = DR.roar, m = r < 0.25 ? r / 0.25 : r < 1.7 ? 1 : Math.max(0, 1 - (r - 1.7) / 1.1), e = Math.max(m, 0.22 * F2.N);
+    const r = DR.roar, m = r < 0.25 ? r / 0.25 : r < 1.7 ? 1 : Math.max(0, 1 - (r - 1.7) / 1.1), e = Math.max(m, 0.22 * F3.N);
     const look = clamp((V.VW / 2 + G.ox - x) / 220, -1, 1);
     const hx = x + 6 * SD, hy = by - 236 * SD + Math.sin(V.t * 0.9) * 1.5;
     dragonHead(g4, hx, hy, m, e, look);
-    dragonPearl(g4, x + 78 * SD, by - 42 * SD, 10, Math.max(m, 0.3 * F2.N));
+    dragonPearl(g4, x + 78 * SD, by - 42 * SD, 10, Math.max(m, 0.3 * F3.N));
     DR.mx = hx;
     DR.my = hy + 34 * SD;
     DR.vis = 1;
@@ -3438,7 +3770,7 @@ body{background-color:var(--bg)}
       const S = 0.88 * ts(), x = Math.min(px(T_DS, 1, 128), V.VW - 100 * S), y = py(T_DS);
       drawTower(g4, "T", x, y, S, true);
       eaveLanterns(g4, "T", x, y, S, 0);
-      herons(g4, x, y - 300 * S, F2.N);
+      herons(g4, x, y - 300 * S, F3.N);
     });
     add(ROW_DS, 230, (g4) => {
       const S = 0.95 * ts(), x = px(ROW_DS, 1, 62), y = py(ROW_DS);
@@ -3488,10 +3820,10 @@ body{background-color:var(--bg)}
   }
   layout();
   function drawCastleTop(g4, k, s0, y0) {
-    F2.s0 = s0;
-    F2.y0 = y0;
-    F2.k = k;
-    F2.N = clamp((V.dark - 0.1) / 0.4, 0, 1);
+    F3.s0 = s0;
+    F3.y0 = y0;
+    F3.k = k;
+    F3.N = clamp((V.dark - 0.1) / 0.4, 0, 1);
     const H = V.VH;
     g4.save();
     for (const it of IT) {
@@ -3504,11 +3836,11 @@ body{background-color:var(--bg)}
     g4.restore();
   }
   function drawCastleUnder(g4, k, s0, y0) {
-    F2.s0 = s0;
-    F2.y0 = y0;
-    F2.k = k;
-    F2.N = clamp((V.dark - 0.1) / 0.4, 0, 1);
-    const N = F2.N, t = V.t;
+    F3.s0 = s0;
+    F3.y0 = y0;
+    F3.k = k;
+    F3.N = clamp((V.dark - 0.1) / 0.4, 0, 1);
+    const N = F3.N, t = V.t;
     g4.save();
     [-1, 1].forEach((sd) => {
       g4.fillStyle = "rgba(250,246,236,.22)";
@@ -3579,11 +3911,11 @@ body{background-color:var(--bg)}
     g4.fill();
     g4.fillStyle = "#3a2a20";
     g4.fillRect(x - 3, y - 15, 6, 2);
-    glowAt(g4, 0, x, y - 9, 22, 0.7 * F2.N);
+    glowAt(g4, 0, x, y - 9, 22, 0.7 * F3.N);
     g4.globalAlpha = 1;
     light(x, y - 9, 60, 0.7);
   }
-  var castleDbg = { DR, FEST_T, F: F2 };
+  var castleDbg = { DR, FEST_T, F: F3 };
 
   // ../src2d/rio/particles.js
   var ripples = [];

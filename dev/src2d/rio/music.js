@@ -4,8 +4,9 @@ import {clamp,lerp,cap,rnd} from './util.js';
 import {V,G} from './state.js';
 import {lmIndexAt,lmPos,lmType,nearCastle} from './world.js';
 import {SC} from './audio.js';
-import {bordon} from '../../rio3d-src/instr.js';
+import {bordon,madera,gota} from '../../rio3d-src/instr.js';
 import {MEL,tocar} from '../../rio3d-src/melodias.js';
+import {TEMAS} from '../../rio3d-src/temas.js';
 
 export const musicMethods={
   /* Melodías por lugar (melodias.js): cada cierto tiempo suena una frase del tema del lugar cercano; entre lugares, el tema del río. De noche, más lento y suave. */
@@ -16,7 +17,7 @@ export const musicMethods={
     },st={};
     const go=()=>{
       if(!this.ctx)return;let wait=15000;
-      if(this.ok()&&!(window.UX&&UX.quiet)){
+      if(this.ok()&&!(window.UX&&UX.quiet)&&!(this.tema&&this.tema.I>.1)){
         const k=lmIndexAt(G.s),near=Math.abs(G.s-lmPos(k))<800,ty=near&&MEL[lmType(k)]?lmType(k):-1,mel=MEL[ty],night=V.dark>.5;
         const i=st[ty]=((st[ty]==null?-1:st[ty])+1)%mel.f.length;
         const d=tocar(env,mel,mel.f[i],{t0:this.ctx.currentTime+.3,tempo:night?.9:1,vol:night?.85:1});
@@ -24,6 +25,31 @@ export const musicMethods={
       }
       setTimeout(go,wait);
     };setTimeout(go,4500);
+  },
+  /* Canción protagonista de cada lugar (temas.js): crece al acercarte, culmina al llegar y se apaga al alejarte. La distancia del 2D (G.s) se pasa a "metros" del 3D con ×0,15,
+     así un lugar ocupa unos 600 m de música. Mientras suena, se callan las melodías suaves y el tambor lejano. En el castillo el tambor de la fiesta ya marca el ritmo. */
+  temas(){
+    const c=this.ctx,env={
+      koto:(f,t,vol,x,bend)=>{cap('Koto',12000);this.pluck(f,vol/.8,t,x,-2,bend)},
+      shaku:(f,t,dur,vol,x)=>{cap('Flauta shakuhachi',12000);this.flute(f,t,dur,vol,x,-2.5)},
+      drum:(t,vol,p)=>{if(!nearCastle(G.s,3000))this.drum(t,vol,p)},
+      bell:(f,t,vol,long,x,z)=>this.bell(f,t,vol,long,x,z),
+      wood:(t,vol,f)=>{if(this.ok())madera(c,{dst:this.dest(rnd(-1.2,1.2),-2),t,f,d:rnd(.22,.4),vol,nb:this.nbuf,rv:null})},
+      drop:(t,vol,f)=>{if(this.ok())gota(c,{dst:this.dest(rnd(-2.5,2.5),-2),t,vol,f,nb:this.nbuf})}
+    },st={};let nextT=0,bar=0,lmP=null;
+    const go=()=>{
+      if(!this.ctx)return;let wait=1500;
+      const now=c.currentTime,k=lmIndexAt(G.s),ty=lmType(k),def=this.ok()&&G.started&&!(window.UX&&UX.quiet)?TEMAS[ty]:null;
+      if(def){
+        const a=def.arco((G.s-lmPos(k))*.15);this.tema={I:a.I};
+        if(a.I>.03){
+          if(lmP!==k||nextT<now-1){lmP=k;bar=0;nextT=now+.2;for(const q in st)delete st[q]}
+          if(nextT<now+1.6){const t0=Math.max(nextT,now+.05),dur=def.bar(env,t0,bar++,a,st);nextT=t0+dur}
+          wait=Math.max(250,Math.min(1500,(nextT-now-1.3)*1000));
+        }else lmP=null;
+      }else{this.tema={I:0};lmP=null}
+      setTimeout(go,wait);
+    };setTimeout(go,5000);
   },
   /* Capa lenta tipo pad: acordes de la escala hirajoshi en re (D3 + {0,2,3,7,8}) que cambian cada ~15 s.
      La hora del juego (día brillante / noche grave y cerrada) y el lugar cercano modulan el acorde y el filtro. */
@@ -88,7 +114,7 @@ export const musicMethods={
           fs++;
         }else{
           const p=step%8,rest=((step>>3)%4)===3;
-          if(!rest){
+          if(this.tema&&this.tema.I>.1){}else if(!rest){
             if(p===0){this.drum(t,.34,1);cap('Tambor lejano',20000)}else if(p===3)this.drum(t,.12,1.35);else if(p===5)this.drum(t,.16,1.15);else if(p===6&&Math.random()<.4)this.drum(t,.09,1.45);
           }else if(p===0)this.drum(t,.12,.9);
           step++;
@@ -97,6 +123,7 @@ export const musicMethods={
       setTimeout(drums,wait);
     };setTimeout(drums,3000);
     this.melodias();   // koto y shakuhachi tocan el tema del lugar (melodias.js)
+    this.temas();      // canción protagonista de cada lugar (temas.js)
     // campanillas (suzu) y koto ocasional
     const bells=()=>{
       if(!this.ctx)return;

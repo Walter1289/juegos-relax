@@ -2,6 +2,7 @@
 import {hap} from './hap.js';
 import {koto,shaku,rana,campana,taiko,gota,madera,pato,voz,bordon,soplo,jitter,suzu} from './instr.js';
 import {MEL,tocar} from './melodias.js';
+import {TEMAS} from './temas.js';
 const clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
 const SC=[293.66,329.63,349.23,440,466.16,587.33,659.25,698.46,880,932.33];
 const rnd=(a,b)=>a+Math.random()*(b-a);
@@ -171,6 +172,7 @@ export const A={
       setTimeout(bells,rnd(3500,8000));
     };setTimeout(bells,2500);
     this.melodias();   // koto y shakuhachi tocan el tema del lugar (melodias.js)
+    this.temas();      // canción protagonista de cada lugar: crece al acercarte, culmina al llegar o bajar, se apaga al alejarte (temas.js)
     this.asmr();       // microsonidos íntimos cerca del oído durante la navegación
     // campana de templo, muy de vez en cuando
     const temple=()=>{if(!this.ctx)return;if(this.ok()){this.cap('Campana de templo');this.bell(146.83,c.currentTime+.05,.08,true,rnd(-6,6),-8)}setTimeout(temple,rnd(35000,55000))};setTimeout(temple,16000);
@@ -188,7 +190,7 @@ export const A={
       s.start(t,Math.random()*1.5);s.stop(t+dur+.05)};
     const go=()=>{
       if(!c)return;let wait=rnd(1400,3600);
-      if(this.ok()&&!this.zenK&&!(window.UX&&UX.quiet)){
+      if(this.ok()&&!this.zenK&&!(window.UX&&UX.quiet)&&Math.random()>=Math.min(.85,((this.tema&&this.tema.I)||0)*1.1)){
         const t=c.currentTime+.02,m=this.mood||{},sp=Math.min(3,Math.max(.2,(this.speed==null?1.2:this.speed)/1.2)),K=Math.random();
         if(K<.3){   // el agua lame el casco
           const d=near(),s=c.createBufferSource();s.buffer=this.nbuf;const bp=c.createBiquadFilter();bp.type='bandpass';bp.frequency.value=rnd(450,900);bp.Q.value=1.1;
@@ -220,7 +222,7 @@ export const A={
     },st={};
     const go=()=>{
       if(!this.ctx)return;let wait=15000;
-      if(this.ok()&&!this.zenK&&!(window.UX&&UX.quiet)){
+      if(this.ok()&&!this.zenK&&!(window.UX&&UX.quiet)&&!(this.tema&&this.tema.I>.1)){
         const m=this.mood||{},lm=(m.lm!=null&&MEL[m.lm])?m.lm:-1,mel=MEL[lm],night=m.el!=null&&m.el<-.05;
         const i=st[lm]=((st[lm]==null?-1:st[lm])+1)%mel.f.length;
         const d=tocar(env,mel,mel.f[i],{t0:this.ctx.currentTime+.3,tempo:night?.9:1,vol:night?.85:1});
@@ -228,6 +230,31 @@ export const A={
       }
       setTimeout(go,wait);
     };setTimeout(go,4500);
+  },
+  /* Canción protagonista de cada lugar (temas.js). Un compás a la vez, con un compás de adelanto: la intensidad sale de la distancia al lugar (this.lmD, que
+     pone el HUD; vale 0 mientras estás a pie o dentro de un lugar, así el tema se queda en su clímax). Mientras suena, se callan las melodías suaves y casi todo el ASMR. */
+  temas(){
+    const c=this.ctx,env={
+      koto:(f,t,vol,x,bend)=>{this.cap('Koto');this.pluck(f,vol/.8,t,x,-2,bend)},
+      shaku:(f,t,dur,vol,x)=>{this.cap('Flauta shakuhachi');this.flute(f,t,dur,vol,x,-2.5)},
+      drum:(t,vol,p)=>{this.cap('Tambor taiko');this.drum(t,vol,p)},
+      bell:(f,t,vol,long,x,z)=>this.bell(f,t,vol,long,x,z),
+      wood:(t,vol,f)=>{if(this.ok())madera(c,{dst:this.dest(rnd(-1.2,1.2),-2),t,f,d:rnd(.22,.4),vol,nb:this.nbuf,rv:null})},
+      drop:(t,vol,f)=>{if(this.ok())gota(c,{dst:this.dest(rnd(-2.5,2.5),-2),t,vol,f,nb:this.nbuf})}
+    },st={};let nextT=0,bar=0,lmP=null;
+    const go=()=>{
+      if(!this.ctx)return;let wait=1500;
+      const now=c.currentTime,m=this.mood||{},def=this.ok()&&!this.zenK&&!(window.UX&&UX.quiet)?TEMAS[m.lm]:null;
+      if(def){
+        const a=def.arco(this.lmD==null?1e9:this.lmD);this.tema={I:a.I};
+        if(a.I>.03){
+          if(lmP!==m.lm||nextT<now-1){lmP=m.lm;bar=0;nextT=now+.2;for(const k in st)delete st[k]}   // tema nuevo: empieza de cero
+          if(nextT<now+1.6){const dur=def.bar(env,Math.max(nextT,now+.05),bar++,a,st);nextT=Math.max(nextT,now+.05)+dur}
+          wait=Math.max(250,Math.min(1500,(nextT-now-1.3)*1000));
+        }else{lmP=null}
+      }else{this.tema={I:0};lmP=null}
+      setTimeout(go,wait);
+    };setTimeout(go,5000);
   },
   /* Capa musical lenta: acordes de escala hirajoshi (re) que cambian con la hora, el lugar y la estación */
   padInit(){
@@ -275,7 +302,7 @@ export const A={
   roar(){if(!this.ok()||(window.UX&&UX.quiet))return;hap([30,60,30,90,40]);this.cap('Rugido del dragón');const c=this.ctx,t=c.currentTime,d=this.dest(0,-12);
     voz(c,{dst:d,nb:this.nbuf,t,T:2.3,vol:.12,att:.3,f0:[[0,70],[.22,110],[1,48]],f1:[[0,300],[.22,800],[1,250]],f2:[[0,700],[.22,1400],[1,500]],q:[2.2,2.5],am:.8,amHz:28,vib:[5,3],nz:.25,nzf:450})},
   onCap:null,
-  cap(k){if(!this.onCap)return;const n=performance.now(),l=this._cl||(this._cl={}),gap={'Golpe suave de la canoa':1500,'Fuegos artificiales':1500,'Salpicadura':9000,'Lluvia suave':40000,'Cascada cercana':30000,'Cascabel del santuario':1500,'Campana del bosque':3000}[k]||9000;if(l[k]&&n-l[k]<gap)return;l[k]=n;this.onCap(k)},
+  cap(k){if(!this.onCap)return;const n=performance.now(),l=this._cl||(this._cl={}),gap={'Golpe suave de la canoa':1500,'Fuegos artificiales':1500,'Salpicadura':9000,'Lluvia suave':40000,'Cascada cercana':30000,'Cascabel del santuario':1500,'Tambor taiko':20000,'Campana del bosque':3000}[k]||9000;if(l[k]&&n-l[k]<gap)return;l[k]=n;this.onCap(k)},
   mute(on){this.muted=on;if(this.master)this.master.gain.setTargetAtTime(on?0:.6*this.vol,this.ctx.currentTime,.05);if(this.pad)this.padFilter()},
   croak(x){if(!this.ok())return;this.cap('Croar de rana');rana(this.ctx,{dst:this.dest((x||0)*4,-3),t:this.ctx.currentTime,vol:.02})},
   quack(x){if(!this.ok())return;this.cap('Cuac de pato');pato(this.ctx,{dst:this.dest((x||0)*4,-3),t:this.ctx.currentTime,vol:.09})},

@@ -33,5 +33,5 @@ el('go').onclick=()=>{
 /* marcadores periódicos (cada 0.4 s): diario, ambiente sonoro, distancia y hora */
 let hudT=0;
 export function updateHud(dt,s){
-  hudT-=dt;if(hudT<=0){hudT=.4;A.speed=P.v;updateDiary(P.dist||s);{const ps2=P.dist||s,kk=Math.round((ps2-240)/LMS);let lt=-1;for(const q of[kk-1,kk,kk+1])if(q>=0&&Math.abs(lmPos(q)-ps2)<280)lt=lmType(q);A.setMood(Math.sin(Math.PI*2*(S.tod-.12)),lt,seasonIdx())}el('m').textContent=Math.round(P.dist/ (1)) ;el('tod').textContent=todName(S.tod)}
+  hudT-=dt;if(hudT<=0){hudT=.4;A.speed=P.v;updateDiary(P.dist||s);{const ps2=P.dist||s,kk=Math.round((ps2-240)/LMS);let lt=-1,ld=1e9;for(const q of[kk-1,kk,kk+1]){const dq=ps2-lmPos(q);if(q>=0&&Math.abs(dq)<300&&Math.abs(dq)<Math.abs(ld)){lt=lmType(q);ld=dq}}A.lmD=(S.walk||S.visit)&&Math.abs(ld)<120?0:ld;A.setMood(Math.sin(Math.PI*2*(S.tod-.12)),lt,seasonIdx())}el('m').textContent=Math.round(P.dist/ (1)) ;el('tod').textContent=todName(S.tod)}
 }
