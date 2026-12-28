@@ -1,5 +1,5 @@
 /* reflejo.js — reflejo planar para el agua quieta y lenta.
-   Una cámara espejo dibuja la escena vista desde debajo del agua, a baja resolución (tope ~200 mil píxeles) y en fotogramas alternos; el agua lo lee
+   Una cámara espejo dibuja la escena vista desde debajo del agua, a baja resolución (tope ~130 mil píxeles) y uno de cada pocos fotogramas; el agua lo lee
    proyectando su propia posición, así que entre un dibujo y otro sigue encajando. Solo hay un plano activo: el río, o el estanque que se tenga al lado;
    el resto del agua refleja el cielo analítico de siempre. Donde el espejo no ve nada (alfa 0) también queda ese cielo.
    El destino se marca como los de realidad virtual (isXRRenderTarget): three le da la misma salida de color que al lienzo, así que sirven los mismos
@@ -13,11 +13,12 @@ import {AO} from './oclusion.js';
 export const RF={T:{value:null},M:{value:new THREE.Matrix4()},P:{value:new THREE.Vector4(0,0,0,0)}};
 export const RFU={rfT:RF.T,rfM:RF.M,rfP:RF.P};
 export const RFGLSL=`uniform sampler2D rfT;uniform mat4 rfM;uniform vec4 rfP;
- /* cielo: lo que refleja si no hay nada encima · w: punto del agua · d: inclinación de la onda · L: distancia */
- vec3 conReflejo(vec3 cielo,vec3 w,vec2 d,float L){float k=rfP.x*(1.-smoothstep(.1,.35,abs(w.y-rfP.y)));if(k<.01)return cielo;
+ /* dir: rayo reflejado hacia el cielo, que se ve donde no hay nada encima · w: punto del agua · d: inclinación de la onda · L: distancia */
+ vec3 conReflejo(vec3 dir,vec3 w,vec2 d,float L){float k=rfP.x*(1.-smoothstep(.1,.35,abs(w.y-rfP.y)));if(k<.01)return skyRefl(dir)*.86;
   vec4 q=rfM*vec4(w.x,rfP.y,w.z,1.);vec2 uv=q.xy/q.w+d*vec2(.3,.5)/(1.+L*.025);
   vec4 s=texture2D(rfT,uv+vec2(.0015,.005))*.5+texture2D(rfT,uv-vec2(.0015,.006))*.5;
-  return mix(cielo,pow(s.rgb,vec3(2.2))*.93+cielo*(1.-s.a),k);}`;
+  if(k>.99&&s.a>.99)return pow(s.rgb,vec3(2.2))*.93;   /* tapado del todo: no hace falta calcular el cielo ni sus nubes */
+  vec3 cielo=skyRefl(dir)*.86;return mix(cielo,pow(s.rgb,vec3(2.2))*.93+cielo*(1.-s.a),k);}`;
 /* capa 1: se ve en el juego pero no en el espejo (cielo, agua, la propia canoa, ondas, lluvia) */
 export const sinEspejo=o=>{if(o)o.traverse(q=>{if(!q.isLight)q.layers.set(1)})   /* las luces se quedan: si cambiara su número habría que compilar otros programas */;return o};
 const tam=new THREE.Vector2(),ojo=new THREE.PerspectiveCamera(),pl=new THREE.Plane(),cp=new THREE.Vector4(),qv=new THREE.Vector4(),v=new THREE.Vector3(),at=new THREE.Vector3(),UP=new THREE.Vector3(0,1,0),NEG=new THREE.Color(0),cc=new THREE.Color();
@@ -28,7 +29,7 @@ export function espejo(R,scene,cam,dt,y,cada,luz){const P=RF.P.value;
   const quiere=y!==null&&cam.position.y>y+.15?1:0;if(quiere&&y!==yAct&&k<.02){yAct=y;n=0}
   const meta=quiere&&y===yAct?1:0;k+=(meta-k)*Math.min(1,dt*(meta?2.2:5));if(!meta&&k<.012)k=0;P.x=k;P.y=yAct;
   if(!meta||(luz&&luz.shadow&&!luz.shadow.map)||n++%cada)return;   /* antes del primer mapa de sombras three enlazaría una textura del tipo equivocado */
-  const s=R.getDrawingBufferSize(tam),e=Math.min(.5,Math.sqrt(2e5/(s.x*s.y))),w=Math.max(32,Math.floor(s.x*e)),h=Math.max(32,Math.floor(s.y*e));
+  const s=R.getDrawingBufferSize(tam),e=Math.min(.5,Math.sqrt(1.3e5/(s.x*s.y))),w=Math.max(32,Math.floor(s.x*e)),h=Math.max(32,Math.floor(s.y*e));
   if(!rt){rt=new THREE.WebGLRenderTarget(w,h);rt.isXRRenderTarget=true;rt.texture.colorSpace=THREE.SRGBColorSpace;RF.T.value=rt.texture}else if(rt.width!==w||rt.height!==h)rt.setSize(w,h);
   /* cámara espejo y recorte oblicuo en el plano del agua (lo sumergido no se refleja) */
   cam.updateMatrixWorld();ojo.position.set(cam.position.x,2*yAct-cam.position.y,cam.position.z);cam.getWorldDirection(at);at.y=-at.y;at.add(ojo.position);
@@ -59,7 +60,7 @@ export function agua(orilla,hondo,o){o=Object.assign({op:1,onda:1,flujo:0},o||{}
     vec2 d=(a+b*.6)*.13*pa.y;vec3 n=normalize(vec3(-d.x,1.,-d.y));
     float r=length(vU-.5)*2.,fr=pow(1.-max(dot(n,vv),0.),3.);
     vec3 base=mix(cH,cO,smoothstep(.35,.98,r))*mix(1.,.4,night)*(.55+.45*clamp(hor.g*1.15,0.,1.));
-    vec3 rf=conReflejo(skyRefl(reflect(-vv,normalize(vec3(n.x*.5,1.,n.z*.5))))*.86,vW,d,L);
+    vec3 rf=conReflejo(reflect(-vv,normalize(vec3(n.x*.5,1.,n.z*.5))),vW,d,L);
     vec3 c=mix(base,rf,clamp(fr*.85+.3,0.,1.));
     float t=clamp((L-fogN)/(fogF-fogN),0.,1.);t=t*t*(3.-2.*t);t=1.-(1.-t)*(1.-nieblaVol(cameraPosition,-vv,L));c=mix(c,nvC,t);
     gl_FragColor=vec4(c,pa.x);

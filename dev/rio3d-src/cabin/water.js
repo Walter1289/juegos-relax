@@ -29,8 +29,7 @@ export function makeWater(geo){
     vec3 base=mix(deep,shallow,.5+.5*sin(p.x*.05+p.y*.04+t*.1));
     base*=mix(1.,.45,night);
     base*=1.-.06*gu;
-    vec3 refl=skyRefl(reflect(-v,normalize(vec3(n.x*.3,1.,n.z*.3))))*.86;
-    refl=conReflejo(refl,vW,n.xz,dist);
+    vec3 refl=conReflejo(reflect(-v,normalize(vec3(n.x*.3,1.,n.z*.3))),vW,n.xz,dist);
     float st=wn(vec2(p.x*.07+t*.02,p.y*1.5+t*.25)),st2=wn(vec2(p.x*.16-t*.03,p.y*3.1-t*.4));
     float streak=smoothstep(.62,.9,st)*.55+smoothstep(.66,.92,st2)*.4;
     float dk=smoothstep(.55,.2,wn(vec2(p.x*.05,p.y*.9+t*.15)));
