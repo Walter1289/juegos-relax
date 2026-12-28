@@ -73,7 +73,7 @@ SC.color_pars_fragment+='\n'+ON+`uniform mediump sampler2DArray vegA;
 #if !(defined(USE_NORMALMAP_TANGENTSPACE)||defined(LACA)||defined(METAL)||defined(ROCA)||defined(CANA))
 uniform vec4 moj;
 #endif
-vec4 vgT;vec2 vgX,vgY;vec3 vgN,vgD;
+vec4 vgT;vec2 vgX,vgY;vec3 vgN,vgD;float vgR;
 #endif
 `;
 SC.color_fragment+='\n'+ON+` {vec3 a=abs(vVn),px=dFdx(vVp),py=dFdy(vVp);vec2 u;
@@ -85,6 +85,12 @@ SC.color_fragment+='\n'+ON+` {vec3 a=abs(vVn),px=dFdx(vVp),py=dFdy(vVp);vec2 u;
  if(vL<.5&&diffuseColor.b>diffuseColor.g*1.05&&diffuseColor.r>diffuseColor.b){vL=6.;u*=1.35;vgX*=1.35;vgY*=1.35;}   /* copa rosada: flores en vez de hojas */
 #endif
  vgT=textureGrad(vegA,vec3(u,vL),vgX,vgY);
+ /* rugosidad de cada capa: hoja encerada, aguja, musgo, hierba, arena, roca, pétalo, corteza; varía con el tono de cada pieza y sube en los huecos */
+ const float RC[8]=float[8](.54,.66,.93,.7,.9,.8,.84,.95);vgR=RC[int(vL+.5)]-(vgT.a-.5)*.45+(1.-vgT.b)*.3;
+#ifdef RUG
+ vgR+=(vRug-.6)*.7;
+#endif
+ vgR=clamp(vgR*(1.-.62*moj.x),.38,1.);   /* tope: por debajo, las hojas mojadas chispean al mecerse (WCAG 2.3.1) */
  bool fl=vL>5.5&&vL<6.5;   /* entre flores, el hueco es rosa oscuro y no gris */
  diffuseColor.rgb*=mix(fl?.6:.42,fl?1.1:1.16,vgT.b)*(1.+(vgT.a-.5)*(fl?vec3(.22,.85,.6):vec3(.75,.55,.3)))*(1.-.16*moj.x);}
 #endif
@@ -96,8 +102,13 @@ SC.normal_fragment_maps+='\n'+ON+` {vec2 g=vgT.rg*2.-1.;vec3 q0=dFdx(-vViewPosit
 `;
 SC.lights_fragment_end+='\n'+ON+`#if NUM_DIR_LIGHTS>0
  {vec3 vL=directionalLights[0].direction;reflectedLight.directDiffuse*=clamp(1.+1.1*dot(vgD,vL),.4,1.6);
- /* cera de la hoja: brillo ancho y tenue en seco, más cerrado y vivo con lluvia; lo hondo del montón no brilla */
- float r=pow(max(dot(vgN,normalize(vL+geometryViewDir)),0.),mix(12.,46.,moj.x));reflectedLight.directDiffuse+=directionalLights[0].color*r*vgT.b*(.03+.05*vgT.a+.2*moj.x)*RECIPROCAL_PI*(1.-smoothstep(25.,70.,length(vViewPosition)));}
+ /* mismo lóbulo que brillo() en relieve.js; directLight ya trae la sombra */
+ float a=1.-vgR,e=exp2(1.5+7.5*a),vf=(1.-smoothstep(25.,75.,length(vViewPosition)))*(1.-moj.w);
+ if(vf>0.){vec3 vs=directLight.color*smoothstep(0.,.25,dot(vgN,vL))*a*a*(.6+e*.02)*pow(max(dot(vgN,normalize(vL+geometryViewDir)),0.),e);
+#if NUM_HEMI_LIGHTS>0
+ vs+=hemisphereLights[0].skyColor*(.5+.5*dot(reflect(-geometryViewDir,vgN),hemisphereLights[0].direction))*a*a*(.05+.5*pow(1.-max(dot(vgN,geometryViewDir),0.),4.));
+#endif
+ reflectedLight.directDiffuse+=min(vs*vgT.b*RECIPROCAL_PI*vf,vec3(.4));}}
 #endif
  reflectedLight.indirectDiffuse*=clamp(1.+.5*dot(vgD,normalize((viewMatrix*vec4(0.,1.,0.,0.)).xyz)),.6,1.35);
 #endif

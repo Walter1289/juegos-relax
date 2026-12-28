@@ -65,7 +65,7 @@ export function farolesCerca(dt,grupos,cam,brilloNoche){
   for(let i=0;i<4;i++){const r=ran[i];if(!r)continue;kk[i]+=((r.on?1:0)-kk[i])*Math.min(1,dt*2.5);const d=Math.hypot(r.x-cam.position.x,r.y-cam.position.y,r.z-cam.position.z);
     FAROL.value[i].set(r.x,r.y,r.z,kk[i]*r.b*brilloNoche*Math.max(0,Math.min(1,(30-d)/10)))}}
 
-const SC=THREE.ShaderChunk,REP='#if defined(TOON)&&defined(USE_NORMALMAP_TANGENTSPACE)\n',ON='#if defined(TOON)&&(defined(USE_NORMALMAP_TANGENTSPACE)||defined(LACA)||defined(METAL)||defined(ROCA))\n';
+const SC=THREE.ShaderChunk,REP='#if defined(TOON)&&defined(USE_NORMALMAP_TANGENTSPACE)\n',ON='#if defined(TOON)&&(defined(USE_NORMALMAP_TANGENTSPACE)||defined(LACA)||defined(METAL)||defined(ROCA)||(defined(RUG)&&!defined(VEG)))\n';
 const must=(s,a,b)=>{if(!s.includes(a))throw new Error('relieve.js: cambió el sombreador de three: '+a.slice(0,50));return s.replace(a,b)};
 /* el mapa de normales trae la rugosidad en alfa: una sola lectura para las dos cosas */
 SC.normal_fragment_maps=ON+'vec3 rG=normal;\n#endif\n'+must(SC.normal_fragment_maps,'vec3 mapN = texture2D( normalMap, vNormalMapUv ).xyz * 2.0 - 1.0;','vec4 mapT=texture2D(normalMap,vNormalMapUv);vec3 mapN=vec3(mapT.xy*2.-1.,0.);mapN.z=sqrt(max(.04,1.-dot(mapN.xy,mapN.xy)));')+'\n'+REP+`vec3 rD=normal-rG;gN=normal;gR=mapT.a;gC=mapT.b;normal=normalize(rG+rD*${BANDA.toFixed(2)});\n#endif\n`+ON+`
@@ -80,7 +80,27 @@ SC.normal_fragment_maps=ON+'vec3 rG=normal;\n#endif\n'+must(SC.normal_fragment_m
  gR=.36;gP=0.;
 #endif
  gM=0.;
+#if defined(RUG)&&!defined(LACA)&&!defined(METAL)
+ gR=vRug;gP=.35;
+#elif defined(ROCA)
+ gR=nRug;gP=.6;
+#endif
 #ifdef USE_FOG
+#if defined(LACA)||defined(METAL)||defined(RUG)
+ /* mapa de rugosidad sin UV para lo liso: huellas y zonas opacas (ruido en metros) y, si la pieza es tallada, cantos pulidos y huecos mates */
+ {vec3 gw=cameraPosition+vFogWP;float gn=texture2D(noiseTex,gw.xz*.83+gw.y*vec2(.71,.53)).r-.5;
+#if defined(LACA)||defined(METAL)
+#ifdef RUG
+  gR=mix(.16,.78,vRug);
+#endif
+#endif
+  gR=clamp(gR+gn*.55,.12,1.);
+#ifdef PATINA
+  /* bronce viejo: cardenillo donde no llega el roce */
+  float pt=smoothstep(.5,.85,vRug+gn*.5);diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.13,.27,.21),pt*.75);gR=mix(gR,.92,pt);
+#endif
+ }
+#endif
  {vec3 gw=cameraPosition+vFogWP;float up=max(dot(rG,normalize((viewMatrix*vec4(0.,1.,0.,0.)).xyz)),0.);
   float bajo=step(seco.x,gw.x)*step(gw.x,seco.y)*step(seco.z,gw.z)*step(gw.z,seco.w)*step(gw.y,moj.z);
   gM=max(moj.x*(.4+.6*up)*(1.-bajo),.8*(1.-smoothstep(moj.y+.04,moj.y+.34,gw.y)));}
@@ -94,6 +114,9 @@ SC.normal_fragment_maps=ON+'vec3 rG=normal;\n#endif\n'+must(SC.normal_fragment_m
  diffuseColor.rgb*=1.-.3*gM*gP;
 #endif
 `;
+SC.common+='\n#if defined(TOON)&&defined(RUG)\nvarying float vRug;\n#endif\n';
+SC.color_pars_vertex+='\n#if defined(TOON)&&defined(RUG)\nattribute float aRug;\n#endif\n';
+SC.begin_vertex+='\n#if defined(TOON)&&defined(RUG)\n vRug=aRug;\n#endif\n';
 SC.lights_toon_pars_fragment=ON+`uniform vec4 moj,seco;
 #ifndef U_FAROL
 #define U_FAROL

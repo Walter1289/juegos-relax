@@ -71,7 +71,7 @@ function kaneTower(g,x,y,z,ry){
   hipRoof(h,3.2,2.9,1.2,3.3,0x8b7a58,{lift:.4,kind:'straw',ridgeCol:0x4a4036});
   moss(h,.8,3.4,.4,.3,31,MOSS);moss(h,-.9,.34,-.9,.3,32,MOSS2);
   const bell=new THREE.Group();bell.position.set(0,3.2,0);bell.userData.noMerge=true;h.add(bell);
-  {const m=MT(0x6f7058,{emissive:0x10150c});m.defines=Object.assign({},m.defines,{METAL:''});pon(bell,'campana',m,0,-1.55,0,.54)}
+  {const m=MT(0x6f7058,{emissive:0x10150c});m.defines=Object.assign({},m.defines,{METAL:'',PATINA:''});pon(bell,'campana',m,0,-1.55,0,.54)}
   cyl(bell,.05,.05,.5,0x3a3d44,0,-.3,0,5);bx(bell,.22,.1,.22,0x3a3d44,0,-.08,0);
   const log=new THREE.Group();log.position.set(0,1.35,1.9);log.userData.noMerge=true;h.add(log);
   const lg=cyl(log,.13,.14,1.8,0x5a4a3c,0,0,0,7,{map:tex('bark')});lg.rotation.x=Math.PI/2;

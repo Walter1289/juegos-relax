@@ -59,7 +59,7 @@ export function natural(m,o){o=Object.assign({amp:.3,bump:.5,far:70,rock:0,sk:o&
   /* suelo (rock 0): de cerca, hierba y arena de pbr.js; aSue = cuánto hay de arena (0 si la malla no lo trae). nieve: grano fino en vez de briznas */
   m.onBeforeCompile=sh=>{if(!o.rock)sh.vertexShader=sh.vertexShader.replace('#include <common>','#include <common>\nattribute float aSue;varying float vSue;').replace('#include <begin_vertex>','#include <begin_vertex>\nvSue=aSue;');
    sh.fragmentShader=sh.fragmentShader
-    .replace('#include <common>','#include <common>\n#ifndef U_RUIDO\n#define U_RUIDO\nuniform sampler2D noiseTex;\n#endif\n'+(o.rock?'#ifdef FLAT_SHADED\n#define NORM_R normalize(cross(dFdx(vViewPosition),dFdy(vViewPosition)))\n#else\n#define NORM_R vNormal\n#endif\n':'uniform vec4 moj;varying float vSue;')+'uniform mediump sampler2DArray vegA;vec3 nG=vec3(0.);vec4 nM,nD;float nL;')
+    .replace('#include <common>','#include <common>\n#ifndef U_RUIDO\n#define U_RUIDO\nuniform sampler2D noiseTex;\n#endif\n'+'#ifdef FLAT_SHADED\n#define NORM_R normalize(cross(dFdx(vViewPosition),dFdy(vViewPosition)))\n#else\n#define NORM_R vNormal\n#endif\n'+(o.rock?'':'uniform vec4 moj;varying float vSue;float nCha=0.;')+'uniform mediump sampler2DArray vegA;vec3 nG=vec3(0.);float nRug=.85;vec4 nM,nD;float nL;')
     .replace('#include <color_fragment>',`#include <color_fragment>
 {vec3 nP=cameraPosition+vFogWP;vec2 nq=nP.xz+nP.y*vec2(${n3(o.sk[0])},${n3(o.sk[1])});nL=1.-smoothstep(${n3(o.far*.25)},${n3(o.far)},vFogDepth);
  nM=texture2D(noiseTex,nq*.0043);nD=texture2D(noiseTex,nq*.031+(nM.ba-.5)*.35);
@@ -71,12 +71,16 @@ export function natural(m,o){o=Object.assign({amp:.3,bump:.5,far:70,rock:0,sk:o&
   if(rA.y>max(rA.x,rA.z)){gT=textureGrad(vegA,vec3(nP.xz*.38,5.),rX.xz*.38,rY.xz*.38);g3=vec3(gT.r*2.-1.,0.,gT.g*2.-1.);}
   else if(rA.x>rA.z){gT=textureGrad(vegA,vec3(nP.zy*.38,5.),rX.zy*.38,rY.zy*.38);g3=vec3(0.,gT.g*2.-1.,gT.r*2.-1.);}
   else{gT=textureGrad(vegA,vec3(nP.xy*.38,5.),rX.xy*.38,rY.xy*.38);g3=vec3(gT.r*2.-1.,gT.g*2.-1.,0.);}
-  diffuseColor.rgb*=mix(vec3(1.),mix(.45,1.14,gT.b)*(1.+(gT.a-.5)*vec3(.62,.62,.5)),nL);nG=g3*nL;}`
+  nRug=clamp(.78-(gT.a-.5)*.5+(1.-gT.b)*.3,.3,1.);diffuseColor.rgb*=mix(vec3(1.),mix(.45,1.14,gT.b)*(1.+(gT.a-.5)*vec3(.62,.62,.5)),nL);nG=g3*nL;}`
    :`diffuseColor.rgb*=1.+${n3(o.amp*.55)}*nL*(texture2D(noiseTex,nq*.23).r-.5);diffuseColor.rgb*=1.-moj.x*(.13+.12*smoothstep(.45,.6,nD.r));
  vec2 gX=dFdx(nP.xz),gY=dFdy(nP.xz);if(nL>.02){vec2 gu=nP.xz+(nD.ba-.5)*.5;float gs=${o.nieve?'1.':'smoothstep(.25,.75,vSue+(nD.r-.5)*.7)'};vec4 gT=vec4(0.);
   if(gs<.99)gT+=textureGrad(vegA,vec3(gu*.5,3.),gX*.5,gY*.5)*(1.-gs);if(gs>.01)gT+=textureGrad(vegA,vec3(gu*.36,4.),gX*.36,gY*.36)*gs;
-  float gk=nL*${o.nieve?'.4':'1.'};diffuseColor.rgb*=mix(vec3(1.),mix(.5,1.15,gT.b)*(1.+(gT.a-.5)*vec3(.7,.55,.3)),gk);nG=vec3(gT.r*2.-1.,0.,gT.g*2.-1.)*gk;}`}}`)
+  float gk=nL*${o.nieve?'.4':'1.'};diffuseColor.rgb*=mix(vec3(1.),mix(.5,1.15,gT.b)*(1.+(gT.a-.5)*vec3(.7,.55,.3)),gk);nG=vec3(gT.r*2.-1.,0.,gT.g*2.-1.)*gk;
+  /* rugosidad: brizna algo lisa, arena mate con guijarros pulidos; la orilla húmeda y los charcos de lluvia la bajan y oscurecen */
+  nRug=clamp(mix(.74,.92,gs)-(gT.a-.5)*mix(.35,.8,gs)+(1.-gT.b)*.25,.3,1.);${o.nieve?'nRug=.72;':''}
+  float hum=gs*(1.-smoothstep(.03,.42,nP.y-moj.y+(nD.r-.5)*.3)),cha=moj.x*smoothstep(.45,.39,nD.r+(nM.r-.5)*.25+(1.-gT.b)*.05)*smoothstep(.955,.992,normalize((vec4(NORM_R,0.)*viewMatrix).xyz).y);nCha=cha*nL;
+  diffuseColor.rgb*=(1.-.3*hum*nL)*(1.-.45*nCha);nRug=mix(nRug,.34,hum*.9);nRug=mix(nRug*(1.-.3*moj.x),.14,cha);nG*=1.-.8*max(cha,hum*.4);}`}}`)
     .replace('#include <normal_fragment_maps>',`#include <normal_fragment_maps>
  normal=normalize(normal+mat3(viewMatrix)*vec3(nD.b-.5,0.,nD.a-.5)*${n3(-o.bump)}*(.3+.7*nL)+mat3(viewMatrix)*nG*.3);`);
-   sh.fragmentShader=sh.fragmentShader.replace('#include <lights_fragment_end>','#include <lights_fragment_end>\n#if NUM_DIR_LIGHTS>0\n{vec3 g=mat3(viewMatrix)*nG;reflectedLight.directDiffuse*=clamp(1.+1.1*dot(g,directionalLights[0].direction),.45,1.6);}\n#endif\n')};
+   sh.fragmentShader=sh.fragmentShader.replace('#include <lights_fragment_end>','#include <lights_fragment_end>\n#if NUM_DIR_LIGHTS>0\n{vec3 g=mat3(viewMatrix)*nG;reflectedLight.directDiffuse*=clamp(1.+1.1*dot(g,directionalLights[0].direction),.45,1.6);'+(o.rock?'':'\n if(nL>.02&&moj.w<.99){vec3 L=directionalLights[0].direction,gn=normalize(normal+g*.7);float a=1.-nRug,e=exp2(1.5+7.5*a);vec3 s=directLight.color*smoothstep(0.,.25,dot(gn,L))*a*a*(.6+e*.02)*pow(max(dot(gn,normalize(L+geometryViewDir)),0.),e);\n#if NUM_HEMI_LIGHTS>0\n s+=hemisphereLights[0].skyColor*(.5+.5*dot(reflect(-geometryViewDir,gn),hemisphereLights[0].direction))*(a*a*(.06+.75*pow(1.-max(dot(gn,geometryViewDir),0.),4.))+nCha*(.12+.7*pow(1.-max(dot(gn,geometryViewDir),0.),3.)));\n#endif\n reflectedLight.directDiffuse+=min(s*RECIPROCAL_PI*nL*(1.-moj.w),vec3(.45));}')+'}\n#endif\n')};
   m.customProgramCacheKey=()=>'nat:'+m.userData.nat;return m}

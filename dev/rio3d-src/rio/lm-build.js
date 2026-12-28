@@ -160,7 +160,7 @@ function buildLM0(k){
     bx(h,9.4,.5,.7,0xc23f33,0,7.3,3.4);bx(h,9.4,.5,.7,0xc23f33,0,7.3,-3.4);bx(h,.7,.5,7.2,0xc23f33,-4.2,7.3,0);bx(h,.7,.5,7.2,0xc23f33,4.2,7.3,0);bx(h,9,.35,.6,0xd9a85a,0,6.7,3.4);
     bx(h,9,.2,7,0x7a5a4c,0,2.15,0);roof(h,9.6,2.7,9.1,0x4c4a5a);bx(h,5.2,1.5,5.2,0xefe3cd,0,8.7,0);bx(h,5.5,.2,5.5,0xc23f33,0,7.9,0);roof(h,5.3,2,11.2,0x3f3d4d);
     cyl(h,.1,.1,1.6,0xd9a85a,0,13,0,6);const orb=new THREE.Mesh(new SphereGeometry(.34,8,6),MT(0xd9a85a,{emissive:0x5a3a10}));orb.position.y=12.3;h.add(orb);
-    bx(h,.5,.5,5,0x4a3a32,0,6.8,0);cyl(h,.05,.05,1.1,0x3a2a22,0,6.1,0,4);const bell=cyl(h,.75,1.15,2,0xb4893f,0,4.9,0,12,{emissive:0x4a3410});bell.userData.noMerge=true;bell.geometry.dispose();bell.geometry=talla('campana').clone();bell.material.vertexColors=true;gl(h,0xffc77a,5,0,4.6,0,.6);
+    bx(h,.5,.5,5,0x4a3a32,0,6.8,0);cyl(h,.05,.05,1.1,0x3a2a22,0,6.1,0,4);const bell=cyl(h,.75,1.15,2,0xb4893f,0,4.9,0,12,{emissive:0x4a3410});bell.userData.noMerge=true;bell.geometry.dispose();bell.geometry=talla('campana').clone();bell.material.vertexColors=true;Object.assign(bell.material.defines,{RUG:'',PATINA:''});gl(h,0xffc77a,5,0,4.6,0,.6);
     const lg=cyl(h,.2,.2,4,0x6a4a3a,0,3.3,2.6,6);lg.rotation.x=Math.PI/2;lg.position.set(0,3.5,2.6);lg.userData.noMerge=true;
     /* sitio de meditación junto a la campana: cojines e incienso */
     {const st=[];bx(h,.95,.12,.95,0x7a3b3b,3.15,2.31,-2.55);bx(h,.95,.12,.95,0x3f4a6b,-2.6,2.31,-1.7);cyl(h,.18,.13,.16,0x5a5048,1.3,2.33,1.1,8);cyl(h,.012,.012,.3,0x7a4a3a,1.3,2.52,1.1,4);

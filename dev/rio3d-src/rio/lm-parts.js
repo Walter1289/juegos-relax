@@ -143,7 +143,7 @@ export function optimizeLM(g){
     for(let p=o;p&&p!==g;p=p.parent)if(p.userData.noMerge)return;
     const mt=o.material,key=firma(mt),nat=!!mt.userData.nat;
     let geo=o.geometry;geo=geo.clone();if(!geo.index){const n=geo.attributes.position.count,a=new Uint32Array(n);for(let i=0;i<n;i++)a[i]=i;geo.setIndex(new THREE.BufferAttribute(a,1))}   /* con índice: los vértices compartidos se calculan una vez */
-    for(const n of Object.keys(geo.attributes))if(n!=='position'&&n!=='normal'&&n!=='uv'&&!(n==='color'&&mt.vertexColors))geo.deleteAttribute(n);
+    for(const n of Object.keys(geo.attributes))if(n!=='position'&&n!=='normal'&&n!=='uv'&&!(n==='color'&&mt.vertexColors)&&!(n==='aRug'&&mt.defines&&'RUG'in mt.defines))geo.deleteAttribute(n);
     if(!geo.attributes.normal)geo.computeVertexNormals();if(!geo.attributes.uv)geo.setAttribute('uv',new THREE.BufferAttribute(new Float32Array(geo.attributes.position.count*2),2));
     geo.applyMatrix4(_inv.clone().multiply(o.matrixWorld));if(!nat)colorAVertice(geo,mt);
     let b=buckets.get(key);if(!b){b={mat:nat?mt:enBlanco(mt),geos:[]};buckets.set(key,b)}b.geos.push(geo);gone.push(o)});

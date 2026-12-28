@@ -40,9 +40,11 @@ export function esculpe(nombre,{f,caja:[lo,hi],celda:c,caras,color,ao=.12,plano}
   const V=new Float32Array(P);for(let q=0;q<V.length;q+=3)for(let it=0;it<2;it++){const d=f(V[q],V[q+1],V[q+2]),h=g(V[q],V[q+1],V[q+2],c*.3),s=clamp(d/max(h[3],.4),-c*.6,c*.6);V[q]-=h[0]*s;V[q+1]-=h[1]*s;V[q+2]-=h[2]*s}
   let I32=new Uint32Array(idx);const total=I32.length/3;
   if(caras&&total>caras){const [r,e]=MeshoptSimplifier.simplify(I32,V,3,caras*3,.08,[]);I32=r;console.log(nombre.padEnd(16),total,'→',r.length/3,'error',e.toFixed(4))}else console.log(nombre.padEnd(16),total);
-  const re=new Map(),pos=[],nor=[],col=[],ix=[];
+  const re=new Map(),pos=[],nor=[],col=[],rug=[],ix=[];
   for(const v of I32){let w=re.get(v);if(w===undefined){w=pos.length/3;re.set(v,w);const x=V[v*3],y=V[v*3+1],z=V[v*3+2],h=g(x,y,z,c*.8);pos.push(x,y,z);nor.push(h[0],h[1],h[2]);
       /* oclusión: cuánto se aleja la superficie al avanzar por la normal; queda grabada en el color */
-      let s=0,t=0;for(let i=1;i<=5;i++){const l=ao*i/5,w2=1/i;s+=w2*clamp(f(x+h[0]*l,y+h[1]*l,z+h[2]*l)/l);t+=w2}const k=mix(.34,1.06,s/t),q=color?color(x,y,z):[1,1,1];col.push(...q.map(u=>clamp(u*k)))}
+      let s=0,t=0;for(let i=1;i<=5;i++){const l=ao*i/5,w2=1/i;s+=w2*clamp(f(x+h[0]*l,y+h[1]*l,z+h[2]*l)/l);t+=w2}const k=mix(.34,1.06,s/t),q=color?color(x,y,z):[1,1,1];col.push(...q.map(u=>clamp(u*k)));
+      /* rugosidad: los cantos y lo que sobresale están pulidos por el roce; en los huecos se junta polvo y pátina */
+      const E=ao*.4,lp=(f(x+E,y,z)+f(x-E,y,z)+f(x,y+E,z)+f(x,y-E,z)+f(x,y,z+E)+f(x,y,z-E)-6*f(x,y,z))/E;rug.push(clamp(.55+.45*(1-clamp(s/t))-.42*sst(.35,1.6,lp)+.3*sst(-.25,-1.4,lp)+.09*ruido(x*4/ao*.12,y*4/ao*.12,z*4/ao*.12)))}
     ix.push(w)}
-  return{nombre,pos,nor,col,ix}}
+  return{nombre,pos,nor,col,rug,ix}}

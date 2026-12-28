@@ -152,3 +152,9 @@ El sendero del bambú ya no termina en un claro: sube por una escalinata de pied
 - Piezas: farol, jizo, babero, armaRojo/armaNegro/armaOro, campana, giboshi, oni (remate de cumbrera de `hipRoof`), shachi, dragon (cabeza).
 - Sillares del castillo (`ishigaki`) y escamas del dragón se tallan en código, con azar propio.
 - `optimizeLM` conserva los índices: los vértices compartidos se calculan una vez.
+
+## Rugosidad en todo (v155)
+- Tallas: `aRug` por vértice (canto pulido = baja, hueco = alta), calculada al esculpir; define `RUG`. `optimizeLM` la conserva. `Batch.mesh` la deduce del color para castillo y dragón.
+- `LACA` y `METAL` ya no son uniformes: el ruido en metros los marca con zonas opacas. `PATINA` (campanas) pone cardenillo donde no llega el roce.
+- Vegetación: cada capa de `pbr.js` tiene su rugosidad (`RC`), modulada por el tono y el hueco. Usa el mismo lóbulo que `brillo()` y respeta la sombra.
+- Suelo (`natural`): orilla húmeda, guijarros y charcos de lluvia (`nCha`, solo en terreno casi llano). Rocas: `nRug` desde la capa roca.
