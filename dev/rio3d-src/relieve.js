@@ -20,11 +20,15 @@ export function heightOf(kind,g,S){const o=REL[kind];if(!o)return null;const d=g
 /* altura -> normales en espacio tangente (Sobel), repetible; las filas van de abajo arriba como las UV */
 export function normalFrom(kind,h,S,colorTex){const s=REL[kind].s,[r0,r1]=REL[kind].r,d=new Uint8Array(S*S*4),H=(x,y)=>h[((y+S)%S)*S+(x+S)%S];
   /* rugosidad (canal alfa): lo que sobresale está pulido por el uso y lo hondo queda mate; encima, manchas de desgaste con ruido */
+  /* cavidades (canal azul): lo que queda por debajo de su alrededor recibe menos cielo; la z de la normal se reconstruye en el sombreador */
+  const hb=new Float32Array(S*S);{const R=7,w=1/(2*R+1),q=new Float32Array(S*S);
+    for(let y=0;y<S;y++){let s=0;for(let i=-R;i<=R;i++)s+=H(i,y);for(let x=0;x<S;x++){q[y*S+x]=s*w;s+=H(x+R+1,y)-H(x-R,y)}}
+    for(let x=0;x<S;x++){let s=0;for(let i=-R;i<=R;i++)s+=q[((i+S)%S)*S+x];for(let y=0;y<S;y++){hb[y*S+x]=s*w;s+=q[((y+R+1)%S)*S+x]-q[((y-R+S)%S)*S+x]}}}
   let mn=9,mx=-9;for(const v of h){if(v<mn)mn=v;if(v>mx)mx=v}
   for(let y=0;y<S;y++)for(let x=0;x<S;x++){
     const a=H(x-1,y-1),b=H(x,y-1),c=H(x+1,y-1),e=H(x-1,y),f=H(x+1,y),g=H(x-1,y+1),i=H(x,y+1),j=H(x+1,y+1);
     const nx=-(c+2*f+j-a-2*e-g)*s,ny=(g+2*i+j-a-2*b-c)*s,l=Math.hypot(nx,ny,1),k=((S-1-y)*S+x)*4;
-    d[k]=(nx/l*.5+.5)*255;d[k+1]=(ny/l*.5+.5)*255;d[k+2]=(1/l*.5+.5)*255;const t=(H(x,y)-mn)/(mx-mn||1),des=.5+gn(x/S*5,y/S*5,5)*.7;d[k+3]=Math.max(0,Math.min(1,r1+(r0-r1)*Math.max(0,Math.min(1,t*.6+des*.4))))*255}
+    d[k]=(nx/l*.5+.5)*255;d[k+1]=(ny/l*.5+.5)*255;d[k+2]=255*Math.max(0,1-Math.max(0,hb[y*S+x]-H(x,y))*2.6);const t=(H(x,y)-mn)/(mx-mn||1),des=.5+gn(x/S*5,y/S*5,5)*.7;d[k+3]=Math.max(0,Math.min(1,r1+(r0-r1)*Math.max(0,Math.min(1,t*.6+des*.4))))*255}
   /* semilla propia para la UUID: no altera la secuencia de Math.random del escenario */
   const mr=Math.random;let q=kind.length*.0731+kind.charCodeAt(0)*.0137;Math.random=()=>(q=(q*997.13+.731)%1);let t;
   try{t=new THREE.DataTexture(d,S,S,THREE.RGBAFormat)}finally{Math.random=mr}
@@ -63,7 +67,7 @@ export function farolesCerca(dt,grupos,cam,brilloNoche){
 const SC=THREE.ShaderChunk,REP='#if defined(TOON)&&defined(USE_NORMALMAP_TANGENTSPACE)\n',ON='#if defined(TOON)&&(defined(USE_NORMALMAP_TANGENTSPACE)||defined(LACA)||defined(METAL)||defined(ROCA))\n';
 const must=(s,a,b)=>{if(!s.includes(a))throw new Error('relieve.js: cambió el sombreador de three: '+a.slice(0,50));return s.replace(a,b)};
 /* el mapa de normales trae la rugosidad en alfa: una sola lectura para las dos cosas */
-SC.normal_fragment_maps=ON+'vec3 rG=normal;\n#endif\n'+must(SC.normal_fragment_maps,'vec3 mapN = texture2D( normalMap, vNormalMapUv ).xyz * 2.0 - 1.0;','vec4 mapT=texture2D(normalMap,vNormalMapUv);vec3 mapN=mapT.xyz*2.-1.;')+'\n'+REP+`vec3 rD=normal-rG;gN=normal;gR=mapT.a;normal=normalize(rG+rD*${BANDA.toFixed(2)});\n#endif\n`+ON+`
+SC.normal_fragment_maps=ON+'vec3 rG=normal;\n#endif\n'+must(SC.normal_fragment_maps,'vec3 mapN = texture2D( normalMap, vNormalMapUv ).xyz * 2.0 - 1.0;','vec4 mapT=texture2D(normalMap,vNormalMapUv);vec3 mapN=vec3(mapT.xy*2.-1.,0.);mapN.z=sqrt(max(.04,1.-dot(mapN.xy,mapN.xy)));')+'\n'+REP+`vec3 rD=normal-rG;gN=normal;gR=mapT.a;gC=mapT.b;normal=normalize(rG+rD*${BANDA.toFixed(2)});\n#endif\n`+ON+`
 #ifndef USE_NORMALMAP_TANGENTSPACE
  gN=normal;gR=.8;
 #endif
@@ -89,7 +93,7 @@ SC.normal_fragment_maps=ON+'vec3 rG=normal;\n#endif\n'+must(SC.normal_fragment_m
  diffuseColor.rgb*=1.-.3*gM*gP;
 #endif
 `;
-SC.lights_toon_pars_fragment=ON+`uniform vec4 moj,seco,farol[4];vec3 gN,gS=vec3(0.);float gR,gM,gF;
+SC.lights_toon_pars_fragment=ON+`uniform vec4 moj,seco,farol[4];vec3 gN,gS=vec3(0.);float gR,gM,gF,gC=1.;
 void brillo(vec3 L,vec3 col,vec3 V){
  float a=1.-gR,e=exp2(1.5+7.5*a),nl=smoothstep(0.,.25,dot(gN,L));
  gS+=col*nl*a*a*(.6+e*.02)*pow(max(dot(gN,normalize(L+V)),0.),e);}
@@ -99,6 +103,7 @@ SC.lights_fragment_end+='\n'+REP+`#if NUM_DIR_LIGHTS>0
  reflectedLight.directDiffuse*=clamp(1.+1.15*dot(rD,directionalLights[0].direction),.35,1.6);
 #endif
  reflectedLight.indirectDiffuse*=clamp(1.+.55*dot(rD,normalize((viewMatrix*vec4(0.,1.,0.,0.)).xyz)),.55,1.4);
+ {float cv=mix(1.,gC,.75);reflectedLight.indirectDiffuse*=cv;reflectedLight.directDiffuse*=mix(1.,cv,.6);gS*=gC;}
 #endif
 `+ON+`#ifdef USE_FOG
  if(gF>0.){vec3 gw=cameraPosition+vFogWP;for(int i=0;i<4;i++){if(farol[i].w>.004){vec3 gd=farol[i].xyz-gw;float d2=dot(gd,gd);vec3 fl=vec3(1.,.62,.3)*farol[i].w*5./(1.+.3*d2),gl=normalize((viewMatrix*vec4(gd,0.)).xyz);

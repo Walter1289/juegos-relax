@@ -1,5 +1,6 @@
 /* state.js — estado de la partida, reglas de tablas, guardado/carga y envejecimiento por abandono */
 import {R,RT,IT} from './core.js';
+import {aoCambio} from '../oclusion.js';
 import {A} from '../audio.js';
 import {clamp} from './util.js';
 import {ITEMS} from './items.js';
@@ -13,7 +14,7 @@ export const doneCount=()=>ITEMS.filter(o=>state.repaired[o.id]).length;
 export const nameOf=id=>itemById(id).name.toLowerCase();
 export const missing=o=>(o.needs||[]).filter(id=>!state.repaired[id]);
 // muestra la versión reparada o la dañada de cada objeto; activa la lluvia con el techo
-export function applyVisuals(){ITEMS.forEach(o=>{const it=IT[o.id],r=!!state.repaired[o.id];it.b.visible=!r;it.f.visible=r});RT.rainOn=!!state.repaired.techo;A.rain(RT.rainOn);R.shadowMap.needsUpdate=true}
+export function applyVisuals(){aoCambio();ITEMS.forEach(o=>{const it=IT[o.id],r=!!state.repaired[o.id];it.b.visible=!r;it.f.visible=r});RT.rainOn=!!state.repaired.techo;A.rain(RT.rainOn);R.shadowMap.needsUpdate=true}
 export function save(){try{const bl={};Object.values(IT).forEach(it=>bl[it.id]=it.blobs.map(m=>+m.userData.s.toFixed(2)));
   localStorage.setItem(KEY,JSON.stringify({r:state.repaired,s:state.spent,b:state.best,d:state.done,t:Date.now(),bl,dc:state.decor,ow:state.own,me:state.mem,nt:state.notes,vv:state.vis,lt:state.ltr,ct:state.cnt,ma:state.mat,to:state.tools,fo:state.found}))}catch(e){}}
 // zonas: [objetos, horas hasta empezar a ensuciar, horas hasta el máximo, nombre]

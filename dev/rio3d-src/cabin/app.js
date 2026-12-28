@@ -2,7 +2,9 @@
 import {MOJ} from '../relieve.js';
 import {guia} from '../guia.js';
 import {CAB} from '../guia-pasos.js';
+import * as THREE from 'three';
 import {R,RT,IT,scene,cam,resize} from './core.js';
+import {aoCabana,aoOpc,AO} from '../oclusion.js';
 import {A} from '../audio.js';
 import {addVignette,bake} from '../style.js';
 import './i18n.js';
@@ -85,6 +87,9 @@ makeWin();
 const signStart=initSign(toast);addHabTexts(UX);addStoryTexts(UX);addSeasonTexts(UX);initHabitar();window.__habReset=resetHab;
 
 /* ================= bucle ================= */
+/* oclusión ambiental: caja de la casa y la terraza; no cuentan manchas ni lo que esté oculto (lo que falta reparar) */
+const CAJA=new THREE.Box3(new THREE.Vector3(-5.2,3.3,-5),new THREE.Vector3(9.6,10.6,5));
+const fijaCab=o=>{if(!o.isMesh||o.isInstancedMesh||o.userData.item||!o.material.isMeshToonMaterial||o.material.transparent)return false;for(let p=o;p;p=p.parent)if(!p.visible)return false;return true};
 let last=performance.now(),hudT=0,perfAcc=0,perfN=0,slowN=0,pr=Math.min(devicePixelRatio||1,1.5);
 function frame(now){
   requestAnimationFrame(frame);
@@ -101,10 +106,11 @@ function frame(now){
   // refresco periódico de la interfaz y del ánimo del audio
   hudT-=dt;if(hudT<=0){hudT=.5;updateUI();if(grantMats())updateLoot();updateNext();A.setMood(progress(),1)}
   A.update(-3,1,RT.T);
+  aoCabana(dt,W,CAJA,.14,fijaCab);
   R.render(scene,cam);
 }
 trackPanelHeight();
 UX.init();
 requestAnimationFrame(frame);
 // ganchos para las pruebas
-window.__cab={MOJ,wsDebug,HZ,TL,hintState,wsState,openWorkshop,heroState,heroDo,heroScrub,hero,D,setTod,A,R,scene,shoot:shootStar,celebrar:()=>{fest.shown=false;startFest()},star,fest,fl2,get T(){return RT.T},cat,dirtyNear,resetCam,panBy,zoomBy,state,IT,ITEMS,C,attempt,measure,cleanOf,applyVisuals,updateUI,pick,cam,toast,get started(){return RT.started}};
+window.__cab={aoOpc,aoP:()=>AO.P.value,MOJ,wsDebug,HZ,TL,hintState,wsState,openWorkshop,heroState,heroDo,heroScrub,hero,D,setTod,A,R,scene,shoot:shootStar,celebrar:()=>{fest.shown=false;startFest()},star,fest,fl2,get T(){return RT.T},cat,dirtyNear,resetCam,panBy,zoomBy,state,IT,ITEMS,C,attempt,measure,cleanOf,applyVisuals,updateUI,pick,cam,toast,get started(){return RT.started}};

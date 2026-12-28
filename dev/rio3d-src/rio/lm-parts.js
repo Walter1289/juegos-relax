@@ -1,4 +1,5 @@
 /* Piezas de los lugares: cajas/cilindros/brillos, objetos japoneses tradicionales, garza, materiales y fusión de mallas (optimizeLM/disposeLM). */
+import {aoSuelta} from '../oclusion.js';
 import {natural} from '../noise.js';
 import {toonGrad,bake,tex,DENS,lumpy,n3,tierGeo} from '../style.js';
 import * as THREE from 'three';
@@ -147,7 +148,7 @@ export function optimizeLM(g){
     ig.setAttribute('iC',new THREE.InstancedBufferAttribute(C,3));ig.setAttribute('iS',new THREE.InstancedBufferAttribute(S,1));ig.setAttribute('iCol',new THREE.InstancedBufferAttribute(L,3));ig.setAttribute('iB',new THREE.InstancedBufferAttribute(B,1));ig.instanceCount=n;
     const gm=new THREE.Mesh(ig,glowMat);gm.userData.halos={C,S,B};gm.frustumCulled=false;gm.renderOrder=4;g.add(gm)}
   return g}
-export function disposeLM(g){const sh=new Set([glowMat,fallMat,reedM.material]);
+export function disposeLM(g){aoSuelta(g);const sh=new Set([glowMat,fallMat,reedM.material]);
   g.traverse(o=>{if(o.isInstancedMesh&&o.userData.keep){o.dispose();return}
     if(o.geometry)o.geometry.dispose();const ms=o.material?(Array.isArray(o.material)?o.material:[o.material]):[];ms.forEach(x=>{if(!sh.has(x))x.dispose()})});
   for(let i=lmAnim.length-1;i>=0;i--){const q=lmAnim[i],ob=q.b||q.nk;let p=ob;while(p&&p!==g)p=p.parent;if(p===g)lmAnim.splice(i,1)}

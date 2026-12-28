@@ -53,7 +53,7 @@ function* rebuild(ax,as){
             S3.set(sc,sc*(.9+hash(s,3)*1.1),sc);M4.compose(V3,Q,S3);stM(pineM,nt,M4);
             stC(pineM,nt,tmp.set(patch(PINE,x*.03+60,s*.03,hash(x+2,s))));nt++;
           }
-          np++;
+          np++;if(d>2){const w=SE.snow?.88:.8;tColS[o]*=w;tColS[o+1]*=w;tColS[o+2]*=w*1.04}   /* suelo más oscuro bajo la copa */
         }
       }
     }

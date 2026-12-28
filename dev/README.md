@@ -93,3 +93,10 @@ El sendero del bambú ya no termina en un claro: sube por una escalinata de pied
 - `farolesCerca()`: los halos no son luces; los 4 más cercanos a la cámara (< 30 m) dan reflejo cálido con fundido. `optimizeLM` guarda sus posiciones en `userData.halos`.
 - El brillo tiene tope y se apaga entre 28 y 75 m para que nada titile (WCAG 2.3.1).
 - Después de actualizar three: si cambia el texto de sus sombreadores, `must()` lanza un error al arrancar en vez de fallar en silencio.
+
+## Oclusión ambiental (`oclusion.js`)
+- Sin SSAO: cada lugar se voxeliza (celda .5 m; cabaña .14 m), se difumina y se sube como `Data3DTexture` de 1 byte. El sombreador toon lee dos puntos delante de la superficie (contacto y amplio) y oscurece hacia un tono frío. Un volumen activo a la vez (`AO.P.x` es el fundido).
+- Se calcula con un generador, 3 ms por fotograma, cuando el lugar ya está armado. `disposeLM` lo libera (`aoSuelta`). En la cabaña, `applyVisuals` pide rehacerlo (`aoCambio`).
+- Quedan fuera: castillo (otro sombreador), instancias, transparentes y `noMerge`. El suelo bajo los árboles se oscurece en el color del vértice (`terrain.js`).
+- El canal azul del mapa de normales guarda cavidades; la z de la normal se reconstruye.
+- `?medir=1` en Río 3D (`rio/medir.js`): cuatro escenas con resolución alta fija y resumen para copiar. El almacenamiento queda en solo lectura (script en `index.html`).

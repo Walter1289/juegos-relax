@@ -30,6 +30,8 @@ import {initPad,addPadTexts} from '../steerpad.js';
 import {skipCine} from './state.js';
 import {LM,lmFound,lmMade} from './lm-data.js';
 import {farolesCerca} from '../relieve.js';
+import {aoRio} from '../oclusion.js';
+import {medir,medirStep} from './medir.js';
 import './lm-parts.js';
 import './lm-build.js';
 import {cineStep} from './cine.js';
@@ -45,11 +47,12 @@ import {visitStep} from './visit.js';
 import {ceremonyStep} from './ceremony.js';
 let last=performance.now();
 addVignette();addPaper();
+if(medir)window.__medCam=(e,l)=>{cam.position.copy(e);cam.lookAt(l);cam.updateMatrixWorld()};
 /* ---------- bucle ---------- */
 function frame(now,manual){
   if(!manual)requestAnimationFrame(frame);
   if(PZ.on&&!manual){last=now;return}
-  const dt=Math.max(0,Math.min(.05,(now-last)/1000));X.tick(Math.max(0,(now-last)/1000));last=now;P.t+=dt;pollPad(dt);
+  const dt=Math.max(0,Math.min(.05,(now-last)/1000));X.tick(Math.max(0,(now-last)/1000));if(medir&&!manual)medirStep(Math.max(0,(now-last)/1000));last=now;P.t+=dt;pollPad(dt);
   const s=-P.pz;
   stepPlayer(dt,s);
   // canoa, pétalos, remos, personaje y cámara
@@ -75,6 +78,7 @@ function frame(now,manual){
   updateFireflies(night);
   A.update(P.v+Math.abs(P.steer)*1.5,night,P.t);
   updateHud(dt,s);
+  aoRio(dt,lmMade.values(),cam);
   farolesCerca(dt,lmMade.values(),cam,Math.max(0,S.glowK-.3)*1.4);
   X.camAdjust();X.update(dt,P.dist||s);
   cam.updateMatrixWorld();cullInstances(cam,scene.fog.far);
