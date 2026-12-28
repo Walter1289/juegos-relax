@@ -1,5 +1,6 @@
 /* Ornamentos japoneses reutilizables para interiores y jardines: armadura, biombo, pinturas, hogar irori, ikebana, pino podado, pila tsukubai,
    cerca de bambú, farol de papel, campanilla fūrin, cojines, musgo. Todo son mallas toon normales: optimizeLM las funde después por material. */
+import {pon} from '../escultura.js';
 import {veg} from '../pbr.js';
 import {agua} from '../reflejo.js';
 import * as THREE from 'three';
@@ -40,11 +41,9 @@ export function byobu(h,x,y,z,ry,n,kind,ht=1.7,pw=.8){const g=new THREE.Group();
 export function ranma(h,w,x,y,z,ry=0){const t=paintTex('asanoha').clone();t.needsUpdate=true;t.repeat.set(w/1.1,.42);pic(h,w,.46,t,x,y,z,ry,.1);const a=bx(h,w+.1,.06,.08,0x3a2a24,x,y+.26,z),b=bx(h,w+.1,.06,.08,0x3a2a24,x,y-.26,z);a.rotation.y=b.rotation.y=ry}
 /* ---------- armadura (yoroi) sobre su arcón ---------- */
 export function yoroi(h,x,y,z,rd=0x8d2a23){const gd=0xd9a85a,bk=0x2a2c33;bx(h,.62,.5,.46,0x3a2a24,x,y+.25,z);bx(h,.66,.05,.5,gd,x,y+.5,z);
-  for(const sx of[-1,0,1])bx(h,.24,.36,.08,rd,x+sx*.25,y+.72,z+.2).rotation.x=-.18;for(const sx of[-1,1])bx(h,.08,.36,.3,rd,x+sx*.36,y+.72,z).rotation.z=sx*.18;
-  const to=new THREE.Mesh(new CylinderGeometry(.3,.26,.56,10),MT(rd-0x130b07));to.scale.z=.62;to.position.set(x,y+1.2,z);h.add(to);for(const q of[.98,1.16,1.34])bx(h,.58,.03,.36,gd,x,y+q,z);
-  for(const sx of[-1,1]){bx(h,.24,.4,.34,rd,x+sx*.42,y+1.28,z).rotation.z=sx*.3;bx(h,.25,.03,.35,gd,x+sx*.45,y+1.14,z).rotation.z=sx*.3}
-  bx(h,.24,.2,.2,bk,x,y+1.6,z+.04);cyl(h,.3,.37,.14,rd,x,y+1.68,z-.03,10);const kb=new THREE.Mesh(new SphereGeometry(.23,10,8,0,TAU,0,1.7),MT(bk));kb.position.set(x,y+1.72,z);h.add(kb);bx(h,.34,.03,.14,bk,x,y+1.74,z+.22);
-  const cr=new THREE.Mesh(new THREE.TorusGeometry(.2,.022,4,12,Math.PI),MT(gd,{emissive:0x5a3a10}));cr.position.set(x,y+1.86,z+.2);h.add(cr)}
+  /* tres tallas, una por acabado: laca del color de la casa, hierro lacado negro y oro */
+  const ac=(c,d,o)=>{const m=MT(c,o);m.defines=Object.assign({},m.defines,{[d]:''});return m};
+  pon(h,'armaRojo',ac(rd,'LACA'),x,y+.52,z);pon(h,'armaNegro',ac(bk,'LACA'),x,y+.52,z);pon(h,'armaOro',ac(gd,'METAL',{emissive:0x2a1a06}),x,y+.52,z)}
 /* ---------- hogar hundido (irori) con tetera de hierro colgada ---------- */
 export function irori(h,x,y,z,top){for(const [w,d,ox,oz] of[[1.1,.12,0,.49],[1.1,.12,0,-.49],[.12,.86,.49,0],[.12,.86,-.49,0]])bx(h,w,.1,d,0x3a2a24,x+ox,y+.05,z+oz);bx(h,.86,.04,.86,0x8f8a80,x,y+.03,z);
   const e=bx(h,.3,.05,.3,0xff8a3a,x,y+.07,z);e.material=new THREE.MeshBasicMaterial({color:0xff9a4a});e.rotation.y=.6;for(let i=0;i<3;i++)cyl(h,.03,.035,.3,0x2a2420,x+Math.cos(i*2.1)*.12,y+.1,z+Math.sin(i*2.1)*.12,5).rotation.z=1.2;

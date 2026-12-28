@@ -1,4 +1,5 @@
 /* Piezas de los lugares: cajas/cilindros/brillos, objetos japoneses tradicionales, garza, materiales y fusión de mallas (optimizeLM/disposeLM). */
+import {pon} from '../escultura.js';
 import {veg} from '../pbr.js';
 import {proyecta} from '../sombras.js';
 import {aoSuelta} from '../oclusion.js';
@@ -32,10 +33,12 @@ export function kanjiTex(ch,bg,fg,wp=64,hp=256){const key=ch+bg+wp;if(kTex.has(k
   const n=[...ch].length;[...ch].forEach((cc,i)=>x.fillText(cc,wp/2,hp/(n*2)+i*hp/n));const t=new THREE.CanvasTexture(c);t.colorSpace=THREE.SRGBColorSpace;kTex.set(key,t);return t}
 export function nobori(g,gy,x,z,ch,bg){const y=gy(x,z),h=new THREE.Group();h.position.set(x,y,z);g.add(h);cyl(h,.07,.09,6.4,0x4a3a32,0,3.2,0,5);bx(h,1.3,.09,.09,0x4a3a32,.62,6.0,0);
   const b=new THREE.Mesh(new THREE.PlaneGeometry(1.15,4.4),new THREE.MeshToonMaterial({gradientMap:toonGrad,map:kanjiTex(ch,bg,'#f6efe0'),side:THREE.DoubleSide}));b.userData.noMerge=true;b.position.set(.62,3.75,0);h.add(b);h.userData.sw=1;lmAnim.push({b,ph:x});return h}
+/* piedra labrada para las tallas: picado fino y liquen */
+export const piedra=(c=0xa8a6a2)=>veg(MT(c),'roca',1.2);
 export function tourou(g,gy,x,z,sc=1){const h=new THREE.Group();h.position.set(x,gy(x,z),z);h.scale.setScalar(sc);g.add(h);const st=0xa8a6a2;
-  cyl(h,.5,.62,.3,st,0,.15,0,8);cyl(h,.17,.2,1.3,st,0,.95,0,6);cyl(h,.45,.3,.2,st,0,1.7,0,8);bx(h,.62,.55,.62,st,0,2.05,0);
-  bx(h,.34,.34,.66,0xffd9a0,0,2.05,0).material=new THREE.MeshBasicMaterial({color:0xffd9a0});bx(h,.66,.34,.34,0xffd9a0,0,2.05,0).material=new THREE.MeshBasicMaterial({color:0xffd9a0});
-  const r=new THREE.Mesh(roofGeo(1.1,1.1,.5,{lift:.14,th:.1,ns:2,nv:2}),MT(0x9a9894,{side:THREE.DoubleSide}));r.position.y=2.34;h.add(r);const t=new THREE.Mesh(new SphereGeometry(.11,6,5),MT(st));t.position.y=2.92;h.add(t);gl(h,0xffc77a,2.6,0,2.05,0,.8);return h}
+  pon(h,'farol',piedra(st));   /* tallado: esculpido/piezas.mjs */
+  bx(h,.34,.34,.5,0xffd9a0,0,2.06,0).material=new THREE.MeshBasicMaterial({color:0xffd9a0});bx(h,.5,.34,.34,0xffd9a0,0,2.06,0).material=new THREE.MeshBasicMaterial({color:0xffd9a0});
+  gl(h,0xffc77a,2.6,0,2.05,0,.8);return h}
 function shimenawa(g,gy,hwv,z){for(const sd of[-1,1])cyl(g,.22,.3,10,0x6a4a3a,sd*(hwv+1.6),gy(sd*(hwv+1.6),z)+4.6,z,7);
   const L=hwv*2+3.2;const rp=cyl(g,.12,.12,L,0xe6d8a0,0,8.6,z,6);rp.rotation.z=Math.PI/2;
   for(let i=0;i<12;i++){const t=(i+.5)/12,x=-L/2+t*L;const sh=new THREE.Mesh(new THREE.PlaneGeometry(.42,1),new THREE.MeshToonMaterial({gradientMap:toonGrad,color:0xffffff,side:THREE.DoubleSide}));sh.position.set(x,7.9,z);sh.rotation.set(0,0,(i%2?.18:-.18));g.add(sh)}
@@ -58,7 +61,8 @@ export const roofMat=(col,kind='shingle')=>MT(col,{side:THREE.DoubleSide,map:tex
 export function hipRoof(g,w,d,h,y,col,o={}){const m=new THREE.Mesh(roofGeo(w,d,h,o),roofMat(col,o.kind));m.position.set(o.x||0,y,o.z||0);g.add(m);
   const rl=Math.max(0,(w-d)/2)*(o.ridge==null?.85:o.ridge),rz=Math.max(0,(d-w)/2)*(o.ridge==null?.85:o.ridge),rc=o.ridgeCol==null?0x3a3640:o.ridgeCol;
   if(rl>0||rz>0){const L=(rl||rz)*2+.5,b=bx(g,rl?L:.32,.26,rl?.32:L,rc,o.x||0,y+h+.06,o.z||0);void b;
-    for(const sd of[-1,1]){const e=bx(g,rl?.22:.36,.5,rl?.36:.22,rc,(o.x||0)+(rl?sd*L/2:0),y+h+.2,(o.z||0)+(rl?0:sd*L/2));e.rotation[rl?'z':'x']=sd*(rl?-.35:.35)}}
+    /* onigawara: el ogro que cierra la cumbrera y aleja lo malo */
+    for(const sd of[-1,1])pon(g,'oni',MT(rc),(o.x||0)+(rl?sd*(L/2+.02):0),y+h-.1,(o.z||0)+(rl?0:sd*(L/2+.02)),.92,rl?sd*Math.PI/2:sd>0?0:Math.PI)}
   return m}
 /* compatibilidad: R y hh como el cono de antes (R = radio de un cono de 4 lados girado 45°, centrado en y) */
 export function roof(g,R,hh,y,col,sq=1){return hipRoof(g,R*1.414,R*1.414*sq,hh,y-hh/2,col,{lift:hh*.3})}
@@ -138,7 +142,7 @@ export function optimizeLM(g){
     if(!o.isMesh||o.isInstancedMesh||o.material.isShaderMaterial||!o.material.isMaterial)return;
     for(let p=o;p&&p!==g;p=p.parent)if(p.userData.noMerge)return;
     const mt=o.material,key=firma(mt),nat=!!mt.userData.nat;
-    let geo=o.geometry;geo=geo.index?geo.toNonIndexed():geo.clone();
+    let geo=o.geometry;geo=geo.clone();if(!geo.index){const n=geo.attributes.position.count,a=new Uint32Array(n);for(let i=0;i<n;i++)a[i]=i;geo.setIndex(new THREE.BufferAttribute(a,1))}   /* con índice: los vértices compartidos se calculan una vez */
     for(const n of Object.keys(geo.attributes))if(n!=='position'&&n!=='normal'&&n!=='uv'&&!(n==='color'&&mt.vertexColors))geo.deleteAttribute(n);
     if(!geo.attributes.normal)geo.computeVertexNormals();if(!geo.attributes.uv)geo.setAttribute('uv',new THREE.BufferAttribute(new Float32Array(geo.attributes.position.count*2),2));
     geo.applyMatrix4(_inv.clone().multiply(o.matrixWorld));if(!nat)colorAVertice(geo,mt);

@@ -1,4 +1,6 @@
 /* struct.js — estructura fija de la cabaña: pilotes, muros, chimenea, techo-remates, faroles, macetas, kayaks y escalera */
+import {pon} from '../escultura.js';
+import {veg} from '../pbr.js';
 import {agua} from '../reflejo.js';
 import * as THREE from 'three';
 import {scene} from './core.js';
@@ -59,11 +61,9 @@ box(.2,.2,6.8,DARK,-3.3,7.15,-1,W);box(.2,.2,6.8,DARK,6.3,7.15,-1,W);
   [[.1,.8],[-.12,.72],[.05,.95]].forEach(([dx,dy])=>{const f=new THREE.Mesh(new THREE.IcosahedronGeometry(.1,0),mat(fc));f.position.set(x+dx,Y0+dy,3.35);W.add(f)})});
 // farol de piedra (tōrō) y cuenco de agua con caño de bambú
 {const tg=new THREE.Group();tg.position.set(7.3,Y0,-.2);W.add(tg);const sm='#aaa59d';
- const cy=(r1,r2,h,y,seg=8)=>{const m=new THREE.Mesh(new CylinderGeometry(r1,r2,h,seg),mat(sm));m.position.y=y;tg.add(m);return m};
- cy(.5,.55,.2,.1);cy(.18,.22,1.1,.75);cy(.5,.42,.16,1.38);
- const lb=new THREE.Mesh(new BoxGeometry(.5,.5,.5),mat('#ffe6b0',{emissive:'#ff9a4a',emissiveIntensity:0}));lb.position.y=1.7;tg.add(lb);
- const rf=new THREE.Mesh(new ConeGeometry(.62,.42,4),mat(sm));rf.rotation.y=Math.PI/4;rf.position.y=2.17;tg.add(rf);const kb=new THREE.Mesh(new SphereGeometry(.12,8,6),mat(sm));kb.position.y=2.45;tg.add(kb);
- const gl=spr(glowTex,0xffc27a,3,0,true);gl.position.y=1.7;tg.add(gl);LT.porchL.push({body:lb,gl,L:{intensity:0}});S(tg.children[1]);
+ {const m=mat(sm).clone();m.defines=Object.assign({},mat(sm).defines);m.userData.propio=1;pon(tg,'farol',veg(m,'roca',1.2),0,0,0,.83);S(tg.children[0])}
+ const lb=new THREE.Mesh(new BoxGeometry(.36,.3,.36),mat('#ffe6b0',{emissive:'#ff9a4a',emissiveIntensity:0}));lb.position.y=1.7;tg.add(lb);
+ const gl=spr(glowTex,0xffc27a,3,0,true);gl.position.y=1.7;tg.add(gl);LT.porchL.push({body:lb,gl,L:{intensity:0}});
  const bg=new THREE.Group();bg.position.set(6.4,Y0,-2.2);W.add(bg);const bs=new THREE.Mesh(new CylinderGeometry(.5,.42,.4,10),mat('#b1aca3'));bs.position.y=.2;bg.add(bs);
  const wt=new THREE.Mesh(new THREE.CircleGeometry(.42,10).rotateX(-Math.PI/2),agua(0x8fb8bc,0x3f6f78,{onda:.9,red:3}));wt.position.y=.38;bg.add(wt);
  const bam=new THREE.Mesh(new CylinderGeometry(.05,.05,.9,6),mat('#7aa05f'));bam.rotation.z=1.2;bam.position.set(.35,.75,0);bg.add(bam)}

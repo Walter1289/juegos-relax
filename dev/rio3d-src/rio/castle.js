@@ -1,6 +1,7 @@
 /* Castillo de la Garza Blanca (白鷺城, tipo 10): castillo procedural inspirado en Himeji-jō.
    Todo se acumula en 5 «Batch» con color por vértice (yeso, sólido, oro, emisivo, tela) => ~6 llamadas de dibujo en total.
    Marco local del castillo (grupo h): origen en el centro de la meseta, +z hacia el río, x a lo largo de la orilla, y absoluta (agua = 0). */
+import {talla} from '../escultura.js';
 import * as THREE from 'three';
 import {toonGrad} from '../style.js';
 import {hash,sm} from './util.js';
@@ -75,18 +76,9 @@ function chidori(bt,w,hh,d,pitch){
   bt.free().ball(.3,C.gold,0,hh*.4,.7,1,1,.7,0);bt.restore()}
 /* shachihoko: pez-tigre dorado; mira hacia +x local (hacia fuera del tejado) */
 export function shachi(bt,sc=1){
-  bt.save().T(0,0,0,0,0,0,sc);
-  const sp=[];for(let i=0;i<=9;i++){const t=i/9;sp.push([-.4*Math.sin(t*2.4)*0+(-.1+t*.5-t*t*1.5)*1.0,.3+t*2.4-t*t*.2,0])}
-  for(let i=0;i<=9;i++){const t=i/9,p=sp[i],r=.52*(1-t*.8)+.08;bt.ball(r,tint(C.gold,.88+.2*(i%2)),p[0],p[1],p[2],1,1.05,.9,1);
-    if(i>1&&i<9)bt.cyl(.13,0,.55,4,C.gold,p[0]-.05,p[1]+r*.85,0)}
-  const e=sp[9];/* cola con aleta */
-  bt.ball(.3,C.gold,e[0]-.35,e[1]+.2,0,1.6,.5,.9,1).ball(.26,tint(C.gold,1.1),e[0]-.7,e[1]+.55,0,1.3,.4,1.1,1);
-  /* cabeza con mandíbula abierta y melena */
-  bt.ball(.62,C.gold,.55,.35,0,1.35,.9,1,1).box(.9,.14,.6,C.gold,.95,.04,0).box(.9,.1,.55,C.gold,.95,.78,0).cyl(.07,0,.5,4,0xffffff,1.25,.15,.16).cyl(.07,0,.5,4,0xffffff,1.25,.15,-.16);
-  bt.ball(.1,C.black,.78,.62,.3,1,1,1,0).ball(.1,C.black,.78,.62,-.3,1,1,1,0);
-  for(const z of[-1,1]){bt.cyl(.1,0,.9,4,C.red,.45,.95,z*.28)}
-  bt.restore()}
+  bt.malla(talla('shachi'),sc)}
 /* ---------- muro de piedra (ishigaki) con talud cóncavo y sillares ---------- */
+let sR=7;const rnd2=()=>{sR=(sR*1664525+1013904223)>>>0;return sR/4294967296};   /* azar propio: no mueve la secuencia del castillo */
 function ishigaki(bt,x0,z0,hx,hz,yb,yt,Bo,rnd){
   const ys=[yt];while(ys[ys.length-1]>yb+.05){const l=ys[ys.length-1],f=(l-yb)/(yt-yb);ys.push(Math.max(yb,l-(.85+.5*(1-f)+rnd()*.35)))}
   const off=y=>Bo*Math.pow((yt-y)/(yt-yb),1.6),ring=y=>{const o=off(y),a=hx+o,b=hz+o;return[[x0-a,y,z0-b],[x0+a,y,z0-b],[x0+a,y,z0+b],[x0-a,y,z0+b]]};
@@ -97,7 +89,9 @@ function ishigaki(bt,x0,z0,hx,hz,yb,yt,Bo,rnd){
       bt.quad(P(0,0),P(1,0),P(1,1),P(0,1),C.stoneD);
       let t0=-rnd()*.5/len*3;while(t0<1){const w=(1.5+rnd()*1.5)/len,t1=t0+w,ta=Math.max(0,t0)+.05/len*1.3,tb=Math.min(1,t1)-.05/len*1.3;if(tb>ta){
           const n=NR[sd],q=u=>u,bump=.1,pt=(t,u)=>{const p=P(t,u);return[p[0]+n[0]*bump,p[1],p[2]+n[2]*bump]};
-          const col=tint(C.stone,shade*(.8+rnd()*.34));bt.quad(pt(ta,.06),pt(tb,.06),pt(tb,.94),pt(ta,.94),col)}t0=t1}}}
+          const col=tint(C.stone,shade*(.8+rnd()*.34));/* sillar almohadillado: cara abombada, un poco torcida, y cuatro biseles que bajan a la junta */
+          const du=.17,dv=Math.min(.32,.34/(tb-ta)/len),jt=()=>(rnd2()-.5)*.09,pq=(t,u,k)=>{const p=P(t,u);return[p[0]+n[0]*k,p[1],p[2]+n[2]*k]},w0=tb-ta,b0=.1+rnd2()*.12,A=[[ta,.05],[tb,.05],[tb,.95],[ta,.95]],F=[[ta+w0*dv,.05+du],[tb-w0*dv,.05+du],[tb-w0*dv,.95-du],[ta+w0*dv,.95-du]].map(([t,u])=>pq(t+jt()*w0*.6,u+jt(),b0+jt()*.5)),B=A.map(([t,u])=>pq(t,u,.015));
+          bt.quad(F[0],F[1],F[2],F[3],col);for(let e=0;e<4;e++){const f=(e+1)%4;bt.quad(B[e],B[f],F[f],F[e],tint(C.stone,shade*(.72+(e===0?.24:e===2?-.1:.06))))}}t0=t1}}}
   bt.free()}
 /* ---------- ventanas con celosía ---------- */
 function window_(X,x,y,z,ry,w=1.0,h=1.4){
@@ -184,8 +178,8 @@ function cherry(X,x,y,z,sc,rnd){const S=X.S;
   S.cyl(2.5*sc,2.5*sc,.04,9,C.pink3,x+(rnd()-.5)*1.4,y+.06,z+(rnd()-.5)*1.4,true)}
 /* linterna de piedra con luz */
 export function tourouB(X,x,y,z,sc=1){const S=X.S,st=C.stone;
-  S.cyl(.5*sc,.62*sc,.3*sc,7,st,x,y,z);S.cyl(.17*sc,.2*sc,1.3*sc,6,st,x,y+.3*sc,z);S.cyl(.5*sc,.32*sc,.2*sc,7,st,x,y+1.6*sc,z);S.box(.7*sc,.6*sc,.7*sc,st,x,y+2.1*sc,z,false);X.E.box(.46*sc,.4*sc,.74*sc,C.win,x,y+2.1*sc,z).box(.74*sc,.4*sc,.46*sc,C.win,x,y+2.1*sc,z);
-  S.cyl(.7*sc,0,.55*sc,4,st,x,y+2.4*sc,z);gl(X.h,0xffc77a,2.8*sc+.4,x,y+2.1*sc,z,.8)}
+  S.at(x,y,z,0,b=>b.malla(talla('farol'),sc,.42));X.E.box(.34*sc,.34*sc,.5*sc,C.win,x,y+2.06*sc,z).box(.5*sc,.34*sc,.34*sc,C.win,x,y+2.06*sc,z);
+  gl(X.h,0xffc77a,2.8*sc+.4,x,y+2.1*sc,z,.8)}
 /* ---------- marco de coordenadas ---------- */
 export function frameOf(ctx){
   const{side,s:s0,a,hwv:hw0}=ctx,ca=Math.cos(a),sa=Math.sin(a),x0=cx(s0),PO=CAS.PO;

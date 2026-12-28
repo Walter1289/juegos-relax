@@ -2,6 +2,7 @@
    escalinata de piedra cubierta de musgo, torii de madera vieja con doble viga, linternas, komainu, una terraza de piedra
    y una pequeña choza-santuario con techo de paja. Todo en coordenadas locales del lugar (x con el lado, u = distancia al agua).
    El trazado (pasos, terraza, altura) lo calcula bambooPath() en world.js a partir del terreno. */
+import {pon} from '../escultura.js';
 import {veg} from '../pbr.js';
 import {hoja} from '../translucidez.js';
 import * as THREE from 'three';
@@ -70,10 +71,8 @@ function kaneTower(g,x,y,z,ry){
   hipRoof(h,3.2,2.9,1.2,3.3,0x8b7a58,{lift:.4,kind:'straw',ridgeCol:0x4a4036});
   moss(h,.8,3.4,.4,.3,31,MOSS);moss(h,-.9,.34,-.9,.3,32,MOSS2);
   const bell=new THREE.Group();bell.position.set(0,3.2,0);bell.userData.noMerge=true;h.add(bell);
-  const bm=new THREE.Mesh(new THREE.CylinderGeometry(.42,.62,1.15,14,1,true),MT(0x6b6a52,{side:THREE.DoubleSide,emissive:0x10150c}));bm.position.y=-1.55;bell.add(bm);
-  const cap=new THREE.Mesh(new SphereGeometry(.42,12,6,0,Math.PI*2,0,Math.PI/2),MT(0x6b6a52,{emissive:0x10150c}));cap.position.y=-.98;bell.add(cap);
+  {const m=MT(0x6f7058,{emissive:0x10150c});m.defines=Object.assign({},m.defines,{METAL:''});pon(bell,'campana',m,0,-1.55,0,.54)}
   cyl(bell,.05,.05,.5,0x3a3d44,0,-.3,0,5);bx(bell,.22,.1,.22,0x3a3d44,0,-.08,0);
-  const rim=new THREE.Mesh(new THREE.TorusGeometry(.62,.04,5,14).rotateX(Math.PI/2),MT(0x4f5640));rim.position.y=-2.12;bell.add(rim);
   const log=new THREE.Group();log.position.set(0,1.35,1.9);log.userData.noMerge=true;h.add(log);
   const lg=cyl(log,.13,.14,1.8,0x5a4a3c,0,0,0,7,{map:tex('bark')});lg.rotation.x=Math.PI/2;
   for(const dz of[-.4,.4]){const r=cyl(log,.02,.02,1.85,0x3a342e,0,.9,dz,4);void r;}

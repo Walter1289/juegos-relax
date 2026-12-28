@@ -144,3 +144,11 @@ El sendero del bambú ya no termina en un claro: sube por una escalinata de pied
 - Plantas grandes y juncos tienen versión lejana (`LEJ`, a más de 42 m): misma silueta y material, vértices soldados. `cullInstances` reparte y `sube()` envía a la GPU solo las instancias visibles.
 - `lienzo.js`: contexto WebGL opaco. No usar `backdrop-filter` en nada que quede sobre el juego: obliga a desenfocar el lienzo en cada fotograma, y `?medir` no lo ve porque oculta la interfaz.
 - El espejo del agua no cae en el mismo fotograma que el mapa de sombras.
+
+## Mallas esculpidas (`escultura.js`, `rio3d-src/esculpido/`)
+- Las piezas se tallan fuera del juego como funciones de distancia (`piezas.mjs`), se extraen a cientos de miles de triángulos y se simplifican (`sdf.mjs`, meshoptimizer). Cada vértice guarda la normal de la talla fina y su oclusión. Resultado: `escultura-datos.js` (generado; no editar).
+- Rehacer: `node dev/rio3d-src/esculpido/esculpir.mjs [pieza,pieza]` y después `build.sh`. `caras` = triángulos finales, `celda` = detalle de la talla.
+- Usar: `pon(grupo,'farol',material,x,y,z,escala,giro)`; en un `Batch`, `bt.malla(talla('shachi'),escala)`. Clonar `talla()` antes de transformarla.
+- Piezas: farol, jizo, babero, armaRojo/armaNegro/armaOro, campana, giboshi, oni (remate de cumbrera de `hipRoof`), shachi, dragon (cabeza).
+- Sillares del castillo (`ishigaki`) y escamas del dragón se tallan en código, con azar propio.
+- `optimizeLM` conserva los índices: los vértices compartidos se calculan una vez.

@@ -4,6 +4,7 @@
    · canaveralEdo: cabaña de pescador con redes, muelle y barca, pescadores con cormoranes sobre estacas, cañizo (yoshizu) y capillita (hokora).
    · lotosEdo: islote de Benzaiten con capilla, puente curvo de madera, pinos y faroles; pabellón (azumaya) en la orilla; lotos erguidos o secos.
    Marco local g del lugar: x a través del río, z a lo largo, y arriba (agua en y=0). Estacional: nieve, hojas/caquis (otoño), pétalos (primavera). */
+import {pon} from '../escultura.js';
 import {veg} from '../pbr.js';
 import * as THREE from 'three';
 import {tex,lumpy} from '../style.js';
@@ -11,7 +12,7 @@ import {MT,spr} from './core.js';
 import {SE} from './world.js';
 import {hash} from './util.js';
 import {lmAnim} from './lm-data.js';
-import {bx,cyl,gl,rock,rockGeo,tourou,hipRoof,roofGeo,kanjiTex,torii} from './lm-parts.js';
+import {bx,cyl,gl,rock,rockGeo,tourou,piedra,hipRoof,roofGeo,kanjiTex,torii} from './lm-parts.js';
 import {niwaki,chochin,moss} from './lm-deco.js';
 import {CylinderGeometry,ConeGeometry,SphereGeometry} from '../smooth.js';
 
@@ -71,9 +72,8 @@ export function aldeaEdo(g,o){
   {const x=-side*(hwv+3.6),z=-24,y=gy(x,z),j=new THREE.Group();j.position.set(x,y,z);g.add(j);
     bx(j,2.2,.28,1,0x8d8b88,0,.14,0,{map:tex('stone')});
     for(let i=0;i<3;i++){const px=(i-1)*.6,sc=1-Math.abs(i-1)*.12;
-      const bo=cyl(j,.2*sc,.27*sc,.6*sc,0xa8a6a0,px,.58,0,8);const hd=new THREE.Mesh(new SphereGeometry(.17*sc,8,6),MT(0xb0aea8));hd.position.set(px,1.0*sc+.08,0);j.add(hd);
-      const bb=new THREE.Mesh(new CylinderGeometry(.19*sc,.2*sc,.12,8),MT(0xc4302b));bb.position.set(px,.88*sc+.08,0);j.add(bb);
-      if(SN){const s=new THREE.Mesh(new SphereGeometry(.17*sc,8,5,0,6.28,0,1.2),MT(SNOW));s.position.set(px,1.0*sc+.1,0);j.add(s)}}
+      pon(j,'jizo',piedra(0xaaa8a2),px,.28,0,.86*sc);pon(j,'babero',MT(0xc4302b),px,.28,0,.86*sc);
+      if(SN){const s=new THREE.Mesh(new SphereGeometry(.17*sc,8,5,0,6.28,0,1.2),MT(SNOW));s.position.set(px,.28+.88*sc,0);j.add(s)}}
     tourou(g,gy,x+1.6,z,.8)}
   /* redes de pesca secándose entre postes, junto a la orilla */
   for(const [sd,z] of[[-1,-18],[1,13]]){const x=sd*(hwv+2.4),y=gy(x,z);

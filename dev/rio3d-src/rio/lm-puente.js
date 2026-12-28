@@ -3,6 +3,7 @@
    tejado oscuro con remates, pilas y estribos de piedra con musgo o nieve, leones guardianes, faroles de piedra y rocas en las orillas.
    Estacional: nieve (invierno), pétalos (primavera), hojas (otoño), musgo y verdor (verano). Todo en el marco local g del puente:
    x a lo ancho del río (a lo largo del tablero), z a lo largo del río, y arriba; el agua está en y=0. */
+import {pon} from '../escultura.js';
 import * as THREE from 'three';
 import {tex} from '../style.js';
 import {MT} from './core.js';
@@ -30,7 +31,7 @@ const lamp=(g,x,y,z,sc=1)=>{ /* farol de madera: base, caja encendida, tejadillo
   if(SN){const s=new THREE.Mesh(new ConeGeometry(.31*sc,.1*sc,4),MT(SNOW));s.rotation.y=Math.PI/4;s.position.set(x,y+.7*sc,z);g.add(s)}
   cyl(g,.02*sc,.04*sc,.16*sc,GOLD,x,y+.78*sc,z,5);gl(g,0xffc77a,3,x,y+.28*sc,z,.8)};
 const finial=(g,x,y,z)=>{ /* giboshi: remate dorado en forma de cebolla */
-  cyl(g,.15,.17,.12,GOLD,x,y,z,8);const s=new THREE.Mesh(new SphereGeometry(.15,8,6),MT(GOLD));s.scale.y=1.2;s.position.set(x,y+.2,z);g.add(s);
+  pon(g,'giboshi',MT(GOLD),x,y,z);
   cyl(g,.01,.06,.14,GOLD,x,y+.38,z,6)};
 const komainu=(g,x,y,z,face,flip)=>{ /* león guardián sentado sobre pedestal */
   const st=0xb7b3aa,h=new THREE.Group();h.position.set(x,y,z);h.rotation.y=face;g.add(h);

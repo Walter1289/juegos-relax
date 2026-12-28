@@ -54,10 +54,15 @@ export class Batch{
   loft(rings,colf,closed=true){const R=rings.length,N=rings[0].length;
     for(let j=0;j<R-1;j++)for(let i=0;i<(closed?N:N-1);i++){const i2=(i+1)%N;this.quad(rings[j][i],rings[j+1][i],rings[j+1][i2],rings[j][i2],rgb(typeof colf==='function'?colf(i,j):colf))}return this}
   count(){return this.n/9}
+  /* añade una talla (escultura.js) con su normal suave y su color; tinte: multiplica el color */
+  malla(g,sc=1,tinte=1){const p=g.attributes.position,q=g.attributes.normal,c=g.attributes.color,ix=g.index,r=this.ref,v=new THREE.Vector3(),nm=new THREE.Matrix3().getNormalMatrix(this.m);this.ref=null;const ini=this.n,N=new Float32Array(ix.count*3),V=i=>[p.getX(i)*sc,p.getY(i)*sc,p.getZ(i)*sc];
+    for(let i=0;i<ix.count;i+=3){const a=ix.getX(i),b=ix.getX(i+1),d=ix.getX(i+2);this.tri(V(a),V(b),V(d),[1,1,1]);[a,b,d].forEach((w,k)=>{const o=this.n-9+k*3;this.C[o]=c.getX(w)*tinte;this.C[o+1]=c.getY(w)*tinte;this.C[o+2]=c.getZ(w)*tinte;v.fromBufferAttribute(q,w).applyMatrix3(nm).normalize();N.set([v.x,v.y,v.z],(i+k)*3)})}
+    (this.suave||(this.suave=[])).push([ini,N]);this.ref=r;return this}
   /* crea la malla (sin fusionar luego: userData.noMerge) */
   mesh(mat){const N=this.n,p=this.P.subarray(0,N),g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.BufferAttribute(p,3));
     const n=new Float32Array(N);for(let i=0;i<N;i+=9){const ux=p[i+3]-p[i],uy=p[i+4]-p[i+1],uz=p[i+5]-p[i+2],vx=p[i+6]-p[i],vy=p[i+7]-p[i+1],vz=p[i+8]-p[i+2];
       let nx=uy*vz-uz*vy,ny=uz*vx-ux*vz,nz=ux*vy-uy*vx;const l=Math.sqrt(nx*nx+ny*ny+nz*nz)||1;nx/=l;ny/=l;nz/=l;for(let k=0;k<9;k+=3){n[i+k]=nx;n[i+k+1]=ny;n[i+k+2]=nz}}
+    for(const [o,N2] of this.suave||[])n.set(N2,o);
     g.setAttribute('normal',new THREE.BufferAttribute(n,3));g.setAttribute('color',new THREE.BufferAttribute(this.C.subarray(0,N),3));g.setAttribute('uv',new THREE.BufferAttribute(new Float32Array(N/3*2),2));
     g.computeBoundingSphere();const m=new THREE.Mesh(g,mat);m.userData.noMerge=true;return m}
 }
