@@ -1,6 +1,7 @@
 /* Escenario lejano y cercano: piedras del río, macizos kársticos con niebla y botes de pescadores. */
 import {conNiebla} from '../niebla.js';
 import {ridge,fbm} from '../noise.js';
+import {veg} from '../pbr.js';
 import {A} from '../audio-rio.js';
 import {toonGrad,tex,bake} from '../style.js';
 import * as THREE from 'three';
@@ -23,7 +24,7 @@ const rockGeos=[0,1,2].map(v=>{const g=new THREE.IcosahedronGeometry(1,1).toNonI
   for(let i=0;i<p.count;i++){const x=p.getX(i),y=p.getY(i),z=p.getZ(i),n=1+(hash(Math.round(x*5)+v*9,Math.round(y*5)+Math.round(z*5))-.5)*.35;p.setXYZ(i,x*n*1.15,y*n*.72,z*n);const k=.7+.4*clamp((y+.7)/1.4);c[i*3]=c[i*3+1]=c[i*3+2]=k}
   g.setAttribute('color',new THREE.BufferAttribute(c,3));const uv=g.attributes.uv;for(let i=0;i<uv.count;i++)uv.setXY(i,uv.getX(i)*2,uv.getY(i)*2);g.computeVertexNormals();return g});
 const rockMat=new THREE.MeshToonMaterial({gradientMap:toonGrad,color:0xb7b3c4,vertexColors:true,map:tex('rock')});
-const mossMat=new THREE.MeshToonMaterial({gradientMap:toonGrad,color:0x86b88a,map:tex('leaf')});
+const mossMat=veg(new THREE.MeshToonMaterial({gradientMap:toonGrad,color:0x86b88a}),'musgo');
 /* espuma de las rocas: cojín de agua río arriba, cerco irregular y una cola de encaje que la corriente se lleva */
 const rockFoamU={t:{value:0}};
 const foamRing=new THREE.ShaderMaterial({transparent:true,depthWrite:false,uniforms:{lace:{value:laceTex},t:rockFoamU.t,hor:SU.hor,night:SU.night},

@@ -1,4 +1,5 @@
 /* Constructores de los 10 lugares del río (puente, torii, aldea, cerezos, garzas, templo, cascada, casa de té, bambú, lotos). */
+import {veg} from '../pbr.js';
 import {agua} from '../reflejo.js';
 import {hoja} from '../translucidez.js';
 import {tex,toonGrad,lumpy,trunkGeo,tuftGeo} from '../style.js';
@@ -74,7 +75,7 @@ function buildLM0(k){
       cyl(pz,5,5.5,5,0x9d9c9a,0,-2.5,0,16,{map:tex('stone')});cyl(pz,3.4,3.4,.08,0xbcb8ae,0,.03,0,16);cyl(pz,5.05,5.05,.12,0x8a8884,0,-.02,0,16);
       for(let i=0;i<4;i++)bx(pz,.9,.3,3.2-i*.15,0xaaa69d,-side*(5.3+i*.8),-.25-i*.42,0);
       const st=new THREE.Mesh(rockGeo(1.5,k+3,2,1.6),MT(0x8f918c,{map:tex('rock')}));st.scale.set(.85,1,.8);st.position.y=2.05;st.rotation.y=k;st.userData.noMerge=true;pz.add(st);
-      const mo=new THREE.Mesh(lumpy(new THREE.IcosahedronGeometry(.95,1),.22,1.6,k,.5),MT(0x7fb36a));mo.scale.set(1,.34,.9);mo.position.y=4.25;pz.add(mo);
+      const mo=new THREE.Mesh(lumpy(new THREE.IcosahedronGeometry(.95,1),.22,1.6,k,.5),veg(MT(0x7fb36a),'musgo'));mo.scale.set(1,.34,.9);mo.position.y=4.25;pz.add(mo);
       const rp=new THREE.Mesh(new THREE.TorusGeometry(1.36,.12,6,20),MT(0xe6d8a0));rp.rotation.x=Math.PI/2;rp.scale.y=.94;rp.position.y=1.75;pz.add(rp);
       for(let i=0;i<8;i++){const an=i/8*6.283+.3,sh=new THREE.Mesh(new THREE.PlaneGeometry(.26,.62),new THREE.MeshToonMaterial({gradientMap:toonGrad,color:0xffffff,side:THREE.DoubleSide}));sh.position.set(Math.cos(an)*1.42,1.38,Math.sin(an)*1.34);sh.rotation.y=-an+Math.PI/2;pz.add(sh)}
       /* piedra de ofrendas con cuenco de incienso, y dos bancos */
@@ -104,7 +105,7 @@ function buildLM0(k){
       const cr=new THREE.Mesh(new THREE.PlaneGeometry(.4,1.5),new THREE.MeshToonMaterial({gradientMap:toonGrad,map:kanjiTex('桜の庭','#9a9892','#3a3632',64,256)}));cr.position.set(0,1.28,.155);sk.add(cr);moss(sk,0,.32,.1,.45,k+sd,0x6aa35e)}
     for(let i=0;i<14;i++){if(gladeCut(k,i,side,hwv))continue;const lx=side*(hwv+4.5+hash(k,i)*15),lz=(i-6.5)*4.1+hash(k,i+20)*2.4,y=gy(lx,lz),h=new THREE.Group(),sc=.9+hash(k,i+60)*.5;h.position.set(lx,y,lz);g.add(h);
       h.rotation.y=hash(k,i+33)*6.28;h.add(new THREE.Mesh(trunkGeo(.2*sc,.42*sc,3.7*sc,6,4,{bend:.34*sc,seed:i,branches:[[2.1*sc,1.6*sc,3.9*sc,.5*sc,.13*sc],[2.6*sc,-1.4*sc,4.1*sc,-.7*sc,.12*sc],[3*sc,.3*sc,5.2*sc,-.3*sc,.1*sc]]}),MT(0x6f4f43,{map:tex('bark')})));
-      for(const [px,py,pz,r,c] of[[0,4.5,0,2.7,pink],[1.7,4.0,.6,1.9,SAKURA.c2],[-1.5,4.2,-.8,2.1,pink],[.4,5.5,-.4,1.6,0xf8c9d6]]){const rr=r*sc*(.92+hash(k,i+px*7)*.2),cr=new THREE.Mesh(lumpy(new THREE.IcosahedronGeometry(rr,1),.2,1.9/rr,i+px,.7),hoja(MT(c),1));cr.scale.y=.78;cr.position.set(px*sc,py*sc,pz*sc);h.add(cr)}
+      for(const [px,py,pz,r,c] of[[0,4.5,0,2.7,pink],[1.7,4.0,.6,1.9,SAKURA.c2],[-1.5,4.2,-.8,2.1,pink],[.4,5.5,-.4,1.6,0xf8c9d6]]){const rr=r*sc*(.92+hash(k,i+px*7)*.2),cr=new THREE.Mesh(lumpy(new THREE.IcosahedronGeometry(rr,1),.2,1.9/rr,i+px,.7),veg(hoja(MT(c),1),'hoja'));cr.scale.y=.78;cr.position.set(px*sc,py*sc,pz*sc);h.add(cr)}
       const pc=new THREE.Mesh(new THREE.CircleGeometry(2.6*sc,9).rotateX(-Math.PI/2),MT(0xf6c9d8,{side:THREE.DoubleSide}));pc.position.set(hash(k,i+9)*1.5-.7,.07,hash(k,i+19)*1.5-.7);pc.scale.set(1+hash(k,i+41)*.4,1,.6+hash(k,i+42)*.3);h.add(pc);
       if(i%3===0)gl(h,0xffb6cb,7,0,4.6*sc,0,.22)}
     /* casa del samurái (buke-yashiki) tras los cerezos: sala de tatami abierta al jardín, con la armadura, las espadas y el arco */
@@ -210,8 +211,8 @@ function buildLM0(k){
     for(const x of[-2.4,2.4]){const ln=new THREE.Mesh(new SphereGeometry(.3,8,6),MT(0xd9604a,{emissive:0x7a2a1a}));ln.scale.y=1.3;ln.position.set(x,3.3,2.6);h.add(ln);gl(h,0xff9a6a,2.6,x,3.3,2.6,.8)}
     /* sombrilla roja con banco, bonsái y arbustos de té */
     cyl(h,.05,.05,2.6,wood,3.9,2.2,4.2,5);const um=new THREE.Mesh(new ConeGeometry(1.7,.7,12),MT(0xc23f33));um.position.set(3.9,3.6,4.2);h.add(um);bx(h,1.8,.15,.6,wood,3.9,1.5,4.2);bx(h,1.8,.05,.62,0xc23f33,3.9,1.6,4.2);
-    cyl(h,.1,.14,.8,pw,-4.4,.9,2.4,5);for(const [y,r] of[[1.5,.7],[1.9,.5]]){const bn=new THREE.Mesh(lumpy(new THREE.IcosahedronGeometry(r,1),.22,2.4,y,.6),MT(0x4f7254));bn.position.set(-4.4,y,2.4);bn.scale.y=.6;h.add(bn)}
-    for(let i=0;i<7;i++){const t=new THREE.Mesh(lumpy(new THREE.IcosahedronGeometry(.7,1),.22,2.6,i,.7),MT(i%2?0x6fa86a:0x5f9a62));t.position.set(-3.2+i*1.1,.7,-3.9);t.scale.set(1.2,.8,1);h.add(t)}
+    cyl(h,.1,.14,.8,pw,-4.4,.9,2.4,5);for(const [y,r] of[[1.5,.7],[1.9,.5]]){const bn=new THREE.Mesh(lumpy(new THREE.IcosahedronGeometry(r,1),.22,2.4,y,.6),veg(MT(0x4f7254),'musgo'));bn.position.set(-4.4,y,2.4);bn.scale.y=.6;h.add(bn)}
+    for(let i=0;i<7;i++){const t=new THREE.Mesh(lumpy(new THREE.IcosahedronGeometry(.7,1),.22,2.6,i,.7),veg(MT(i%2?0x6fa86a:0x5f9a62),'hoja',1.1));t.position.set(-3.2+i*1.1,.7,-3.9);t.scale.set(1.2,.8,1);h.add(t)}
     for(let i=0;i<6;i++)cyl(h,.5,.55,.14,0xaaa69d,-.6+Math.sin(i*1.1)*.6,.1,6.2+i*1.25,7);
     for(const sd2 of[-1,1]){const t=tourou(g,gy,lx+sd2*7.5,5,1);t.position.y=gy(lx+sd2*7.5,5)}
     /* interior: sala de tatami con mesa baja, té, tokonoma con rollo y farol de papel (se ve al entrar a meditar) */

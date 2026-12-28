@@ -1,6 +1,7 @@
 /* lm-dojo.js — dojo de entrenamiento del templo: galería de tiro con arco (kyūdō) con blanco sobre montículo, ruedo de paja
    (dohyō), postes de golpeo (makiwara), armero, armadura y estandartes. Está al lado de la pagoda (xg negativo).
    Marco local h del templo; X(xg)=side*xg. Devuelve lo que necesita la visita: rects, holes, boxes y la función shoot(). */
+import {veg} from '../pbr.js';
 import * as THREE from 'three';
 import {tex,toonGrad,lumpy} from '../style.js';
 import {MT} from './core.js';
@@ -25,8 +26,8 @@ export function dojoTemplo(h,k,S,anchor,gh){
   const earth=SN?0xeef3f7:0xb09a72;
   const gg=new THREE.PlaneGeometry(W-.2,19.2,Math.round(W),19).rotateX(-Math.PI/2),gp=gg.attributes.position;
   for(let i=0;i<gp.count;i++){const xl=X(XC)+gp.getX(i)*S,zl=.75+gp.getZ(i);gp.setY(i,gh?Math.max(0,gh(xl,zl)+.06-LV):0)}gg.computeVertexNormals();
-  const gnd=new THREE.Mesh(gg,MT(earth));gnd.position.set(X(XC),LV+.012,.75);h.add(gnd);
-  const gl2=new THREE.Mesh(new THREE.PlaneGeometry(9,7.1).rotateX(-Math.PI/2),MT(earth));gl2.position.set(X(-12.5),LV+.012,6.85);h.add(gl2);
+  const gnd=new THREE.Mesh(gg,veg(MT(earth),'arena'));gnd.position.set(X(XC),LV+.012,.75);h.add(gnd);
+  const gl2=new THREE.Mesh(new THREE.PlaneGeometry(9,7.1).rotateX(-Math.PI/2),veg(MT(earth),'arena'));gl2.position.set(X(-12.5),LV+.012,6.85);h.add(gl2);
   /* muros y cerca */
   const wall=(w,d,x,z)=>{bx(h,w,1.9,d,0xece6d6,x,LV+.95,z);bx(h,w+.25,.16,d+.25,0x4c4a5a,x,LV+1.98,z);bx(h,w+.5,.07,d+.5,0x3a3640,x,LV+2.1,z);bx(h,w,.12,d,0x8a8076,x,LV+.06,z)};
   wall(W,.45,X(XC),-8.6);wall(.45,18.8,X(X0+.2),.8);
@@ -47,7 +48,7 @@ export function dojoTemplo(h,k,S,anchor,gh){
     const f=new THREE.Mesh(new THREE.PlaneGeometry(.8,2.4),new THREE.MeshToonMaterial({gradientMap:toonGrad,map:kanjiTex(ch,'#a8322b','#f6efe0'),side:THREE.DoubleSide}));f.userData.noMerge=true;f.position.set(X(xg)+.46*S,LV+1.85,z);h.add(f);hole(xg,z,.25)}
 
   /* ---- carril, blanco (mato) sobre el montículo (azuchi) con su techito ---- */
-  const lane=new THREE.Mesh(new THREE.PlaneGeometry(12.6,1.6).rotateX(-Math.PI/2),MT(SN?0xdce6ee:0xd9cba0));lane.position.set(X(-30.3),LV+.03,-2.2);h.add(lane);
+  const lane=new THREE.Mesh(new THREE.PlaneGeometry(12.6,1.6).rotateX(-Math.PI/2),veg(MT(SN?0xdce6ee:0xd9cba0),'arena'));lane.position.set(X(-30.3),LV+.03,-2.2);h.add(lane);
   const TXg=-36.0,TY=LV+1.3,TZ=-2.2;
   {const m=new THREE.Mesh(lumpy(new THREE.BoxGeometry(2.6,2.6,5.2,3,3,6),.1,1,5,.3),MT(SN?0xf1f5f8:0x7a6648));m.position.set(X(-37.3),LV+1.1,TZ);h.add(m)}
   for(const z of[TZ-2.4,TZ+2.4]){cyl(h,.09,.1,3.3,0x4a3a32,X(-35.2),LV+1.65,z,6)}

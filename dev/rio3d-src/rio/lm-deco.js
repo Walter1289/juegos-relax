@@ -1,5 +1,6 @@
 /* Ornamentos japoneses reutilizables para interiores y jardines: armadura, biombo, pinturas, hogar irori, ikebana, pino podado, pila tsukubai,
    cerca de bambú, farol de papel, campanilla fūrin, cojines, musgo. Todo son mallas toon normales: optimizeLM las funde después por material. */
+import {veg} from '../pbr.js';
 import {agua} from '../reflejo.js';
 import * as THREE from 'three';
 import {tex,toonGrad,lumpy,trunkGeo,tuftGeo} from '../style.js';
@@ -59,15 +60,15 @@ export function ikebana(h,x,y,z,seed=1,col=0xf5a4bd){const v=new THREE.Mesh(new 
 /* ---------- pino de jardín podado en nubes (niwaki) ---------- */
 export function niwaki(h,x,y,z,seed=1,sc=1){const g=new THREE.Group();g.position.set(x,y,z);g.scale.setScalar(sc);g.rotation.y=seed*1.3;h.add(g);
   const tr=new THREE.Mesh(trunkGeo(.09,.2,3,6,7,{bend:.55,seed,flare:.3}),MT(0x5a4034,{map:tex('bark')}));g.add(tr);
-  for(const [px,py,pz,r] of[[.5,3.05,.1,.95],[-.75,2.3,.25,.7],[.95,1.9,-.35,.62],[-.2,1.5,-.6,.5],[.1,3.5,-.2,.55]]){const p=new THREE.Mesh(lumpy(new THREE.IcosahedronGeometry(r,1),.2,2.2,seed+px*9,.4),MT(0x4f8a5a));p.scale.y=.42;p.position.set(px,py,pz);g.add(p);
-    const p2=new THREE.Mesh(lumpy(new THREE.IcosahedronGeometry(r*.7,1),.16,2.6,seed+px*5,.4),MT(0x6aa66e));p2.scale.y=.36;p2.position.set(px+.05,py+.14,pz);g.add(p2);
+  for(const [px,py,pz,r] of[[.5,3.05,.1,.95],[-.75,2.3,.25,.7],[.95,1.9,-.35,.62],[-.2,1.5,-.6,.5],[.1,3.5,-.2,.55]]){const p=new THREE.Mesh(lumpy(new THREE.IcosahedronGeometry(r,1),.2,2.2,seed+px*9,.4),veg(MT(0x4f8a5a),'musgo'));p.scale.y=.42;p.position.set(px,py,pz);g.add(p);
+    const p2=new THREE.Mesh(lumpy(new THREE.IcosahedronGeometry(r*.7,1),.16,2.6,seed+px*5,.4),veg(MT(0x6aa66e),'musgo'));p2.scale.y=.36;p2.position.set(px+.05,py+.14,pz);g.add(p2);
     const b=cyl(g,.03,.045,Math.hypot(px,pz)+.2,0x5a4034,px*.5,py-.12,pz*.5,4);b.rotation.z=Math.PI/2;b.rotation.y=-Math.atan2(pz,px)}return g}
 /* ---------- pila de piedra con caño de bambú y cazo ---------- */
 export function tsukubai(h,x,y,z,seed=1){const b=new THREE.Mesh(rockGeo(.55,seed,1,.62),MT(0x8f918c,{map:tex('rock')}));b.position.set(x,y+.2,z);h.add(b);
   const w=new THREE.Mesh(new THREE.CircleGeometry(.3,12).rotateX(-Math.PI/2),agua(0x9cc7c9,0x3e6f74,{onda:.7,red:3.5}));w.position.set(x,y+.5,z);h.add(w);
   cyl(h,.04,.045,.95,0x8fb06a,x-.62,y+.47,z,6);const sp=cyl(h,.03,.03,.62,0x8fb06a,x-.36,y+.86,z,6);sp.rotation.z=Math.PI/2-.2;
   const ld=cyl(h,.012,.012,.5,0xc9b27a,x+.1,y+.53,z+.12,4);ld.rotation.z=Math.PI/2;ld.rotation.y=.5;cyl(h,.05,.05,.07,0xc9b27a,x+.32,y+.53,z,7);
-  for(let i=0;i<4;i++){const m=new THREE.Mesh(lumpy(new THREE.IcosahedronGeometry(.3+hash(seed,i)*.15,1),.14,2.4,seed+i,.4),MT(i%2?0x7fb36a:0x6aa35e));m.scale.y=.3;m.position.set(x+Math.cos(i*1.7+seed)*.75,y+.04,z+Math.sin(i*1.7+seed)*.75);h.add(m)}}
+  for(let i=0;i<4;i++){const m=new THREE.Mesh(lumpy(new THREE.IcosahedronGeometry(.3+hash(seed,i)*.15,1),.14,2.4,seed+i,.4),veg(MT(i%2?0x7fb36a:0x6aa35e),'musgo'));m.scale.y=.3;m.position.set(x+Math.cos(i*1.7+seed)*.75,y+.04,z+Math.sin(i*1.7+seed)*.75);h.add(m)}}
 /* ---------- cerca de bambú atada (yotsume-gaki) ---------- */
 export function takegaki(h,x0,z0,x1,z1,gyf,ht=1){const L=Math.hypot(x1-x0,z1-z0),n=Math.max(2,Math.round(L/.42)),ry=-Math.atan2(z1-z0,x1-x0);
   for(let i=0;i<=n;i++){const t=i/n,x=x0+(x1-x0)*t,z=z0+(z1-z0)*t,post=i%4===0;cyl(h,post?.045:.022,post?.05:.022,post?ht+.15:ht-.1,post?0x7a8a4a:0xb9b06a,x,gyf(x,z)+(post?ht+.15:ht-.1)/2,z,5)}
@@ -87,7 +88,7 @@ export function furin(h,x,y,z,col=0x9fd8e6){const g=new THREE.Group();g.position
 export function zabuton(h,x,y,z,col,em){const m=new THREE.Mesh(lumpy(new SphereGeometry(.44,10,6),.03,3,x*7+z),MT(col,em?{emissive:em}:undefined));m.scale.set(1,.17,1);m.position.set(x,y+.05,z);h.add(m);
   const t=new THREE.Mesh(new THREE.IcosahedronGeometry(.04,0),MT(0xd9a85a));t.position.set(x,y+.12,z);h.add(t);return m}
 /* ---------- montículo de musgo ---------- */
-export function moss(h,x,y,z,r,seed=1,col=0x7fb36a){const m=new THREE.Mesh(lumpy(new THREE.IcosahedronGeometry(r,1),r*.22,2/r,seed,.4),MT(col));m.scale.y=.3;m.position.set(x,y,z);h.add(m);return m}
+export function moss(h,x,y,z,r,seed=1,col=0x7fb36a){const m=new THREE.Mesh(lumpy(new THREE.IcosahedronGeometry(r,1),r*.22,2/r,seed,.4),veg(MT(col),'musgo'));m.scale.y=.3;m.position.set(x,y,z);h.add(m);return m}
 /* ---------- vela alta (shokudai) ---------- */
 export function shokudai(h,x,y,z){cyl(h,.13,.16,.05,0x2a2018,x,y+.03,z,8);cyl(h,.02,.025,1.0,0x2a2018,x,y+.55,z,5);cyl(h,.09,.05,.05,0xd9a85a,x,y+1.07,z,8);cyl(h,.025,.025,.16,0xfbf6ea,x,y+1.17,z,5);
   const f=new THREE.Mesh(new ConeGeometry(.025,.09,5),new THREE.MeshBasicMaterial({color:0xffc96a}));f.position.set(x,y+1.3,z);h.add(f);const s=spr(0xffc77a,1.6);s.material.opacity=.6;s.position.set(x,y+1.3,z);h.add(s)}

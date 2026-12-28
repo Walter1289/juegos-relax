@@ -1,6 +1,7 @@
 /* lm-torii.js — adornos del torii sobre el agua: dos islotes de musgo con parejas de faroles de piedra, vallas rojas (tamagaki)
    a los lados de los postes, nenúfares, juncos, un sauce llorón y bruma baja.
    El paso central (|x| < 4.5) queda libre. Marco local g del lugar: x a través del río, z a lo largo. Devuelve los obstáculos nuevos. */
+import {veg} from '../pbr.js';
 import * as THREE from 'three';
 import {tex,toonGrad,lumpy} from '../style.js';
 import {MT,spr} from './core.js';
@@ -17,11 +18,11 @@ const REED=SN?0xd9d4b8:NM==='Otoño'?0xb7a35a:0x7fa04c;
 export function toriiAdornos(g,k,hwv,gy){
   const obs=[],WY=0,RED=0xc9674f,DK=0x2c2a2e;
   const islet=(cx,cz,r,seed,sd)=>{
-    const m=new THREE.Mesh(lumpy(new THREE.IcosahedronGeometry(r,2),r*.14,1.6/r,seed,.5),MT(MOSS[seed%MOSS.length]));m.scale.set(1.15,.2,.85);m.position.set(cx,WY+.04,cz);m.rotation.y=seed;g.add(m);
+    const m=new THREE.Mesh(lumpy(new THREE.IcosahedronGeometry(r,2),r*.14,1.6/r,seed,.5),veg(MT(MOSS[seed%MOSS.length]),'musgo'));m.scale.set(1.15,.2,.85);m.position.set(cx,WY+.04,cz);m.rotation.y=seed;g.add(m);
     /* anillo de rocas musgosas en el borde */
     for(let i=0;i<11;i++){const a=i/11*6.283+hash(k,seed+i)*.4,rr=.45+hash(k,seed+i+30)*.35,px=cx+Math.cos(a)*r*1.06,pz=cz+Math.sin(a)*r*.82;
       const b=new THREE.Mesh(rockGeo(rr,seed+i,1,.7),MT(0x7c7e7c,{map:tex('rock')}));b.position.set(px,WY+rr*.1,pz);b.rotation.y=i;g.add(b);
-      const c=new THREE.Mesh(lumpy(new THREE.IcosahedronGeometry(rr*.8,1),rr*.12,2,seed+i+9,.4),MT(MOSS[(i+seed)%MOSS.length]));c.scale.set(1,.4,1);c.position.set(px,WY+rr*.55,pz);g.add(c)}
+      const c=new THREE.Mesh(lumpy(new THREE.IcosahedronGeometry(rr*.8,1),rr*.12,2,seed+i+9,.4),veg(MT(MOSS[(i+seed)%MOSS.length]),'musgo'));c.scale.set(1,.4,1);c.position.set(px,WY+rr*.55,pz);g.add(c)}
     /* pareja de faroles y un escalón de piedra hacia el torii */
     for(const dz of[-1,1])tourou(g,()=>WY+.34,cx,cz+dz*1.15,.95);
     cyl(g,.9,1,.18,0x9a9894,cx-sd*.0,WY+.4,cz,8).scale.z=.7;
@@ -47,7 +48,7 @@ export function toriiAdornos(g,k,hwv,gy){
   /* sauce llorón en la orilla izquierda */
   {const wx=-(hwv+1.2),wz=-4,y=gy(wx,wz);const w=new THREE.Group();w.position.set(wx,y,wz);g.add(w);
     const tr=new THREE.Mesh(new THREE.CylinderGeometry(.28,.5,3.4,7).translate(0,1.7,0),MT(0x5a4a3c,{map:tex('bark')}));tr.rotation.z=-.12;w.add(tr);
-    const cr=new THREE.Mesh(lumpy(new THREE.IcosahedronGeometry(1.9,2),.2,1.4,5,.5),MT(SN?0xe6edf2:NM==='Otoño'?0xc9b45a:0x86b46a));cr.scale.set(1.2,.55,1.2);cr.position.set(.3,3.8,0);w.add(cr);
+    const cr=new THREE.Mesh(lumpy(new THREE.IcosahedronGeometry(1.9,2),.2,1.4,5,.5),veg(MT(SN?0xe6edf2:NM==='Otoño'?0xc9b45a:0x86b46a),'hoja'));cr.scale.set(1.2,.55,1.2);cr.position.set(.3,3.8,0);w.add(cr);
     for(let i=0;i<34;i++){const a=i/34*6.283,rr=1.3+hash(k,i+700)*.9,hh=2.2+hash(k,i+730)*1.6,s=new THREE.Mesh(new THREE.CylinderGeometry(.01,.045,hh,4).translate(0,-hh/2,0),MT(SN?0xdfe8ee:NM==='Otoño'?0xc9b45a:0x8dbb70));
       s.position.set(.3+Math.cos(a)*rr,3.7,Math.sin(a)*rr);s.rotation.set((hash(k,i+760)-.5)*.2,0,(hash(k,i+790)-.5)*.2);w.add(s)}}
 

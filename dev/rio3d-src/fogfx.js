@@ -4,6 +4,7 @@
 import * as THREE from 'three';
 import {NU} from './noise.js';
 import {MOJ,SECO,FAROL} from './relieve.js';
+import {VEG} from './pbr.js';
 import {CAU} from './caustica.js';
 import {AO} from './oclusion.js';
 import {NVPARS,NV} from './niebla.js';
@@ -49,7 +50,7 @@ gl_FragColor.rgb+=vec3(1.,.66,.36)*nvFarol(cameraPosition,nvD,nvL);
 ${DITHER}
 #endif`;
 /* todos los materiales reciben los uniformes de la niebla (también los que ya definen su propio onBeforeCompile) */
-const inject=sh=>{sh.uniforms.fogSunDir=FU.sunDir;sh.uniforms.fogSunCol=FU.sunCol;sh.uniforms.fogMisc=FU.misc;sh.uniforms.noiseTex=NU;sh.uniforms.moj=MOJ;sh.uniforms.seco=SECO;sh.uniforms.farol=FAROL;sh.uniforms.aoV=AO.V;sh.uniforms.aoM=AO.M;sh.uniforms.aoP=AO.P;sh.uniforms.nvA=NV.A;sh.uniforms.nvB=NV.B;sh.uniforms.nvC=NV.C;sh.uniforms.sssL=SSS;sh.uniforms.sssC=SSC;Object.assign(sh.uniforms,CAU)};
+const inject=sh=>{sh.uniforms.fogSunDir=FU.sunDir;sh.uniforms.fogSunCol=FU.sunCol;sh.uniforms.fogMisc=FU.misc;sh.uniforms.noiseTex=NU;sh.uniforms.moj=MOJ;sh.uniforms.seco=SECO;sh.uniforms.farol=FAROL;sh.uniforms.aoV=AO.V;sh.uniforms.aoM=AO.M;sh.uniforms.aoP=AO.P;sh.uniforms.nvA=NV.A;sh.uniforms.nvB=NV.B;sh.uniforms.nvC=NV.C;sh.uniforms.sssL=SSS;sh.uniforms.sssC=SSC;sh.uniforms.vegA=VEG;Object.assign(sh.uniforms,CAU)};
 Object.defineProperty(THREE.Material.prototype,'onBeforeCompile',{configurable:true,
   get(){return this._obc||inject},
   set(f){const w=(sh,r)=>{inject(sh);f(sh,r)};w.toString=()=>f.toString()+'/*fogfx*/';this._obc=w}});

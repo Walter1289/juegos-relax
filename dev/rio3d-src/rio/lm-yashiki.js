@@ -1,5 +1,6 @@
 /* lm-yashiki.js — exterior de la casa del samurái: jardín de musgo entre cerezos y arces rojos, camino de losas con cuerda y estacas,
    farolillos bajos (referencia: templo Kyorinbo en otoño). Todo en el marco local de la casa: x a lo largo del río, z hacia el agua. */
+import {veg} from '../pbr.js';
 import {hoja} from '../translucidez.js';
 import * as THREE from 'three';
 import {tex,toonGrad,lumpy,trunkGeo} from '../style.js';
@@ -17,11 +18,11 @@ export function jardinYashiki(h,gh,k,side,lx,hwv){
   const holes=[];
   const xp=z=>z<9?0:Math.sin((z-9)*.32)*1.5*Math.min(1,(z-9)/4);          // eje del camino (recto al pie de la casa, luego serpentea)
   const mounds=[];                                                         // montículos de musgo: para posar hojas encima
-  const mound=(x,z,r,seed,sy=.55,col)=>{const y=gh(x,z),m=new THREE.Mesh(lumpy(new THREE.IcosahedronGeometry(r,2),r*.2,2.1/r,seed,.4),MT(col==null?MOSS[(hash(k,seed)*6)|0]:col));
+  const mound=(x,z,r,seed,sy=.55,col)=>{const y=gh(x,z),m=new THREE.Mesh(lumpy(new THREE.IcosahedronGeometry(r,2),r*.2,2.1/r,seed,.4),veg(MT(col==null?MOSS[(hash(k,seed)*6)|0]:col),'musgo'));
     m.scale.set(1+hash(k,seed+3)*.25,sy,1+hash(k,seed+4)*.25);m.position.set(x,y-r*.1,z);h.add(m);mounds.push([x,z,r,r*sy*.9-r*.1]);return m};
   /* roca con capa de musgo encima, como los peñascos de la referencia */
   const boulder=(x,z,r,seed)=>{const y=gh(x,z),b=new THREE.Mesh(rockGeo(r,seed,1,.85),MT(0x8a8983,{map:tex('rock')}));b.position.set(x,y+r*.12,z);b.rotation.y=seed*1.7;h.add(b);
-    const c=new THREE.Mesh(lumpy(new THREE.IcosahedronGeometry(r*.92,2),r*.16,2.2/r,seed+9,.4),MT(MOSS[(hash(k,seed+7)*6)|0]));c.scale.set(1,.55,1);c.position.set(x,y+r*.62,z);h.add(c);mounds.push([x,z,r*.9,r*.95]);holes.push([x,z,r*.95+.25])};
+    const c=new THREE.Mesh(lumpy(new THREE.IcosahedronGeometry(r*.92,2),r*.16,2.2/r,seed+9,.4),veg(MT(MOSS[(hash(k,seed+7)*6)|0]),'musgo'));c.scale.set(1,.55,1);c.position.set(x,y+r*.62,z);h.add(c);mounds.push([x,z,r*.9,r*.95]);holes.push([x,z,r*.95+.25])};
 
   /* ---- tapiz de musgo: malla que sigue el terreno, en manchas irregulares con matices de verde ---- */
   {const X0=-15,X1=15,Z0=5.2,Z1=27.5,nx=24,nz=18,pos=[],col=[],idx=[],C=new THREE.Color(),keep=[];
@@ -70,8 +71,8 @@ export function jardinYashiki(h,gh,k,side,lx,hwv){
     for(let t=0;t<6;t++){if(cher.some(c=>Math.hypot(c[0]-x,c[1]-z)<3.2))x+=2.6*(x>0?1:-1);else break}
     const y=gh(x,z),m=new THREE.Group();holes.push([x,z,.5*sc+.3]);m.position.set(x,y-.15,z);m.scale.setScalar(sc);m.rotation.y=seed*1.3;h.add(m);
     m.add(new THREE.Mesh(trunkGeo(.14,.36,3.7,6,5,{bend:.5,seed,branches:[[2.2,1.0,3.5,.5,.09],[2.7,-1.0,3.95,-.55,.08],[1.7,.1,3.1,1.2,.07]]}),MT(0x5a4a42,{map:tex('bark')})));
-    for(let i=0;i<3;i++){const a=i*2.1+seed,c=new THREE.Mesh(lumpy(new THREE.IcosahedronGeometry(.3+hash(seed,i)*.12,2),.05,4,seed+i,.4),MT(MOSS[i%6]));c.scale.set(1.3,.55,1.3);c.position.set(Math.cos(a)*.34,.12+i*.28,Math.sin(a)*.34);m.add(c)}
-    for(let i=0;i<9;i++){const a=i*.7+seed,rr=.7+hash(seed,i+9)*1.9,r=.95+hash(seed,i+3)*.55,c=new THREE.Mesh(lumpy(new THREE.IcosahedronGeometry(r,1),.28,1.3,seed+i,.5),hoja(MT(PAL[pal][i%4])));
+    for(let i=0;i<3;i++){const a=i*2.1+seed,c=new THREE.Mesh(lumpy(new THREE.IcosahedronGeometry(.3+hash(seed,i)*.12,2),.05,4,seed+i,.4),veg(MT(MOSS[i%6]),'musgo'));c.scale.set(1.3,.55,1.3);c.position.set(Math.cos(a)*.34,.12+i*.28,Math.sin(a)*.34);m.add(c)}
+    for(let i=0;i<9;i++){const a=i*.7+seed,rr=.7+hash(seed,i+9)*1.9,r=.95+hash(seed,i+3)*.55,c=new THREE.Mesh(lumpy(new THREE.IcosahedronGeometry(r,1),.28,1.3,seed+i,.5),veg(hoja(MT(PAL[pal][i%4])),'hoja'));
       c.scale.y=.62;c.position.set(Math.cos(a)*rr,3.1+hash(seed,i+6)*1.6-rr*.12,Math.sin(a)*rr);m.add(c)}
     return m};
   maple(-7.8,7.4,1.4,31,0);maple(8.9,6.6,1.55,33,1);maple(-12.5,12.8,1.25,35,2);maple(12.8,13.8,1.3,37,0);maple(-5.6,18.4,1.05,39,1);maple(6.8,21,1.15,41,3);

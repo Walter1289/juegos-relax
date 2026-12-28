@@ -4,6 +4,7 @@
    · canaveralEdo: cabaña de pescador con redes, muelle y barca, pescadores con cormoranes sobre estacas, cañizo (yoshizu) y capillita (hokora).
    · lotosEdo: islote de Benzaiten con capilla, puente curvo de madera, pinos y faroles; pabellón (azumaya) en la orilla; lotos erguidos o secos.
    Marco local g del lugar: x a través del río, z a lo largo, y arriba (agua en y=0). Estacional: nieve, hojas/caquis (otoño), pétalos (primavera). */
+import {veg} from '../pbr.js';
 import * as THREE from 'three';
 import {tex,lumpy} from '../style.js';
 import {MT,spr} from './core.js';
@@ -127,7 +128,7 @@ export function lotosEdo(g,o){
   const {k,hwv,gy}=o,sd=hash(k,23)>.5?1:-1,obs=[];
   /* islote con capilla, torii pequeño, pinos y dos faroles; puente curvo de madera desde la orilla */
   {const cx=sd*(hwv-6.2),cz=-5,r=3.6,y0=0;
-    const isl=new THREE.Mesh(lumpy(new THREE.IcosahedronGeometry(r,2),r*.1,1.6/r,5,.5),MT(SN?0xe6edf2:0x6a9a4a));isl.scale.set(1,.28,.82);isl.position.set(cx,y0,cz);g.add(isl);
+    const isl=new THREE.Mesh(lumpy(new THREE.IcosahedronGeometry(r,2),r*.1,1.6/r,5,.5),veg(MT(SN?0xe6edf2:0x6a9a4a),'musgo'));isl.scale.set(1,.28,.82);isl.position.set(cx,y0,cz);g.add(isl);
     for(let i=0;i<14;i++){const a=i/14*6.283,rr=.5+hash(k,i+400)*.4;rock(g,rr,0x7c7e7c,cx+Math.cos(a)*r*1.02,y0+rr*.05,cz+Math.sin(a)*r*.82,i+400,.7);
       if(SN)rock(g,rr*.8,SNOW,cx+Math.cos(a)*r*1.02,y0+rr*.38,cz+Math.sin(a)*r*.82,i+400,.3);else moss(g,cx+Math.cos(a)*r*1.02,y0+rr*.38,cz+Math.sin(a)*r*.82,rr*.8,i+400,0x6f9f4e)}
     const h=new THREE.Group();h.position.set(cx,.45,cz-.4);h.rotation.y=sd>0?Math.PI/2+.2:-Math.PI/2-.2;g.add(h);

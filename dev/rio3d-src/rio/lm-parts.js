@@ -1,4 +1,5 @@
 /* Piezas de los lugares: cajas/cilindros/brillos, objetos japoneses tradicionales, garza, materiales y fusión de mallas (optimizeLM/disposeLM). */
+import {veg} from '../pbr.js';
 import {proyecta} from '../sombras.js';
 import {aoSuelta} from '../oclusion.js';
 import {natural} from '../noise.js';
@@ -67,7 +68,9 @@ export function beamGeo(len,h,d,rise,flare=.2){const g=new THREE.BoxGeometry(len
 /* roca: bulto irregular con estratos (escalones horizontales) */
 export function rockGeo(r,seed=0,det=1,sy=1){const g=lumpy(new THREE.IcosahedronGeometry(r,det),.26,1.25/r,seed,.9),p=g.attributes.position,st=r*.42;
   for(let i=0;i<p.count;i++){const y=p.getY(i);p.setY(i,(y*.45+Math.round(y/st)*st*.55)*sy)}g.computeVertexNormals();return g}
-export const rock=(g,r,c,x,y,z,seed=0,sy=1,det=1)=>{const m=new THREE.Mesh(rockGeo(r,seed,det,sy),natural(MT(c),{amp:.4,bump:.6,rock:.3}));m.position.set(x,y,z);m.rotation.y=seed*1.7;g.add(m);return m};
+/* las rocas verdes son cojines de musgo */
+const verde=c=>{const q=new THREE.Color(c);return q.g>q.r*1.12&&q.g>q.b*1.12};
+export const rock=(g,r,c,x,y,z,seed=0,sy=1,det=1)=>{const m=new THREE.Mesh(rockGeo(r,seed,det,sy),verde(c)?veg(MT(c),'musgo'):natural(MT(c),{amp:.4,bump:.6,rock:.3}));m.position.set(x,y,z);m.rotation.y=seed*1.7;g.add(m);return m};
 export function pagoda(g,x,y,z){const h=new THREE.Group();h.position.set(x,y,z);g.add(h);bx(h,6.4,1.2,6.4,0x8f8c88,0,.5,0);let yy=1.1;
   for(let i=0;i<4;i++){const w=4.3-i*.75;bx(h,w,2.3,w,i%2?0xf1e6d3:0xe9ddc8,0,yy+1.15,0);bx(h,w+.12,.18,w+.12,0xb5473a,0,yy+.1,0);for(const [a,b]of[[1,1],[-1,1],[1,-1],[-1,-1]])cyl(h,.1,.1,2.3,0xb5473a,a*w/2,yy+1.15,b*w/2,6);roof(h,(w/2+.95)/.707,1.5,yy+2.9,0x55505e);
     for(const [a,b,ry]of[[1,0,1],[-1,0,1],[0,1,0],[0,-1,0]]){const wn=bx(h,ry?.12:w*.42,1.0,ry?w*.42:.12,0x3a2f2c,a*(w/2+.02),yy+1.3,b*(w/2+.02));bx(h,ry?.16:w*.5,.1,ry?w*.5:.16,0xb5473a,a*(w/2+.03),yy+1.88,b*(w/2+.03))}
@@ -162,8 +165,8 @@ if(crag){/* risco: columna de roca con estratos y cornisas, más ancha abajo, co
   for(let i=0;i<p.count;i++){const x=p.getX(i),y=p.getY(i),z=p.getZ(i),rr=Math.hypot(x,z);if(rr<.01)continue;const band=Math.floor((y+6)/1.9),f=1+.13*n3(x*.22,y*.3,z*.22,k)+.06*Math.sin(band*2.7+k)+(Math.abs(y)<5.9?.05*Math.sin(Math.atan2(z,x)*5+band):0);p.setXYZ(i,x*f,y,z*f)}
   rk.computeVertexNormals();const rm=new THREE.Mesh(rk,MT(0x8f6e60,{map:tex('rock')}));rm.position.y=4;c.add(rm);
   for(const [a,yy,r] of[[.4,1.2,2.6],[2.5,3.4,2.1],[4.4,.4,3],[5.6,5,1.7]])rock(c,r,0x86685b,Math.cos(a)*7,yy,Math.sin(a)*7,a+k,.8);
-  const gr=new THREE.Mesh(lumpy(new CylinderGeometry(5.9,5.5,.9,11,1),.12,.5,k,1),MT(0x7a9a62));gr.position.y=10.2;c.add(gr);
-  for(const [a,r] of[[1,5.6],[3.2,5.7],[5.1,5.5]]){const t=new THREE.Mesh(lumpy(new THREE.IcosahedronGeometry(1,1),.25,1.6,a,.6),MT(0x6f9460));t.position.set(Math.cos(a)*r,9.9,Math.sin(a)*r);t.scale.set(1.3,.8,1.3);c.add(t)}}
+  const gr=new THREE.Mesh(lumpy(new CylinderGeometry(5.9,5.5,.9,11,1),.12,.5,k,1),veg(MT(0x7a9a62),'musgo'));gr.position.y=10.2;c.add(gr);
+  for(const [a,r] of[[1,5.6],[3.2,5.7],[5.1,5.5]]){const t=new THREE.Mesh(lumpy(new THREE.IcosahedronGeometry(1,1),.25,1.6,a,.6),veg(MT(0x6f9460),'musgo'));t.position.set(Math.cos(a)*r,9.9,Math.sin(a)*r);t.scale.set(1.3,.8,1.3);c.add(t)}}
 for(const [x,z] of[[-2.6,-1.6],[2.6,-1.6],[-2.6,1.6],[2.6,1.6]])cyl(c,.14,.18,3,0x4b342a,x,10,z,5);
 bx(c,7.4,.3,4.6,0xb8946c,0,11.5,0);
 bx(c,5.4,2.4,3.4,0xe8d3b6,0,12.8,-.2);for(const x of[-2.7,2.7])bx(c,.2,2.4,.2,0x4b342a,x,12.8,1.4);
@@ -171,6 +174,6 @@ bx(c,2.2,1.4,.1,0xffd9a0,-.9,12.9,1.55).material=new THREE.MeshBasicMaterial({co
 hipRoof(c,8.4,5.6,1.9,13.95,0x4f4a58,{z:-.2,lift:.5});
 
 gl(c,0xffc77a,12,0,12.8,2.4,.8);
-for(let i=0;i<5;i++){for(const [r,hh,yy] of[[1.25,2,0],[.85,1.9,1.3]]){const pn=new THREE.Mesh(tierGeo(r,hh,6,i+yy,{zig:.2,droop:.15}),MT(i%2?0x5c7a58:0x6d8466));pn.position.set(-3.6+i*.5+(i>2?5.6:0),10.4+yy+hash(k,i+210)*.6,-1.4+(hash(k,i+220)-.5)*3);c.add(pn)}}
+for(let i=0;i<5;i++){for(const [r,hh,yy] of[[1.25,2,0],[.85,1.9,1.3]]){const pn=new THREE.Mesh(tierGeo(r,hh,6,i+yy,{zig:.2,droop:.15}),veg(MT(i%2?0x5c7a58:0x6d8466),'aguja'));pn.position.set(-3.6+i*.5+(i>2?5.6:0),10.4+yy+hash(k,i+210)*.6,-1.4+(hash(k,i+220)-.5)*3);c.add(pn)}}
 
-  const bl=new THREE.Mesh(lumpy(new THREE.IcosahedronGeometry(1.5,1),.22,1.3,3,.7),MT(0xf3bccb));bl.position.set(-4.4,10.4,.8);bl.scale.y=.9;c.add(bl)}
+  const bl=new THREE.Mesh(lumpy(new THREE.IcosahedronGeometry(1.5,1),.22,1.3,3,.7),veg(MT(0xf3bccb),'hoja'));bl.position.set(-4.4,10.4,.8);bl.scale.y=.9;c.add(bl)}

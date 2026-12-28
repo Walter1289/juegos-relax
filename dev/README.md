@@ -131,3 +131,11 @@ El sendero del bambú ya no termina en un claro: sube por una escalinata de pied
 - Fondo: río (`rio/env.js`, con arena visible cerca de la orilla) y `agua()` en estanques y pilas (`red` = escala de la red; más alta cuanto más pequeña el agua).
 - Rebote en objetos (`relieve.js`): materiales con relieve a < 5.5 m sobre el agua, en costados y caras de abajo. Usa `textureLod`: está dentro de una rama y ahí no hay derivadas fiables.
 - `causeRio` ajusta una cúbica al cauce alrededor de la cámara para saber en el sombreador la distancia a la orilla; `causeEstanque` la cambia por un círculo. `causticas` fija la fuerza según sol, luna, lluvia y bruma, y se mueve más lento con movimiento reducido.
+
+## Texturas PBR de vegetación y suelo (`pbr.js`)
+- Ocho capas de 256×256 en un `DataArrayTexture` (hoja, aguja, musgo, hierba, arena, roca, flor, corteza). Cada capa se arma como un montón de piezas en un mapa de alturas; de ahí salen normal (rg), oclusión (b) y tono/rugosidad (a). El color lo sigue poniendo el material o la instancia: el tono medio es .5.
+- `veg(material,capa,metros)` activa la capa (defines `VEG`, `VEG_L`) y quita el `map`. Sin UV: proyección por el eje dominante en metros, antes del viento. `VEG_A` + atributo `aCapa` elige la capa por vértice (parasoles: tronco y copa en una malla). Una copa rosada cambia sola de hojas a flores.
+- Una lectura por píxel (`textureGrad`, porque la proyección salta de eje). Sustituye a las dos que hacía `tex('leaf')`.
+- Suelo y rocas: `natural()` añade hierba/arena (atributo `aSue`: 0 hierba, 1 arena) o roca de cerca, y lo apaga con la distancia. `nieve:1` usa solo grano suave.
+- `tex('rock')` y `tex('bark')` se generan ahora con `celda()` (Worley) y ruido, no con trazos.
+- `Material.clone()` no copia los defines: al clonar un material de planta, copiarlos a mano.

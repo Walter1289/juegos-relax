@@ -4,10 +4,10 @@ import * as THREE from 'three';
 import {vn,hash,sm} from './util.js';
 import {fbm,warp,patch} from '../noise.js';
 import {COLS,ROWS,BACK,DX,DZ,bambooAt,bambooClear,gardenAt,forestAt,H,cx,hw,SE,clearAt,castleClear,castleMask,BLOCK} from './world.js';
-import {tmp,cBed,cG1,cG2,cSand,cHi,cTop,cBam,cSeasG,cGold,cGold2,cPetal,cGravel,MAXT,V3,Q,UP,S3,M4,crownM,trunkM,BLOS,SBLOS,SBBLOS,BRD,umbM,UMB,pineM,PINE,bushM,BBLOS,BUSH,bambM,BAMB,bleafM,BLEAF,reedM,REED,padM,lotM,tPos,tCol,tGeo} from './props.js';
+import {tmp,cBed,cG1,cG2,cSand,cHi,cTop,cBam,cSeasG,cGold,cGold2,cPetal,cGravel,MAXT,V3,Q,UP,S3,M4,crownM,trunkM,BLOS,SBLOS,SBBLOS,BRD,umbM,UMB,pineM,PINE,bushM,BBLOS,BUSH,bambM,BAMB,bleafM,BLEAF,reedM,REED,padM,lotM,tPos,tCol,tSue,tGeo} from './props.js';
 let anchor={a:1e9,b:1e9};
 const cSnA=new THREE.Color('#dfe8f2'),cSnB=new THREE.Color('#cfdcec');   // invierno: sombras azuladas de la nieve en lugar de flores doradas
-const tPosS=new Float32Array(COLS*ROWS*3),tColS=new Float32Array(COLS*ROWS*3),STG=new Map();
+const tPosS=new Float32Array(COLS*ROWS*3),tColS=new Float32Array(COLS*ROWS*3),tSueS=new Float32Array(COLS*ROWS),STG=new Map();
 const FULL=new Map();let cullDirty=true;
 function stg(mesh){let s=STG.get(mesh);if(!s){const n=mesh.instanceMatrix.array.length;s={m:new Float32Array(n),c:new Float32Array(n/16*3)};STG.set(mesh,s)}return s}
 /* matrices completas ya publicadas (para las siluetas de sombra) */
@@ -25,6 +25,7 @@ function* rebuild(ax,as){
       const x=x0+i*DX,y=H(x,s),o=(j*COLS+i)*3;
       tPosS[o]=x;tPosS[o+1]=y;tPosS[o+2]=-s;
       const d=Math.abs(x-cx(s))-hw(s),n=Math.min(1,Math.max(0,.5+warp(x*.028,s*.028)*1.1)),j2=fbm(x*.09,s*.09,2)*.045,bd=d+fbm(x*.13+40,s*.13,2)*2.2*sm(.3,2,d);
+      tSueS[o/3]=d<0?1:Math.max(1-sm(.5,3.5,bd),castleMask(x,s)*.9);
       if(d<0)tmp.copy(cBed);
       else{
         tmp.copy(cG1).lerp(cG2,n);
@@ -96,7 +97,7 @@ function* rebuild(ax,as){
     }}
   cm.push([padM,pn],[lotM,ln]);
 
-  for(const [mm,n] of cm)commitInst(mm,n);tPos.set(tPosS);tCol.set(tColS);tGeo.attributes.position.needsUpdate=true;tGeo.attributes.color.needsUpdate=true;tGeo.computeVertexNormals();
+  for(const [mm,n] of cm)commitInst(mm,n);tPos.set(tPosS);tCol.set(tColS);tSue.set(tSueS);tGeo.attributes.aSue.needsUpdate=true;tGeo.attributes.position.needsUpdate=true;tGeo.attributes.color.needsUpdate=true;tGeo.computeVertexNormals();
 }
 
 /* Recorte por vista: las instancias (árboles, arbustos, bambú…) que quedan detrás de la cámara, fuera de pantalla o más allá de la niebla no se dibujan.

@@ -1,6 +1,6 @@
 // Estilo compartido "indie pintado a mano": texturas procedurales y sombreado por bandas (toon).
 import * as THREE from 'three';
-import {gn} from './noise.js';
+import {gn,celda} from './noise.js';
 import {heightOf,normalFrom} from './relieve.js';
 import {mergeGeometries} from 'three/examples/jsm/utils/BufferGeometryUtils.js';
 
@@ -30,16 +30,21 @@ function paint(kind){
     const rows=6,h=S/rows;for(let y=0;y<rows;y++){const off=(y%2)*22;for(let x=-22;x<S+22;x+=44){const v=196+r()*50|0;g.fillStyle=`rgb(${v},${v-6},${v-8})`;g.beginPath();g.moveTo(x+off+2,y*h);g.lineTo(x+off+42,y*h);g.lineTo(x+off+42,y*h+h*.55);g.quadraticCurveTo(x+off+22,y*h+h*1.15,x+off+2,y*h+h*.55);g.closePath();g.fill();
       g.strokeStyle='rgba(60,40,40,.28)';g.lineWidth=1.5;g.stroke();g.fillStyle='rgba(255,255,255,.2)';g.fillRect(x+off+8,y*h+3,26,3)}}
   }else if(kind==='rock'){
-    g.fillStyle='#d4d0dc';g.fillRect(0,0,S,S);
-    for(let i=0;i<60;i++){const x=r()*S,y=r()*S,rad=10+r()*40,v=170+r()*70|0;g.fillStyle=`rgba(${v},${v-4},${v+10},.35)`;g.beginPath();g.ellipse(x,y,rad,rad*.6,r()*3,0,7);g.fill()}
-    for(let i=0;i<30;i++){g.strokeStyle='rgba(50,45,80,'+(.12+r()*.2)+')';g.lineWidth=1+r()*2;g.beginPath();let x=r()*S,y=r()*S;g.moveTo(x,y);for(let k=0;k<4;k++){x+=r()*40-20;y+=r()*30;g.lineTo(x,y)}g.stroke()}
+    const im=g.createImageData(S,S),d=im.data;
+    for(let y=0;y<S;y++)for(let x=0;x<S;x++){const u=x/S,v=y/S,wx=gn(u*4,v*4,4)*.35,[a,b,n]=celda(u*3+wx,v*3+gn(u*4+3,v*4,4)*.35,3),m=gn(u*5+1,v*5,5),
+      fr=Math.max(0,1-(b-a)/.045)*Math.max(0,Math.min(1,.1+m*1.9)),cr=Math.min(.35,Math.abs(gn(u*4+wx,v*4,4))),pi=Math.max(0,gn(u*40,v*40,40)-.28),li=Math.max(0,Math.min(1,(gn(u*6+2,v*6+4,6)+gn(u*23,v*23,23)*.45-.26)*5)),
+      q=172+cr*110+(n-.5)*16+gn(u*7,v*7,7)*18+gn(u*17,v*17,17)*11-fr*46-pi*50+li*24+(r()-.5)*6,k=(y*S+x)*4;d[k]=q;d[k+1]=q-2+li*4;d[k+2]=q+6-li*12;d[k+3]=255}
+    g.putImageData(im,0,0);
   }else if(kind==='grass'){
     g.fillStyle='#e8efe0';g.fillRect(0,0,S,S);
     for(let i=0;i<900;i++){const x=r()*S,y=r()*S,v=r()>.5?'rgba(120,170,110,':'rgba(255,255,220,';g.strokeStyle=v+(.08+r()*.2)+')';g.lineWidth=1;g.beginPath();g.moveTo(x,y);g.lineTo(x+r()*4-2,y-3-r()*7);g.stroke()}
     for(let i=0;i<20;i++){g.fillStyle='rgba(255,255,255,.3)';g.beginPath();g.arc(r()*S,r()*S,1.5+r()*1.5,0,7);g.fill()}
   }else if(kind==='bark'){
-    g.fillStyle='#d9cfc6';g.fillRect(0,0,S,S);
-    for(let i=0;i<70;i++){const x=r()*S;g.strokeStyle='rgba(60,45,40,'+(.12+r()*.25)+')';g.lineWidth=1+r()*3;g.beginPath();g.moveTo(x,0);g.bezierCurveTo(x+8,S*.3,x-8,S*.6,x+3,S);g.stroke()}
+    /* placas alargadas separadas por surcos hondos, con fibra vertical */
+    const im=g.createImageData(S,S),d=im.data;
+    for(let y=0;y<S;y++)for(let x=0;x<S;x++){const u=x/S,v=y/S,wx=gn(u*6,v*6,6)*.5,[a,b,n]=celda(u*9+wx,v*3+gn(u*3,v*3,3)*.4,9,3),su=Math.max(0,1-(b-a)/.2),
+      q=208+(n-.5)*44+gn(u*56,v*56*.125,0)*20+gn(u*22,v*22,22)*12-su*su*112+(r()-.5)*8,k=(y*S+x)*4;d[k]=q;d[k+1]=q-6;d[k+2]=q-12;d[k+3]=255}
+    g.putImageData(im,0,0);
   }else if(kind==='leaf'){
     g.fillStyle='#ecebe4';g.fillRect(0,0,S,S);
     for(let i=0;i<640;i++){const x=r()*S,y=r()*S,rad=3.5+r()*8,v=r()>.45?(215+r()*40|0):(120+r()*60|0);
@@ -186,7 +191,7 @@ export function bake(group,o){o=o||{};const by=new Map();
     if(o.vc){g.deleteAttribute('uv');const c=new Float32Array(n*3);for(let i=0;i<n;i++){c[i*3]=mm.color.r;c[i*3+1]=mm.color.g;c[i*3+2]=mm.color.b}g.setAttribute('color',new THREE.BufferAttribute(c,3))}
     else if(!g.attributes.uv)g.setAttribute('uv',new THREE.BufferAttribute(new Float32Array(n*2),2));
     if(col)colorAVertice(g,m.material);
-    const key=o.vc?'vc':col?firma(m.material):[mm.type,mm.color.getHex(),mm.map?mm.map.uuid:'',mm.side,mm.emissive?mm.emissive.getHex():'',mm.flatShading?1:0,mm.userData.nat||''].join('|');
+    const key=o.vc?'vc':col?firma(m.material):[mm.type,mm.color.getHex(),mm.map?mm.map.uuid:'',mm.side,mm.emissive?mm.emissive.getHex():'',mm.flatShading?1:0,JSON.stringify(mm.defines||{}),mm.userData.nat||''].join('|');
     if(!by.has(key))by.set(key,{mm:col?enBlanco(mm):mm,gs:[],cs:m.castShadow,rs:m.receiveShadow});by.get(key).gs.push(g);group.remove(m)}
   for(const {mm,gs,cs,rs} of by.values()){const mesh=new THREE.Mesh(gs.length>1?mergeGeometries(gs):gs[0],o.vc?o.mat:mm);mesh.castShadow=cs;mesh.receiveShadow=rs;group.add(mesh)}
   return group}

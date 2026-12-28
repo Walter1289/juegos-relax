@@ -2,6 +2,7 @@
    cruza bajo un puente curvo y llega al río. Pasarelas y escalinatas de madera bajan desde el mirador alto, con faroles y musgo.
    Marco local h del lugar (side = 1): x hacia tierra adentro (el río queda en x < -3,6), z lateral, y relativa al suelo del lugar.
    `gh(x,z)` da la altura del terreno en ese marco. Devuelve {views,path,fall} para la visita (kind 6). */
+import {veg} from '../pbr.js';
 import {agua} from '../reflejo.js';
 import * as THREE from 'three';
 import {tex,toonGrad,lumpy,tuftGeo} from '../style.js';
@@ -21,7 +22,7 @@ export function cascada(h,k,side,gh){
   const tube=(P,Q,r,col)=>{const d=Q.clone().sub(P),L=d.length(),m=new THREE.Mesh(new THREE.CylinderGeometry(r,r,L,6),MT(col));m.position.copy(P).add(Q).multiplyScalar(.5);m.quaternion.setFromUnitVectors(V3(0,1,0),d.normalize());h.add(m);return m};
   const post=(x,z,y0,y1,r=.07,col=POST)=>{if(y1-y0<.05)return;cyl(h,r,r*1.1,y1-y0,col,X(x),(y0+y1)/2,z,6)};
   const ground=(x,z)=>Math.max(-.2,gh(X(x),z));
-  const moss=(x,y,z,r,seed,sy=.4)=>{const m=new THREE.Mesh(lumpy(new THREE.IcosahedronGeometry(r,1),r*.2,1.7/r,seed,.45),MT(MOSS[seed%MOSS.length]));m.scale.set(1.1,sy,1.1);m.position.set(X(x),y,z);h.add(m)};
+  const moss=(x,y,z,r,seed,sy=.4)=>{const m=new THREE.Mesh(lumpy(new THREE.IcosahedronGeometry(r,1),r*.2,1.7/r,seed,.45),veg(MT(MOSS[seed%MOSS.length]),'musgo'));m.scale.set(1.1,sy,1.1);m.position.set(X(x),y,z);h.add(m)};
   const rock=(x,y,z,r,seed,sx=1,sy=1,sz=1,mo=true)=>{const m=new THREE.Mesh(rockGeo(r,seed,1,1),MT(ROCK[seed%3],TK));m.scale.set(sx,sy,sz);m.position.set(X(x),y,z);m.rotation.y=seed*1.7;h.add(m);
     if(mo)moss(x+(hash(k,seed)-.5)*r*.4,y+r*sy*.72,z+(hash(k,seed+3)-.5)*r*.4,r*.52*Math.max(sx,sz),seed+5,.24);return m};
 

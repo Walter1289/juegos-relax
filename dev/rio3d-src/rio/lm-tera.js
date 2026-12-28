@@ -3,6 +3,7 @@
    muros blancos, y dos espacios más: el mirador de la pagoda y el techo artesonado del campanario.
    Todo en el marco local h del templo: x a lo largo del río (el jardín queda al lado contrario de la pagoda), z hacia el agua.
    `xg` = distancia hacia el lado del jardín (X(xg) la convierte a x local según la orilla). */
+import {veg} from '../pbr.js';
 import {agua} from '../reflejo.js';
 import {hoja} from '../translucidez.js';
 import * as THREE from 'three';
@@ -41,18 +42,18 @@ export function jardinTemplo(h,k,side,pg,gh){
   const hole=(xg,z,r)=>holes.push([X(xg),z,r]);
   const mat=(c,o)=>MT(c,o);
   const plano=[];
-  const mound=(xg,z,r,seed,sy=.5)=>{const m=new THREE.Mesh(lumpy(new THREE.IcosahedronGeometry(r,2),r*.2,2.1/r,seed,.4),mat(MOSS[(hash(k,seed)*MOSS.length)|0]));m.scale.set(1+hash(k,seed+3)*.25,sy,1+hash(k,seed+4)*.25);m.position.set(X(xg),LV+r*(sy-.1)*.5,z);h.add(m);return m};
+  const mound=(xg,z,r,seed,sy=.5)=>{const m=new THREE.Mesh(lumpy(new THREE.IcosahedronGeometry(r,2),r*.2,2.1/r,seed,.4),veg(mat(MOSS[(hash(k,seed)*MOSS.length)|0]),'musgo'));m.scale.set(1+hash(k,seed+3)*.25,sy,1+hash(k,seed+4)*.25);m.position.set(X(xg),LV+r*(sy-.1)*.5,z);h.add(m);return m};
   const boulder=(xg,z,r,seed,solid=true)=>{const b=new THREE.Mesh(rockGeo(r,seed,1,.85),mat(0x8a8983,TK));b.position.set(X(xg),LV+r*.12,z);b.rotation.y=seed*1.7;h.add(b);
-    const c=new THREE.Mesh(lumpy(new THREE.IcosahedronGeometry(r*.92,2),r*.16,2.2/r,seed+9,.4),mat(MOSS[(hash(k,seed+7)*MOSS.length)|0]));c.scale.set(1,.5,1);c.position.set(X(xg),LV+r*.62,z);h.add(c);if(solid)hole(xg,z,r*.95+.2)};
+    const c=new THREE.Mesh(lumpy(new THREE.IcosahedronGeometry(r*.92,2),r*.16,2.2/r,seed+9,.4),veg(mat(MOSS[(hash(k,seed+7)*MOSS.length)|0]),'musgo'));c.scale.set(1,.5,1);c.position.set(X(xg),LV+r*.62,z);h.add(c);if(solid)hole(xg,z,r*.95+.2)};
   const lantern=(xg,z,sc)=>{tourou(h,GY,X(xg),z,sc);hole(xg,z,.5*sc+.1)};
   const maple=(xg,z,sc,seed)=>{const g=new THREE.Group();g.position.set(X(xg),LV,z);h.add(g);
     g.add(new THREE.Mesh(trunkGeo(.12*sc,.26*sc,3.2*sc,6,5,{bend:.4*sc,seed,branches:[[1.8*sc,1.1*sc,3.3*sc,.5*sc,.08*sc],[2.2*sc,-1*sc,3.6*sc,-.5*sc,.07*sc]]}),mat(0x5a3d33,{map:tex('bark')})));
-    [[0,3.9,0,1.6],[1.1,3.5,.4,1.15],[-1,3.6,-.4,1.2],[.2,4.6,-.2,1]].forEach(([px,py,pz,r],i)=>{const rr=r*sc,c=new THREE.Mesh(lumpy(new THREE.IcosahedronGeometry(rr,2),.2,1.9/rr,seed+i,.7),hoja(mat(MAPLE[(seed+i)%MAPLE.length])));c.scale.y=.8;c.position.set(px*sc,py*sc,pz*sc);g.add(c)});
+    [[0,3.9,0,1.6],[1.1,3.5,.4,1.15],[-1,3.6,-.4,1.2],[.2,4.6,-.2,1]].forEach(([px,py,pz,r],i)=>{const rr=r*sc,c=new THREE.Mesh(lumpy(new THREE.IcosahedronGeometry(rr,2),.2,1.9/rr,seed+i,.7),veg(hoja(mat(MAPLE[(seed+i)%MAPLE.length])),'hoja'));c.scale.y=.8;c.position.set(px*sc,py*sc,pz*sc);g.add(c)});
     hole(xg,z,.55*sc);return g};
 
   /* ---------- terraza: muro de contención de piedra y suelo cubierto de musgo ---------- */
   bx(h,29.5,5,19.5,stone,X(23.25),LV-2.5,.75,TK);
-  {const gc=new THREE.Mesh(new THREE.PlaneGeometry(29.2,19.2).rotateX(-Math.PI/2),mat(GROUND));gc.position.set(X(23.25),LV+.012,.75);h.add(gc)}
+  {const gc=new THREE.Mesh(new THREE.PlaneGeometry(29.2,19.2).rotateX(-Math.PI/2),veg(mat(GROUND),'musgo',1.7));gc.position.set(X(23.25),LV+.012,.75);h.add(gc)}
   /* muros blancos de tierra apisonada con remate de tejas (tsuijibei) al oeste, norte y este */
   const wall=(w,d,x,z)=>{bx(h,w,1.9,d,0xece6d6,x,LV+.95,z);bx(h,w+.25,.16,d+.25,0x4c4a5a,x,LV+1.98,z);bx(h,w+.5,.07,d+.5,0x3a3640,x,LV+2.1,z);bx(h,w,.12,d,0x8a8076,x,LV+.06,z)};
   wall(.45,14.85,X(9.0),-1.175);wall(29,.45,X(23.3),-8.6);wall(.45,18.8,X(37.8),.8);
@@ -114,7 +115,7 @@ export function jardinTemplo(h,k,side,pg,gh){
      if(i%2===0)moss(h,X(xg),LV+rr*.5,z,rr*.8,i+3,MOSS[i%MOSS.length])}
    boulder(PCX+PRX+.9,-1.4,.9,31);boulder(PCX-PRX-.8,1.3,.75,32);
    /* islote con farol y piedras de paso dentro del agua */
-   {const ix=PCX+2.2,iz=-1.1,m=new THREE.Mesh(lumpy(new THREE.IcosahedronGeometry(.95,1),.15,1.8,9,.4),mat(MOSS[0]));m.scale.set(1.1,.42,.9);m.position.set(X(ix),LV+.12,iz);h.add(m);tourou(h,()=>LV+.28,X(ix),iz,.78);hole(ix,iz,.95)}
+   {const ix=PCX+2.2,iz=-1.1,m=new THREE.Mesh(lumpy(new THREE.IcosahedronGeometry(.95,1),.15,1.8,9,.4),veg(mat(MOSS[0]),'musgo'));m.scale.set(1.1,.42,.9);m.position.set(X(ix),LV+.12,iz);h.add(m);tourou(h,()=>LV+.28,X(ix),iz,.78);hole(ix,iz,.95)}
    for(const [dx,dz] of[[-2.6,.2],[-1.6,-1.2],[.2,1.4],[1.3,.9]])cyl(h,.38,.42,.1,0x8d8b86,X(PCX+dx),LV+.07,PCZ+dz,8);
    if(!SN)for(let i=0;i<9;i++){const l=new THREE.Mesh(new THREE.CircleGeometry(.2+hash(k,i+320)*.14,9,0,5.6).rotateX(-Math.PI/2),mat(0x5f9a54));const a=hash(k,i+340)*TAU,d=hash(k,i+350)*.8;l.position.set(X(PCX+Math.cos(a)*PRX*d),LV+.045,PCZ+Math.sin(a)*PRZ*d);l.rotation.y=i;h.add(l);
      if(i%4===0){const f=new THREE.Mesh(new THREE.SphereGeometry(.12,6,4),mat(0xf2b6c8));f.scale.y=.7;f.position.set(l.position.x+.04,LV+.1,l.position.z);h.add(f)}}
@@ -128,7 +129,7 @@ export function jardinTemplo(h,k,side,pg,gh){
    /* arbustos (azaleas) y helechos alrededor del agua */
    const BUSH=NM==='Primavera'?[0xe0508a,0xf08fb5,0xd9407e]:NM==='Otoño'?[0xc9532f,0xb8701f,0x8a6a2a]:SN?[0xf1f5f8,0xe3ebf0,0xf6f9fb]:[0x4f8a44,0x5e9c4c,0x6aa855];
    for(let i=0;i<12;i++){const a=i/12*TAU+.15,e=1.3+hash(k,i+800)*.2,xg=PCX+Math.cos(a)*PRX*e,z=PCZ+Math.sin(a)*PRZ*e;if(z>1.6&&Math.abs(xg-PCX)<3.2)continue;
-     const r=.3+hash(k,i+820)*.25,b=new THREE.Mesh(lumpy(new THREE.IcosahedronGeometry(r,2),r*.18,2,i+9,.5),mat(BUSH[i%BUSH.length]));b.scale.y=.82;b.position.set(X(xg),LV+r*.62,z);h.add(b);if(r>.6)hole(xg,z,r*.9);
+     const r=.3+hash(k,i+820)*.25,b=new THREE.Mesh(lumpy(new THREE.IcosahedronGeometry(r,2),r*.18,2,i+9,.5),veg(mat(BUSH[i%BUSH.length]),'hoja',1.1));b.scale.y=.82;b.position.set(X(xg),LV+r*.62,z);h.add(b);if(r>.6)hole(xg,z,r*.9);
      if(i%2===0){const f=new THREE.Mesh(tuftGeo(6,.55+hash(k,i+840)*.3,.35,i),mat(SN?0xe6edf2:0x6fa86a,{side:THREE.DoubleSide}));f.position.set(X(xg)+.5,LV,z+.3);h.add(f)}}
    for(let i=0;i<14;i++){const xg=10.6+hash(k,i+860)*13,z=-7.6+hash(k,i+880)*16;if(inPond(xg,z,2.2)||xg>23||Math.hypot(xg-11.2,z-(1.6))<1.6)continue;
      const f=new THREE.Mesh(tuftGeo(6,.5+hash(k,i+900)*.4,.35,i+3),mat(SN?0xe6edf2:i%2?0x6fa86a:0x8cc27a,{side:THREE.DoubleSide}));f.position.set(X(xg),LV,z);h.add(f)}

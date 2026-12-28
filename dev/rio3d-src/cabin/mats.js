@@ -1,6 +1,7 @@
 /* mats.js — materiales con caché (clasificados por tipo de textura) y helper box() */
 import * as THREE from 'three';
 import {acabado} from '../relieve.js';
+import {veg} from '../pbr.js';
 import {hoja} from '../translucidez.js';
 import {toon,boxUV,DENS,windify} from '../style.js';
 import {BoxGeometry,roundUV} from '../smooth.js';
@@ -24,7 +25,8 @@ export const mat=(c,o)=>{const k=c+(o?JSON.stringify(o):'');if(!mc.has(k))mc.set
 export function box(w,h,d,c,x,y,z,p,o){const mt=typeof c==='string'?mat(c,o):c;const g=BoxGeometry(w,h,d);const kd=mt.userData&&mt.userData.kind;if(kd){if(g.index)boxUV(g,w,h,d,DENS[kd]);else roundUV(g,w,h,d,DENS[kd])}const m=new THREE.Mesh(g,mt);m.position.set(x,y,z);if(p)p.add(m);return m}
 
 /* material blanco (el color lo pone cada instancia) con viento y, si se pide, textura pintada: para el bosque y las matas */
-export const windMat=(w,kind)=>windify(kind==='leaf'?hoja(toon('#ffffff',kind),.8):kind==='needle'?hoja(toon('#ffffff',kind),.35):toon('#ffffff',kind),w);
+const blanco=()=>{const m=toon('#ffffff');m.userData.propio=1;return m};
+export const windMat=(w,kind)=>windify(kind==='leaf'?veg(hoja(blanco(),.8),'hoja'):kind==='needle'?veg(hoja(blanco(),.35),'aguja'):toon('#ffffff',kind),w);
 
 /* cilindro (pilares, troncos, macetas) con la textura a escala real, como box() */
 export function cyl(rt,rb,h,c,x,y,z,p,seg){const mt=typeof c==='string'?mat(c):c,g=new THREE.CylinderGeometry(rt,rb,h,seg&&seg>=12?seg:Math.max(seg||10,12)),kd=mt.userData&&mt.userData.kind;
