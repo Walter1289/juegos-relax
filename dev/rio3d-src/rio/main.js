@@ -28,7 +28,8 @@ import {weather,W} from './weather.js';
 import {stepPlayer} from './player.js';
 import {initPad,addPadTexts} from '../steerpad.js';
 import {skipCine} from './state.js';
-import {LM,lmFound} from './lm-data.js';
+import {LM,lmFound,lmMade} from './lm-data.js';
+import {farolesCerca} from '../relieve.js';
 import './lm-parts.js';
 import './lm-build.js';
 import {cineStep} from './cine.js';
@@ -74,6 +75,7 @@ function frame(now,manual){
   updateFireflies(night);
   A.update(P.v+Math.abs(P.steer)*1.5,night,P.t);
   updateHud(dt,s);
+  farolesCerca(dt,lmMade.values(),cam,Math.max(0,S.glowK-.3)*1.4);
   X.camAdjust();X.update(dt,P.dist||s);
   cam.updateMatrixWorld();cullInstances(cam,scene.fog.far);
   if(!manual)X.render();

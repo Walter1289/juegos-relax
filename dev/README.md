@@ -85,3 +85,11 @@ El sendero del bambú ya no termina en un claro: sube por una escalinata de pied
 - Las bandas toon ven solo el 30 % de la normal con relieve (`BANDA`); el resto entra como luz continua según el sol/luna y el cielo. Así no se ensucian los bordes de las bandas.
 - `lm-parts.js: bx/cyl` sin opciones reconocen madera y piedra por color (`kindOf`) y les ponen textura con UV en metros y la veta a lo largo de la pieza. Para dejar una pieza lisa, pasar `{}` como opciones.
 - Follaje, hierba y tela van sin relieve a propósito (rendimiento). La muralla del castillo tampoco: usa su propio sombreador sin UV.
+
+## Rugosidad, brillo y humedad (`relieve.js`)
+- three no da especular al toon: `brillo()` lo añade dentro de `RE_Direct_Toon`, así respeta sombras y luces puntuales. La rugosidad por píxel va en el alfa del mapa de normales (rango por material: `REL[..].r`).
+- `acabado(m,color)` marca LACA o METAL por color exacto de paleta (`LACAS`, `METALES`); lo llaman `MT` (Río) y `mat` (Cabaña). Un rojo o dorado nuevo que deba brillar se agrega ahí.
+- Humedad: `mojar(dt,lluvia)` mueve `MOJ.x` (se moja en ~15 s, seca en más de 1 min); en invierno queda en 0. `MOJ.y` es la línea de agua (franja húmeda en rocas y pilotes), `SECO`+`MOJ.z` la caja bajo techo de la cabaña.
+- `farolesCerca()`: los halos no son luces; los 4 más cercanos a la cámara (< 30 m) dan reflejo cálido con fundido. `optimizeLM` guarda sus posiciones en `userData.halos`.
+- El brillo tiene tope y se apaga entre 28 y 75 m para que nada titile (WCAG 2.3.1).
+- Después de actualizar three: si cambia el texto de sus sombreadores, `must()` lanza un error al arrancar en vez de fallar en silencio.

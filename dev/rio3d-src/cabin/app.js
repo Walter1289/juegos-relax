@@ -1,4 +1,5 @@
 /* app.js — orquestador de la Cabaña 3D: construye la escena en orden, enlaza módulos y corre el bucle de animación */
+import {MOJ} from '../relieve.js';
 import {guia} from '../guia.js';
 import {CAB} from '../guia-pasos.js';
 import {R,RT,IT,scene,cam,resize} from './core.js';
@@ -106,4 +107,4 @@ trackPanelHeight();
 UX.init();
 requestAnimationFrame(frame);
 // ganchos para las pruebas
-window.__cab={wsDebug,HZ,TL,hintState,wsState,openWorkshop,heroState,heroDo,heroScrub,hero,D,setTod,A,R,scene,shoot:shootStar,celebrar:()=>{fest.shown=false;startFest()},star,fest,fl2,get T(){return RT.T},cat,dirtyNear,resetCam,panBy,zoomBy,state,IT,ITEMS,C,attempt,measure,cleanOf,applyVisuals,updateUI,pick,cam,toast,get started(){return RT.started}};
+window.__cab={MOJ,wsDebug,HZ,TL,hintState,wsState,openWorkshop,heroState,heroDo,heroScrub,hero,D,setTod,A,R,scene,shoot:shootStar,celebrar:()=>{fest.shown=false;startFest()},star,fest,fl2,get T(){return RT.T},cat,dirtyNear,resetCam,panBy,zoomBy,state,IT,ITEMS,C,attempt,measure,cleanOf,applyVisuals,updateUI,pick,cam,toast,get started(){return RT.started}};

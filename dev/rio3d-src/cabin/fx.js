@@ -6,6 +6,8 @@ import {lit} from './lights.js';
 import {gustAt} from '../style.js';
 import {seasonNow} from '../story.js';
 import {A} from '../audio.js';
+import {mojar,SECO,MOJ} from '../relieve.js';
+SECO.value.set(-2.6,5.5,-3.1,1.5);MOJ.value.z=6.9;
 import {estacionStep} from './estacion.js';
 const smoke=[],RN=260,rp=new Float32Array(RN*6),rv=[];
 const FFN=60,ffP=new Float32Array(FFN*3),ffB=[];
@@ -37,6 +39,7 @@ export function ambientStep(dt,prog,nichos){
   // estación: paisaje y sonido (se aplican en vivo al cambiar)
   if(estacionStep()){const sn=seasonNow()===3;A.snow=sn;try{A.rain(RT.rainOn)}catch(e){}}
   const se=seasonNow(),sn=se===3;
+  mojar(dt,sn?0:lit.rain*[.8,.5,1,0][se]);   /* moja el exterior; el interior de la cabaña queda seco (SECO) */
   // nieve
   snM.opacity=.85*Math.min(1,lit.rain*1.2);snow.visible=sn&&lit.rain>.02;
   if(snow.visible){for(let i=0;i<SN;i++){const v=sv[i];v[1]-=(.9+.7*v[4])*dt;if(v[1]<-2){v[1]=17+Math.random()*3;v[0]=Math.random()*34-14;v[2]=Math.random()*20-9}

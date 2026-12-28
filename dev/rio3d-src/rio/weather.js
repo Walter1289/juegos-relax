@@ -1,4 +1,5 @@
 /* Clima: niebla por tramos, bancos de niebla, llovizna, montañas de tinta del horizonte y ajuste de luz/niebla. */
+import {MOJ,mojar} from '../relieve.js';
 import {A} from '../audio-rio.js';
 import * as THREE from 'three';
 import {vn,sm,clamp,lerp,hash} from './util.js';
@@ -49,6 +50,7 @@ export function weather(dt,s){
   // ciclo de llovizna
   if(S.started){W.t-=dt;if(W.t<=0){W.target=W.target?0:WX.max;const r=W.target?WX.on:WX.off;W.t=r[0]+Math.random()*r[1];if(W.target)toast(WX.msg)}}
   W.rain+=(W.target-W.rain)*Math.min(1,dt*.25);
+  mojar(dt,W.snow||S.indoor?0:Math.min(1,W.rain*1.25));MOJ.value.y=0;
   const on=W.rain>.15;if(on!==W.on){W.on=on;A.rain(on,W.snow)}
   const dawn=1-sm(.08,.3,S.tod);
   const f=clamp(Math.max(mistAt(s)*.95,W.rain*(.4+WX.fog),dawn*.4,.2));W.fog=f;

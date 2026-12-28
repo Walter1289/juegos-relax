@@ -145,7 +145,7 @@ export function optimizeLM(g){
     glows.forEach((s,i)=>{_v.setFromMatrixPosition(s.matrixWorld).applyMatrix4(_inv);C.set([_v.x,_v.y,_v.z],i*3);S[i]=s.scale.x;L.set([s.material.color.r,s.material.color.g,s.material.color.b],i*3);B[i]=s.userData.base;
       if(s.parent)s.parent.remove(s);s.material.dispose()});
     ig.setAttribute('iC',new THREE.InstancedBufferAttribute(C,3));ig.setAttribute('iS',new THREE.InstancedBufferAttribute(S,1));ig.setAttribute('iCol',new THREE.InstancedBufferAttribute(L,3));ig.setAttribute('iB',new THREE.InstancedBufferAttribute(B,1));ig.instanceCount=n;
-    const gm=new THREE.Mesh(ig,glowMat);gm.frustumCulled=false;gm.renderOrder=4;g.add(gm)}
+    const gm=new THREE.Mesh(ig,glowMat);gm.userData.halos={C,S,B};gm.frustumCulled=false;gm.renderOrder=4;g.add(gm)}
   return g}
 export function disposeLM(g){const sh=new Set([glowMat,fallMat,reedM.material]);
   g.traverse(o=>{if(o.isInstancedMesh&&o.userData.keep){o.dispose();return}

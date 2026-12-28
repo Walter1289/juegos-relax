@@ -53,16 +53,16 @@ SC.map_fragment+='\n#if defined(USE_MAP)&&defined(TOON)\n{float nA=texture2D(noi
    sk: cuánto avanza el ruido con la altura; en una ladera empinada debe ir en contra de la pendiente (si no, las manchas se estiran en vetas) ·
    rock: vetas de estratos (0 = suelo). Solo aclara y oscurece alrededor del color original: sirve igual con nieve. */
 const n3=v=>Number(v).toFixed(4);
-export function natural(m,o){o=Object.assign({amp:.3,bump:.5,far:70,rock:0,sk:o&&o.rock?[.73,.41]:[.25,.15]},o||{});m.userData.nat=JSON.stringify(o);
+export function natural(m,o){o=Object.assign({amp:.3,bump:.5,far:70,rock:0,sk:o&&o.rock?[.73,.41]:[.25,.15]},o||{});m.userData.nat=JSON.stringify(o);if(o.rock)m.defines=Object.assign({},m.defines,{ROCA:''});
   m.onBeforeCompile=sh=>{sh.fragmentShader=sh.fragmentShader
-    .replace('#include <common>','#include <common>\nuniform sampler2D noiseTex;vec4 nM,nD;float nL;')
+    .replace('#include <common>','#include <common>\nuniform sampler2D noiseTex;'+(o.rock?'':'uniform vec4 moj;')+'vec4 nM,nD;float nL;')
     .replace('#include <color_fragment>',`#include <color_fragment>
 {vec3 nP=cameraPosition+vFogWP;vec2 nq=nP.xz+nP.y*vec2(${n3(o.sk[0])},${n3(o.sk[1])});nL=1.-smoothstep(${n3(o.far*.25)},${n3(o.far)},vFogDepth);
  nM=texture2D(noiseTex,nq*.0043);nD=texture2D(noiseTex,nq*.031+(nM.ba-.5)*.35);
  float nv=(nM.r-.5)*.9+(nD.r-.5)*.8*(.35+.65*nL);
  diffuseColor.rgb*=1.+${n3(o.amp)}*nv*vec3(1.15,1.,.8);
  ${o.rock?`vec4 nS=texture2D(noiseTex,vec2((nq.x+nq.y)*.012,nP.y*.045)+(nD.ba-.5)*.12);diffuseColor.rgb*=1.-${n3(o.rock)}*smoothstep(.5,.95,nS.g)*vec3(1.,.96,.88);`
-   :`diffuseColor.rgb*=1.+${n3(o.amp*.55)}*nL*(texture2D(noiseTex,nq*.23).r-.5);`}}`)
+   :`diffuseColor.rgb*=1.+${n3(o.amp*.55)}*nL*(texture2D(noiseTex,nq*.23).r-.5);diffuseColor.rgb*=1.-moj.x*(.13+.12*smoothstep(.45,.6,nD.r));`}}`)
     .replace('#include <normal_fragment_maps>',`#include <normal_fragment_maps>
  normal=normalize(normal+mat3(viewMatrix)*vec3(nD.b-.5,0.,nD.a-.5)*${n3(-o.bump)}*(.3+.7*nL));`)};
   m.customProgramCacheKey=()=>'nat:'+m.userData.nat;return m}
