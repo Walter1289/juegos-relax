@@ -59,6 +59,7 @@ export function initExtras(C){
     if(bad>=2&&lvl>0){lvl--;bad=0;cool=6;if(lastUp&&performance.now()-lastUp<30000)ceil=Math.min(ceil,lvl);applyRatio()}
     else if(good>=12&&lvl<Math.min(ceil,maxL)){lvl++;good=0;cool=10;lastUp=performance.now();applyRatio()}
   };
+  X.low=()=>qmode==='lo'||(qmode==='auto'&&lvl===0&&maxL>1);
   const qLabel=()=>qmode==='auto'?'Auto (ahora '+Math.min(LV[lvl],dpr).toFixed(2)+'×)':'Fija';
 
   /* ---------- 2. modo foto ---------- */

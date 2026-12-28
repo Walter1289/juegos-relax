@@ -8,7 +8,7 @@ export const occl=[];        // mallas estáticas que tapan lo de atrás al toca
 export const canvas=el('c');
 export const R=new THREE.WebGLRenderer({canvas,antialias:true,powerPreference:'high-performance'});
 R.setPixelRatio(Math.min(devicePixelRatio||1,1.5));
-R.shadowMap.enabled=true;R.shadowMap.type=THREE.PCFSoftShadowMap;
+R.shadowMap.enabled=true;R.shadowMap.type=THREE.PCFShadowMap;
 // rendimiento (iPad): la sombra de la luna es casi estática; se recalcula sólo cuando cambian los objetos (reparar/cargar)
 R.shadowMap.autoUpdate=false;R.shadowMap.needsUpdate=true;
 export const scene=new THREE.Scene();

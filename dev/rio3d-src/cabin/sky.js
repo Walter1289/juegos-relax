@@ -1,5 +1,6 @@
 /* sky.js — cielo y luz de la Cabaña 3D: el mismo cielo del Río (skyfx.js: degradado, nubes, sol, luna, Vía Láctea), su ciclo del día (daycycle.js)
    y su niebla con resplandor (fogfx.js). Cada fotograma reparte la hora entre el cielo, las luces, la niebla y los materiales sin iluminación. */
+import {NV,NVU,NVPARS} from '../niebla.js';
 import * as THREE from 'three';
 import {scene,R,RT} from './core.js';
 import {clamp,lerp,spr,glowTex} from './util.js';
@@ -10,13 +11,13 @@ import {LS} from './lights.js';
 import {WU} from './water.js';
 import {D,TINT,todOf} from './tod.js';
 const sm=(a,b,x)=>{const t=clamp((x-a)/(b-a));return t*t*(3-2*t)};
-let sky,stars,starU,sunS,moonS;
+let sky,stars,starU,sunS,moonS,kx=99,kv=99;
 const sunDir=new THREE.Vector3(),moonDir=new THREE.Vector3(),_c=new THREE.Color(),_t=new THREE.Color(),moonLight=new THREE.Color('#a9b8ff'),WARMG=new THREE.Color(0x7a6058),WHITE=new THREE.Color(1,1,1);
 export function initSky(){
-  sky=new THREE.Mesh(new THREE.SphereGeometry(600,24,16),new THREE.ShaderMaterial({side:THREE.BackSide,depthWrite:false,fog:false,uniforms:{...SU},
+  sky=new THREE.Mesh(new THREE.SphereGeometry(600,24,16),new THREE.ShaderMaterial({side:THREE.BackSide,depthWrite:false,fog:false,uniforms:{...SU,...NVU},
     vertexShader:'varying vec3 vP;void main(){vP=position;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}',
-    fragmentShader:`varying vec3 vP;${SKYGLSL}
-    void main(){vec3 d=normalize(vP);vec3 c=skyBase(d);vec4 cl=cloudL(d,0.,.3);c+=celestial(d,cl.a);c=mix(c,cl.rgb,cl.a);gl_FragColor=vec4(c,1.);
+    fragmentShader:`varying vec3 vP;${SKYGLSL}${NVPARS}
+    void main(){vec3 d=normalize(vP);vec3 c=skyBase(d);vec4 cl=cloudL(d,0.,.3);c+=celestial(d,cl.a);c=mix(c,cl.rgb,cl.a);if(d.y<.3)c=mix(c,nvC,nieblaVol(cameraPosition,d,130.));gl_FragColor=vec4(c,1.);
 #include <colorspace_fragment>
     ${DITHER}
 }`}));
@@ -71,12 +72,16 @@ export function skyStep(dt){
   LS.hemi.intensity=Math.max(env.hi*.73,.66);
   LS.key.color.copy(env.sun);LS.key.intensity=clamp(env.si*1.4,.55,1.55);
   LS.warm.intensity=.3*(1-env.night);
+  /* la luz recorre el frente de la casa a lo largo del día, de derecha a izquierda; la sombra se rehace solo cuando el ángulo cambia algo */
+  {const p=D.tod>.1&&D.tod<.64?(D.tod-.12)/.5:.92;kx+=((13-27*clamp(p))-kx)*Math.min(1,dt*(kx>90?1e9:.6));if(kx>90)kx=13-27*clamp(p);LS.key.position.x=kx;if(Math.abs(kx-kv)>.09){kv=kx;R.shadowMap.needsUpdate=true}}
   /* agua del valle: refleja el mismo cielo y la misma luz */
   {const sd=el>0?sunDir:moonDir;WU.lDir.value.copy(sd);WU.lCol.value.copy(env.sun).multiplyScalar(clamp(el>0?el*3:-el*1.5,0,1));WU.t.value+=dt;WU.fog.value.copy(scene.fog.color);WU.fogN.value=scene.fog.near;WU.fogF.value=scene.fog.far}
   /* niebla con resplandor del sol (misma fórmula que el Río) */
   FU.sunDir.value.copy(sunDir);
   _c.copy(env.sun).convertLinearToSRGB();FU.sunCol.value.set(_c.r,_c.g,_c.b);
   FU.misc.value.x=.55*(1-env.night)*clamp(1.25-Math.abs(sunDir.y)*1.3,.25,1);FU.misc.value.y=.06;FU.misc.value.z=.5;FU.misc.value.w=T;
+  /* niebla del valle: se asienta sobre el río, espesa al amanecer y de noche, casi nada a mediodía */
+  {const am=sm(.04,.13,D.tod)*(1-sm(.22,.36,D.tod));NV.A.value.set(.009+.045*am+.016*env.night+.01*sm(.5,.64,D.tod)*(1-env.night),3.4+2*am,NV.A.value.z+dt*(calm()?.3:1),.1);NV.B.value.x=-13.6;NV.C.value.copy(scene.fog.color)}
   D.night=env.night;D.glowK=clamp(env.night*1.2+.25,0,1);
   /* materiales sin iluminación (montañas, castillo lejano, bruma): se tiñen con el horizonte y se oscurecen de noche */
   _t.copy(env.hor).lerp(WHITE,.55).multiplyScalar(lerp(1,.38,env.night));

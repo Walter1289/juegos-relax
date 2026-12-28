@@ -1,4 +1,5 @@
 /* Terreno en streaming: reconstruye la malla y las instancias por ventana (generador por filas) alrededor del jugador. */
+import {sombrasSucias} from '../sombras.js';
 import * as THREE from 'three';
 import {vn,hash,sm} from './util.js';
 import {fbm,warp,patch} from '../noise.js';
@@ -9,9 +10,11 @@ const cSnA=new THREE.Color('#dfe8f2'),cSnB=new THREE.Color('#cfdcec');   // invi
 const tPosS=new Float32Array(COLS*ROWS*3),tColS=new Float32Array(COLS*ROWS*3),STG=new Map();
 const FULL=new Map();let cullDirty=true;
 function stg(mesh){let s=STG.get(mesh);if(!s){const n=mesh.instanceMatrix.array.length;s={m:new Float32Array(n),c:new Float32Array(n/16*3)};STG.set(mesh,s)}return s}
+/* matrices completas ya publicadas (para las siluetas de sombra) */
+export const completa=mesh=>{const n=FULL.get(mesh);return n?{m:stg(mesh).m,n}:null};
 const stM=(mesh,i,M)=>{M.toArray(stg(mesh).m,i*16)};
 const stC=(mesh,i,c)=>{const S=stg(mesh);S.hc=1;const a=S.c;a[i*3]=c.r;a[i*3+1]=c.g;a[i*3+2]=c.b};
-function commitInst(mesh,n){const s=stg(mesh);mesh.instanceMatrix.array.set(s.m.subarray(0,n*16));mesh.instanceMatrix.needsUpdate=true;if(s.hc){if(!mesh.instanceColor)mesh.setColorAt(0,tmp);mesh.instanceColor.array.set(s.c.subarray(0,n*3));mesh.instanceColor.needsUpdate=true}mesh.count=n;FULL.set(mesh,n);cullDirty=true}
+function commitInst(mesh,n){const s=stg(mesh);mesh.instanceMatrix.array.set(s.m.subarray(0,n*16));mesh.instanceMatrix.needsUpdate=true;if(s.hc){if(!mesh.instanceColor)mesh.setColorAt(0,tmp);mesh.instanceColor.array.set(s.c.subarray(0,n*3));mesh.instanceColor.needsUpdate=true}mesh.count=n;FULL.set(mesh,n);cullDirty=true;sombrasSucias()}
 function* rebuild(ax,as){
   const cm=[];
   const x0=ax-(COLS/2)*DX,s0=as-BACK;

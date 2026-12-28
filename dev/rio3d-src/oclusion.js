@@ -10,7 +10,7 @@ const tex3=(d,w,h,p,mip)=>uuid(()=>{const t=new THREE.Data3DTexture(d,w,h,p);t.f
   t.minFilter=mip?THREE.LinearMipmapLinearFilter:THREE.LinearFilter;t.generateMipmaps=!!mip;t.needsUpdate=true;return t});
 const NADA=tex3(new Uint8Array(1),1,1,1,false);
 /* aoV volumen · aoM mundo→coordenadas 0..1 del volumen · aoP: x fuerza, y tamaño de celda en metros, z parte que oscurece la luz directa */
-export const AO={V:{value:NADA},M:{value:new THREE.Matrix4()},P:{value:new THREE.Vector4(0,.5,.6,0)}};
+export const AO={V:{value:NADA},M:{value:new THREE.Matrix4()},P:{value:new THREE.Vector4(0,.5,.6,.62)}};
 export const aoOpc={on:true};
 
 /* voxeliza las mallas de root dentro de la caja (marco local de root) y difumina. Generador: cede el paso cada pocos miles de muestras */
@@ -58,7 +58,7 @@ export function aoSuelta(g){const a=g.userData.ao;if(!a)return;if(AO.V.value===a
 let cjob=null,cact=null,pend=false;export const aoCambio=()=>{pend=true};
 export function aoCabana(dt,raiz,box,cel,usar){
   if(pend&&!cjob){pend=false;cjob=volumen(raiz,box,cel,usar)}
-  if(cjob){const t0=performance.now();let r;do{r=cjob.next()}while(!r.done&&performance.now()-t0<3);if(r.done){cjob=null;const v=r.value;AO.V.value=v.t;AO.M.value.copy(v.M);AO.P.value.y=cel;AO.P.value.z=.55;if(cact)cact.t.dispose();cact=v}}
+  if(cjob){const t0=performance.now();let r;do{r=cjob.next()}while(!r.done&&performance.now()-t0<3);if(r.done){cjob=null;const v=r.value;AO.V.value=v.t;AO.M.value.copy(v.M);AO.P.value.y=cel;AO.P.value.z=.55;AO.P.value.w=.28;if(cact)cact.t.dispose();cact=v}}
   AO.P.value.x+=((cact&&aoOpc.on?1:0)-AO.P.value.x)*Math.min(1,dt*2)}
 
 /* ---------- sombreador (materiales toon con niebla) ---------- */

@@ -1,4 +1,5 @@
 /* Clima: niebla por tramos, bancos de niebla, llovizna, montañas de tinta del horizonte y ajuste de luz/niebla. */
+import {NV,NVU,NVPARS} from '../niebla.js';
 import {MOJ,mojar} from '../relieve.js';
 import {A} from '../audio-rio.js';
 import * as THREE from 'three';
@@ -13,7 +14,7 @@ import {FU,DITHER} from '../fogfx.js';
 import {SU} from './skyfx.js';
 /* ====== AMBIENTE: niebla por tramos, llovizna, montañas ====== */
 // bancos de niebla bajos
-const MS=16,mists=[];for(let i=0;i<MS;i++){const m=new THREE.Sprite(new THREE.SpriteMaterial({map:glowTex,transparent:true,opacity:0,depthWrite:false,fog:false,color:0xffffff}));m.scale.set(70,24,1);m.renderOrder=3;scene.add(m);mists.push(m)}
+const MS=0,mists=[];for(let i=0;i<MS;i++){const m=new THREE.Sprite(new THREE.SpriteMaterial({map:glowTex,transparent:true,opacity:0,depthWrite:false,fog:false,color:0xffffff}));m.scale.set(70,24,1);m.renderOrder=3;scene.add(m);mists.push(m)}
 // lluvia
 const RN=800,rainG=new THREE.BufferGeometry(),rainP=new Float32Array(RN*6),rv=[];
 for(let i=0;i<RN;i++)rv.push([Math.random()*40-20,Math.random()*14,Math.random()*40-24]);
@@ -38,9 +39,9 @@ const ridges=[[480,150,.55,3.1],[545,200,.4,7.7],[610,260,.28,12.9]].map(([r,hb,
     pos.set([c*r,-40,s*r,c*r,h,s*r],i*6);if(i<N){const a=i*2;idx.push(a,a+1,a+2,a+1,a+3,a+2)}}
   const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.BufferAttribute(pos,3));g.setIndex(idx);
   const m=new THREE.Mesh(g,new THREE.ShaderMaterial({side:THREE.DoubleSide,fog:false,depthWrite:false,
-    uniforms:{col:{value:new THREE.Color()},hor:{value:new THREE.Color()},hm:{value:hb*1.3}},
-    vertexShader:'varying float vY;void main(){vY=position.y;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}',
-    fragmentShader:`varying float vY;uniform vec3 col,hor;uniform float hm;void main(){vec3 c=mix(hor,col,smoothstep(hm*.04,hm*.75,vY));gl_FragColor=vec4(c,1.);
+    uniforms:{col:{value:new THREE.Color()},hor:{value:new THREE.Color()},hm:{value:hb*1.3},...NVU},
+    vertexShader:'varying float vY;varying vec3 vNW;void main(){vY=position.y;vNW=(modelMatrix*vec4(position,1.)).xyz;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}',
+    fragmentShader:`varying float vY;varying vec3 vNW;uniform vec3 col,hor;uniform float hm;${NVPARS}void main(){vec3 c=mix(hor,col,smoothstep(hm*.04,hm*.75,vY));c=mix(c,nvC,nieblaVol(cameraPosition,normalize(vNW-cameraPosition),130.));gl_FragColor=vec4(c,1.);
 #include <colorspace_fragment>
 ${DITHER}
 }`}));
@@ -70,12 +71,15 @@ export function weather(dt,s){
     _c.copy(env.hor);_c2.copy(env.top).multiplyScalar(.55).lerp(_c.set(0x7b86a8).multiplyScalar(1-env.night*.75),.45);
     m.material.uniforms.col.value.copy(env.hor).lerp(_c2,1-t).lerp(scene.fog.color,f*.75);
     m.material.uniforms.hor.value.copy(sky.material.uniforms.hor.value)});
-  // bancos de niebla
-  const base=Math.floor(s/25)-2;
+  /* niebla volumétrica: bancos bajos y abiertos al amanecer, pareja y alta con lluvia, fina de noche; bajo techo casi no entra */
+  {const T=S.tod,am=sm(.04,.13,T)*(1-sm(.22,.34,T)),at=sm(.52,.64,T)*(1-sm(.68,.76,T)),k=(.004+.062*am+.018*at+.014*env.night+.036*mistAt(s)+.016*W.rain)*(S.indoor?.12:1),r=Math.min(1,dt*.8),A=NV.A.value;
+   if(NV.B.value.w<1){NV.B.value.w=1;A.x=k}A.x+=(k-A.x)*r;A.y+=(2.3+1.5*am+2.6*W.rain-A.y)*r;A.w+=(Math.min(.85,W.rain*.95)-A.w)*r;A.z+=dt*((window.UX&&UX.calm&&UX.calm())?.3:1);
+   NV.B.value.z=.028+Math.min(.08,A.x*1.4);NV.C.value.copy(scene.fog.color).multiplyScalar(1.12)}
+  if(MS){const base=Math.floor(s/25)-2;
   for(let j=0;j<MS;j++){const i=base+j,sp=mists[((i%MS)+MS)%MS],ss=i*25;
     const x=cx(ss)+(hash(i,3)-.5)*hw(ss)*1.5;sp.position.set(x+Math.sin(P.t*.05+i)*3,1.2+hash(i,4)*2.2,-ss);
     const dx=sp.position.x-P.px,dz=sp.position.z-P.pz,d=Math.hypot(dx,dz);
-    sp.material.opacity=f*.38*sm(6,22,d)*(1-sm(300,380,d))*(.7+.3*hash(i,5));sp.material.color.copy(scene.fog.color).multiplyScalar(1.05)}
+    sp.material.opacity=f*.38*sm(6,22,d)*(1-sm(300,380,d))*(.7+.3*hash(i,5));sp.material.color.copy(scene.fog.color).multiplyScalar(1.05)}}
   // nieve
   snL.visible=W.snow&&W.rain>.03&&!S.indoor;snM.opacity=.9*Math.min(1,W.rain*1.4)*(1-env.night*.25);
   if(snL.visible){for(let i=0;i<SN;i++){const v=sv[i];v[1]-=(.9+.7*v[4])*dt*(1+.5*(W.rain||0));if(v[1]<0){v[1]=13+Math.random()*2;v[0]=Math.random()*44-22;v[2]=Math.random()*44-26}

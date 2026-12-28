@@ -1,24 +1,27 @@
 /* Entorno: cielo, sol/luna, estrellas, ciclo del día (setEnv/applyEnv) y agua. */
+import {SHU,SHGLSL} from '../sombras.js';
 import * as THREE from 'three';
 import {clamp,lerp,sm} from './util.js';
 import {S,P} from './state.js';
 import {scene,spr,hemi,dir,R} from './core.js';
 import {FU,DITHER} from '../fogfx.js';
-import {NU,WNGLSL} from '../noise.js';
+import {WNGLSL} from '../noise.js';
+import {NVPARS,NVU} from '../niebla.js';
 import {SU,SKYGLSL} from './skyfx.js';
 import {env,setEnv,todName} from '../daycycle.js';
 export {env,todName};
 /* ---------- cielo: degradado, resplandor del crepúsculo, nubes, disco solar y lunar (ver skyfx.js) ---------- */
 export const sky=new THREE.Mesh(new THREE.SphereGeometry(700,24,16),new THREE.ShaderMaterial({
   side:THREE.BackSide,depthWrite:false,fog:false,
-  uniforms:{...SU},
+  uniforms:{...SU,...NVU},
   vertexShader:'varying vec3 vP;void main(){vP=position;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}',
-  fragmentShader:`varying vec3 vP;${SKYGLSL}
+  fragmentShader:`varying vec3 vP;${SKYGLSL}${NVPARS}
   void main(){vec3 d=normalize(vP);
    vec3 c=skyBase(d);
    vec4 cl=cloudL(d,0.,.3);
    c+=celestial(d,cl.a);
    c=mix(c,cl.rgb,cl.a);
+   if(d.y<.45)c=mix(c,nvC,nieblaVol(cameraPosition,d,130.));c+=vec3(1.,.4,.11)*nvFarol(cameraPosition,d,130.);
    gl_FragColor=vec4(c,1.);
 #include <colorspace_fragment>
    ${DITHER}
@@ -80,12 +83,12 @@ export function applyEnv(px,pz){
 }
 /* ---------- agua: refleja el cielo (degradado, nubes, sol y luna) y se funde con la niebla ---------- */
 export const water=new THREE.Mesh(new THREE.PlaneGeometry(1000,1000),new THREE.ShaderMaterial({
-  uniforms:{...SU,t:{value:0},ruf:{value:0},noiseTex:NU,fwP:{value:[new THREE.Vector3(),new THREE.Vector3()]},fwC:{value:[new THREE.Color(0,0,0),new THREE.Color(0,0,0)]},deep:{value:new THREE.Color('#5a8f9c')},shallow:{value:new THREE.Color('#a3c8c4')},fog:{value:new THREE.Color()},
+  uniforms:{...SU,t:{value:0},ruf:{value:0},...NVU,...SHU,fwP:{value:[new THREE.Vector3(),new THREE.Vector3()]},fwC:{value:[new THREE.Color(0,0,0),new THREE.Color(0,0,0)]},deep:{value:new THREE.Color('#5a8f9c')},shallow:{value:new THREE.Color('#a3c8c4')},fog:{value:new THREE.Color()},
     lDir:{value:new THREE.Vector3(0,1,0)},lCol:{value:new THREE.Color()},fogN:{value:22},fogF:{value:250},fogSunDir:FU.sunDir,fogSunCol:FU.sunCol,fogMisc:FU.misc},
   vertexShader:'varying vec3 vW;void main(){vec4 w=modelMatrix*vec4(position,1.);vW=w.xyz;gl_Position=projectionMatrix*viewMatrix*w;}',
   fragmentShader:`varying vec3 vW;uniform float t,fogN,fogF,ruf;uniform vec3 fwP[2],fwC[2];uniform vec3 deep,shallow,fog,lDir,lCol,fogSunDir,fogSunCol;uniform vec4 fogMisc;
   ${SKYGLSL}
-  uniform sampler2D noiseTex;${WNGLSL}
+  ${NVPARS}${SHGLSL}${WNGLSL}
   void main(){
     /* deformación de dominio con el ruido de las nubes: rompe la regularidad de las ondas y hace serpentear las vetas de corriente */
     vec3 wz=texture2D(cloudTex,vW.xz*.011+vec2(t*.0035,-t*.006)).rgb;
@@ -115,12 +118,12 @@ export const water=new THREE.Mesh(new THREE.PlaneGeometry(1000,1000),new THREE.S
     float sp=smoothstep(.9,1.,wn(p*2.6+vec2(t*.5,-t*.3)))*smoothstep(.45,.75,wn(p*7.3-vec2(t*.4,t*.2)));c+=lCol*sp*.38;   /* destellos del agua suaves a propósito (WCAG 2.3.1) */
     /* fuegos artificiales: cada estallido deja un reguero de su color sobre el agua, roto por las ondas */
     {vec3 rf=reflect(-v,normalize(vec3(n.x*2.2,1.,n.z*.9)));for(int i=0;i<2;i++){vec3 fd=normalize(fwP[i]-vW);c+=fwC[i]*(pow(max(dot(rf,fd),0.),220.)*.9+pow(max(dot(rf,fd),0.),30.)*.12);}}
-    vec3 h=normalize(lDir+v);c+=lCol*pow(max(dot(n,h),0.),90.)*.6;
+    float shA=sombraAgua(vW);c*=mix(vec3(.66,.7,.8),vec3(1.),shA);
+    vec3 h=normalize(lDir+v);c+=shA*lCol*pow(max(dot(n,h),0.),90.)*.6;
     float tF=clamp((dist-fogN)/(fogF-fogN),0.,1.);float cF=tF*tF*(3.-2.*tF);float ffF=mix(cF,1.,smoothstep(.82,1.,tF));
-    {vec2 fwp=vW.xz;float ftt=fogMisc.w*.06;float fpn=.5+.3*sin(fwp.x*.021+sin(fwp.y*.017+ftt)*1.7+ftt*.7)+.2*sin(fwp.y*.037-fwp.x*.011-ftt*1.3);
-     ffF=clamp(ffF*mix(1.,.5+1.*fpn,fogMisc.z*(1.-smoothstep(.82,1.,tF))),0.,1.);}
+    vec3 nvD=normalize(vW-cameraPosition);ffF=1.-(1.-ffF)*(1.-nieblaVol(cameraPosition,nvD,dist));
     float scF=pow(max(dot(normalize(vW-cameraPosition),fogSunDir),0.),5.)*fogMisc.x*ffF;
-    c=mix(c,mix(fog,pow(fogSunCol,vec3(2.2)),clamp(scF,0.,.8)),ffF);
+    c=mix(c,mix(fog,pow(fogSunCol,vec3(2.2)),clamp(scF,0.,.8)),ffF);c+=vec3(1.,.4,.11)*nvFarol(cameraPosition,nvD,dist);
     gl_FragColor=vec4(c,1.);
 #include <colorspace_fragment>
     ${DITHER}

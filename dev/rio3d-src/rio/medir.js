@@ -6,9 +6,8 @@ import {lmMade} from './lm-data.js';
 import {R} from './core.js';
 import {W} from './weather.js';
 import {MOJ} from '../relieve.js';
-import {aoOpc} from '../oclusion.js';
 import * as THREE from 'three';
-const ESC=[{n:'Aldea, de día',k:2,t:.42},{n:'Templo, noche con lluvia',k:4,t:.95,w:1},{n:'Igual, sin oclusión',k:4,t:.95,w:1,sin:1},{n:'Jardín de sakura, de día',k:9,t:.42}];
+const ESC=[{n:'Aldea, de día',k:2,t:.42},{n:'Templo, noche con lluvia',k:4,t:.95,w:1},{n:'Río al amanecer, con niebla',k:3,t:.16,rio:1},{n:'Jardín de sakura, de día',k:9,t:.42}];
 const PREP=7,MIDE=8;let i=-1,t=0,ms=[],res=[],caja=null,fin=false;
 export const medir=/[?&]medir=1/.test(location.search);
 const _e=new THREE.Vector3(),_l=new THREE.Vector3();
@@ -24,8 +23,8 @@ function texto(){const c=R.getContext(),x=c.getExtension('WEBGL_debug_renderer_i
 /* se llama una vez por fotograma con el tiempo real transcurrido (s) */
 export function medirStep(real){if(!medir||fin||!S.started)return;if(!caja){ui();sigue()}
   if(document.hidden){t=0;ms=[];return}
-  const e=ESC[i];pon(e);S.tod=e.t;S.cine=null;aoOpc.on=!e.sin;W.rain=W.target=e.w?.8:0;W.t=99;if(e.w)MOJ.value.x=1;else MOJ.value.x=0;
-  const g=lmMade.get(e.k),v=g&&g.userData.visit;if(v&&!window.__fcM){window.__fcM=1;window.__fc=()=>{const q=lmMade.get(ESC[Math.min(i,ESC.length-1)].k),d=q&&q.userData.visit;if(!d)return;const w=d.views[0];w.ref.updateWorldMatrix(true,false);_e.fromArray(w.eye);_l.fromArray(w.look);w.ref.localToWorld(_e);w.ref.localToWorld(_l);window.__medCam(_e,_l)}}
+  const e=ESC[i];pon(e);S.tod=e.t;S.cine=null;W.rain=W.target=e.w?.8:0;W.t=99;if(e.w)MOJ.value.x=1;else MOJ.value.x=0;
+  const g=lmMade.get(e.k),v=g&&g.userData.visit;if(v&&!window.__fcM){window.__fcM=1;window.__fc=()=>{const q=lmMade.get(ESC[Math.min(i,ESC.length-1)].k),d=q&&q.userData.visit;if(!d||ESC[Math.min(i,ESC.length-1)].rio)return;const w=d.views[0];w.ref.updateWorldMatrix(true,false);_e.fromArray(w.eye);_l.fromArray(w.look);w.ref.localToWorld(_e);w.ref.localToWorld(_l);window.__medCam(_e,_l)}}
   t+=real;if(t>PREP)ms.push(real*1000);
   caja.textContent='Midiendo '+(i+1)+' de '+ESC.length+': '+e.n+'. Faltan '+Math.max(0,Math.ceil((ESC.length-i)*(PREP+MIDE)-t))+' s';
   if(t>PREP+MIDE&&ms.length>5){const o=[...ms].sort((a,b)=>a-b),m=ms.reduce((a,b)=>a+b,0)/ms.length;res.push({n:e.n,fps:Math.round(1000/m),p95:Math.round(o[Math.floor(o.length*.95)])});sigue()}}

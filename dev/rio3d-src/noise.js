@@ -45,7 +45,7 @@ export const WNGLSL=`
 
 /* Materiales toon con textura: una aguada amplia encima, a otra escala, para que el patrón no se vea repetido. */
 const SC=THREE.ShaderChunk;
-SC.map_pars_fragment+='\n#if defined(USE_MAP)&&defined(TOON)\nuniform sampler2D noiseTex;\n#endif';
+SC.map_pars_fragment+='\n#ifndef U_RUIDO\n#define U_RUIDO\nuniform sampler2D noiseTex;\n#endif\n';
 SC.map_fragment+='\n#if defined(USE_MAP)&&defined(TOON)\n{float nA=texture2D(noiseTex,vMapUv*.083+.21).r-.5;diffuseColor.rgb*=1.+nA*vec3(.34,.30,.24);}\n#endif';
 
 /* natural(mat,o): suelo y roca con ruido en coordenadas de mundo, por píxel. Necesita niebla (usa su posición de mundo).
@@ -55,7 +55,7 @@ SC.map_fragment+='\n#if defined(USE_MAP)&&defined(TOON)\n{float nA=texture2D(noi
 const n3=v=>Number(v).toFixed(4);
 export function natural(m,o){o=Object.assign({amp:.3,bump:.5,far:70,rock:0,sk:o&&o.rock?[.73,.41]:[.25,.15]},o||{});m.userData.nat=JSON.stringify(o);if(o.rock)m.defines=Object.assign({},m.defines,{ROCA:''});
   m.onBeforeCompile=sh=>{sh.fragmentShader=sh.fragmentShader
-    .replace('#include <common>','#include <common>\nuniform sampler2D noiseTex;'+(o.rock?'':'uniform vec4 moj;')+'vec4 nM,nD;float nL;')
+    .replace('#include <common>','#include <common>\n#ifndef U_RUIDO\n#define U_RUIDO\nuniform sampler2D noiseTex;\n#endif\n'+(o.rock?'':'uniform vec4 moj;')+'vec4 nM,nD;float nL;')
     .replace('#include <color_fragment>',`#include <color_fragment>
 {vec3 nP=cameraPosition+vFogWP;vec2 nq=nP.xz+nP.y*vec2(${n3(o.sk[0])},${n3(o.sk[1])});nL=1.-smoothstep(${n3(o.far*.25)},${n3(o.far)},vFogDepth);
  nM=texture2D(noiseTex,nq*.0043);nD=texture2D(noiseTex,nq*.031+(nM.ba-.5)*.35);

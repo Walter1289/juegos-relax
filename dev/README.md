@@ -100,3 +100,11 @@ El sendero del bambú ya no termina en un claro: sube por una escalinata de pied
 - Quedan fuera: castillo (otro sombreador), instancias, transparentes y `noMerge`. El suelo bajo los árboles se oscurece en el color del vértice (`terrain.js`).
 - El canal azul del mapa de normales guarda cavidades; la z de la normal se reconstruye.
 - `?medir=1` en Río 3D (`rio/medir.js`): cuatro escenas con resolución alta fija y resumen para copiar. El almacenamiento queda en solo lectura (script en `index.html`).
+
+## Niebla volumétrica (`niebla.js`) y sombras suaves (`sombras.js`)
+- `nieblaVol(ro,rd,L)` integra la densidad en tres tramos del rayo (una lectura de `noiseTex` por tramo), con caída por altura. La usan los materiales (`fogfx.js`), el agua, el cielo, las montañas y los macizos (`conNiebla`): si se agrega algo grande con `fog:false`, sumarla ahí o se verá recortado. `NV.A` = densidad, altura, tiempo, cobertura (0 jirones, 1 pareja). `weather.js` la gobierna por hora, zona y lluvia; `cabin/sky.js` la asienta en el valle.
+- `nvFarol`: integral cerrada de la luz de los faroles sobre el rayo. Los 16 sprites de bruma del Río ya no se crean (`MS=0`).
+- Sombras del Río: mapa de 1024 que sigue al jugador, redibujado 1 de cada 5 fotogramas (`sombrasPaso`). Los árboles proyectan con `silueta()`, mallas mínimas que solo existen para el mapa. Los lugares proyectan al fundirse (`proyecta`). El agua lee el mismo mapa (`SHU`). Canoa y personas solo reciben. El castillo no participa.
+- Filtro de 5×5 (9 lecturas) en lugar del muestreo con grano de three; la sombra también enfría la luz ambiental (`AO.P.w`).
+- En calidad baja las sombras se apagan. El primer mapa se dibuja siempre: three enlaza mal la textura vacía.
+- Cabaña: la luz principal recorre el frente a lo largo del día; el mapa se rehace solo cuando cambia el ángulo.

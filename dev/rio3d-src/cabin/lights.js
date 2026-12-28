@@ -13,7 +13,7 @@ export const lit={lamp:0,lant:0,str:0,nich:0,moon:0,smoke:0,rain:0};
 export function initLights(){
   const hemi=new THREE.HemisphereLight(0xe6c6cc,0x7a6058,1.1);scene.add(hemi);LS.hemi=hemi;
   const moon=new THREE.DirectionalLight(0xffc08c,1.2);moon.position.set(-12,18,16);moon.target.position.set(4,4,0);scene.add(moon,moon.target);
-  LS.key=moon;moon.castShadow=true;moon.shadow.mapSize.set(2048,2048);Object.assign(moon.shadow.camera,{left:-20,right:22,top:16,bottom:-14,near:1,far:70});moon.shadow.bias=-.0006;moon.shadow.normalBias=.04;moon.shadow.radius=3;
+  LS.key=moon;moon.castShadow=true;moon.shadow.mapSize.set(1024,1024);Object.assign(moon.shadow.camera,{left:-20,right:22,top:16,bottom:-14,near:1,far:70});moon.shadow.bias=-.0011;moon.shadow.normalBias=.07;
   const warm=new THREE.DirectionalLight(0xffd2b0,.3);warm.position.set(14,6,14);scene.add(warm);LS.warm=warm;
 }
 export function makeLamp(){

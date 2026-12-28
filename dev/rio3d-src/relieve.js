@@ -93,7 +93,12 @@ SC.normal_fragment_maps=ON+'vec3 rG=normal;\n#endif\n'+must(SC.normal_fragment_m
  diffuseColor.rgb*=1.-.3*gM*gP;
 #endif
 `;
-SC.lights_toon_pars_fragment=ON+`uniform vec4 moj,seco,farol[4];vec3 gN,gS=vec3(0.);float gR,gM,gF,gC=1.;
+SC.lights_toon_pars_fragment=ON+`uniform vec4 moj,seco;
+#ifndef U_FAROL
+#define U_FAROL
+uniform vec4 farol[4];
+#endif
+vec3 gN,gS=vec3(0.);float gR,gM,gF,gC=1.;
 void brillo(vec3 L,vec3 col,vec3 V){
  float a=1.-gR,e=exp2(1.5+7.5*a),nl=smoothstep(0.,.25,dot(gN,L));
  gS+=col*nl*a*a*(.6+e*.02)*pow(max(dot(gN,normalize(L+V)),0.),e);}

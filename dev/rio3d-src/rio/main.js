@@ -13,7 +13,14 @@ import {lmPos,LMS,cx,hw,lmType} from './world.js';
 import {scene,R,cam,canvas} from './core.js';
 import {applyEnv,water,env,todName} from './env.js';
 import {swayU} from './props.js';
-import {ensureTerrain,cullInstances} from './terrain.js';
+import {ensureTerrain,cullInstances,completa} from './terrain.js';
+import {iniciaSombras,silueta,sombrasPaso,sombrasListas,SHU} from '../sombras.js';
+import {pineM,crownM,trunkM,umbM,bushM,bambM,bleafM} from './props.js';
+import {dir} from './core.js';
+import {boat} from './boat.js';
+import * as THREE from 'three';
+import {mergeGeometries} from 'three/examples/jsm/utils/BufferGeometryUtils.js';
+import {sm} from './util.js';
 import {updateFireflies} from './fireflies.js';
 import {placeBoat,updatePaddles,updateCharacter,bowLight,blGlow,bl} from './boat.js';
 import {updateRipples,spawnRipple} from './ripples.js';
@@ -47,6 +54,18 @@ import {visitStep} from './visit.js';
 import {ceremonyStep} from './ceremony.js';
 let last=performance.now();
 addVignette();addPaper();
+/* siluetas para el mapa de sombras: mismas proporciones que cada árbol, con muy pocos triángulos */
+iniciaSombras(R,dir);
+{const ico=(r,x,y,z,sy=1)=>new THREE.IcosahedronGeometry(r,0).scale(1,sy,1).translate(x,y,z),cil=(a,b,h)=>new THREE.CylinderGeometry(a,b,h,4,1,true).toNonIndexed().translate(0,h/2,0),cono=(r,h,y)=>new THREE.ConeGeometry(r,h,6).toNonIndexed().translate(0,y+h/2,0),J=a=>mergeGeometries(a);
+ const de=m=>()=>completa(m);
+ silueta(scene,J([cil(.2,.25,1.2),cono(2,3.4,.7),cono(1.35,4.2,2.9)]),700,de(pineM),70);
+ silueta(scene,J([ico(2.1,.1,4.5,0),ico(1.4,1.2,4.8,.4),ico(1.4,-1.1,4.8,-.4)]),700,de(crownM),70);
+ silueta(scene,cil(.2,.3,4),700,de(trunkM),70);
+ silueta(scene,J([cil(.16,.26,4),ico(2.7,0,4.3,0,.3),ico(1.9,1.6,3.7,.6,.3),ico(1.7,-1.5,3.3,-.8,.3)]),300,de(umbM),70);
+ silueta(scene,new THREE.OctahedronGeometry(.95).translate(0,.3,0),500,de(bushM),45);
+ silueta(scene,cil(.17,.17,1),900,de(bambM),45);
+ silueta(scene,new THREE.OctahedronGeometry(.8).scale(1,.6,1),900,de(bleafM),45)}
+boat.traverse(o=>{if(o.isMesh&&o.material.isMeshToonMaterial)o.receiveShadow=true});
 if(medir)window.__medCam=(e,l)=>{cam.position.copy(e);cam.lookAt(l);cam.updateMatrixWorld()};
 /* ---------- bucle ---------- */
 function frame(now,manual){
@@ -82,7 +101,9 @@ function frame(now,manual){
   farolesCerca(dt,lmMade.values(),cam,Math.max(0,S.glowK-.3)*1.4);
   X.camAdjust();X.update(dt,P.dist||s);
   cam.updateMatrixWorld();cullInstances(cam,scene.fog.far);
-  if(!manual)X.render();
+  /* fuerza de la sombra: nace y se apaga con la altura del sol o la luna; llovizna y bruma la diluyen; en calidad baja se quita */
+  {const e=Math.abs(Math.sin(Math.PI*2*(S.tod-.12)));sombrasPaso(R,cam,X.low&&X.low()?0:.92*sm(.07,.24,e)*(1-.7*(W.rain||0))*(1-.3*(W.fog||0)))}
+  water.visible=!!SHU.shMap.value||!!manual;if(!manual){X.render();sombrasListas()}
 }
 /* ---------- enlace con los extras (calidad, modo foto, diario con fotos, ajustes) ---------- */
 const X=initExtras({R,scene,cam,canvas,el,toast,P,LM,lmFound,lmPos,LMS,mkLantern,cx,hw,lmType,A,hash,spawnRipple,SEAS,seasonIdx,

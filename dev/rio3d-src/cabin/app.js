@@ -16,7 +16,7 @@ import * as HZ from './hallazgos.js';
 import './i18n-hallazgos.js';
 import {el,initTex} from './util.js';
 import {ITEMS} from './items.js';
-import {initLights,makeHand,makeWin,lightStep} from './lights.js';
+import {LS,initLights,makeHand,makeWin,lightStep} from './lights.js';
 import {buildWorld,worldStep} from './world.js';
 import {initSky,skyStep,setTod} from './sky.js';
 import {D} from './tod.js';
@@ -113,4 +113,4 @@ trackPanelHeight();
 UX.init();
 requestAnimationFrame(frame);
 // ganchos para las pruebas
-window.__cab={aoOpc,aoP:()=>AO.P.value,MOJ,wsDebug,HZ,TL,hintState,wsState,openWorkshop,heroState,heroDo,heroScrub,hero,D,setTod,A,R,scene,shoot:shootStar,celebrar:()=>{fest.shown=false;startFest()},star,fest,fl2,get T(){return RT.T},cat,dirtyNear,resetCam,panBy,zoomBy,state,IT,ITEMS,C,attempt,measure,cleanOf,applyVisuals,updateUI,pick,cam,toast,get started(){return RT.started}};
+window.__cab={luzX:()=>LS.key.position.x,aoOpc,aoP:()=>AO.P.value,MOJ,wsDebug,HZ,TL,hintState,wsState,openWorkshop,heroState,heroDo,heroScrub,hero,D,setTod,A,R,scene,shoot:shootStar,celebrar:()=>{fest.shown=false;startFest()},star,fest,fl2,get T(){return RT.T},cat,dirtyNear,resetCam,panBy,zoomBy,state,IT,ITEMS,C,attempt,measure,cleanOf,applyVisuals,updateUI,pick,cam,toast,get started(){return RT.started}};
