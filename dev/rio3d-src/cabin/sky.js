@@ -22,8 +22,8 @@ export function initSky(){
 #include <colorspace_fragment>
     ${DITHER}
 }`}));
-  sky.renderOrder=-10;scene.add(sky);
-  sunS=spr(glowTex,0xffe2b0,130,.5,true);moonS=spr(glowTex,0xdfe6ff,60,.5,true);sunS.material.fog=moonS.material.fog=false;scene.add(sunS,moonS);
+  sky.renderOrder=-10;sky.layers.set(1);scene.add(sky);
+  sunS=spr(glowTex,0xffe2b0,130,.5,true);moonS=spr(glowTex,0xdfe6ff,60,.5,true);sunS.material.fog=moonS.material.fog=false;sunS.layers.set(1);moonS.layers.set(1);scene.add(sunS,moonS);
   /* estrellas: mismo shader del Río (tamaño y brillo propios, parpadeo muy lento, las nubes las tapan) */
   const N=450,g=new THREE.BufferGeometry(),sp=new Float32Array(N*3),sab=new Float32Array(N*2),stc=new Float32Array(N*3);
   const sh=i=>{const x=Math.sin(i*12.9898+78.233)*43758.5453;return x-Math.floor(x)};
@@ -41,7 +41,7 @@ export function initSky(){
     fragmentShader:`varying vec3 vC;varying float vA;void main(){float r=length(gl_PointCoord-.5)*2.;float a=smoothstep(1.,.15,r)*vA;if(a<.004)discard;gl_FragColor=vec4(vC,a);
 #include <colorspace_fragment>
 }`}));
-  scene.add(stars);
+  stars.layers.set(1);scene.add(stars);
 }
 const calm=()=>{try{return !!(window.UX&&UX.calm&&UX.calm())}catch(e){return false}};
 /* fija la hora a mano (pruebas y capturas) */

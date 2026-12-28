@@ -44,7 +44,7 @@ const _rc=new THREE.Raycaster(),_ro=new THREE.Vector3(),_dn=new THREE.Vector3(0,
 function rockAt(c){const r=hash(c,41);if(c<2||r>.34)return null;const s=c*RCELL+hash(c,42)*RCELL,e=(hash(c,43)*2-1)*hw(s)*.4;return{s,x:cx(s)+e,z:-s,r:.9+hash(c,44)*1.1,v:Math.floor(hash(c,45)*3),a:hash(c,46)*6.28}}
 function mkRock(o){const g=new THREE.Group();const m=new THREE.Mesh(rockGeos[o.v],rockMat);m.scale.setScalar(o.r);m.rotation.y=o.a;m.position.y=o.r*.18;g.add(m);
   const mo=new THREE.Mesh(rockGeos[(o.v+1)%3],mossMat);mo.scale.set(o.r*.62,o.r*.3,o.r*.6);mo.position.set(o.r*.12,o.r*.62,0);mo.rotation.y=o.a+1;g.add(mo);
-  const fr=new THREE.Mesh(rockFoamG,foamRing);fr.scale.setScalar(o.r);fr.position.y=.05;fr.rotation.y=-tanAng(o.s);fr.userData.fr=1;fr.renderOrder=1;g.add(fr);
+  const fr=new THREE.Mesh(rockFoamG,foamRing);fr.scale.setScalar(o.r);fr.position.y=.05;fr.rotation.y=-tanAng(o.s);fr.userData.fr=1;fr.layers.set(1);fr.renderOrder=1;g.add(fr);
   g.position.set(o.x,0,o.z);g.userData=o;
   /* una rana en unas pocas rocas, posada sobre la superficie real de la piedra */
   if(hash(Math.round(o.s),47)<.3){g.updateMatrixWorld(true);const fa=hash(Math.round(o.s),48)*6.28,fx=Math.cos(fa)*o.r*.22,fz=Math.sin(fa)*o.r*.22;
@@ -79,14 +79,14 @@ const massMat=new THREE.MeshLambertMaterial({vertexColors:true,color:0xb9c6c0,fo
 export const massMistMat=new THREE.SpriteMaterial({map:glowTex,transparent:true,opacity:.5,depthWrite:false,fog:false,color:0xffffff});
 function mkMassif(c,sd){const hv=hash(c,60+sd),R=44+hv*46,Hh=95+hash(c,61+sd)*120,s=c*MC+hash(c,62+sd)*MC*.9,lat=hw(s)+150+hash(c,63+sd)*170;
   const g=new THREE.Group(),mesh=new THREE.Mesh(massGeos[(c*2+(sd>0?1:0)+4)%4],conNiebla(massMat.clone()));mesh.scale.set(R,Hh,R*(.8+hash(c,64)*.4));mesh.position.y=-30;mesh.rotation.y=hash(c,65)*6;g.add(mesh);
-  for(let i=0;i<2;i++){const sp=new THREE.Sprite(massMistMat);sp.scale.set(R*4.5,Hh*.7,1);sp.position.set((i?.4:-.3)*R,Hh*(.18+.2*i),0);sp.renderOrder=2;g.add(sp)}
+  {const sp=new THREE.Sprite(massMistMat);sp.scale.set(R*4.2,Hh*.85,1);sp.position.set(0,Hh*.27,0);sp.layers.set(1);sp.renderOrder=2;g.add(sp)}   /* una sola bruma por macizo: son enormes y transparentes */
   g.position.set(cx(s)+sd*lat,0,-s);g.userData={s};return g}
 /* el castillo ocupa la ladera de su lado: sin macizos kársticos encima */
 const massBlocked=(c,sd)=>{const s=c*MC+hash(c,62+sd)*MC*.9,I=castleNear(s);return !!I&&sd===I.side&&Math.abs(s-I.s0)<210};
 export function updateMassifs(ps){const c0=Math.floor((ps-260)/MC),c1=Math.floor((ps+720)/MC);
   for(let c=c0;c<=c1;c++)for(const sd of[-1,1]){const key=c*2+(sd>0?1:0);let rec=massifs.get(key);if(rec===undefined){rec=hash(c,70+sd)>.18&&!massBlocked(c,sd)?mkMassif(c,sd):null;massifs.set(key,rec);if(rec)rec.userData.c=c}
     if(rec){rec.userData.c=c;if(!rec.parent)scene.add(rec);
-      const d=Math.hypot(rec.position.x-P.px,rec.position.z-P.pz),k=clamp(sm(60,520,d)*.88+.08),mt=rec.children[0].material;
+      const d=(rec.userData.d=Math.hypot(rec.position.x-P.px,rec.position.z-P.pz)),k=clamp(sm(60,520,d)*.88+.08),mt=rec.children[0].material;rec.children[1].visible=d<460;
       mt.color.set(0x5d8c82).lerp(_c2.set(0x2f4a52),env.night*.7).lerp(_c.copy(env.hor).lerp(scene.fog.color,.5),k)}}
   for(const [k,g] of massifs)if(g&&g.userData.c!==undefined&&(g.userData.c<c0||g.userData.c>c1)&&g.parent)scene.remove(g);
 }

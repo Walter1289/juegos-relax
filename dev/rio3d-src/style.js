@@ -110,16 +110,25 @@ export function toon(color,kind,o){
   const m=new THREE.MeshToonMaterial(p);m.userData.kind=kind||null;return m;
 }
 // viñeta + grano ligero encima del canvas (CSS)
-export function addVignette(){
-  const d=document.createElement('div');d.style.cssText='position:fixed;inset:0;pointer-events:none;z-index:4;background:radial-gradient(ellipse at 50% 45%,rgba(0,0,0,0) 55%,rgba(24,20,56,.5) 100%)';document.body.appendChild(d);
-}
+/* Antes eran dos capas del navegador encima del lienzo (una con mezcla «multiply»): el teléfono tenía que recomponer toda la pantalla en cada fotograma.
+   Ahora son un solo rectángulo al final del dibujo, con el mismo aspecto: salida = tinte de viñeta + escena × (papel × viñeta). */
+let velo=null;
+function veloQuad(){if(velo)return velo;const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.BufferAttribute(new Float32Array([-1,-1,0,3,-1,0,-1,3,0]),3));
+  velo=new THREE.Mesh(g,new THREE.ShaderMaterial({depthTest:false,depthWrite:false,fog:false,transparent:true,blending:THREE.CustomBlending,blendSrc:THREE.OneFactor,blendDst:THREE.SrcAlphaFactor,blendSrcAlpha:THREE.ZeroFactor,blendDstAlpha:THREE.OneFactor,
+    uniforms:{pap:{value:null},op:{value:0},esc:{value:1},tam:{value:new THREE.Vector2(1,1)}},vertexShader:'void main(){gl_Position=vec4(position,1.);}',
+    fragmentShader:`uniform sampler2D pap;uniform float op,esc;uniform vec2 tam;void main(){vec2 u=gl_FragCoord.xy/tam;
+     float g=.5*clamp((length((u-vec2(.5,.55))/vec2(.5,.55))/1.41421-.55)/.45,0.,1.);float m=op>0.?1.-op*(1.-texture2D(pap,gl_FragCoord.xy/esc).g):1.;
+     gl_FragColor=vec4(vec3(.094,.078,.22)*g,m*(1.-g));}`}));
+  velo.frustumCulled=false;velo.renderOrder=9999;velo.layers.set(1);
+  velo.onBeforeRender=r=>{const u=velo.material.uniforms;r.getDrawingBufferSize(u.tam.value);u.esc.value=256*r.getPixelRatio()};return velo}
+export function addVignette(scene){const v=veloQuad();scene.add(v);return v}
 
 // textura de papel acuarela sobre toda la imagen (muy sutil)
 export function addPaper(){
   const c=document.createElement('canvas');c.width=c.height=256;const g=c.getContext('2d');g.fillStyle='#fff';g.fillRect(0,0,256,256);
   for(let i=0;i<5200;i++){const v=200+Math.random()*55|0;g.fillStyle=`rgba(${v-30},${v-34},${v-44},${Math.random()*.35})`;g.fillRect(Math.random()*256,Math.random()*256,1+Math.random()*2,1+Math.random()*2)}
   for(let i=0;i<60;i++){g.strokeStyle='rgba(120,110,100,.06)';g.lineWidth=1;g.beginPath();const x=Math.random()*256,y=Math.random()*256;g.moveTo(x,y);g.lineTo(x+Math.random()*60-30,y+Math.random()*60-30);g.stroke()}
-  const d=document.createElement('div');d.style.cssText='position:fixed;inset:0;pointer-events:none;z-index:3;mix-blend-mode:multiply;opacity:.38;background:url('+c.toDataURL()+');background-size:256px';document.body.appendChild(d);
+  const t=new THREE.CanvasTexture(c);t.wrapS=t.wrapT=THREE.RepeatWrapping;const u=veloQuad().material.uniforms;u.pap.value=t;u.op.value=.38;
 }
 
 /* ---------- viento compartido (Río y Cabaña) ----------
@@ -144,7 +153,8 @@ vec3 windFl(vec3 wp,float fl){float a=uWT*3.7+wp.x*2.9+wp.z*2.3+wp.y*1.7;return 
 const f3=v=>Number(v).toFixed(4);
 /* añade viento a un material. H: altura (en unidades locales) a la que la planta se dobla del todo · amp: metros de vaivén arriba ·
    pow: curva de rigidez · fl: temblor de hoja · base: parte del movimiento que afecta a toda la pieza (copas separadas del tronco) */
-export function windify(m,o){o=Object.assign({H:1,amp:.2,pow:2,fl:0,base:0},o||{});
+export function windify(m,o){m.defines=Object.assign({},m.defines,{NV_VERT:''});   /* follaje: muchos vértices y muchos píxeles encimados; la bruma es suave y basta calcularla por vértice */
+  o=Object.assign({H:1,amp:.2,pow:2,fl:0,base:0},o||{});
   m.onBeforeCompile=sh=>{sh.uniforms.uWT=WIND.t;sh.uniforms.uWS=WIND.s;
     sh.vertexShader=WGLSL+sh.vertexShader.replace('#include <begin_vertex>',`#include <begin_vertex>
 #ifdef USE_INSTANCING
@@ -169,7 +179,7 @@ export function colorAVertice(g,m){const n=g.attributes.position.count,a=m.verte
   for(let i=0;i<n;i++){c[i*3]=k.r*(a?a.getX(i):1);c[i*3+1]=k.g*(a?a.getY(i):1);c[i*3+2]=k.b*(a?a.getZ(i):1)}g.setAttribute('color',new THREE.BufferAttribute(c,3));return g}
 export const enBlanco=m=>{const c=m.clone();c.defines=Object.assign({},m.defines);c.color.set(0xffffff);c.vertexColors=true;return c};
 export function bake(group,o){o=o||{};const by=new Map();
-  for(const m of [...group.children]){if(!m.isMesh||m.isInstancedMesh||m.userData.dyn||m.material.vertexColors||m.material.transparent)continue;
+  for(const m of [...group.children]){if(!m.isMesh||m.isInstancedMesh||m.userData.dyn||m.material.isShaderMaterial||m.material.vertexColors||m.material.transparent)continue;
     const col=o.col&&m.material.isMeshToonMaterial&&!m.material.userData.nat;m.updateMatrix();let g=m.geometry.clone().applyMatrix4(m.matrix);if(g.index)g=g.toNonIndexed();const mm=m.material,n=g.attributes.position.count;
     for(const k of Object.keys(g.attributes))if(k!=='position'&&k!=='normal'&&k!=='uv')g.deleteAttribute(k);
     if(!g.attributes.normal)g.computeVertexNormals();

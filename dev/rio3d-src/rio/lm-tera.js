@@ -3,6 +3,7 @@
    muros blancos, y dos espacios más: el mirador de la pagoda y el techo artesonado del campanario.
    Todo en el marco local h del templo: x a lo largo del río (el jardín queda al lado contrario de la pagoda), z hacia el agua.
    `xg` = distancia hacia el lado del jardín (X(xg) la convierte a x local según la orilla). */
+import {agua} from '../reflejo.js';
 import {hoja} from '../translucidez.js';
 import * as THREE from 'three';
 import {tex,toonGrad,lumpy,trunkGeo,tuftGeo} from '../style.js';
@@ -39,6 +40,7 @@ export function jardinTemplo(h,k,side,pg,gh){
   const B=(a,b,z0,z1)=>{const p=X(a),q=X(b);return[Math.min(p,q),Math.max(p,q),z0,z1]};
   const hole=(xg,z,r)=>holes.push([X(xg),z,r]);
   const mat=(c,o)=>MT(c,o);
+  const plano=[];
   const mound=(xg,z,r,seed,sy=.5)=>{const m=new THREE.Mesh(lumpy(new THREE.IcosahedronGeometry(r,2),r*.2,2.1/r,seed,.4),mat(MOSS[(hash(k,seed)*MOSS.length)|0]));m.scale.set(1+hash(k,seed+3)*.25,sy,1+hash(k,seed+4)*.25);m.position.set(X(xg),LV+r*(sy-.1)*.5,z);h.add(m);return m};
   const boulder=(xg,z,r,seed,solid=true)=>{const b=new THREE.Mesh(rockGeo(r,seed,1,.85),mat(0x8a8983,TK));b.position.set(X(xg),LV+r*.12,z);b.rotation.y=seed*1.7;h.add(b);
     const c=new THREE.Mesh(lumpy(new THREE.IcosahedronGeometry(r*.92,2),r*.16,2.2/r,seed+9,.4),mat(MOSS[(hash(k,seed+7)*MOSS.length)|0]));c.scale.set(1,.5,1);c.position.set(X(xg),LV+r*.62,z);h.add(c);if(solid)hole(xg,z,r*.95+.2)};
@@ -66,7 +68,7 @@ export function jardinTemplo(h,k,side,pg,gh){
     const prof=[[0,0],[.3,.04],[.55,.22],[.72,.5],[.8,.78],[.74,.84],[.66,.8],[.5,.5],[.0,.34]].map(p=>new THREE.Vector2(p[0],p[1])),lg=new THREE.LatheGeometry(prof,14),p=lg.attributes.position;
     for(let i=0;i<p.count;i++){const x=p.getX(i),z=p.getZ(i),y=p.getY(i);if(y>.7){const a=Math.atan2(z,x),f=1+.1*Math.cos(a*7);p.setX(i,x*f);p.setZ(i,z*f)}}lg.computeVertexNormals();
     const bw=new THREE.Mesh(lg,mat(0x3d5d55,{emissive:0x0c1a16,side:THREE.DoubleSide}));bw.position.set(X(bxg),LV+.85,bz);h.add(bw);
-    const wt=new THREE.Mesh(new THREE.CircleGeometry(.6,14).rotateX(-Math.PI/2),new THREE.MeshBasicMaterial({color:SN?0xdfeaf0:0x8fb6b4}));wt.position.set(X(bxg),LV+1.5,bz);h.add(wt);hole(bxg,bz,1.15)}
+    const wt=new THREE.Mesh(new THREE.CircleGeometry(.6,14).rotateX(-Math.PI/2),agua(SN?0xdfeaf0:0x86aca8,SN?0xc3d6e0:0x3b6460,{onda:.5}));wt.position.set(X(bxg),LV+1.5,bz);h.add(wt);hole(bxg,bz,1.15)}
 
   niwaki(h,X(11.6),LV,-4.4,3,1.1);hole(11.6,-4.4,.5);niwaki(h,X(19),LV,-7.2,5,1);hole(19,-7.2,.5);
 
@@ -106,8 +108,7 @@ export function jardinTemplo(h,k,side,pg,gh){
     if(inPond(xg,z,.2)||(xg>23.2&&xg<37.2&&z>-7.2&&z<4.8)||xg<9.9||xg>37.5||z>10||z<-8.2)continue;
     const p=new THREE.Mesh(new THREE.CircleGeometry(1,10).rotateX(-Math.PI/2),mat([0xd9703a,0xe8a24a,0xc9532f,0xb85a2a][i%4]));p.scale.set(.6+hash(k,i+220)*.8,1,.4+hash(k,i+230)*.6);p.position.set(X(xg),LV+.02,z);p.rotation.y=hash(k,i+240)*3;h.add(p)}
   /* ---------- estanque protagonista: agua, rocas de borde con musgo, islote con farol, nenúfares, malecón de observación ---------- */
-  {const pw=new THREE.Mesh(new THREE.CircleGeometry(1,36).rotateX(-Math.PI/2),new THREE.MeshBasicMaterial({color:SN?0xd3e6ee:0x5f9b98}));pw.scale.set(PRX,1,PRZ);pw.position.set(X(PCX),LV+.03,PCZ);h.add(pw);
-   const dp=new THREE.Mesh(new THREE.CircleGeometry(1,30).rotateX(-Math.PI/2),new THREE.MeshBasicMaterial({color:SN?0xbcd6e0:0x3f7f86,transparent:true,opacity:.6,depthWrite:false}));dp.scale.set(PRX*.7,1,PRZ*.68);dp.position.set(X(PCX-.4),LV+.035,PCZ+.1);h.add(dp);
+  {const pw=new THREE.Mesh(new THREE.CircleGeometry(1,36).rotateX(-Math.PI/2),SN?agua(0xd3e6ee,0xb4cfdb,{onda:.5}):agua(0x6aa59c,0x23606a,{onda:.75}));pw.layers.set(1);plano.push(pw);pw.scale.set(PRX,1,PRZ);pw.position.set(X(PCX),LV+.03,PCZ);h.add(pw);
    for(let i=0;i<26;i++){const a=i/26*TAU+hash(k,i+300)*.12,rr=.34+hash(k,i+330)*.34,e=1.04,xg=PCX+Math.cos(a)*PRX*e,z=PCZ+Math.sin(a)*PRZ*e;
      if(Math.abs(xg-PCX)<2.2&&z>1.9)continue;const b=new THREE.Mesh(rockGeo(rr,i+1,1,.8),mat(0x8a8983,TK));b.position.set(X(xg),LV+rr*.12,z);b.rotation.y=i;h.add(b);
      if(i%2===0)moss(h,X(xg),LV+rr*.5,z,rr*.8,i+3,MOSS[i%MOSS.length])}
@@ -198,5 +199,5 @@ export function jardinTemplo(h,k,side,pg,gh){
       Object.assign({ref:h,act:'arrow',walk:{rects:D.rects,holes:D.holes,yf:()=>LV+1.62}},D.view),
       bellV];
   };
-  return{views,steam,furin:furins,garden,shoot:D.shoot,feed:()=>{FEED.t=P.t},feedPt:[X(PCX),LV+.05,PCZ+PRZ-.5]};
+  return{views,plano,steam,furin:furins,garden,shoot:D.shoot,feed:()=>{FEED.t=P.t},feedPt:[X(PCX),LV+.05,PCZ+PRZ-.5]};
 }

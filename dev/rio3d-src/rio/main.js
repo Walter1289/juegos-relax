@@ -11,11 +11,12 @@ import {el,hash} from './util.js';
 import {P,S,goAt} from './state.js';
 import {lmPos,LMS,cx,hw,lmType} from './world.js';
 import {scene,R,cam,canvas} from './core.js';
-import {applyEnv,water,env,todName} from './env.js';
+import {applyEnv,water,env,todName,sky,sunS,moonS,stars} from './env.js';
 import {swayU} from './props.js';
 import {ensureTerrain,cullInstances,completa} from './terrain.js';
 import {iniciaSombras,silueta,sombrasPaso,sombrasListas,SHU} from '../sombras.js';
-import {pineM,crownM,trunkM,umbM,bushM,bambM,bleafM} from './props.js';
+import {pineM,crownM,trunkM,umbM,bushM,bambM,bleafM,padM,lotM} from './props.js';
+import {espejo,sinEspejo,AT,aguaNiebla} from '../reflejo.js';
 import {dir} from './core.js';
 import {boat} from './boat.js';
 import * as THREE from 'three';
@@ -39,7 +40,7 @@ import {LM,lmFound,lmMade} from './lm-data.js';
 import {farolesCerca,MOJ} from '../relieve.js';
 import {aoRio,aoOpc} from '../oclusion.js';
 import {NV} from '../niebla.js';
-import {medir,medirStep,medirAntes,medirDespues,medirInicio} from './medir.js';
+import {medir,medirStep,medirAntes,medirDespues,medirInicio,sinReflejo} from './medir.js';
 import './lm-parts.js';
 import './lm-build.js';
 import {cineStep} from './cine.js';
@@ -54,7 +55,9 @@ import {walkStep} from './walk.js';
 import {visitStep} from './visit.js';
 import {ceremonyStep} from './ceremony.js';
 let last=performance.now();
-addVignette();addPaper();
+const velo=addVignette(scene);addPaper();cam.layers.enable(1);const _pv=new THREE.Vector3();let botF=false;
+/* lo que no va en el espejo del agua */
+[sky,sunS,moonS,stars,water,boat,padM,lotM,foam].forEach(sinEspejo);
 /* siluetas para el mapa de sombras: mismas proporciones que cada árbol, con muy pocos triángulos */
 iniciaSombras(R,dir);
 {const ico=(r,x,y,z,sy=1)=>new THREE.IcosahedronGeometry(r,0).scale(1,sy,1).translate(x,y,z),cil=(a,b,h)=>new THREE.CylinderGeometry(a,b,h,4,1,true).toNonIndexed().translate(0,h/2,0),cono=(r,h,y)=>new THREE.ConeGeometry(r,h,6).toNonIndexed().translate(0,y+h/2,0),J=a=>mergeGeometries(a);
@@ -106,7 +109,15 @@ function frame(now,manual){
   cam.updateMatrixWorld();cullInstances(cam,scene.fog.far);
   /* fuerza de la sombra: nace y se apaga con la altura del sol o la luna; llovizna y bruma la diluyen; en calidad baja se quita */
   {const e=Math.abs(Math.sin(Math.PI*2*(S.tod-.12)));sombrasPaso(R,cam,X.low&&X.low()?0:.92*sm(.07,.24,e)*(1-.7*(W.rain||0))*(1-.3*(W.fog||0)))}
-  water.visible=!!SHU.shMap.value||!!manual;if(!manual){if(medir)medirAntes();X.render();sombrasListas();if(medir)medirDespues()}
+  water.visible=!!SHU.shMap.value||!!manual;
+  /* la canoa propia se refleja vista desde fuera (3ª persona o en tierra); en 1ª persona su casco taparía el espejo */
+  {const f=Math.hypot(cam.position.x-P.px,cam.position.z-P.pz)>3;if(f!==botF){botF=f;boat.traverse(o=>{if(!o.isLight){if(f)o.layers.enable(0);else o.layers.set(1)}})}}
+  /* reflejo planar: el estanque más próximo si se está a su lado; si no, el río. En interiores no hace falta */
+  velo.visible=!X.photo;AT.value=P.t;aguaNiebla(scene.fog);
+  if(medir)medirAntes();
+  if(!manual||window.__rfTest){let y=0,dm=17;for(const [,g] of lmMade){const A=g.userData.plano;if(!A||g.userData.job)continue;for(const m of A){m.getWorldPosition(_pv);const d=Math.hypot(_pv.x-cam.position.x,_pv.z-cam.position.z);if(d<dm&&cam.position.y>_pv.y&&cam.position.y-_pv.y<9){dm=d;y=_pv.y}}}
+    const q=X.fx?X.fx():2;espejo(R,scene,cam,dt,q===0||window.__sinRf||(medir&&sinReflejo())||!SHU.shMap.value?null:y,q===2?2:3,dir)}
+  if(!manual){X.render();sombrasListas();if(medir)medirDespues()}
 }
 /* ---------- enlace con los extras (calidad, modo foto, diario con fotos, ajustes) ---------- */
 const X=initExtras({R,scene,cam,canvas,el,toast,P,LM,lmFound,lmPos,LMS,mkLantern,cx,hw,lmType,A,hash,spawnRipple,SEAS,seasonIdx,

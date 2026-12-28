@@ -26,7 +26,7 @@ export const rippleMat=new THREE.ShaderMaterial({transparent:true,depthWrite:fal
     gl_FragColor=vec4(mix(dk,li,cr/(cr+tr+1e-4)),a);
 #include <colorspace_fragment>
   }`});
-const mesh=new THREE.Mesh(g,rippleMat);mesh.frustumCulled=false;mesh.renderOrder=2;scene.add(mesh);
+const mesh=new THREE.Mesh(g,rippleMat);mesh.frustumCulled=false;mesh.renderOrder=2;mesh.layers.set(1);scene.add(mesh);
 let ripI=0;
 /* size: escala general (1 = onda de la canoa o de un pez; .3 = gota de lluvia); life en segundos; amp: opacidad relativa */
 export const spawnRipple=(x,z,size=1,life=4,amp=1)=>{const i=ripI++%N,s=st[i];s.age=0;s.life=life;s.size=size*(.9+Math.random()*.2);s.amp=amp;iA[i*4]=x;iA[i*4+1]=z;iB[i*4+1]=.3*s.size;iB[i*4+3]=Math.random()};

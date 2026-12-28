@@ -1,4 +1,5 @@
 /* Constructores de los 10 lugares del río (puente, torii, aldea, cerezos, garzas, templo, cascada, casa de té, bambú, lotos). */
+import {agua} from '../reflejo.js';
 import {hoja} from '../translucidez.js';
 import {tex,toonGrad,lumpy,trunkGeo,tuftGeo} from '../style.js';
 import * as THREE from 'three';
@@ -167,7 +168,7 @@ function buildLM0(k){
     for(const x of[-4.6,4.6])tourou(h,()=>1,x,9.3,1.15);for(const x of[-3.7,3.7]){bx(h,1.2,2,1.2,stn,x,-1,15.2);tourou(h,()=>0,x,15.2,1);}
     for(let i=3;i<5;i++)bx(h,2.6,.12,1.6,stn,0,-.3,10+i*2.1);torii(h,0,-.4,17.5,1.1,0xc23f33);
     const pg=pagoda(h,0,1.5,-3.5);pg.position.set(side>0?-11.5:11.5,1.5,-2.5);pg.scale.setScalar(1.1);
-    {const T=jardinTemplo(h,k,side,pg,(x,z)=>gy(h.position.x-side*z,side*x)-h.position.y),V=g.userData.visit;V.views=T.views(V.views[0]);V.steam.push(...T.steam);V.furin=T.furin;V.act2=true;V.garden=T.garden;V.shoot=T.shoot;V.feed=T.feed;V.feedPt=T.feedPt}
+    {const T=jardinTemplo(h,k,side,pg,(x,z)=>gy(h.position.x-side*z,side*x)-h.position.y),V=g.userData.visit;g.userData.plano=T.plano;V.views=T.views(V.views[0]);V.steam.push(...T.steam);V.furin=T.furin;V.act2=true;V.garden=T.garden;V.shoot=T.shoot;V.feed=T.feed;V.feedPt=T.feedPt}
     if(camino()){
       /* camino de piedras y faroles hasta la cabaña de la colina; al inicio, su maqueta */
       const x0=side*(hwv+33),pts=[];
@@ -185,7 +186,7 @@ function buildLM0(k){
       farCabin(hc,k+700)}}
   else if(type===6){
     const lx=side*(hwv+3.6),y=gy(lx,0),h=new THREE.Group();h.position.set(lx,y,0);g.add(h);signs(g,gy,hwv,'滝',false,'#3f7a8a');
-    const C=cascada(h,k,side,(x,z)=>gy(lx+x,z)-y);
+    const C=cascada(h,k,side,(x,z)=>gy(lx+x,z)-y);g.userData.plano=C.plano;
     g.userData.fall=[lx+C.fall[0],C.fall[1]];
     g.userData.visit={kind:6,range:60,views:C.views}}
   else if(type===7){signs(g,gy,hwv,'茶',true,'#a9453a');
@@ -266,7 +267,7 @@ function buildLM0(k){
       {const gx=sd*(B.w+3.4),gz=3.4;for(let i=0;i<5;i++){const a=i*1.26;rock(g,.42+hash(k,i+950)*.2,i%2?0x9c9a94:0x8a8882,gx+Math.cos(a)*.85,gy(gx,gz)+.05,gz+Math.sin(a)*.85,i+950,.5)}moss(g,gx+.5,gy(gx,gz)+.04,gz-.4,.4,951,0x7fb36a)}
       g.userData.obs=[sd>0?[B.w+N.pier.UB,B.w+N.pier.UA,N.pier.z0-1.3,N.pier.z0+1.3]:[-(B.w+N.pier.UA),-(B.w+N.pier.UB),N.pier.z0-1.3,N.pier.z0+1.3]];
       const sx=N.lat(L.U0-3.2),sz=zA+4.6,sy=gy(sx,sz),c=new THREE.Group();c.position.set(sx,sy,sz);g.add(c);
-      const bs=new THREE.Mesh(rockGeo(.75,k,1,.6),MT(0x8f918c,{map:tex('rock')}));bs.position.y=.2;c.add(bs);const wt=new THREE.Mesh(new THREE.CircleGeometry(.42,12).rotateX(-Math.PI/2),new THREE.MeshBasicMaterial({color:0xbfe6ea}));wt.position.y=.5;c.add(wt);
+      const bs=new THREE.Mesh(rockGeo(.75,k,1,.6),MT(0x8f918c,{map:tex('rock')}));bs.position.y=.2;c.add(bs);const wt=new THREE.Mesh(new THREE.CircleGeometry(.42,12).rotateX(-Math.PI/2),agua(0x9cc7c9,0x3e6f74,{onda:.9}));wt.position.y=.5;c.add(wt);
       for(const z of[-.16,.16])cyl(c,.04,.05,1.1,0x7a9a5a,.75,.55,z,6);cyl(c,.035,.035,.9,0x8fb06a,1.25,1.25,0,6).rotation.z=1.1;
       const arm=new THREE.Group();arm.position.set(.75,.95,0);arm.userData.noMerge=true;c.add(arm);const tb=cyl(arm,.075,.085,1.5,0x8fb06a,-.25,0,0,7);tb.rotation.z=Math.PI/2;cyl(arm,.09,.09,.06,0x6f8a4a,.2,0,0,7).rotation.z=Math.PI/2;
       rock(g,1.0,0x9a9c96,sx-sd*1.6,sy+.12,sz+1.2,k+2,.42);

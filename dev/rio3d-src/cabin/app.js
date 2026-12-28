@@ -14,7 +14,7 @@ import {haraeStep} from './harae.js';
 import {hallazgosStep} from './hallazgos.js';
 import * as HZ from './hallazgos.js';
 import './i18n-hallazgos.js';
-import {el,initTex} from './util.js';
+import {el,initTex,Y0} from './util.js';
 import {ITEMS} from './items.js';
 import {LS,initLights,makeHand,makeWin,lightStep} from './lights.js';
 import {buildWorld,worldStep} from './world.js';
@@ -22,7 +22,9 @@ import {initSky,skyStep,setTod} from './sky.js';
 import {D} from './tod.js';
 import {initAmbient,ambientStep,initParts,partsStep} from './fx.js';
 import {buildStruct} from './struct.js';
-import {buildSecret,secretStep} from './secret.js';
+import {buildSecret,secretStep,SPX,SPZ} from './secret.js';
+import {espejo,AT,aguaNiebla} from '../reflejo.js';
+import {RY} from './terrain.js';
 import {initSign} from './sign.js';
 import {secreto,secretoVisto,setSecretoVisto} from '../lightmsg.js';
 import {W} from './kit.js';
@@ -63,7 +65,7 @@ buildItemsB();
 {const deep=g=>{g.children.forEach(c=>{if(c.isGroup)deep(c)});bake(g)};Object.values(IT).forEach(it=>{deep(it.f);deep(it.b)})}
 W.traverse(o=>{if(o.isMesh&&!o.userData.item){o.castShadow=true;o.receiveShadow=true}});
 Object.values(IT).forEach(it=>it.blobs.forEach(m=>{m.castShadow=false}));
-addVignette();
+addVignette(scene);cam.layers.enable(1);
 Object.values(IT).forEach(it=>it.blobs.forEach(refreshBlob));
 
 /* ---- interfaz, estado guardado y entrada ---- */
@@ -107,6 +109,9 @@ function frame(now){
   hudT-=dt;if(hudT<=0){hudT=.5;updateUI();if(grantMats())updateLoot();updateNext();A.setMood(progress(),1)}
   A.update(-3,1,RT.T);
   aoCabana(dt,W,CAJA,.14,fijaCab);
+  /* reflejo planar: el estanque secreto si la cámara está cerca; si no, el río del valle. Si el equipo ya tuvo que bajar la nitidez, se quita */
+  AT.value=RT.T;aguaNiebla(scene.fog);
+  {const cerca=secreto()&&Math.hypot(cam.position.x-SPX,cam.position.z-SPZ)<9&&cam.position.y>Y0+.6;espejo(R,scene,cam,dt,pr<Math.min(devicePixelRatio||1,1.5)-.3||window.__sinRf?null:cerca?Y0+.313:RY,cerca?2:4,LS.key)}
   R.render(scene,cam);
 }
 trackPanelHeight();

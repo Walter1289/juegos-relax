@@ -16,7 +16,7 @@ import {SHU} from '../sombras.js';
 import {dir} from './core.js';
 import * as THREE from 'three';
 const DIAG=/[?&]medir=2/.test(location.search),AMA={k:3,t:.16,rio:1};
-const ESC=DIAG?[{n:'Todo'},{n:'Sin niebla volumétrica',q:'niebla'},{n:'Sin sombras',q:'sombra'},{n:'Sin halos ni brumas',q:'halos'},{n:'Sin agua',q:'agua'},{n:'Sin cielo',q:'cielo'},{n:'Sin árboles ni juncos',q:'hojas'},{n:'Sin terreno',q:'suelo'},{n:'Todo, otra vez'},{n:'Todo, a 2×',r:2}].map(e=>Object.assign({},AMA,e)):[{n:'Aldea, de día',k:2,t:.42},{n:'Templo, noche con lluvia',k:4,t:.95,w:1},{n:'Río al amanecer, con niebla',k:3,t:.16,rio:1},{n:'Jardín de sakura, de día',k:9,t:.42}];
+const ESC=DIAG?[{n:'Todo'},{n:'Sin niebla volumétrica',q:'niebla'},{n:'Sin sombras',q:'sombra'},{n:'Sin halos ni brumas',q:'halos'},{n:'Sin reflejo del agua',q:'reflejo'},{n:'Sin agua',q:'agua'},{n:'Sin cielo',q:'cielo'},{n:'Sin árboles ni juncos',q:'hojas'},{n:'Sin terreno',q:'suelo'},{n:'Todo, otra vez'},{n:'Todo, a 2×',r:2}].map(e=>Object.assign({},AMA,e)):[{n:'Aldea, de día',k:2,t:.42},{n:'Templo, noche con lluvia',k:4,t:.95,w:1},{n:'Río al amanecer, con niebla',k:3,t:.16,rio:1},{n:'Jardín de sakura, de día',k:9,t:.42}];
 const PREP=DIAG?2.2:7,MIDE=DIAG?4:8;let cpu=[],c0=0;let i=-1,t=0,ms=[],res=[],caja=null,fin=false;
 export const medir=/[?&]medir=[12]/.test(location.search);
 const _e=new THREE.Vector3(),_l=new THREE.Vector3();
@@ -40,6 +40,7 @@ export function medirStep(real){if(!medir||fin||!S.started)return;if(!caja){ui()
 
 /* antes de dibujar: aplica lo que se quita en esta vuelta. Devuelve true si hay que restaurar después */
 const HOJ=[pineM,crownM,trunkM,umbM,bushM,bambM,bleafM,reedM,padM,lotM];let ocultos=[];
+export const sinReflejo=()=>DIAG&&!fin&&i>=0&&ESC[i].q==='reflejo';
 export function medirAntes(){if(!DIAG||fin||i<0)return;const e=ESC[i],q=e.q,r=e.r||3;if(R.getPixelRatio()!==r){R.setPixelRatio(r);R.setSize(innerWidth,innerHeight,false)}
   ocultos=[];const oc=o=>{if(o.visible){o.visible=false;ocultos.push(o)}};
   if(q==='niebla')NV.A.value.x=0;else if(q==='sombra'){dir.shadow.intensity=0;SHU.shK.value=0}else if(q==='agua')oc(water);else if(q==='cielo')oc(sky);else if(q==='suelo')oc(terrain);else if(q==='hojas')HOJ.forEach(oc);

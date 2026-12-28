@@ -151,7 +151,7 @@ export function optimizeLM(g){
   proyecta(g);return g}
 export function disposeLM(g){aoSuelta(g);const sh=new Set([glowMat,fallMat,reedM.material]);
   g.traverse(o=>{if(o.isInstancedMesh&&o.userData.keep){o.dispose();return}
-    if(o.geometry)o.geometry.dispose();const ms=o.material?(Array.isArray(o.material)?o.material:[o.material]):[];ms.forEach(x=>{if(!sh.has(x))x.dispose()})});
+    if(o.geometry)o.geometry.dispose();const ms=o.material?(Array.isArray(o.material)?o.material:[o.material]):[];ms.forEach(x=>{if(!sh.has(x)&&!x.userData.comp)x.dispose()})});
   for(let i=lmAnim.length-1;i>=0;i--){const q=lmAnim[i],ob=q.b||q.nk;let p=ob;while(p&&p!==g)p=p.parent;if(p===g)lmAnim.splice(i,1)}
   for(let i=lmG.length-1;i>=0;i--){let p=lmG[i];while(p&&p!==g)p=p.parent;if(p===g)lmG.splice(i,1)}}
 

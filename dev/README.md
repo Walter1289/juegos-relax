@@ -116,3 +116,11 @@ El sendero del bambú ya no termina en un claro: sube por una escalinata de pied
 - Medir llamadas y costo por categoría antes de optimizar: el terreno y los lugares lejanos pesaban más que las sombras.
 - `translucidez.js`: `hoja(material,k)` marca follaje (define `TRANSL`); el sol o la luna lo atraviesan a contraluz. Dirección y fuerza en `SSS`, color en `SSC` (`rio/env.js`, `cabin/sky.js`).
 - `?medir=2`: diagnóstico del amanecer a 3×; repite la escena quitando una pieza cada vez (niebla, sombras, halos, agua, cielo, follaje, terreno) y da ms por fotograma y tiempo de CPU. Sirve para decidir qué optimizar con datos de la GPU real.
+
+## Reflejo planar y agua (`reflejo.js`)
+- `espejo()` dibuja la escena desde la cámara reflejada (plano cercano oblicuo) a ≤ 200 mil píxeles, 1 de cada 2 fotogramas (3 en calidad media, apagado en baja; 4 en el valle de la cabaña). El agua lo lee con `conReflejo()`; donde no hay nada (alfa 0) queda el cielo analítico `skyRefl`.
+- El destino lleva `isXRRenderTarget`: sale en sRGB como el lienzo y no se compilan programas nuevos. Al actualizar three, comprobar que siga así (`renderer.info.programs.length` no debe duplicarse).
+- Un solo plano a la vez: el río (y=0) o el estanque a menos de 17 m (`g.userData.plano`, lista de mallas de agua del lugar). Al cambiar de plano se funde a cero.
+- Capa 1 = se ve en el juego y no en el espejo (`sinEspejo`, `layers.set(1)`): cielo, agua, ondas, lluvia, nenúfares, viñeta. Nunca ponerla a una luz: cambia el número de luces y recompila todo.
+- `agua(orilla,hondo,{op,onda,flujo})`: material para estanques, pilas, cuencos y arroyos. Está en caché y `disposeLM` no lo libera (`userData.comp`).
+- Viñeta y papel ya no son capas CSS con mezcla: son un rectángulo al final del dibujo (`veloQuad` en `style.js`). La niebla del follaje va por vértice (`NV_VERT`) y cada macizo tiene una sola bruma.

@@ -21,7 +21,7 @@ const RN=800,rainG=new THREE.BufferGeometry(),rainP=new Float32Array(RN*6),rv=[]
 for(let i=0;i<RN;i++)rv.push([Math.random()*40-20,Math.random()*14,Math.random()*40-24]);
 rainG.setAttribute('position',new THREE.BufferAttribute(rainP,3));
 const rainM=new THREE.LineBasicMaterial({color:0xdde8ff,transparent:true,opacity:0,depthWrite:false});
-const rainL=new THREE.LineSegments(rainG,rainM);rainL.frustumCulled=false;rainL.visible=false;scene.add(rainL);
+const rainL=new THREE.LineSegments(rainG,rainM);rainL.frustumCulled=false;rainL.visible=false;rainL.layers.set(1);scene.add(rainL);
 export const W={rain:0,target:0,t:50,on:false,snow:!!SE.wx.snow};
 const WX=SE.wx;
 // nieve (invierno): copos suaves que se mecen, en lugar de la lluvia
@@ -30,7 +30,7 @@ for(let i=0;i<SN;i++)sv.push([Math.random()*44-22,Math.random()*14,Math.random()
 snG.setAttribute('position',new THREE.BufferAttribute(snP,3));
 const snTex=(()=>{const c=document.createElement('canvas');c.width=c.height=32;const x=c.getContext('2d'),g=x.createRadialGradient(16,16,0,16,16,15);g.addColorStop(0,'rgba(255,255,255,1)');g.addColorStop(.45,'rgba(255,255,255,.85)');g.addColorStop(1,'rgba(255,255,255,0)');x.fillStyle=g;x.fillRect(0,0,32,32);return new THREE.CanvasTexture(c)})();
 const snM=new THREE.PointsMaterial({map:snTex,color:0xffffff,size:.27,transparent:true,opacity:0,depthWrite:false,fog:false,sizeAttenuation:true});
-const snL=new THREE.Points(snG,snM);snL.frustumCulled=false;snL.visible=false;scene.add(snL);
+const snL=new THREE.Points(snG,snM);snL.frustumCulled=false;snL.visible=false;snL.layers.set(1);scene.add(snL);
 // montañas kársticas de tinta en el horizonte
 const ridges=[[480,150,.55,3.1],[545,200,.4,7.7],[610,260,.28,12.9]].map(([r,hb,t,seed])=>{
   const N=220,pos=new Float32Array((N+1)*2*3),idx=[];

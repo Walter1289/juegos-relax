@@ -27,7 +27,7 @@ export function mkLantern(){
   const cap=new THREE.Mesh(mergeGeometries(fr),new THREE.MeshBasicMaterial({color:0x8a5a48})),base=new THREE.Object3D();
   const glow=spr(0xffc77a,3.2);glow.position.y=.45;glow.material.depthTest=false;glow.renderOrder=5;
   const refl=new THREE.Mesh(new THREE.PlaneGeometry(1,1).rotateX(-Math.PI/2),new THREE.MeshBasicMaterial({map:glowTex,color:0xffc77a,transparent:true,opacity:.4,blending:THREE.AdditiveBlending,depthWrite:false}));
-  refl.scale.set(5,1,5);refl.position.y=.04;
+  refl.layers.set(1);refl.scale.set(5,1,5);refl.position.y=.04;
   g.add(body,cap,base,glow,refl);g.userData={glow,refl,body,cap};return g;
 }
 let hint0=false;

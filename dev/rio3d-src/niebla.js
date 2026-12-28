@@ -21,7 +21,7 @@ uniform vec4 farol[4];
 #ifndef U_NIEBLA
 #define U_NIEBLA
 uniform vec4 nvA,nvB;uniform vec3 nvC;
-float nvCapa(vec3 p,vec2 v){float a=max(p.y-nvB.x,0.)/nvA.y;if(a>4.5)return 0.;float h=exp(-a)-.0111;float n=textureLod(noiseTex,p.xz*nvB.y+v*nvA.z,0.).r;return h*mix(smoothstep(.43,.7,n),.62,nvA.w);}
+float nvCapa(vec3 p,vec2 v){float a=abs(p.y-nvB.x)/nvA.y;/* abs: en el espejo del agua la bruma también está del otro lado */if(a>4.5)return 0.;float h=exp(-a)-.0111;float n=textureLod(noiseTex,p.xz*nvB.y+v*nvA.z,0.).r;return h*mix(smoothstep(.43,.7,n),.62,nvA.w);}
 float nieblaVol(vec3 ro,vec3 rd,float L){if(nvA.x<.0005)return 0.;
  float s=0.;if(nvB.w<.99)s=nvCapa(ro+rd*min(8.,L),vec2(.0019,.0011))*clamp((L-3.)/9.,0.,1.)*5.*(1.-nvB.w);
  if(L>12.)s+=nvCapa(ro+rd*min(24.,L),vec2(.0013,-.0007))*clamp((L-12.)/26.,0.,1.)*26.;

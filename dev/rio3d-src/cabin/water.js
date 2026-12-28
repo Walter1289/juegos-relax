@@ -1,18 +1,19 @@
 /* water.js — el agua del Río 3D en el valle de la cabaña: refleja el cielo (degradado, nubes, sol y luna), vetas de corriente que serpentean,
    rachas del viento y niebla con resplandor. Mismo sombreador que el Río (sin fuegos artificiales); los bordes de la cinta se desvanecen en la orilla. */
+import {RFU,RFGLSL} from '../reflejo.js';
 import * as THREE from 'three';
 import {SU,SKYGLSL} from '../rio/skyfx.js';
 import {FU,DITHER} from '../fogfx.js';
 import {WNGLSL} from '../noise.js';
 import {NVPARS,NVU} from '../niebla.js';
-export const WU={...SU,t:{value:0},ruf:{value:0},...NVU,deep:{value:new THREE.Color('#5a8f9c')},shallow:{value:new THREE.Color('#a3c8c4')},fog:{value:new THREE.Color()},
+export const WU={...SU,t:{value:0},ruf:{value:0},...NVU,...RFU,deep:{value:new THREE.Color('#5a8f9c')},shallow:{value:new THREE.Color('#a3c8c4')},fog:{value:new THREE.Color()},
   lDir:{value:new THREE.Vector3(0,1,0)},lCol:{value:new THREE.Color()},fogN:{value:40},fogF:{value:240},fogSunDir:FU.sunDir,fogSunCol:FU.sunCol,fogMisc:FU.misc};
 export function makeWater(geo){
   return new THREE.Mesh(geo,new THREE.ShaderMaterial({uniforms:WU,transparent:true,depthWrite:false,
     vertexShader:'varying vec3 vW;varying float vU;void main(){vec4 w=modelMatrix*vec4(position,1.);vW=w.xyz;vU=uv.x;gl_Position=projectionMatrix*viewMatrix*w;}',
     fragmentShader:`varying vec3 vW;varying float vU;uniform float t,fogN,fogF,ruf;uniform vec3 deep,shallow,fog,lDir,lCol,fogSunDir,fogSunCol;uniform vec4 fogMisc;
   ${SKYGLSL}
-  ${NVPARS}${WNGLSL}
+  ${NVPARS}${RFGLSL}${WNGLSL}
   void main(){
     vec3 wz=texture2D(cloudTex,vW.xz*.011+vec2(t*.0035,-t*.006)).rgb;
     vec2 p=vW.xz+(wz.rg-.5)*5.;
@@ -29,6 +30,7 @@ export function makeWater(geo){
     base*=mix(1.,.45,night);
     base*=1.-.06*gu;
     vec3 refl=skyRefl(reflect(-v,normalize(vec3(n.x*.3,1.,n.z*.3))))*.86;
+    refl=conReflejo(refl,vW,n.xz,dist);
     float st=wn(vec2(p.x*.07+t*.02,p.y*1.5+t*.25)),st2=wn(vec2(p.x*.16-t*.03,p.y*3.1-t*.4));
     float streak=smoothstep(.62,.9,st)*.55+smoothstep(.66,.92,st2)*.4;
     float dk=smoothstep(.55,.2,wn(vec2(p.x*.05,p.y*.9+t*.15)));

@@ -1,4 +1,5 @@
 /* secret.js — estanque secreto de la cabaña: una maqueta circular del Río con sus lugares; se despierta al descifrar todo el cartel */
+import {agua} from '../reflejo.js';
 import * as THREE from 'three';
 import {scene,canvas,cam} from './core.js';
 import {A} from '../audio.js';
@@ -21,6 +22,7 @@ export function buildSecret(){
   const wc=document.createElement('canvas');wc.width=256;wc.height=32;{const g=wc.getContext('2d');const gr=g.createLinearGradient(0,0,256,0);gr.addColorStop(0,'#bfe3ea');gr.addColorStop(.5,'#9ccbd8');gr.addColorStop(1,'#bfe3ea');g.fillStyle=gr;g.fillRect(0,0,256,32);g.fillStyle='rgba(255,255,255,.35)';for(let i=0;i<30;i++)g.fillRect(Math.random()*256,Math.random()*32,10+Math.random()*30,1)}
   const wt=new THREE.CanvasTexture(wc);wt.colorSpace=THREE.SRGBColorSpace;
   const water=new THREE.Mesh(new THREE.RingGeometry(1.8,3.3,48,1),new THREE.MeshBasicMaterial({map:wt,transparent:true,opacity:.92}));water.rotation.x=-Math.PI/2;water.position.y=.31;G.add(water);waterM=water;
+  {const rf=new THREE.Mesh(water.geometry,agua(0x9ccbd8,0x5f9fb0,{op:.62,onda:.5}));rf.rotation.x=-Math.PI/2;rf.position.y=.313;rf.layers.set(1);G.add(rf);water.layers.enable(1)}   /* película que refleja, sobre el agua pintada */
   G.add(M(new CylinderGeometry(1.75,1.9,.5,32),mat('#7fa06a'),0,.4,0));
   const col=(c,on)=>c,lit=(g,c,x,y,z,s=1.1)=>{const L=spr(glowTex,c,s,.5,true);L.position.set(x,y,z);g.add(L)};
   /* castillo de la Garza Blanca en la isla (siempre; es el destino del río) */

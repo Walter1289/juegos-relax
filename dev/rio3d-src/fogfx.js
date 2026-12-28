@@ -11,10 +11,14 @@ import {SSS,SSC} from './translucidez.js';
 export const FU={sunDir:{value:new THREE.Vector3(0,1,0)},sunCol:{value:new THREE.Vector3(1,.85,.6)},misc:{value:new THREE.Vector4(0,.08,0,0)}};
 export const DITHER='gl_FragColor.rgb+=(fract(52.9829189*fract(dot(gl_FragCoord.xy,vec2(.06711056,.00583715))))-.5)/255.;';
 const SC=THREE.ShaderChunk;
-SC.fog_pars_vertex='#ifdef USE_FOG\nvarying float vFogDepth;varying vec3 vFogWP;\n#endif';
-SC.fog_vertex='#ifdef USE_FOG\nvFogDepth=-mvPosition.z;vFogWP=transpose(mat3(viewMatrix))*mvPosition.xyz;\n#endif';
+SC.fog_pars_vertex='#ifdef USE_FOG\nvarying float vFogDepth;varying vec3 vFogWP;\n#ifdef NV_VERT\nvarying float vNv;\n'+NVPARS+'\n#endif\n#endif';
+SC.fog_vertex='#ifdef USE_FOG\nvFogDepth=-mvPosition.z;vFogWP=transpose(mat3(viewMatrix))*mvPosition.xyz;\n#ifdef NV_VERT\n{float l=length(vFogWP);vNv=nieblaVol(cameraPosition,vFogWP/max(l,.001),l);}\n#endif\n#endif';
 SC.fog_pars_fragment=`#ifdef USE_FOG
-uniform vec3 fogColor;varying float vFogDepth;varying vec3 vFogWP;uniform vec3 fogSunDir;uniform vec3 fogSunCol;uniform vec4 fogMisc;
+uniform vec3 fogColor;
+#ifdef NV_VERT
+varying float vNv;
+#endif
+varying float vFogDepth;varying vec3 vFogWP;uniform vec3 fogSunDir;uniform vec3 fogSunCol;uniform vec4 fogMisc;
 #ifdef FOG_EXP2
 uniform float fogDensity;
 #else
@@ -31,7 +35,13 @@ float cF=tF*tF*(3.-2.*tF);
 float hF=exp(-max(cameraPosition.y+vFogWP.y,0.)*fogMisc.y);
 float fogFactor=mix(cF*(.3+.7*hF),1.,smoothstep(.82,1.,tF));
 #endif
-float nvL=length(vFogWP);vec3 nvD=vFogWP/max(nvL,.001);float nvF=nieblaVol(cameraPosition,nvD,nvL);fogFactor=1.-(1.-fogFactor)*(1.-nvF);
+float nvL=length(vFogWP);vec3 nvD=vFogWP/max(nvL,.001);
+#ifdef NV_VERT
+float nvF=vNv;
+#else
+float nvF=nieblaVol(cameraPosition,nvD,nvL);
+#endif
+fogFactor=1.-(1.-fogFactor)*(1.-nvF);
 float scF=pow(max(dot(normalize(vFogWP),fogSunDir),0.),5.)*fogMisc.x*fogFactor;
 gl_FragColor.rgb=mix(gl_FragColor.rgb,mix(min(fogColor*(1.+.055*nvF),vec3(1.)),fogSunCol,clamp(scF,0.,.8)),fogFactor);
 gl_FragColor.rgb+=vec3(1.,.66,.36)*nvFarol(cameraPosition,nvD,nvL);

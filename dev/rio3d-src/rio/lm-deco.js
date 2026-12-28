@@ -1,5 +1,6 @@
 /* Ornamentos japoneses reutilizables para interiores y jardines: armadura, biombo, pinturas, hogar irori, ikebana, pino podado, pila tsukubai,
    cerca de bambú, farol de papel, campanilla fūrin, cojines, musgo. Todo son mallas toon normales: optimizeLM las funde después por material. */
+import {agua} from '../reflejo.js';
 import * as THREE from 'three';
 import {tex,toonGrad,lumpy,trunkGeo,tuftGeo} from '../style.js';
 import {MT,spr} from './core.js';
@@ -63,7 +64,7 @@ export function niwaki(h,x,y,z,seed=1,sc=1){const g=new THREE.Group();g.position
     const b=cyl(g,.03,.045,Math.hypot(px,pz)+.2,0x5a4034,px*.5,py-.12,pz*.5,4);b.rotation.z=Math.PI/2;b.rotation.y=-Math.atan2(pz,px)}return g}
 /* ---------- pila de piedra con caño de bambú y cazo ---------- */
 export function tsukubai(h,x,y,z,seed=1){const b=new THREE.Mesh(rockGeo(.55,seed,1,.62),MT(0x8f918c,{map:tex('rock')}));b.position.set(x,y+.2,z);h.add(b);
-  const w=new THREE.Mesh(new THREE.CircleGeometry(.3,12).rotateX(-Math.PI/2),new THREE.MeshBasicMaterial({color:0xbfe6ea}));w.position.set(x,y+.5,z);h.add(w);
+  const w=new THREE.Mesh(new THREE.CircleGeometry(.3,12).rotateX(-Math.PI/2),agua(0x9cc7c9,0x3e6f74,{onda:.7}));w.position.set(x,y+.5,z);h.add(w);
   cyl(h,.04,.045,.95,0x8fb06a,x-.62,y+.47,z,6);const sp=cyl(h,.03,.03,.62,0x8fb06a,x-.36,y+.86,z,6);sp.rotation.z=Math.PI/2-.2;
   const ld=cyl(h,.012,.012,.5,0xc9b27a,x+.1,y+.53,z+.12,4);ld.rotation.z=Math.PI/2;ld.rotation.y=.5;cyl(h,.05,.05,.07,0xc9b27a,x+.32,y+.53,z,7);
   for(let i=0;i<4;i++){const m=new THREE.Mesh(lumpy(new THREE.IcosahedronGeometry(.3+hash(seed,i)*.15,1),.14,2.4,seed+i,.4),MT(i%2?0x7fb36a:0x6aa35e));m.scale.y=.3;m.position.set(x+Math.cos(i*1.7+seed)*.75,y+.04,z+Math.sin(i*1.7+seed)*.75);h.add(m)}}

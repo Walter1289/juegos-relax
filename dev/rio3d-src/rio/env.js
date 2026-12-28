@@ -1,4 +1,5 @@
 /* Entorno: cielo, sol/luna, estrellas, ciclo del día (setEnv/applyEnv) y agua. */
+import {RFU,RFGLSL} from '../reflejo.js';
 import {SSS,SSC} from '../translucidez.js';
 import {SHU,SHGLSL} from '../sombras.js';
 import * as THREE from 'three';
@@ -28,7 +29,7 @@ export const sky=new THREE.Mesh(new THREE.SphereGeometry(700,24,16),new THREE.Sh
    ${DITHER}
 }`}));
 sky.renderOrder=-10;scene.add(sky);
-const sunS=spr(0xffe2b0,140),moonS=spr(0xdfe6ff,70);scene.add(sunS,moonS);
+export const sunS=spr(0xffe2b0,140),moonS=spr(0xdfe6ff,70);scene.add(sunS,moonS);
 /* estrellas: mismas 450 posiciones de siempre; ahora con tamaño, brillo y tinte propios, un parpadeo muy lento y las nubes las tapan */
 const starG=new THREE.BufferGeometry(),sp=new Float32Array(450*3),sab=new Float32Array(450*2),stc=new Float32Array(450*3);
 const sh=i=>{const x=Math.sin(i*12.9898+78.233)*43758.5453;return x-Math.floor(x)};
@@ -38,7 +39,7 @@ for(let i=0;i<450;i++){const u=Math.random()*6.283,v=Math.random()*.95+.05,r=Mat
 starG.setAttribute('position',new THREE.BufferAttribute(sp,3));
 starG.setAttribute('ab',new THREE.BufferAttribute(sab,2));starG.setAttribute('tc',new THREE.BufferAttribute(stc,3));
 const starU={...SU,pr:{value:1},time:{value:0},calm:{value:0}};
-const stars=new THREE.Points(starG,new THREE.ShaderMaterial({transparent:true,depthWrite:false,fog:false,uniforms:starU,
+export const stars=new THREE.Points(starG,new THREE.ShaderMaterial({transparent:true,depthWrite:false,fog:false,uniforms:starU,
   vertexShader:`attribute vec2 ab;attribute vec3 tc;uniform float pr,time,calm;varying vec3 vC;varying float vA;${SKYGLSL}
   void main(){vec3 d=normalize(position);
    float h=smoothstep(0.,.22,d.y);
@@ -86,12 +87,12 @@ export function applyEnv(px,pz){
 }
 /* ---------- agua: refleja el cielo (degradado, nubes, sol y luna) y se funde con la niebla ---------- */
 export const water=new THREE.Mesh(new THREE.PlaneGeometry(1000,1000),new THREE.ShaderMaterial({
-  uniforms:{...SU,t:{value:0},ruf:{value:0},...NVU,...SHU,fwP:{value:[new THREE.Vector3(),new THREE.Vector3()]},fwC:{value:[new THREE.Color(0,0,0),new THREE.Color(0,0,0)]},deep:{value:new THREE.Color('#5a8f9c')},shallow:{value:new THREE.Color('#a3c8c4')},fog:{value:new THREE.Color()},
+  uniforms:{...SU,t:{value:0},ruf:{value:0},...NVU,...RFU,...SHU,fwP:{value:[new THREE.Vector3(),new THREE.Vector3()]},fwC:{value:[new THREE.Color(0,0,0),new THREE.Color(0,0,0)]},deep:{value:new THREE.Color('#5a8f9c')},shallow:{value:new THREE.Color('#a3c8c4')},fog:{value:new THREE.Color()},
     lDir:{value:new THREE.Vector3(0,1,0)},lCol:{value:new THREE.Color()},fogN:{value:22},fogF:{value:250},fogSunDir:FU.sunDir,fogSunCol:FU.sunCol,fogMisc:FU.misc},
   vertexShader:'varying vec3 vW;void main(){vec4 w=modelMatrix*vec4(position,1.);vW=w.xyz;gl_Position=projectionMatrix*viewMatrix*w;}',
   fragmentShader:`varying vec3 vW;uniform float t,fogN,fogF,ruf;uniform vec3 fwP[2],fwC[2];uniform vec3 deep,shallow,fog,lDir,lCol,fogSunDir,fogSunCol;uniform vec4 fogMisc;
   ${SKYGLSL}
-  ${NVPARS}${SHGLSL}${WNGLSL}
+  ${NVPARS}${RFGLSL}${SHGLSL}${WNGLSL}
   void main(){
     /* deformación de dominio con el ruido de las nubes: rompe la regularidad de las ondas y hace serpentear las vetas de corriente */
     vec3 wz=texture2D(cloudTex,vW.xz*.011+vec2(t*.0035,-t*.006)).rgb;
@@ -112,6 +113,7 @@ export const water=new THREE.Mesh(new THREE.PlaneGeometry(1000,1000),new THREE.S
     base*=1.-.06*gu;
     base*=1.+(1.+1.6*gu)*(sin(p.x*3.1+p.y*2.3+t*.9)*sin(p.y*2.7-p.x*1.9-t*.7)*.045+sin(p.x*7.3-p.y*5.1+t*.6)*sin(p.y*6.1+p.x*4.7-t*.5)*.02)*lod;
     vec3 refl=skyRefl(reflect(-v,normalize(vec3(n.x*.3,1.,n.z*.3))))*.86;   /* espejo de lago calmo: el reflejo del cielo sigue solo una fracción de las ondas (evita parpadeo al avanzar) */
+    refl=conReflejo(refl,vW,n.xz,dist);
     float st=wn(vec2(p.x*.07+t*.02,p.y*1.5+t*.25)),st2=wn(vec2(p.x*.16-t*.03,p.y*3.1-t*.4));
     float streak=smoothstep(.62,.9,st)*.55+smoothstep(.66,.92,st2)*.4;
     float dk=smoothstep(.55,.2,wn(vec2(p.x*.05,p.y*.9+t*.15)));
