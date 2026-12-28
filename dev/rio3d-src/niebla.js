@@ -6,7 +6,7 @@ import * as THREE from 'three';
 import {NU} from './noise.js';
 import {FAROL} from './relieve.js';
 /* nvA: x densidad por metro, y altura en que cae a 1/e, z tiempo de deriva, w 0 = jirones … 1 = pareja
-   nvB: x altura de la base, y escala del ruido, z fuerza de los faroles en la niebla · nvC: color (lineal) */
+   nvB: x altura de la base, y escala del ruido, z fuerza de los faroles en la niebla, w 1 = omite el tramo cercano · nvC: color (lineal) */
 export const NV={A:{value:new THREE.Vector4(0,2.6,0,0)},B:{value:new THREE.Vector4(0,.0105,0,0)},C:{value:new THREE.Color()}};
 export const NVU={noiseTex:NU,farol:FAROL,nvA:NV.A,nvB:NV.B,nvC:NV.C};
 export const NVPARS=`
@@ -23,7 +23,7 @@ uniform vec4 farol[4];
 uniform vec4 nvA,nvB;uniform vec3 nvC;
 float nvCapa(vec3 p,vec2 v){float a=max(p.y-nvB.x,0.)/nvA.y;if(a>4.5)return 0.;float h=exp(-a)-.0111;float n=textureLod(noiseTex,p.xz*nvB.y+v*nvA.z,0.).r;return h*mix(smoothstep(.43,.7,n),.62,nvA.w);}
 float nieblaVol(vec3 ro,vec3 rd,float L){if(nvA.x<.0005)return 0.;
- float s=nvCapa(ro+rd*min(8.,L),vec2(.0019,.0011))*clamp((L-3.)/9.,0.,1.)*5.;
+ float s=0.;if(nvB.w<.99)s=nvCapa(ro+rd*min(8.,L),vec2(.0019,.0011))*clamp((L-3.)/9.,0.,1.)*5.*(1.-nvB.w);
  if(L>12.)s+=nvCapa(ro+rd*min(24.,L),vec2(.0013,-.0007))*clamp((L-12.)/26.,0.,1.)*26.;
  if(L>38.)s+=nvCapa(ro+rd*min(65.,L),vec2(-.0009,.0006))*clamp((L-38.)/60.,0.,1.)*60.;
  return 1.-exp(-s*nvA.x);}

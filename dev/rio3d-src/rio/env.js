@@ -1,4 +1,5 @@
 /* Entorno: cielo, sol/luna, estrellas, ciclo del día (setEnv/applyEnv) y agua. */
+import {SSS,SSC} from '../translucidez.js';
 import {SHU,SHGLSL} from '../sombras.js';
 import * as THREE from 'three';
 import {clamp,lerp,sm} from './util.js';
@@ -21,7 +22,7 @@ export const sky=new THREE.Mesh(new THREE.SphereGeometry(700,24,16),new THREE.Sh
    vec4 cl=cloudL(d,0.,.3);
    c+=celestial(d,cl.a);
    c=mix(c,cl.rgb,cl.a);
-   if(d.y<.45)c=mix(c,nvC,nieblaVol(cameraPosition,d,130.));c+=vec3(1.,.4,.11)*nvFarol(cameraPosition,d,130.);
+   if(d.y<.32)c=mix(c,nvC,nieblaVol(cameraPosition,d,130.)*smoothstep(.32,.24,d.y));c+=vec3(1.,.4,.11)*nvFarol(cameraPosition,d,130.);
    gl_FragColor=vec4(c,1.);
 #include <colorspace_fragment>
    ${DITHER}
@@ -77,6 +78,8 @@ export function applyEnv(px,pz){
   sunS.position.set(px,0,pz).addScaledVector(sunDir,640);moonS.position.set(px,0,pz).addScaledVector(moonDir,640);
   sunS.material.opacity=clamp(el*4+.2,0,1)*.6;moonS.material.opacity=clamp(-el*4,0,1)*.55;
   stars.position.set(px,0,pz);
+  /* luz que atraviesa las hojas: fuerte con el sol bajo, casi nada con luna */
+  SSS.value.set(sd.x,sd.y,sd.z,sday?env.si*sm(-.02,.12,sy)*(1.25-.55*sm(.25,.65,sy)):.22*SU.moonI.value);SSC.value.copy(env.sun);
   const wu=water.material.uniforms;
   wu.lDir.value.copy(sd);wu.lCol.value.copy(env.sun).multiplyScalar(clamp(sday?el*3:-el*1.5,0,1));
   S.glowK=clamp(env.night*1.2+.25,0,1);
@@ -115,7 +118,7 @@ export const water=new THREE.Mesh(new THREE.PlaneGeometry(1000,1000),new THREE.S
     base=mix(base,base*.78,dk*.6);
     vec3 c=mix(base,refl,clamp(fr*.9+.26-.09*gu,0.,1.));
     c=mix(c,mix(hor,vec3(1.),.55),streak*(1.-night*.7)*.38);
-    float sp=smoothstep(.9,1.,wn(p*2.6+vec2(t*.5,-t*.3)))*smoothstep(.45,.75,wn(p*7.3-vec2(t*.4,t*.2)));c+=lCol*sp*.38;   /* destellos del agua suaves a propósito (WCAG 2.3.1) */
+    float sp=dist<60.?smoothstep(.9,1.,wn(p*2.6+vec2(t*.5,-t*.3))):0.;if(sp>0.)sp*=smoothstep(.45,.75,wn(p*7.3-vec2(t*.4,t*.2)));c+=lCol*sp*.38;   /* destellos del agua suaves a propósito (WCAG 2.3.1) */
     /* fuegos artificiales: cada estallido deja un reguero de su color sobre el agua, roto por las ondas */
     {vec3 rf=reflect(-v,normalize(vec3(n.x*2.2,1.,n.z*.9)));for(int i=0;i<2;i++){vec3 fd=normalize(fwP[i]-vW);c+=fwC[i]*(pow(max(dot(rf,fd),0.),220.)*.9+pow(max(dot(rf,fd),0.),30.)*.12);}}
     float shA=sombraAgua(vW);c*=mix(vec3(.66,.7,.8),vec3(1.),shA);

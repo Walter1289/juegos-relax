@@ -3,6 +3,7 @@
    muros blancos, y dos espacios más: el mirador de la pagoda y el techo artesonado del campanario.
    Todo en el marco local h del templo: x a lo largo del río (el jardín queda al lado contrario de la pagoda), z hacia el agua.
    `xg` = distancia hacia el lado del jardín (X(xg) la convierte a x local según la orilla). */
+import {hoja} from '../translucidez.js';
 import * as THREE from 'three';
 import {tex,toonGrad,lumpy,trunkGeo,tuftGeo} from '../style.js';
 import {A} from '../audio-rio.js';
@@ -44,7 +45,7 @@ export function jardinTemplo(h,k,side,pg,gh){
   const lantern=(xg,z,sc)=>{tourou(h,GY,X(xg),z,sc);hole(xg,z,.5*sc+.1)};
   const maple=(xg,z,sc,seed)=>{const g=new THREE.Group();g.position.set(X(xg),LV,z);h.add(g);
     g.add(new THREE.Mesh(trunkGeo(.12*sc,.26*sc,3.2*sc,6,5,{bend:.4*sc,seed,branches:[[1.8*sc,1.1*sc,3.3*sc,.5*sc,.08*sc],[2.2*sc,-1*sc,3.6*sc,-.5*sc,.07*sc]]}),mat(0x5a3d33,{map:tex('bark')})));
-    [[0,3.9,0,1.6],[1.1,3.5,.4,1.15],[-1,3.6,-.4,1.2],[.2,4.6,-.2,1]].forEach(([px,py,pz,r],i)=>{const rr=r*sc,c=new THREE.Mesh(lumpy(new THREE.IcosahedronGeometry(rr,2),.2,1.9/rr,seed+i,.7),mat(MAPLE[(seed+i)%MAPLE.length]));c.scale.y=.8;c.position.set(px*sc,py*sc,pz*sc);g.add(c)});
+    [[0,3.9,0,1.6],[1.1,3.5,.4,1.15],[-1,3.6,-.4,1.2],[.2,4.6,-.2,1]].forEach(([px,py,pz,r],i)=>{const rr=r*sc,c=new THREE.Mesh(lumpy(new THREE.IcosahedronGeometry(rr,2),.2,1.9/rr,seed+i,.7),hoja(mat(MAPLE[(seed+i)%MAPLE.length])));c.scale.y=.8;c.position.set(px*sc,py*sc,pz*sc);g.add(c)});
     hole(xg,z,.55*sc);return g};
 
   /* ---------- terraza: muro de contención de piedra y suelo cubierto de musgo ---------- */

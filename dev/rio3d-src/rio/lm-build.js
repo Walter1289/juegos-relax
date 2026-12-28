@@ -1,4 +1,5 @@
 /* Constructores de los 10 lugares del río (puente, torii, aldea, cerezos, garzas, templo, cascada, casa de té, bambú, lotos). */
+import {hoja} from '../translucidez.js';
 import {tex,toonGrad,lumpy,trunkGeo,tuftGeo} from '../style.js';
 import * as THREE from 'three';
 import {hash} from './util.js';
@@ -102,7 +103,7 @@ function buildLM0(k){
       const cr=new THREE.Mesh(new THREE.PlaneGeometry(.4,1.5),new THREE.MeshToonMaterial({gradientMap:toonGrad,map:kanjiTex('桜の庭','#9a9892','#3a3632',64,256)}));cr.position.set(0,1.28,.155);sk.add(cr);moss(sk,0,.32,.1,.45,k+sd,0x6aa35e)}
     for(let i=0;i<14;i++){if(gladeCut(k,i,side,hwv))continue;const lx=side*(hwv+4.5+hash(k,i)*15),lz=(i-6.5)*4.1+hash(k,i+20)*2.4,y=gy(lx,lz),h=new THREE.Group(),sc=.9+hash(k,i+60)*.5;h.position.set(lx,y,lz);g.add(h);
       h.rotation.y=hash(k,i+33)*6.28;h.add(new THREE.Mesh(trunkGeo(.2*sc,.42*sc,3.7*sc,6,4,{bend:.34*sc,seed:i,branches:[[2.1*sc,1.6*sc,3.9*sc,.5*sc,.13*sc],[2.6*sc,-1.4*sc,4.1*sc,-.7*sc,.12*sc],[3*sc,.3*sc,5.2*sc,-.3*sc,.1*sc]]}),MT(0x6f4f43,{map:tex('bark')})));
-      for(const [px,py,pz,r,c] of[[0,4.5,0,2.7,pink],[1.7,4.0,.6,1.9,SAKURA.c2],[-1.5,4.2,-.8,2.1,pink],[.4,5.5,-.4,1.6,0xf8c9d6]]){const rr=r*sc*(.92+hash(k,i+px*7)*.2),cr=new THREE.Mesh(lumpy(new THREE.IcosahedronGeometry(rr,1),.2,1.9/rr,i+px,.7),MT(c));cr.scale.y=.78;cr.position.set(px*sc,py*sc,pz*sc);h.add(cr)}
+      for(const [px,py,pz,r,c] of[[0,4.5,0,2.7,pink],[1.7,4.0,.6,1.9,SAKURA.c2],[-1.5,4.2,-.8,2.1,pink],[.4,5.5,-.4,1.6,0xf8c9d6]]){const rr=r*sc*(.92+hash(k,i+px*7)*.2),cr=new THREE.Mesh(lumpy(new THREE.IcosahedronGeometry(rr,1),.2,1.9/rr,i+px,.7),hoja(MT(c),1));cr.scale.y=.78;cr.position.set(px*sc,py*sc,pz*sc);h.add(cr)}
       const pc=new THREE.Mesh(new THREE.CircleGeometry(2.6*sc,9).rotateX(-Math.PI/2),MT(0xf6c9d8,{side:THREE.DoubleSide}));pc.position.set(hash(k,i+9)*1.5-.7,.07,hash(k,i+19)*1.5-.7);pc.scale.set(1+hash(k,i+41)*.4,1,.6+hash(k,i+42)*.3);h.add(pc);
       if(i%3===0)gl(h,0xffb6cb,7,0,4.6*sc,0,.22)}
     /* casa del samurái (buke-yashiki) tras los cerezos: sala de tatami abierta al jardín, con la armadura, las espadas y el arco */

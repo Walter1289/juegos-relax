@@ -145,7 +145,7 @@ const cPad=new THREE.Group();boat.add(cPad);const PADL=1.5;
   const tip=new THREE.Mesh(new SphereGeometry(.085,8,6),m2);tip.scale.set(1,.16,.5);tip.position.z=1.73;cPad.add(tip);
   const gr=new THREE.Mesh(new CylinderGeometry(.018,.018,.11,6),m1);gr.rotation.z=Math.PI/2;gr.position.z=-.01;cPad.add(gr)}
 /* piezas estáticas fusionadas por material: la canoa y el lanchero pasan de más de cien mallas a unas treinta */
-[boat,lanternG,me,torso,head,hatG,tails,cPad,...arms.flatMap(a=>[a.up,a.fo]),...boat.children.filter(o=>o.isGroup&&o!==me&&o!==lanternG&&o!==cPad&&!paddles.includes(o))].forEach(g=>bake(g));
+[boat,lanternG,me,torso,head,hatG,tails,cPad,...arms.flatMap(a=>[a.up,a.fo]),...boat.children.filter(o=>o.isGroup&&o!==me&&o!==lanternG&&o!==cPad&&!paddles.includes(o))].forEach(g=>bake(g,{col:true}));
 paddles.forEach(w=>bake(w.children[0]));
 /* ---------- dinámica de la canoa ---------- */
 const BD={roll:0,rollV:0,pitch:0,pitchV:0,lx:0,lxv:0,lz:0,lzv:0,v0:0,t0:0,sr:0,sp:0};

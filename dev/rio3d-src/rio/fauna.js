@@ -89,7 +89,7 @@ function mkBird(i){const g=new THREE.Group(),white=i%3!==2,c=white?0xf6f3ee:0x8d
 function mkDf(i){const g=new THREE.Group(),cols=[0x3fc1c9,0xe0524a,0x4f8fd9,0x7bd66a],c=cols[i%4];
   const bd=new THREE.Mesh(new THREE.CylinderGeometry(.025,.018,.5,6),MT(c,{emissive:c,emissiveIntensity:.35}));bd.rotation.x=Math.PI/2;g.add(bd);
   const hd=new THREE.Mesh(new THREE.SphereGeometry(.055,8,6),MT(c));hd.position.z=-.27;g.add(hd);
-  const wm=new THREE.MeshBasicMaterial({color:0xeaf6ff,transparent:true,opacity:.5,side:THREE.DoubleSide,depthWrite:false});
+  const wm=new THREE.MeshBasicMaterial({color:0xeaf6ff,transparent:true,opacity:.5,side:THREE.DoubleSide,depthWrite:false,forceSinglePass:true});
   const wings=[];[[-1,-.1],[-1,.06],[1,-.1],[1,.06]].forEach(([sd,z])=>{const p=new THREE.Group();p.position.set(0,.02,z);g.add(p);const w=new THREE.Mesh(new THREE.PlaneGeometry(.38,.1).rotateX(-Math.PI/2),wm);w.position.x=sd*.2;p.add(w);wings.push([p,sd])});
   g.scale.setScalar(.8);g.userData={wings,tx:0,ty:1,tz:0,t:0,ph:Math.random()*6,sp:4};scene.add(g);return g}
 for(let i=0;i<8;i++)dfs.push(mkDf(i));
@@ -134,6 +134,7 @@ export function updateFauna(dt,ps){
     b.rotation.y=-u.hd}
   for(const d of dfs){d.visible=vis;if(!vis)continue;const u=d.userData;u.t-=dt;if(dfLand(d,u,dt))continue;
     const dz=-d.position.z-ps;if(dz<-12||dz>90){placeDf(d,ps);continue}
+    d.visible=dz<38;   /* más lejos mide menos de un píxel */
     if(u.t<=0){u.t=.8+Math.random()*2.2;const s=-d.position.z+(Math.random()-.5)*8,e=d.position.x-cx(s);
       u.tx=d.position.x+(Math.random()-.5)*7;u.tz=d.position.z+(Math.random()-.5)*7-1.5;u.ty=.5+Math.random()*1.4;
       const ee=u.tx-cx(-u.tz);if(Math.abs(ee)>hw(-u.tz)+3)u.tx=cx(-u.tz)+Math.sign(ee)*(hw(-u.tz)+1)}

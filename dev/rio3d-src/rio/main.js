@@ -36,8 +36,9 @@ import {stepPlayer} from './player.js';
 import {initPad,addPadTexts} from '../steerpad.js';
 import {skipCine} from './state.js';
 import {LM,lmFound,lmMade} from './lm-data.js';
-import {farolesCerca} from '../relieve.js';
-import {aoRio} from '../oclusion.js';
+import {farolesCerca,MOJ} from '../relieve.js';
+import {aoRio,aoOpc} from '../oclusion.js';
+import {NV} from '../niebla.js';
 import {medir,medirStep} from './medir.js';
 import './lm-parts.js';
 import './lm-build.js';
@@ -97,6 +98,7 @@ function frame(now,manual){
   updateFireflies(night);
   A.update(P.v+Math.abs(P.steer)*1.5,night,P.t);
   updateHud(dt,s);
+  {const q=X.fx&&X.fx()<2?1:0,r=Math.min(1,dt*1.2);NV.B.value.w+=(q-NV.B.value.w)*r;if(Math.abs(q-NV.B.value.w)<.005)NV.B.value.w=q;MOJ.value.w=NV.B.value.w;aoOpc.on=!q}
   aoRio(dt,lmMade.values(),cam);
   farolesCerca(dt,lmMade.values(),cam,Math.max(0,S.glowK-.3)*1.4);
   X.camAdjust();X.update(dt,P.dist||s);

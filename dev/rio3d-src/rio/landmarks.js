@@ -82,6 +82,8 @@ export function updateLandmarks(ps){
     taskTick(nt,(tp,f)=>{try{A.chime(0,2);if(tp===5||(f&&f.ev==='omisoka'))A.bell(tp===5?146.83:220,A.ctx.currentTime+.4,.2,true,0,-3)}catch(e){}},
       {busy:!!S.cine||!!(S.X&&S.X.photo),night:env.night>.5,done:(tp,f)=>{if(nk>=0)startCine(nk,{err:f})}})}
   for(const [,g] of lmMade){if(g.userData.job){const t0=performance.now();let r;do{r=g.userData.job.next()}while(!r.done&&performance.now()-t0<5);if(r.done){g.userData.job=null;optimizeLM(g)}}else if(g.userData.cas)castleStep(g,env.night,.016)}
+  /* un lugar entero detrás de la niebla ya es del color de la niebla: se omiten sus mallas (los halos de los faroles siguen) */
+  for(const [,g] of lmMade){const L=g.userData.solido;if(!L)continue;const v=Math.abs(g.position.z-P.pz)-62<scene.fog.far+6;if(v!==g.userData.cerca){g.userData.cerca=v;for(const m of L)m.visible=v}}
   for(const s of lmG){s.material.opacity=s.userData.base*(.3+.7*S.glowK)}glowMat.uniforms.k.value=S.glowK;
   dragonU.value=P.t;fallMat.uniforms.t.value=P.t;fallMat.uniforms.fogCol.value.copy(scene.fog.color);
   /* la cascada bate el agua: ondas que nacen al pie de la caída */

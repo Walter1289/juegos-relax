@@ -161,15 +161,23 @@ export function windify(m,o){o=Object.assign({H:1,amp:.2,pow:2,fl:0,base:0},o||{
    Junta las mallas hijas directas de un grupo que comparten material (mismo color, textura y caras) en una sola malla: mismo dibujo, muchas
    menos llamadas a la GPU. Con vc:true lo junta todo en UNA malla y guarda el color de cada pieza por vértice (para animales pequeños sin textura).
    Las mallas con userData.dyn se dejan sueltas (las que se animan o cambian de color). */
+/* materiales que solo se distinguen por el color pueden ir en una misma malla, con el color en cada vértice: menos llamadas de dibujo.
+   Los de suelo y roca (nat) quedan aparte. */
+const hexE=m=>m.emissive?m.emissive.getHex()+'*'+m.emissiveIntensity:'';
+export const firma=m=>[m.type,m.map?m.map.uuid:'',m.side,hexE(m),m.flatShading?1:0,m.transparent?1:0,m.opacity,m.depthWrite?1:0,JSON.stringify(m.defines||{}),m.userData.nat?m.userData.nat+m.color.getHex():''].join('|');
+export function colorAVertice(g,m){const n=g.attributes.position.count,a=m.vertexColors&&g.attributes.color,c=new Float32Array(n*3),k=m.color;
+  for(let i=0;i<n;i++){c[i*3]=k.r*(a?a.getX(i):1);c[i*3+1]=k.g*(a?a.getY(i):1);c[i*3+2]=k.b*(a?a.getZ(i):1)}g.setAttribute('color',new THREE.BufferAttribute(c,3));return g}
+export const enBlanco=m=>{const c=m.clone();c.defines=Object.assign({},m.defines);c.color.set(0xffffff);c.vertexColors=true;return c};
 export function bake(group,o){o=o||{};const by=new Map();
   for(const m of [...group.children]){if(!m.isMesh||m.isInstancedMesh||m.userData.dyn||m.material.vertexColors||m.material.transparent)continue;
-    m.updateMatrix();let g=m.geometry.clone().applyMatrix4(m.matrix);if(g.index)g=g.toNonIndexed();const mm=m.material,n=g.attributes.position.count;
+    const col=o.col&&m.material.isMeshToonMaterial&&!m.material.userData.nat;m.updateMatrix();let g=m.geometry.clone().applyMatrix4(m.matrix);if(g.index)g=g.toNonIndexed();const mm=m.material,n=g.attributes.position.count;
     for(const k of Object.keys(g.attributes))if(k!=='position'&&k!=='normal'&&k!=='uv')g.deleteAttribute(k);
     if(!g.attributes.normal)g.computeVertexNormals();
     if(o.vc){g.deleteAttribute('uv');const c=new Float32Array(n*3);for(let i=0;i<n;i++){c[i*3]=mm.color.r;c[i*3+1]=mm.color.g;c[i*3+2]=mm.color.b}g.setAttribute('color',new THREE.BufferAttribute(c,3))}
     else if(!g.attributes.uv)g.setAttribute('uv',new THREE.BufferAttribute(new Float32Array(n*2),2));
-    const key=o.vc?'vc':[mm.type,mm.color.getHex(),mm.map?mm.map.uuid:'',mm.side,mm.emissive?mm.emissive.getHex():'',mm.flatShading?1:0,mm.userData.nat||''].join('|');
-    if(!by.has(key))by.set(key,{mm,gs:[],cs:m.castShadow,rs:m.receiveShadow});by.get(key).gs.push(g);group.remove(m)}
+    if(col)colorAVertice(g,m.material);
+    const key=o.vc?'vc':col?firma(m.material):[mm.type,mm.color.getHex(),mm.map?mm.map.uuid:'',mm.side,mm.emissive?mm.emissive.getHex():'',mm.flatShading?1:0,mm.userData.nat||''].join('|');
+    if(!by.has(key))by.set(key,{mm:col?enBlanco(mm):mm,gs:[],cs:m.castShadow,rs:m.receiveShadow});by.get(key).gs.push(g);group.remove(m)}
   for(const {mm,gs,cs,rs} of by.values()){const mesh=new THREE.Mesh(gs.length>1?mergeGeometries(gs):gs[0],o.vc?o.mat:mm);mesh.castShadow=cs;mesh.receiveShadow=rs;group.add(mesh)}
   return group}
 

@@ -1,5 +1,6 @@
 /* sky.js — cielo y luz de la Cabaña 3D: el mismo cielo del Río (skyfx.js: degradado, nubes, sol, luna, Vía Láctea), su ciclo del día (daycycle.js)
    y su niebla con resplandor (fogfx.js). Cada fotograma reparte la hora entre el cielo, las luces, la niebla y los materiales sin iluminación. */
+import {SSS,SSC} from '../translucidez.js';
 import {NV,NVU,NVPARS} from '../niebla.js';
 import * as THREE from 'three';
 import {scene,R,RT} from './core.js';
@@ -78,6 +79,7 @@ export function skyStep(dt){
   {const sd=el>0?sunDir:moonDir;WU.lDir.value.copy(sd);WU.lCol.value.copy(env.sun).multiplyScalar(clamp(el>0?el*3:-el*1.5,0,1));WU.t.value+=dt;WU.fog.value.copy(scene.fog.color);WU.fogN.value=scene.fog.near;WU.fogF.value=scene.fog.far}
   /* niebla con resplandor del sol (misma fórmula que el Río) */
   FU.sunDir.value.copy(sunDir);
+  {const s=sunDir.y>-.02,q=s?sunDir:moonDir;SSS.value.set(q.x,q.y,q.z,s?env.si*sm(-.02,.12,sunDir.y)*(1.1-.5*sm(.25,.65,sunDir.y)):.2*SU.moonI.value);SSC.value.copy(env.sun)}
   _c.copy(env.sun).convertLinearToSRGB();FU.sunCol.value.set(_c.r,_c.g,_c.b);
   FU.misc.value.x=.55*(1-env.night)*clamp(1.25-Math.abs(sunDir.y)*1.3,.25,1);FU.misc.value.y=.06;FU.misc.value.z=.5;FU.misc.value.w=T;
   /* niebla del valle: se asienta sobre el río, espesa al amanecer y de noche, casi nada a mediodía */

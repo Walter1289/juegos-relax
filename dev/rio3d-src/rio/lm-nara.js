@@ -2,6 +2,7 @@
    escalinata de piedra cubierta de musgo, torii de madera vieja con doble viga, linternas, komainu, una terraza de piedra
    y una pequeña choza-santuario con techo de paja. Todo en coordenadas locales del lugar (x con el lado, u = distancia al agua).
    El trazado (pasos, terraza, altura) lo calcula bambooPath() en world.js a partir del terreno. */
+import {hoja} from '../translucidez.js';
 import * as THREE from 'three';
 import {tex,lumpy,trunkGeo,tierGeo} from '../style.js';
 import {MT,glowTex} from './core.js';
@@ -89,7 +90,7 @@ function mistSprites(g,k,L,lat,gy){
 function momiji(g,x,y,z,sc,seed){
   const h=new THREE.Group();h.position.set(x,y-.2,z);h.scale.setScalar(sc);g.add(h);
   h.add(new THREE.Mesh(trunkGeo(.1,.26,3.4,6,5,{bend:.4,seed,branches:[[2,.9,3.3,.3,.08],[2.4,-.8,3.7,-.4,.07]]}),MT(0x5a4a42,{map:tex('bark')})));
-  for(let i=0;i<5;i++){const a=i*1.27+seed,r=1.15+hash(seed,i)*.5,c=new THREE.Mesh(lumpy(new THREE.IcosahedronGeometry(r,1),.3,1.3,seed+i,.5),MT(i%2?0x9ad06a:0xb4de78));c.scale.y=.7;c.position.set(Math.cos(a)*1.1,3.7+hash(seed,i+9)*1.0,Math.sin(a)*1.0);h.add(c)}
+  for(let i=0;i<5;i++){const a=i*1.27+seed,r=1.15+hash(seed,i)*.5,c=new THREE.Mesh(lumpy(new THREE.IcosahedronGeometry(r,1),.3,1.3,seed+i,.5),hoja(MT(i%2?0x9ad06a:0xb4de78)));c.scale.y=.7;c.position.set(Math.cos(a)*1.1,3.7+hash(seed,i+9)*1.0,Math.sin(a)*1.0);h.add(c)}
   return h}
 /* cedro (sugi): tronco alto y recto, copa en pisos al final */
 function cedar(g,x,y,z,hh,seed){

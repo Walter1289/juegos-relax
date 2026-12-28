@@ -36,12 +36,17 @@ export function silueta(scene,geo,max,fuente,radio){const g=geo.clone();g.delete
 export const sombrasSucias=()=>{sucio=true};
 const fw=new THREE.Vector3(),off=new THREE.Vector3(),X=new THREE.Vector3(),Y=new THREE.Vector3(),Z=new THREE.Vector3(),UP=new THREE.Vector3(0,1,0);
 /* k: 0..1 fuerza final. Centra el mapa delante de la cámara; la dirección de la luz no cambia */
-export function sombrasPaso(R,cam,k){const sh=luz.shadow;sh.intensity=k;SHU.shK.value=k*.8;
+const zv=new THREE.Vector3();let kS=0,ax=1e9,az=1e9;
+export function sombrasPaso(R,cam,k){const sh=luz.shadow;kS+=(k-kS)*.06;if(Math.abs(k-kS)<.004)kS=k;sh.intensity=kS;SHU.shK.value=kS*.8;
   for(const s of siluetas)s.m.visible=false;
   /* el primer mapa se dibuja siempre, aun con fuerza 0: three enlaza mal su textura vacía si todavía no existe */
-  if(sh.map&&(k<.01||n++%5))return;
+  if(sh.map&&kS<.01)return;
   cam.getWorldDirection(fw);fw.y=0;fw.normalize();Z.subVectors(luz.position,luz.target.position).normalize();
   const x=cam.position.x+fw.x*30,z=cam.position.z+fw.z*30;
+  /* el mundo está quieto: el mapa vale mientras no nos alejemos de su centro ni el sol se mueva más de una décima de grado
+     (en la punta de la sombra de un pino son pocos centímetros, muy por debajo del ancho del borde) */
+  if(sh.map&&!R.shadowMap.needsUpdate&&!sucio&&Z.dot(zv)>.9999978&&Math.hypot(x-ax,z-az)<7&&n++<90)return;
+  n=0;zv.copy(Z);ax=x;az=z;
   if(sucio||Math.hypot(x-cx,z-cz)>9){sucio=false;cx=x;cz=z;for(const s of siluetas){const f=s.fuente(),a=s.m.instanceMatrix.array,r=s.radio*s.radio;let c=0;
     if(f)for(let i=0;i<f.n&&c<s.max;i++){const o=i*16,dx=f.m[o+12]-x,dz=f.m[o+14]-z;if(dx*dx+dz*dz>r)continue;for(let q=0;q<16;q++)a[c*16+q]=f.m[o+q];c++}
     s.m.count=c;s.m.instanceMatrix.needsUpdate=true}}

@@ -89,7 +89,7 @@ SC.normal_fragment_maps=ON+'vec3 rG=normal;\n#endif\n'+must(SC.normal_fragment_m
 #ifdef LACA
  gL=1.;
 #endif
- gN=normalize(mix(gN,rG,gL));gR=mix(gR,gR*.38,gM);gF=1.-smoothstep(28.,75.,length(vViewPosition));
+ gN=normalize(mix(gN,rG,gL));gR=mix(gR,gR*.38,gM);gF=(1.-smoothstep(28.,75.,length(vViewPosition)))*(1.-moj.w);
  diffuseColor.rgb*=1.-.3*gM*gP;
 #endif
 `;

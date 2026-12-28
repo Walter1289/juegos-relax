@@ -28,7 +28,7 @@ export function mkLantern(){
   const glow=spr(0xffc77a,3.2);glow.position.y=.45;glow.material.depthTest=false;glow.renderOrder=5;
   const refl=new THREE.Mesh(new THREE.PlaneGeometry(1,1).rotateX(-Math.PI/2),new THREE.MeshBasicMaterial({map:glowTex,color:0xffc77a,transparent:true,opacity:.4,blending:THREE.AdditiveBlending,depthWrite:false}));
   refl.scale.set(5,1,5);refl.position.y=.04;
-  g.add(body,cap,base,glow,refl);g.userData={glow,refl,body};return g;
+  g.add(body,cap,base,glow,refl);g.userData={glow,refl,body,cap};return g;
 }
 let hint0=false;
 export function updateLanterns(t,ps){
@@ -42,7 +42,8 @@ export function updateLanterns(t,ps){
   /* primer minuto: quien aún no ha recogido ninguna ve la más cercana más grande y dorada, para entender sin texto qué hacer */
   let gk=-1;if(collected.size===0&&S.count===0){for(const [k] of lanterns)if(lanternPos(k)[1]<-ps+4&&(gk<0||k<gk))gk=k}
   for(const [k,o] of lanterns){
-    const [x,z]=lanternPos(k);o.position.set(x,Math.sin(t*1.1+k)*.04,z);o.rotation.z=Math.sin(t*.8+k*2)*.08;
+    const [x,z]=lanternPos(k);{const u=o.userData,v=Math.abs(z-P.pz)<scene.fog.far;u.body.visible=u.cap.visible=u.refl.visible=v}   /* tras la niebla solo queda su luz */
+    o.position.set(x,Math.sin(t*1.1+k)*.04,z);o.rotation.z=Math.sin(t*.8+k*2)*.08;
     {const g=o.userData.glow,on=k===gk;if(g.userData.gd!==on){g.userData.gd=on;g.scale.set(on?6:3.2*glowEvento,on?6:3.2*glowEvento,1);g.material.color.set(on?0xffd27a:0xffc77a)}}
     o.userData.glow.material.opacity=(.5+.25*S.glowK)*(.8+.2*Math.sin(t*3+k));o.userData.refl.material.opacity=(.25+.3*S.glowK)*(.85+.15*Math.sin(t*2+k));
     if(o.userData.collecting){o.userData.fade-=.016;o.scale.setScalar(1+(1-o.userData.fade)*.6);o.userData.glow.material.opacity*=Math.max(0,o.userData.fade);o.userData.refl.material.opacity*=Math.max(0,o.userData.fade);

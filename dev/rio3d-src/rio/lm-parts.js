@@ -2,7 +2,7 @@
 import {proyecta} from '../sombras.js';
 import {aoSuelta} from '../oclusion.js';
 import {natural} from '../noise.js';
-import {toonGrad,bake,tex,DENS,lumpy,n3,tierGeo} from '../style.js';
+import {firma,colorAVertice,enBlanco,toonGrad,bake,tex,DENS,lumpy,n3,tierGeo} from '../style.js';
 import * as THREE from 'three';
 import {mergeGeometries} from 'three/examples/jsm/utils/BufferGeometryUtils.js';
 import {MT,spr,glowTex} from './core.js';
@@ -134,14 +134,14 @@ export function optimizeLM(g){
     if(o.isSprite&&o.userData.base!=null){glows.push(o);return}
     if(!o.isMesh||o.isInstancedMesh||o.material.isShaderMaterial||!o.material.isMaterial)return;
     for(let p=o;p&&p!==g;p=p.parent)if(p.userData.noMerge)return;
-    const mt=o.material,key=[mt.type,mt.color.getHex(),mt.emissive?mt.emissive.getHex():0,mt.side,mt.map?mt.map.uuid:0,mt.transparent,mt.opacity,mt.depthWrite,mt.userData.nat||''].join('|');
+    const mt=o.material,key=firma(mt),nat=!!mt.userData.nat;
     let geo=o.geometry;geo=geo.index?geo.toNonIndexed():geo.clone();
-    for(const n of Object.keys(geo.attributes))if(n!=='position'&&n!=='normal'&&n!=='uv')geo.deleteAttribute(n);
+    for(const n of Object.keys(geo.attributes))if(n!=='position'&&n!=='normal'&&n!=='uv'&&!(n==='color'&&mt.vertexColors))geo.deleteAttribute(n);
     if(!geo.attributes.normal)geo.computeVertexNormals();if(!geo.attributes.uv)geo.setAttribute('uv',new THREE.BufferAttribute(new Float32Array(geo.attributes.position.count*2),2));
-    geo.applyMatrix4(_inv.clone().multiply(o.matrixWorld));
-    let b=buckets.get(key);if(!b){b={mat:mt,geos:[]};buckets.set(key,b)}b.geos.push(geo);gone.push(o)});
+    geo.applyMatrix4(_inv.clone().multiply(o.matrixWorld));if(!nat)colorAVertice(geo,mt);
+    let b=buckets.get(key);if(!b){b={mat:nat?mt:enBlanco(mt),geos:[]};buckets.set(key,b)}b.geos.push(geo);gone.push(o)});
   for(const o of gone){if(o.parent)o.parent.remove(o);o.geometry.dispose();if(o.material.dispose&&![...buckets.values()].some(b=>b.mat===o.material))o.material.dispose()}
-  for(const b of buckets.values()){const mg=mergeGeometries(b.geos);b.geos.forEach(x=>x.dispose());if(!mg)continue;const me=new THREE.Mesh(mg,b.mat);g.add(me)}
+  for(const b of buckets.values()){const mg=mergeGeometries(b.geos);b.geos.forEach(x=>x.dispose());if(!mg)continue;const me=new THREE.Mesh(mg,b.mat);g.add(me);(g.userData.solido||(g.userData.solido=[])).push(me)}
   if(glows.length){const n=glows.length,q=new THREE.PlaneGeometry(1,1),ig=new THREE.InstancedBufferGeometry();ig.index=q.index;ig.setAttribute('position',q.attributes.position);ig.setAttribute('uv',q.attributes.uv);
     const C=new Float32Array(n*3),S=new Float32Array(n),L=new Float32Array(n*3),B=new Float32Array(n);
     glows.forEach((s,i)=>{_v.setFromMatrixPosition(s.matrixWorld).applyMatrix4(_inv);C.set([_v.x,_v.y,_v.z],i*3);S[i]=s.scale.x;L.set([s.material.color.r,s.material.color.g,s.material.color.b],i*3);B[i]=s.userData.base;

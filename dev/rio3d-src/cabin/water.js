@@ -35,7 +35,7 @@ export function makeWater(geo){
     base=mix(base,base*.78,dk*.6);
     vec3 c=mix(base,refl,clamp(fr*.9+.26-.09*gu,0.,1.));
     c=mix(c,mix(hor,vec3(1.),.55),streak*(1.-night*.7)*.38);
-    float sp=smoothstep(.9,1.,wn(p*2.6+vec2(t*.5,-t*.3)))*smoothstep(.45,.75,wn(p*7.3-vec2(t*.4,t*.2)));c+=lCol*sp*.38;
+    float sp=dist<60.?smoothstep(.9,1.,wn(p*2.6+vec2(t*.5,-t*.3))):0.;if(sp>0.)sp*=smoothstep(.45,.75,wn(p*7.3-vec2(t*.4,t*.2)));c+=lCol*sp*.38;
     vec3 h=normalize(lDir+v);c+=lCol*pow(max(dot(n,h),0.),90.)*.6;
     float tF=clamp((dist-fogN)/(fogF-fogN),0.,1.);float cF=tF*tF*(3.-2.*tF);float ffF=mix(cF,1.,smoothstep(.82,1.,tF));
     vec3 nvD=normalize(vW-cameraPosition);ffF=1.-(1.-ffF)*(1.-nieblaVol(cameraPosition,nvD,dist));

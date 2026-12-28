@@ -47,19 +47,28 @@ export function initExtras(C){
   const dpr=Math.min(devicePixelRatio||1,2),LV=[.85,1,1.25,1.5,1.75,2];
   let maxL=0;LV.forEach((v,i)=>{if(v<=dpr+.001)maxL=i});
   let qmode=ls.get('rio3d-q','auto'),lvl=Math.max(0,maxL-1),ceil=maxL,ema=1/60,tAcc=0,cool=5,good=0,bad=0,lastUp=0,curRatio=0;
-  const FIX={hi:2,mid:1.25,lo:.85};
+  /* nivel de efectos: 2 todo · 1 sin oclusión ambiental, sin brillo ni niebla cercana · 0 además sin sombras. Cambian con fundidos */
+  let fx=2,fxCeil=2,tope=0,prev=null,igual=0;
+  const FIX={hi:2,mid:1.25,lo:.85},FXF={hi:2,mid:1,lo:0};
+  X.fx=()=>X.photo?2:qmode==='auto'?fx:FXF[qmode]!=null?FXF[qmode]:2;
+  X.low=()=>X.fx()===0;
   const ratioFor=()=>X.photo?Math.min(dpr,1.75):qmode==='auto'?Math.min(LV[lvl],dpr):Math.min(FIX[qmode]||1,dpr);
   function applyRatio(){const r=ratioFor();if(Math.abs(r-curRatio)>.01){curRatio=r;R.setPixelRatio(r);R.setSize(innerWidth,innerHeight,false);rtSize()}}
+  /* Baja: primero los efectos y después la nitidez, que es lo que más se nota a lo lejos. Sube en orden inverso.
+     tope: algunos equipos limitan la pantalla a 30 fps (ahorro de batería). Si dos recortes seguidos no mejoran nada y el ritmo es ese, se deshacen. */
+  const baja=()=>{prev={ema,fx,lvl};if(fx>0){fx--;if(lastUp&&performance.now()-lastUp<30000)fxCeil=Math.min(fxCeil,fx)}else if(lvl>0&&(LV[lvl]>1.25||ema>.027)){lvl--;if(lastUp&&performance.now()-lastUp<30000)ceil=Math.min(ceil,lvl)}else{prev=null;return}
+    cool=5;bad=good=0;applyRatio()};
   X.tick=function(d){
     if(document.hidden||!C.started()||X.photo)return;
     d=Math.min(d,.1);ema+=(d-ema)*.04;tAcc+=d;if(tAcc<1)return;tAcc=0;
     if(qmode!=='auto'){applyRatio();return}
     if(cool>0){cool--;if(!curRatio)applyRatio();return}
-    if(ema>.027){bad++;good=0}else if(ema<.0185){good++;bad=0}else{good=0;bad=0}
-    if(bad>=2&&lvl>0){lvl--;bad=0;cool=6;if(lastUp&&performance.now()-lastUp<30000)ceil=Math.min(ceil,lvl);applyRatio()}
-    else if(good>=12&&lvl<Math.min(ceil,maxL)){lvl++;good=0;cool=10;lastUp=performance.now();applyRatio()}
+    if(prev){const mejora=1-ema/prev.ema;igual=mejora<.04&&ema>.0315&&ema<.0355?igual+1:0;prev=null;if(igual>=2){tope=ema;fx=fxCeil=2;lvl=Math.max(0,maxL-1);igual=0;cool=5;applyRatio();return}}
+    const lento=tope?tope*1.2:.0205,rapido=tope?tope*1.05:.0178;
+    if(ema>lento){bad++;good=0}else if(ema<rapido){good++;bad=0}else{good=0;bad=0}
+    if(bad>=2)baja();
+    else if(good>=12){if(lvl<Math.min(ceil,maxL)){lvl++;good=0;cool=8;lastUp=performance.now();applyRatio()}else if(fx<fxCeil){fx++;good=0;cool=8;lastUp=performance.now()}}
   };
-  X.low=()=>qmode==='lo'||(qmode==='auto'&&lvl===0&&maxL>1);
   const qLabel=()=>qmode==='auto'?'Auto (ahora '+Math.min(LV[lvl],dpr).toFixed(2)+'×)':'Fija';
 
   /* ---------- 2. modo foto ---------- */

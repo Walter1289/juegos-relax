@@ -1,4 +1,5 @@
 /* Clima: niebla por tramos, bancos de niebla, llovizna, montañas de tinta del horizonte y ajuste de luz/niebla. */
+import {SSS} from '../translucidez.js';
 import {NV,NVU,NVPARS} from '../niebla.js';
 import {MOJ,mojar} from '../relieve.js';
 import {A} from '../audio-rio.js';
@@ -47,6 +48,7 @@ ${DITHER}
 }`}));
   m.renderOrder=-8;m.frustumCulled=false;m.userData.t=t;scene.add(m);return m});
 export const _c=new THREE.Color(),_c2=new THREE.Color();
+let nvIni=0;
 export function weather(dt,s){
   // ciclo de llovizna
   if(S.started){W.t-=dt;if(W.t<=0){W.target=W.target?0:WX.max;const r=W.target?WX.on:WX.off;W.t=r[0]+Math.random()*r[1];if(W.target)toast(WX.msg)}}
@@ -60,7 +62,7 @@ export function weather(dt,s){
   const u=water.material.uniforms;u.fogN.value=scene.fog.near;u.fogF.value=scene.fog.far;u.fog.value.copy(scene.fog.color);u.ruf.value=W.snow?0:(W.rain||0);rippleMat.uniforms.fogF.value=scene.fog.far;
   sky.material.uniforms.hor.value.lerp(scene.fog.color,f*.8);sky.material.uniforms.top.value.lerp(scene.fog.color,f*.35);
   SU.mist.value=f;SU.cover.value=clamp(.24+.16*Math.sin(P.t*.012)+W.rain*.55+f*.2);   // nubes: cielo más cubierto con llovizna y bruma
-  hemi.intensity*=1-.22*WX.dim*W.rain;dir.intensity*=1-.45*WX.dim*W.rain;
+  hemi.intensity*=1-.22*WX.dim*W.rain;dir.intensity*=1-.45*WX.dim*W.rain;SSS.value.w*=1-.75*W.rain;
   // niebla de calidad: parámetros compartidos por todos los materiales (ver fogfx.js)
   {const sd=sky.material.uniforms.sunDir.value;FU.sunDir.value.copy(sd).normalize();
     _c.copy(env.sun).convertLinearToSRGB();FU.sunCol.value.set(_c.r,_c.g,_c.b);
@@ -73,7 +75,7 @@ export function weather(dt,s){
     m.material.uniforms.hor.value.copy(sky.material.uniforms.hor.value)});
   /* niebla volumétrica: bancos bajos y abiertos al amanecer, pareja y alta con lluvia, fina de noche; bajo techo casi no entra */
   {const T=S.tod,am=sm(.04,.13,T)*(1-sm(.22,.34,T)),at=sm(.52,.64,T)*(1-sm(.68,.76,T)),k=(.004+.062*am+.018*at+.014*env.night+.036*mistAt(s)+.016*W.rain)*(S.indoor?.12:1),r=Math.min(1,dt*.8),A=NV.A.value;
-   if(NV.B.value.w<1){NV.B.value.w=1;A.x=k}A.x+=(k-A.x)*r;A.y+=(2.3+1.5*am+2.6*W.rain-A.y)*r;A.w+=(Math.min(.85,W.rain*.95)-A.w)*r;A.z+=dt*((window.UX&&UX.calm&&UX.calm())?.3:1);
+   if(!nvIni){nvIni=1;A.x=k}A.x+=(k-A.x)*r;A.y+=(2.3+1.5*am+2.6*W.rain-A.y)*r;A.w+=(Math.min(.85,W.rain*.95)-A.w)*r;A.z+=dt*((window.UX&&UX.calm&&UX.calm())?.3:1);
    NV.B.value.z=.028+Math.min(.08,A.x*1.4);NV.C.value.copy(scene.fog.color).multiplyScalar(1.12)}
   if(MS){const base=Math.floor(s/25)-2;
   for(let j=0;j<MS;j++){const i=base+j,sp=mists[((i%MS)+MS)%MS],ss=i*25;

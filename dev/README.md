@@ -108,3 +108,10 @@ El sendero del bambú ya no termina en un claro: sube por una escalinata de pied
 - Filtro de 5×5 (9 lecturas) en lugar del muestreo con grano de three; la sombra también enfría la luz ambiental (`AO.P.w`).
 - En calidad baja las sombras se apagan. El primer mapa se dibuja siempre: three enlaza mal la textura vacía.
 - Cabaña: la luz principal recorre el frente a lo largo del día; el mapa se rehace solo cuando cambia el ángulo.
+
+## Rendimiento y translucidez
+- Llamadas de dibujo: `optimizeLM` y `bake(g,{col:true})` funden piezas que solo difieren en color (`firma`, `colorAVertice`, `enBlanco` en `style.js`); el color va por vértice. Los materiales `nat` quedan aparte. Lo que está detrás de la niebla no se dibuja (`userData.solido`, linternas, pescadores, libélulas).
+- El mapa de sombras del Río se rehace solo si el sol giró ~0.12°, la cámara se alejó 7 m o cambió el terreno (tope: 90 fotogramas).
+- Calidad automática (`extras.js`): `X.fx()` 2 todo, 1 sin oclusión, brillo ni niebla cercana, 0 además sin sombras. Baja efectos antes que resolución (umbral ~49 fps) y sube al revés. Detecta equipos limitados a 30 fps y no recorta en vano. Para capturas o mediciones comparables, fijar calidad alta (`rio3d-q`=`hi`).
+- Medir llamadas y costo por categoría antes de optimizar: el terreno y los lugares lejanos pesaban más que las sombras.
+- `translucidez.js`: `hoja(material,k)` marca follaje (define `TRANSL`); el sol o la luna lo atraviesan a contraluz. Dirección y fuerza en `SSS`, color en `SSC` (`rio/env.js`, `cabin/sky.js`).
