@@ -39,7 +39,7 @@ import {LM,lmFound,lmMade} from './lm-data.js';
 import {farolesCerca,MOJ} from '../relieve.js';
 import {aoRio,aoOpc} from '../oclusion.js';
 import {NV} from '../niebla.js';
-import {medir,medirStep} from './medir.js';
+import {medir,medirStep,medirAntes,medirDespues,medirInicio} from './medir.js';
 import './lm-parts.js';
 import './lm-build.js';
 import {cineStep} from './cine.js';
@@ -72,6 +72,7 @@ if(medir)window.__medCam=(e,l)=>{cam.position.copy(e);cam.lookAt(l);cam.updateMa
 function frame(now,manual){
   if(!manual)requestAnimationFrame(frame);
   if(PZ.on&&!manual){last=now;return}
+  if(medir)medirInicio();
   const dt=Math.max(0,Math.min(.05,(now-last)/1000));X.tick(Math.max(0,(now-last)/1000));if(medir&&!manual)medirStep(Math.max(0,(now-last)/1000));last=now;P.t+=dt;pollPad(dt);
   const s=-P.pz;
   stepPlayer(dt,s);
@@ -105,7 +106,7 @@ function frame(now,manual){
   cam.updateMatrixWorld();cullInstances(cam,scene.fog.far);
   /* fuerza de la sombra: nace y se apaga con la altura del sol o la luna; llovizna y bruma la diluyen; en calidad baja se quita */
   {const e=Math.abs(Math.sin(Math.PI*2*(S.tod-.12)));sombrasPaso(R,cam,X.low&&X.low()?0:.92*sm(.07,.24,e)*(1-.7*(W.rain||0))*(1-.3*(W.fog||0)))}
-  water.visible=!!SHU.shMap.value||!!manual;if(!manual){X.render();sombrasListas()}
+  water.visible=!!SHU.shMap.value||!!manual;if(!manual){if(medir)medirAntes();X.render();sombrasListas();if(medir)medirDespues()}
 }
 /* ---------- enlace con los extras (calidad, modo foto, diario con fotos, ajustes) ---------- */
 const X=initExtras({R,scene,cam,canvas,el,toast,P,LM,lmFound,lmPos,LMS,mkLantern,cx,hw,lmType,A,hash,spawnRipple,SEAS,seasonIdx,

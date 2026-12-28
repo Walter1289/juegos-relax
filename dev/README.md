@@ -115,3 +115,4 @@ El sendero del bambú ya no termina en un claro: sube por una escalinata de pied
 - Calidad automática (`extras.js`): `X.fx()` 2 todo, 1 sin oclusión, brillo ni niebla cercana, 0 además sin sombras. Baja efectos antes que resolución (umbral ~49 fps) y sube al revés. Detecta equipos limitados a 30 fps y no recorta en vano. Para capturas o mediciones comparables, fijar calidad alta (`rio3d-q`=`hi`).
 - Medir llamadas y costo por categoría antes de optimizar: el terreno y los lugares lejanos pesaban más que las sombras.
 - `translucidez.js`: `hoja(material,k)` marca follaje (define `TRANSL`); el sol o la luna lo atraviesan a contraluz. Dirección y fuerza en `SSS`, color en `SSC` (`rio/env.js`, `cabin/sky.js`).
+- `?medir=2`: diagnóstico del amanecer a 3×; repite la escena quitando una pieza cada vez (niebla, sombras, halos, agua, cielo, follaje, terreno) y da ms por fotograma y tiempo de CPU. Sirve para decidir qué optimizar con datos de la GPU real.

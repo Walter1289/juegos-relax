@@ -94,8 +94,8 @@ body{background-color:var(--bg)}
     <button id="go2" hidden>Empezar desde el principio</button>
   </div>
 </div>
-<script>/* ?medir=1: prueba de rendimiento. No lee ni guarda la partida: usa un perfil vacío, otoño y resolución alta */
-if(/[?&]medir=1/.test(location.search)){const g=Storage.prototype.getItem;Storage.prototype.getItem=function(k){return k==='rio3d-season'?'2':k==='rio3d-q'?'hi':k==='rio3d-lang'?g.call(this,k):null};Storage.prototype.setItem=Storage.prototype.removeItem=Storage.prototype.clear=function(){}}</script>
+<script>/* ?medir=1 o 2: prueba de rendimiento. No lee ni guarda la partida: usa un perfil vacío, otoño y resolución alta */
+if(/[?&]medir=[12]/.test(location.search)){const g=Storage.prototype.getItem;Storage.prototype.getItem=function(k){return k==='rio3d-season'?'2':k==='rio3d-q'?'hi':k==='rio3d-lang'?g.call(this,k):null};Storage.prototype.setItem=Storage.prototype.removeItem=Storage.prototype.clear=function(){}}</script>
 <script type="module" src="app.js"></script>
 <script>if("serviceWorker"in navigator)navigator.serviceWorker.register("../sw.js").catch(function(){})</script>
 </body>
