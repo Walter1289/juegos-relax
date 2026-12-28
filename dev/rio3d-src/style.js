@@ -1,5 +1,6 @@
 // Estilo compartido "indie pintado a mano": texturas procedurales y sombreado por bandas (toon).
 import * as THREE from 'three';
+import {gn} from './noise.js';
 import {mergeGeometries} from 'three/examples/jsm/utils/BufferGeometryUtils.js';
 
 function rng(seed){let a=seed>>>0;return()=>{a|=0;a=a+0x6D2B79F5|0;let t=Math.imul(a^a>>>15,1|a);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296}}
@@ -60,9 +61,11 @@ function paint(kind){
       for(const nx of[18,S-18]){g.fillStyle='rgba(50,40,36,.55)';g.beginPath();g.arc(nx,y+h/2,2.2,0,7);g.fill()}}
   }else if(kind==='needle'){
     g.fillStyle='#d7dbd2';g.fillRect(0,0,S,S);
-    for(let row=0;row<8;row++){const y0=row*S/8;for(let x=-10;x<S+10;x+=14){const xx=x+(row%2)*7+r()*3,l=18+r()*10,v=r()>.5?(235|0):(130+r()*50|0);
+    for(let row=0;row<8;row++){for(let x=-10;x<S+10;x+=9){const xx=x+(row%2)*5+r()*6,y0=row*S/8+gn(xx/S*8,row*1.7,8)*22,l=14+r()*18,v=r()>.5?(235|0):(130+r()*50|0);
       g.strokeStyle=`rgba(${v},${v},${v-10},${.45+r()*.4})`;g.lineWidth=2+r()*2;g.lineCap='round';g.beginPath();g.moveTo(xx,y0);g.lineTo(xx+r()*8-4,y0+l);g.stroke()}
-      g.strokeStyle='rgba(50,70,50,.3)';g.lineWidth=3;g.beginPath();g.moveTo(0,y0+S/8-2);g.lineTo(S,y0+S/8-2);g.stroke()}
+      /* sombra bajo cada piso de agujas: ondulada y a tramos (una línea recta se leía como ladrillo) */
+      for(let x=0;x<S;x+=8){const w=q=>row*S/8+S/8-2+gn(q/S*8,row*1.7,8)*22,a=.2+gn(x/S*16,row*3.1+.5,16)*.4;if(a<=.03)continue;
+        for(const oy of[-S,0,S]){g.strokeStyle='rgba(50,70,50,'+a.toFixed(3)+')';g.lineWidth=3;g.beginPath();g.moveTo(x,w(x)+oy);g.lineTo(x+8,w(x+8)+oy);g.stroke()}}}
   }
   painterly(g,S,r,kind);
   const t=new THREE.CanvasTexture(c);t.wrapS=t.wrapT=THREE.RepeatWrapping;t.colorSpace=THREE.SRGBColorSpace;t.anisotropy=8;return t;
@@ -158,7 +161,7 @@ export function bake(group,o){o=o||{};const by=new Map();
     if(!g.attributes.normal)g.computeVertexNormals();
     if(o.vc){g.deleteAttribute('uv');const c=new Float32Array(n*3);for(let i=0;i<n;i++){c[i*3]=mm.color.r;c[i*3+1]=mm.color.g;c[i*3+2]=mm.color.b}g.setAttribute('color',new THREE.BufferAttribute(c,3))}
     else if(!g.attributes.uv)g.setAttribute('uv',new THREE.BufferAttribute(new Float32Array(n*2),2));
-    const key=o.vc?'vc':[mm.type,mm.color.getHex(),mm.map?mm.map.uuid:'',mm.side,mm.emissive?mm.emissive.getHex():'',mm.flatShading?1:0].join('|');
+    const key=o.vc?'vc':[mm.type,mm.color.getHex(),mm.map?mm.map.uuid:'',mm.side,mm.emissive?mm.emissive.getHex():'',mm.flatShading?1:0,mm.userData.nat||''].join('|');
     if(!by.has(key))by.set(key,{mm,gs:[],cs:m.castShadow,rs:m.receiveShadow});by.get(key).gs.push(g);group.remove(m)}
   for(const {mm,gs,cs,rs} of by.values()){const mesh=new THREE.Mesh(gs.length>1?mergeGeometries(gs):gs[0],o.vc?o.mat:mm);mesh.castShadow=cs;mesh.receiveShadow=rs;group.add(mesh)}
   return group}

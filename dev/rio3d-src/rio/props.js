@@ -1,5 +1,6 @@
 /* Props del terreno: mallas instanciadas (árboles, nenúfares, juncos, parasoles, arbustos, bambú) y paleta del suelo. */
 import {toonGrad,tex,windify,lumpy,tierGeo,trunkGeo,sprayGeo} from '../style.js';
+import {natural} from '../noise.js';
 import * as THREE from 'three';
 import {mergeGeometries} from 'three/examples/jsm/utils/BufferGeometryUtils.js';
 import {hash,clamp} from './util.js';
@@ -13,7 +14,7 @@ tGeo.setAttribute('position',new THREE.BufferAttribute(tPos,3));tGeo.setAttribut
 {const idx=new Uint16Array((COLS-1)*(ROWS-1)*6);let k=0;
  for(let j=0;j<ROWS-1;j++)for(let i=0;i<COLS-1;i++){const a=j*COLS+i,b=a+1,c=a+COLS,d=c+1;idx.set([a,b,c,b,d,c],k);k+=6}
  tGeo.setIndex(new THREE.BufferAttribute(idx,1))}
-const terrain=new THREE.Mesh(tGeo,new THREE.MeshToonMaterial({vertexColors:true,gradientMap:toonGrad}));terrain.frustumCulled=false;scene.add(terrain);
+const terrain=new THREE.Mesh(tGeo,natural(new THREE.MeshToonMaterial({vertexColors:true,gradientMap:toonGrad}),{amp:.42,bump:.75}));terrain.frustumCulled=false;scene.add(terrain);
 export const cSand=new THREE.Color('#eadcb9'),cG1=new THREE.Color('#b6dca3'),cG2=new THREE.Color('#8fc79b'),cHi=new THREE.Color('#bdd6c8'),cTop=new THREE.Color('#d3cce9'),cBed=new THREE.Color('#c8d6c0'),cGold=new THREE.Color('#d9b45f'),cGold2=new THREE.Color('#c8964a'),cPetal=new THREE.Color('#f6c9d8'),cGravel=new THREE.Color('#d9d2bf'),tmp=new THREE.Color();
 /* árboles, nenúfares y flores: instancias reconstruidas junto con el terreno */
 export const MAXT=2660;

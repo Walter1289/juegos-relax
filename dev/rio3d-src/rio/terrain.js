@@ -1,6 +1,7 @@
 /* Terreno en streaming: reconstruye la malla y las instancias por ventana (generador por filas) alrededor del jugador. */
 import * as THREE from 'three';
 import {vn,hash,sm} from './util.js';
+import {fbm,warp,patch} from '../noise.js';
 import {COLS,ROWS,BACK,DX,DZ,bambooAt,bambooClear,gardenAt,forestAt,H,cx,hw,SE,clearAt,castleClear,castleMask,BLOCK} from './world.js';
 import {tmp,cBed,cG1,cG2,cSand,cHi,cTop,cBam,cSeasG,cGold,cGold2,cPetal,cGravel,MAXT,V3,Q,UP,S3,M4,crownM,trunkM,BLOS,SBLOS,SBBLOS,BRD,umbM,UMB,pineM,PINE,bushM,BBLOS,BUSH,bambM,BAMB,bleafM,BLEAF,reedM,REED,padM,lotM,tPos,tCol,tGeo} from './props.js';
 let anchor={a:1e9,b:1e9};
@@ -20,11 +21,11 @@ function* rebuild(ax,as){
     for(let i=0;i<COLS;i++){
       const x=x0+i*DX,y=H(x,s),o=(j*COLS+i)*3;
       tPosS[o]=x;tPosS[o+1]=y;tPosS[o+2]=-s;
-      const d=Math.abs(x-cx(s))-hw(s),n=vn(x*.05,s*.05),j2=(hash(i+x0,j)-.5)*.05;
+      const d=Math.abs(x-cx(s))-hw(s),n=Math.min(1,Math.max(0,.5+warp(x*.028,s*.028)*1.1)),j2=fbm(x*.09,s*.09,2)*.045,bd=d+fbm(x*.13+40,s*.13,2)*2.2*sm(.3,2,d);
       if(d<0)tmp.copy(cBed);
       else{
         tmp.copy(cG1).lerp(cG2,n);
-        tmp.lerp(cSand,1-sm(.5,3.5,d));
+        tmp.lerp(cSand,1-sm(.5,3.5,bd));
         tmp.lerp(cHi,sm(6,13,y)*.8);tmp.lerp(cTop,sm(13,24,y));if(bam>0)tmp.lerp(cBam,bam*sm(0,5,d)*.65);if(SE.gk)tmp.lerp(cSeasG,SE.gk*sm(.4,3,d)*(1-bam*.6));
         if(ga>.05){const pk=vn(x*.11+3,s*.11+7);if(pk>.5)tmp.lerp(cPetal,ga*sm(.5,.8,pk)*.42*sm(.4,3,d))}
         {const cm=castleMask(x,s);if(cm>0)tmp.lerp(cGravel,cm*.9)}
@@ -45,12 +46,12 @@ function* rebuild(ax,as){
             /* jardín de sakura y cerezos del castillo: SIEMPRE rosados, sea cual sea la estación */
             stC(crownM,nc,tmp.set((hb<ga*.95?SBLOS:BLOS)[(hash(x,s+3)*4)|0]));nc++;
           }else if(hash(x*1.1,s*1.7)<.3){
-            S3.set(sc*1.05,sc*(.9+hash(s,5)*.5),sc*1.05);M4.compose(V3,Q,S3);stM(crownM,nc,M4);stM(trunkM,nc,M4);stC(crownM,nc,tmp.set(BRD[(hash(x,s+7)*BRD.length)|0]));nc++;
+            S3.set(sc*1.05,sc*(.9+hash(s,5)*.5),sc*1.05);M4.compose(V3,Q,S3);stM(crownM,nc,M4);stM(trunkM,nc,M4);stC(crownM,nc,tmp.set(patch(BRD,x*.021,s*.021,hash(x,s+7),.3)));nc++;
           }else if(hash(x*1.9,s*.8)>.55&&nu<560){
             S3.set(sc*1.2,sc*1.2,sc*1.2);M4.compose(V3,Q,S3);stM(umbM,nu,M4);stC(umbM,nu,tmp.set(UMB[(hash(x+5,s)*4)|0]));nu++;
           }else{
             S3.set(sc,sc*(.9+hash(s,3)*1.1),sc);M4.compose(V3,Q,S3);stM(pineM,nt,M4);
-            stC(pineM,nt,tmp.set(PINE[(hash(x+2,s)*4)|0]));nt++;
+            stC(pineM,nt,tmp.set(patch(PINE,x*.03+60,s*.03,hash(x+2,s))));nt++;
           }
           np++;
         }
@@ -66,7 +67,7 @@ function* rebuild(ax,as){
     for(let i=0;i<COLS;i++){const x=x0+i*DX,c0=cx(s),d=Math.abs(x-c0)-hw(s);if(d<.3||d>26||nk>=2790)continue;
       for(let q=0;q<2;q++){if(hash(x*3.7+q*5,s*2.9+q)>bam*(1.05-d*.012))continue;
         const ox=(hash(x+q,s+3)-.5)*DX,oz=(hash(s+q,x+3)-.5)*DZ,xx=x+ox,zz=s+oz,hh=11+hash(xx,zz)*12,sc=.8+hash(zz,xx)*.6,tl=.05+hash(xx*2,zz)*.14,sg=xx>c0?1:-1,y0=H(xx,zz)-.3;if(bambooClear(xx,zz))continue;
-        V3.set(xx,y0,-zz);Q.setFromAxisAngle(new THREE.Vector3(0,0,1),sg*tl);S3.set(sc,hh,sc);M4.compose(V3,Q,S3);stM(bambM,nk,M4);stC(bambM,nk,tmp.set(BAMB[(hash(xx,zz+1)*4)|0]));
+        V3.set(xx,y0,-zz);Q.setFromAxisAngle(new THREE.Vector3(0,0,1),sg*tl);S3.set(sc,hh,sc);M4.compose(V3,Q,S3);stM(bambM,nk,M4);stC(bambM,nk,tmp.set(patch(BAMB,xx*.06,zz*.06,hash(xx,zz+1))));
         const tx=xx-sg*Math.sin(tl)*hh,ty=y0+Math.cos(tl)*hh;V3.set(tx,ty,-zz);Q.identity();const ls=1.5+hash(zz,xx+4)*1.6;S3.set(ls,ls,ls);M4.compose(V3,Q,S3);stM(bleafM,nk,M4);stC(bleafM,nk,tmp.set(BLEAF[(hash(xx+2,zz)*4)|0]));nk++}}}
   cm.push([bambM,nk],[bleafM,nk]);
   cm.push([bushM,nb]);
@@ -131,6 +132,8 @@ let _lf=0;
 let rbGen=null,rbAs=0,rbDone=false;
 export function ensureTerrain(px,pz,buildFoam){
   const as=Math.floor(-pz/(DZ*BLOCK))*DZ*BLOCK,ax=Math.round(px/(DX*BLOCK))*DX*BLOCK;
+  /* salto largo (volver al templo, teletransporte) a mitad de una reconstrucción: esa ventana ya no sirve, se descarta y se rehace entera */
+  if(rbGen&&(Math.abs(as-anchor.b)>150||Math.abs(ax-anchor.a)>150))rbGen=null;
   if(!rbGen&&(as!==anchor.b||ax!==anchor.a)){const far=!rbDone||Math.abs(as-anchor.b)>150||Math.abs(ax-anchor.a)>150;anchor={a:ax,b:as};rbGen=rebuild(ax,as);rbAs=as;if(far){while(!rbGen.next().done);buildFoam(as);rbGen=null;rbDone=true}}
   if(rbGen){const t0=performance.now();let r;do{r=rbGen.next()}while(!r.done&&performance.now()-t0<3);if(r.done){buildFoam(rbAs);rbGen=null;rbDone=true}}
 }

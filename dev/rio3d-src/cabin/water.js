@@ -3,23 +3,26 @@
 import * as THREE from 'three';
 import {SU,SKYGLSL} from '../rio/skyfx.js';
 import {FU,DITHER} from '../fogfx.js';
-export const WU={...SU,t:{value:0},ruf:{value:0},deep:{value:new THREE.Color('#5a8f9c')},shallow:{value:new THREE.Color('#a3c8c4')},fog:{value:new THREE.Color()},
+import {NU,WNGLSL} from '../noise.js';
+export const WU={...SU,t:{value:0},ruf:{value:0},noiseTex:NU,deep:{value:new THREE.Color('#5a8f9c')},shallow:{value:new THREE.Color('#a3c8c4')},fog:{value:new THREE.Color()},
   lDir:{value:new THREE.Vector3(0,1,0)},lCol:{value:new THREE.Color()},fogN:{value:40},fogF:{value:240},fogSunDir:FU.sunDir,fogSunCol:FU.sunCol,fogMisc:FU.misc};
 export function makeWater(geo){
   return new THREE.Mesh(geo,new THREE.ShaderMaterial({uniforms:WU,transparent:true,depthWrite:false,
     vertexShader:'varying vec3 vW;varying float vU;void main(){vec4 w=modelMatrix*vec4(position,1.);vW=w.xyz;vU=uv.x;gl_Position=projectionMatrix*viewMatrix*w;}',
     fragmentShader:`varying vec3 vW;varying float vU;uniform float t,fogN,fogF,ruf;uniform vec3 deep,shallow,fog,lDir,lCol,fogSunDir,fogSunCol;uniform vec4 fogMisc;
   ${SKYGLSL}
-  float hh(vec2 q){return fract(sin(dot(q,vec2(127.1,311.7)))*43758.5453);}
-  float wn(vec2 q){vec2 i=floor(q),f=fract(q);f=f*f*(3.-2.*f);return mix(mix(hh(i),hh(i+vec2(1,0)),f.x),mix(hh(i+vec2(0,1)),hh(i+vec2(1,1)),f.x),f.y);}
+  uniform sampler2D noiseTex;${WNGLSL}
   void main(){
     vec3 wz=texture2D(cloudTex,vW.xz*.011+vec2(t*.0035,-t*.006)).rgb;
     vec2 p=vW.xz+(wz.rg-.5)*5.;
     float gu=clamp(smoothstep(.5,.78,texture2D(cloudTex,vW.xz*.0045+vec2(t*.007,t*.011)).b)*.85+ruf*.7,0.,1.2);
     float dx=cos(p.x*.35+t*.8)*.05+cos(p.x*.9+p.y*.6-t*1.3)*.03+cos(p.y*.25+t*.5)*.03+cos(p.x*2.1+p.y*1.3+t*1.9)*.012;
     float dz=cos(p.y*.4+t*.7)*.05+cos(p.y*.8-p.x*.5+t*1.1)*.03+cos(p.x*.3-t*.6)*.03+cos(p.y*2.3-p.x*1.1+t*1.7)*.012;
-    vec3 n=normalize(vec3(-dx*.6,1.,-dz*.6));
     vec3 v=normalize(cameraPosition-vW);float dist=length(cameraPosition-vW);
+    /* dos capas de ruido que se cruzan: rompen el compás de los cosenos; se apagan lejos para que nada titile */
+    {vec2 rz=(texture2D(noiseTex,p*.021+vec2(t*.006,-t*.009)).ba-.5)+(texture2D(noiseTex,p.yx*.037+vec2(-t*.008,t*.005)).ab-.5)*.6;
+     rz*=.16*(1.+.8*gu)*(1.-smoothstep(12.,90.,dist));dx+=rz.x;dz+=rz.y;}
+    vec3 n=normalize(vec3(-dx*.6,1.,-dz*.6));
     float fr=pow(1.-max(dot(n,v),0.),3.);
     vec3 base=mix(deep,shallow,.5+.5*sin(p.x*.05+p.y*.04+t*.1));
     base*=mix(1.,.45,night);
@@ -31,7 +34,7 @@ export function makeWater(geo){
     base=mix(base,base*.78,dk*.6);
     vec3 c=mix(base,refl,clamp(fr*.9+.26-.09*gu,0.,1.));
     c=mix(c,mix(hor,vec3(1.),.55),streak*(1.-night*.7)*.38);
-    float sp=smoothstep(.9,1.,wn(p*2.6+vec2(t*.5,-t*.3)));c+=lCol*sp*.38;
+    float sp=smoothstep(.9,1.,wn(p*2.6+vec2(t*.5,-t*.3)))*smoothstep(.45,.75,wn(p*7.3-vec2(t*.4,t*.2)));c+=lCol*sp*.38;
     vec3 h=normalize(lDir+v);c+=lCol*pow(max(dot(n,h),0.),90.)*.6;
     float tF=clamp((dist-fogN)/(fogF-fogN),0.,1.);float cF=tF*tF*(3.-2.*tF);float ffF=mix(cF,1.,smoothstep(.82,1.,tF));
     {vec2 fwp=vW.xz;float ftt=fogMisc.w*.06;float fpn=.5+.3*sin(fwp.x*.021+sin(fwp.y*.017+ftt)*1.7+ftt*.7)+.2*sin(fwp.y*.037-fwp.x*.011-ftt*1.3);

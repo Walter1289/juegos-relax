@@ -5,6 +5,7 @@ import {regAttr,regMat} from './estacion.js';
 import {rng,spr,glowTex} from './util.js';
 import {mat,windMat} from './mats.js';
 import {lumpy,tuftGeo} from '../style.js';
+import {fbm,ridge,warp,natural} from '../noise.js';
 import {CylinderGeometry,ConeGeometry,SphereGeometry,BoxGeometry} from '../smooth.js';
 export const RIV=z=>46+16*Math.sin(z*.021+.6)+8*Math.sin(z*.047),RY=-13.6;
 export const riverW=z=>8+Math.max(0,(34-z)/3)*.16;
@@ -19,7 +20,10 @@ export function ground(x,z){
   {const xl=Math.max(0,-14-x),A=4.2+xl*.22+Math.max(0,-7-z)*.25,fade=(1-sm(-118,-140,x))*(1-sm(-56,-72,z)),t=sm(3,26,z);
     /* a la derecha del acantilado la ladera cae suave por detrás de la cabaña, sin muro */
     const side=x<=-14?1:(1-sm(-12,6,x))*sm(-4,-9,z);
-    g=Math.max(g,-14+(Math.min(A,30)+14)*(1-t)*fade*side)}
+    const base=(Math.min(A,30)+14)*(1-t)*fade*side;
+    /* lomos y vaguadas: solo lejos de la cabaña (no toca acantilado, camino ni río) */
+    const far=Math.max(sm(-24,-52,x),sm(-14,-34,z)*(1-sm(-14,4,x)))*sm(2,12,base);
+    g=Math.max(g,-14+base+(far>0?((ridge(x*.024+3,z*.024,3)-.62)*11+fbm(x*.07,z*.07,2)*1.6)*far:0))}
   /* espolón de la escalera */
   if(x>=6&&x<=PX1+6){const c=zc(x),dz=Math.abs(z-c),hw=x<15.7?3.2:5.5,sl=x<15.7?.9:.65,n=(Math.sin(x*.5+z*.3)+Math.sin(z*.7-x*.2))*.12;
     let h=top(x)-Math.max(0,dz-hw)*sl+(x>16?n:0)-(x>PX1?(x-PX1)*.8:0);
@@ -34,16 +38,16 @@ export function buildTerrain(){
   const hh=(x,z)=>{const s=Math.sin(x*12.9898+z*78.233)*43758.5453;return s-Math.floor(s)};
   for(let j=0;j<=nz;j++)for(let i=0;i<=nx;i++){const x=X0+i*S,z=Z0+j*S,y=ground(x,z);pos.push(x,y,z);
     const sx=ground(x+S,z)-ground(x-S,z),sz=ground(x,z+S)-ground(x,z-S),slope=Math.hypot(sx,sz)/(2*S);
-    const r=hh(i,j);wt.push(y<-13?.45:(x>PX0-1&&x<PX1+3&&Math.abs(z-zc(x))<1.6)?.6:1);c.copy(cG[(r*4)|0]);
+    const r=hh(i,j);wt.push(y<-13?.45:(x>PX0-1&&x<PX1+3&&Math.abs(z-zc(x))<1.6)?.6:1);{const q=Math.min(2.999,Math.max(0,1.5+warp(x*.035,(z-y*.8)*.035)*2.6)),k=q|0;c.copy(cG[k]).lerp(cG[k+1],q-k)}
     if(y>8)c.lerp(cF,Math.min(.8,(y-8)/16));
-    if(r>.9&&y>-12)c.lerp(r>.95?cP:cA,.45);
+    {const f=fbm(x*.055+20,(z-y*.8)*.055,3),k=sm(.22,.5,Math.abs(f));if(k>0&&y>-12)c.lerp(f>0?cP:cA,k*.4)}   /* claros con flor u hojarasca, en manchas y no vértice a vértice */
     if(slope>1.25)c.lerp(cR,Math.min(.55,(slope-1.25)*1.2));
     if(y<-13)c.lerp(new THREE.Color('#86906f'),.7);
     if(x>PX0-1&&x<PX1+3&&Math.abs(z-zc(x))<1.6)c.lerp(cD,.55);
     col.push(c.r,c.g,c.b)}
   for(let j=0;j<nz;j++)for(let i=0;i<nx;i++){const a=j*(nx+1)+i,b=a+1,d=a+nx+1,e=d+1;idx.push(a,d,b,b,d,e)}
   const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.Float32BufferAttribute(pos,3));g.setAttribute('color',new THREE.Float32BufferAttribute(col,3));g.setIndex(idx);g.computeVertexNormals();
-  const m=new THREE.Mesh(g,new THREE.MeshToonMaterial({vertexColors:true}));m.receiveShadow=true;m.position.y=.02;scene.add(m);regAttr(g.getAttribute('color'),'ground',wt);
+  const m=new THREE.Mesh(g,natural(new THREE.MeshToonMaterial({vertexColors:true}),{amp:.42,bump:.7,far:90,sk:[0,-.8]}));m.receiveShadow=true;m.position.y=.02;scene.add(m);regAttr(g.getAttribute('color'),'ground',wt);
 }
 /* piedras, faroles de piedra y un muelle con canoa al final del camino */
 export function buildPath(){

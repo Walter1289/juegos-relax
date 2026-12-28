@@ -1,4 +1,5 @@
 /* Piezas de los lugares: cajas/cilindros/brillos, objetos japoneses tradicionales, garza, materiales y fusión de mallas (optimizeLM/disposeLM). */
+import {natural} from '../noise.js';
 import {toonGrad,bake,tex,lumpy,n3,tierGeo} from '../style.js';
 import * as THREE from 'three';
 import {mergeGeometries} from 'three/examples/jsm/utils/BufferGeometryUtils.js';
@@ -54,7 +55,7 @@ export function beamGeo(len,h,d,rise,flare=.2){const g=new THREE.BoxGeometry(len
 /* roca: bulto irregular con estratos (escalones horizontales) */
 export function rockGeo(r,seed=0,det=1,sy=1){const g=lumpy(new THREE.IcosahedronGeometry(r,det),.26,1.25/r,seed,.9),p=g.attributes.position,st=r*.42;
   for(let i=0;i<p.count;i++){const y=p.getY(i);p.setY(i,(y*.45+Math.round(y/st)*st*.55)*sy)}g.computeVertexNormals();return g}
-export const rock=(g,r,c,x,y,z,seed=0,sy=1,det=1)=>{const m=new THREE.Mesh(rockGeo(r,seed,det,sy),MT(c));m.position.set(x,y,z);m.rotation.y=seed*1.7;g.add(m);return m};
+export const rock=(g,r,c,x,y,z,seed=0,sy=1,det=1)=>{const m=new THREE.Mesh(rockGeo(r,seed,det,sy),natural(MT(c),{amp:.4,bump:.6,rock:.3}));m.position.set(x,y,z);m.rotation.y=seed*1.7;g.add(m);return m};
 export function pagoda(g,x,y,z){const h=new THREE.Group();h.position.set(x,y,z);g.add(h);bx(h,6.4,1.2,6.4,0x8f8c88,0,.5,0);let yy=1.1;
   for(let i=0;i<4;i++){const w=4.3-i*.75;bx(h,w,2.3,w,i%2?0xf1e6d3:0xe9ddc8,0,yy+1.15,0);bx(h,w+.12,.18,w+.12,0xb5473a,0,yy+.1,0);for(const [a,b]of[[1,1],[-1,1],[1,-1],[-1,-1]])cyl(h,.1,.1,2.3,0xb5473a,a*w/2,yy+1.15,b*w/2,6);roof(h,(w/2+.95)/.707,1.5,yy+2.9,0x55505e);
     for(const [a,b,ry]of[[1,0,1],[-1,0,1],[0,1,0],[0,-1,0]]){const wn=bx(h,ry?.12:w*.42,1.0,ry?w*.42:.12,0x3a2f2c,a*(w/2+.02),yy+1.3,b*(w/2+.02));bx(h,ry?.16:w*.5,.1,ry?w*.5:.16,0xb5473a,a*(w/2+.03),yy+1.88,b*(w/2+.03))}

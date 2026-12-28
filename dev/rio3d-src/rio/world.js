@@ -1,6 +1,7 @@
 /* Mundo: curva infinita del río, altura del terreno, posición de lugares y zonas (jardín, bambú, bosque, niebla). */
 import {SEAS,seasonIdx} from '../season.js';
 import {hash,sm,vn} from './util.js';
+import {fbm,ridge} from '../noise.js';
 /* ---------- ciclo de lugares: 11 por vuelta; el penúltimo es el jardín de sakura (tipo 3) y el último el castillo (tipo 10) ---------- */
 export const NL=11,ORDER=[0,1,2,4,5,6,7,8,9,3,10];
 export const lmType=k=>ORDER[((k%NL)+NL)%NL];
@@ -9,11 +10,14 @@ const cxB=s=>{let b=0;const kc=Math.round((s-240)/260);for(let k=kc-1;k<=kc+1;k+
 export const cx=s=>Math.sin(s*.0045)*55+Math.sin(s*.0017+1.3)*110+Math.sin(s*.011)*12+cxB(s);
 export const hw=s=>21+4*Math.sin(s*.003+2)+2*Math.sin(s*.013);
 export const tanAng=s=>Math.atan((cx(s+1)-cx(s-1))/2);
+/* relieve extra de las lomas: solo desde 34 m tierra adentro y en los tramos entre lugares (los sitios, senderos y terrazas conservan su terreno) */
+const relief=(x,s,d)=>{const m=sm(34,85,d)*sm(62,104,Math.abs(s-lmPos(Math.round((s-265)/LMS))));
+  return m>0?((ridge(x*.013,s*.013,3)-.62)*13+fbm(x*.045+7,s*.045,3)*2.6)*m:0};
 export function H(x,s){
   const d=Math.abs(x-cx(s))-hw(s);
   if(d<0)return -1.5+1.7*sm(-5,0,d);
   const hills=vn(x*.018,s*.018)*12+vn(x*.055,s*.055)*4;
-  return castleH(x,s,.2+.6*sm(0,4,d)+hills*sm(5,60,d)+Math.min(d,160)*.1*sm(30,100,d));
+  return castleH(x,s,.2+.6*sm(0,4,d)+hills*sm(5,60,d)+Math.min(d,160)*.1*sm(30,100,d)+relief(x,s,d));
 }
 /* ---------- Castillo de la Garza Blanca: meseta + foso tallados en el terreno (marco local del castillo) ----------
    Marco del castillo: origen en el centro de la meseta, +z hacia el río, x a lo largo de la orilla, y absoluta (agua = 0). */
