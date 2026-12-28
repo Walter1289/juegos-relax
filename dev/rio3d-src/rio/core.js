@@ -1,11 +1,12 @@
 /* Núcleo gráfico: renderizador, escena, cámara, luces base, textura de brillo y utilidades de sprite/material. */
+import {lienzo} from '../lienzo.js';
 import {A} from '../audio-rio.js';
 import {toonGrad} from '../style.js';
 import {acabado} from '../relieve.js';
 import * as THREE from 'three';
 /* ---------- renderer / escena ---------- */
 export const canvas=document.getElementById('c');
-export const R=new THREE.WebGLRenderer({canvas,antialias:true,powerPreference:'high-performance'});
+export const R=new THREE.WebGLRenderer({canvas,context:lienzo(canvas),antialias:true,powerPreference:'high-performance'});
 R.setPixelRatio(Math.min(devicePixelRatio||1,2));
 export const scene=new THREE.Scene();
 scene.fog=new THREE.Fog(0xcccccc,22,250);

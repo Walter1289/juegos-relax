@@ -4,7 +4,7 @@ import * as THREE from 'three';
 import {vn,hash,sm} from './util.js';
 import {fbm,warp,patch} from '../noise.js';
 import {COLS,ROWS,BACK,DX,DZ,bambooAt,bambooClear,gardenAt,forestAt,H,cx,hw,SE,clearAt,castleClear,castleMask,BLOCK} from './world.js';
-import {tmp,cBed,cG1,cG2,cSand,cHi,cTop,cBam,cSeasG,cGold,cGold2,cPetal,cGravel,MAXT,V3,Q,UP,S3,M4,crownM,trunkM,BLOS,SBLOS,SBBLOS,BRD,umbM,UMB,pineM,PINE,bushM,BBLOS,BUSH,bambM,BAMB,bleafM,BLEAF,reedM,REED,padM,lotM,tPos,tCol,tSue,tGeo} from './props.js';
+import {tmp,cBed,cG1,cG2,cSand,cHi,cTop,cBam,cSeasG,cGold,cGold2,cPetal,cGravel,MAXT,V3,Q,UP,S3,M4,crownM,trunkM,BLOS,SBLOS,SBBLOS,BRD,umbM,UMB,pineM,PINE,bushM,BBLOS,BUSH,bambM,BAMB,bleafM,BLEAF,reedM,REED,padM,lotM,tPos,tCol,tSue,tGeo,LEJ} from './props.js';
 let anchor={a:1e9,b:1e9};
 const cSnA=new THREE.Color('#dfe8f2'),cSnB=new THREE.Color('#cfdcec');   // invierno: sombras azuladas de la nieve en lugar de flores doradas
 const tPosS=new Float32Array(COLS*ROWS*3),tColS=new Float32Array(COLS*ROWS*3),tSueS=new Float32Array(COLS*ROWS),STG=new Map();
@@ -105,6 +105,9 @@ function* rebuild(ax,as){
 const CR=new Map([[pineM,16],[crownM,14],[umbM,12],[bambM,26],[bushM,4],[reedM,4],[padM,2.5],[lotM,2.5]]);
 const PAIR=new Map([[crownM,trunkM],[bambM,bleafM]]);
 const _mc=new THREE.PerspectiveCamera(),_pm=new THREE.Matrix4(),_fr=new THREE.Frustum(),_lp=new THREE.Vector3(1e9,0,0),_lq=new THREE.Quaternion(),_cp=new THREE.Vector3(),_cq=new THREE.Quaternion();
+const LEJOS2=42*42;
+/* envía a la GPU solo las instancias que se van a dibujar, no el arreglo entero */
+const sube=(m,n)=>{m.count=n;for(const [a,z] of[[m.instanceMatrix,16],[m.instanceColor,3]])if(a){a.clearUpdateRanges();if(n){a.addUpdateRange(0,n*z);a.needsUpdate=true}}};
 export function cullInstances(cam,fogFar){
   cam.getWorldPosition(_cp);cam.getWorldQuaternion(_cq);
   if(!cullDirty&&_cp.distanceToSquared(_lp)<6&&Math.abs(_cq.dot(_lq))>.9997&&Math.abs(fogFar-_lf)<8)return;
@@ -117,19 +120,19 @@ export function cullInstances(cam,fogFar){
   for(const [mesh,r] of CR){
     const n=FULL.get(mesh);if(!n)continue;const st=stg(mesh),m=st.m,dst=mesh.instanceMatrix.array;
     const mate=PAIR.get(mesh),st2=mate&&FULL.get(mate)?stg(mate):null;
-    let k=0;
+    const lej=LEJ.get(mesh),la=lej&&lej.instanceMatrix.array;if(lej&&st.hc&&!lej.instanceColor){lej.setColorAt(0,tmp)}
+    let k=0,kl=0,km=0;
     for(let i=0;i<n;i++){
       const o=i*16,x=m[o+12],y=m[o+13],z=m[o+14];
       const dx=x-_cp.x,dz=z-_cp.z;if(dx*dx+dz*dz>(far+r)*(far+r))continue;
       let vis=true;for(let q=0;q<6;q++){const pn=pl[q];if(pn.normal.x*x+pn.normal.y*y+pn.normal.z*z+pn.constant<-r){vis=false;break}}
       if(!vis)continue;
-      const d=k*16;for(let c=0;c<16;c++)dst[d+c]=m[o+c];
-      if(st.hc){const ic=mesh.instanceColor.array;ic[k*3]=st.c[i*3];ic[k*3+1]=st.c[i*3+1];ic[k*3+2]=st.c[i*3+2]}
-      if(st2){const da=mate.instanceMatrix.array;for(let c=0;c<16;c++)da[d+c]=st2.m[o+c];if(st2.hc){const ic2=mate.instanceColor.array;ic2[k*3]=st2.c[i*3];ic2[k*3+1]=st2.c[i*3+1];ic2[k*3+2]=st2.c[i*3+2]}}
-      k++;
+      const far2=lej&&dx*dx+dz*dz>LEJOS2,ii=far2?kl:k,d=ii*16,ds=far2?la:dst;for(let c=0;c<16;c++)ds[d+c]=m[o+c];
+      if(st.hc){const ic=(far2?lej:mesh).instanceColor.array;ic[ii*3]=st.c[i*3];ic[ii*3+1]=st.c[i*3+1];ic[ii*3+2]=st.c[i*3+2]}
+      if(st2){const da=mate.instanceMatrix.array;const dm=km*16;for(let c=0;c<16;c++)da[dm+c]=st2.m[o+c];if(st2.hc){const ic2=mate.instanceColor.array;ic2[km*3]=st2.c[i*3];ic2[km*3+1]=st2.c[i*3+1];ic2[km*3+2]=st2.c[i*3+2]}km++}
+      if(far2)kl++;else k++;
     }
-    mesh.count=k;mesh.instanceMatrix.needsUpdate=true;if(st.hc&&mesh.instanceColor)mesh.instanceColor.needsUpdate=true;
-    if(mate){mate.count=k;mate.instanceMatrix.needsUpdate=true;if(mate.instanceColor)mate.instanceColor.needsUpdate=true}
+    sube(mesh,k);if(lej)sube(lej,kl);if(mate)sube(mate,km);
   }
 }
 let _lf=0;

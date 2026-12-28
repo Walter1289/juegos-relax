@@ -11,7 +11,7 @@ import {W} from './weather.js';
 import {MOJ} from '../relieve.js';
 import {scene} from './core.js';
 import {water,sky} from './env.js';
-import {pineM,crownM,trunkM,umbM,bushM,bambM,bleafM,reedM,padM,lotM,terrain} from './props.js';
+import {pineM,crownM,trunkM,umbM,bushM,bambM,bleafM,reedM,padM,lotM,terrain,LEJ} from './props.js';
 import {NV} from '../niebla.js';
 import {SHU} from '../sombras.js';
 import {dir} from './core.js';
@@ -45,7 +45,7 @@ export function medirStep(real){if(!medir||fin||!S.started)return;if(!caja){ui()
   if(t>PREP+MIDE&&ms.length>5){const o=[...ms].sort((a,b)=>a-b),m=ms.reduce((a,b)=>a+b,0)/ms.length;res.push({n:e.n,z:e.z,base:e.base,med:m,cpu:cpu.length?cpu.reduce((a,b)=>a+b,0)/cpu.length:0,fps:Math.round(1000/m),p95:Math.round(o[Math.floor(o.length*.95)])});sigue()}}
 
 /* antes de dibujar: aplica lo que se quita en esta vuelta. Devuelve true si hay que restaurar después */
-const HOJ=[pineM,crownM,trunkM,umbM,bushM,bambM,bleafM,reedM,padM,lotM];let ocultos=[];
+const HOJ=[pineM,crownM,trunkM,umbM,bushM,bambM,bleafM,reedM,padM,lotM,...LEJ.values()];let ocultos=[];
 export const sinReflejo=()=>DIAG&&!fin&&i>=0&&ESC[i].q==='reflejo';
 export function medirAntes(){if(!DIAG||fin||i<0)return;const e=ESC[i],q=e.q,r=e.r||3;if(R.getPixelRatio()!==r){R.setPixelRatio(r);R.setSize(innerWidth,innerHeight,false)}
   ocultos=[];const oc=o=>{if(o.visible){o.visible=false;ocultos.push(o)}};

@@ -4,7 +4,7 @@ import {toonGrad,tex,windify,lumpy,tierGeo,trunkGeo,sprayGeo} from '../style.js'
 import {natural} from '../noise.js';
 import {veg} from '../pbr.js';
 import * as THREE from 'three';
-import {mergeGeometries} from 'three/examples/jsm/utils/BufferGeometryUtils.js';
+import {mergeGeometries,mergeVertices} from 'three/examples/jsm/utils/BufferGeometryUtils.js';
 import {hash,clamp} from './util.js';
 import {COLS,ROWS,SE} from './world.js';
 import {SAKURA} from '../season.js';
@@ -47,6 +47,11 @@ const lotGeo=(()=>{const gs=[],petal=(a,tilt,r,len,w)=>{const g=new THREE.ConeGe
 export const padM=new THREE.InstancedMesh(padGeo,new THREE.MeshToonMaterial({gradientMap:toonGrad,color:0xffffff,vertexColors:true}),700);
 export const lotM=new THREE.InstancedMesh(lotGeo,hoja(new THREE.MeshToonMaterial({gradientMap:toonGrad,color:0xffffff,vertexColors:true,side:THREE.DoubleSide}),1),224);
 [pineM,crownM,trunkM,padM,lotM].forEach(m=>{m.frustumCulled=false;scene.add(m)});
+/* versión lejana de las plantas grandes: misma silueta y mismo material, con los vértices soldados (unas cinco veces menos trabajo de vértices) y normales suaves.
+   cullInstances reparte cada planta en una u otra según la distancia */
+export const LEJ=new Map();
+function lejana(m,q){if(!q){const g=m.geometry.clone();g.deleteAttribute('normal');g.deleteAttribute('uv');q=mergeVertices(g,1e-3);q.computeVertexNormals()}
+  const l=new THREE.InstancedMesh(q,m.material,m.instanceMatrix.count);l.count=0;l.frustumCulled=false;LEJ.set(m,l);scene.add(l)}
 /* ---- juncos dorados, árboles-parasol y macizos kársticos (estilo acuarela china) ---- */
 export const swayU={value:0};
 export const bladeGeo=(()=>{const gs=[];for(let i=0;i<14;i++){const a=i/14*6.28+hash(i,1),h=.8+hash(i,2)*1.7,l=.05,x=Math.cos(a)*.25*hash(i,3),z=Math.sin(a)*.25*hash(i,3),lean=(hash(i,4)-.5)*.9;
@@ -77,4 +82,7 @@ const bambGeo=(()=>{const g=new THREE.CylinderGeometry(.11,.15,1,5,8,true).trans
 export const bambM=new THREE.InstancedMesh(bambGeo,windify(new THREE.MeshToonMaterial({gradientMap:toonGrad,color:0xffffff,vertexColors:true}),{H:1,amp:.5,pow:2}),2800);
 export const bleafM=new THREE.InstancedMesh(sprayGeo(10,1).scale(1.15,1,1.15),windify(hoja(new THREE.MeshToonMaterial({gradientMap:toonGrad,color:0xffffff,vertexColors:true,side:THREE.DoubleSide}),1),{H:1,amp:.5,pow:1,base:1,fl:.05}),2800);
 [bambM,bleafM].forEach(o=>{o.frustumCulled=false;scene.add(o)});
+[pineM,crownM,umbM,bushM].forEach(m=>lejana(m));
+/* juncos: a lo lejos, media mata con las briznas algo más anchas */
+{const g=bladeGeo,ix=Array.from(g.index.array).slice(0,72),nv=Math.max(...ix)+1,q=new THREE.BufferGeometry();for(const a of['position','normal','color'])q.setAttribute(a,new THREE.BufferAttribute(g.attributes[a].array.slice(0,nv*3),3));q.setIndex(ix);q.scale(1.35,1,1.35);lejana(reedM,q)}
 export const BAMB=['#8fc58a','#9fd194','#7bb87f','#a9d89a'],BLEAF=['#b7e08f','#a4d68a','#c4e89b','#92cc86'],BRD=SE.brd;export const cBam=new THREE.Color('#9ccf8a');

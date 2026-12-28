@@ -139,3 +139,8 @@ El sendero del bambú ya no termina en un claro: sube por una escalinata de pied
 - Suelo y rocas: `natural()` añade hierba/arena (atributo `aSue`: 0 hierba, 1 arena) o roca de cerca, y lo apaga con la distancia. `nieve:1` usa solo grano suave.
 - `tex('rock')` y `tex('bark')` se generan ahora con `celda()` (Worley) y ruido, no con trazos.
 - `Material.clone()` no copia los defines: al clonar un material de planta, copiarlos a mano.
+
+## Recorte de vértices y de composición (v153)
+- Plantas grandes y juncos tienen versión lejana (`LEJ`, a más de 42 m): misma silueta y material, vértices soldados. `cullInstances` reparte y `sube()` envía a la GPU solo las instancias visibles.
+- `lienzo.js`: contexto WebGL opaco. No usar `backdrop-filter` en nada que quede sobre el juego: obliga a desenfocar el lienzo en cada fotograma, y `?medir` no lo ve porque oculta la interfaz.
+- El espejo del agua no cae en el mismo fotograma que el mapa de sombras.

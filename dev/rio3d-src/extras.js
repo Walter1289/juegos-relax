@@ -15,7 +15,7 @@ export function initExtras(C){
   /* ---------- estilos ---------- */
   const st=document.createElement('style');
   st.textContent=`
-  .xp{position:fixed;z-index:9;background:var(--panel);border:1px solid var(--line);backdrop-filter:blur(8px);color:var(--ink);font:500 .85rem system-ui,sans-serif}
+  .xp{position:fixed;z-index:9;background:var(--panel);border:1px solid var(--line);color:var(--ink);font:500 .85rem system-ui,sans-serif}
   .xm{inset:0;display:grid;place-items:center;background:rgba(220,207,177,.62);padding:16px;border:0;border-radius:0}
   .xm>div{width:min(640px,100%);max-height:88vh;overflow:auto;background:rgba(230,218,191,.97);border:1px solid var(--line);border-radius:18px;padding:16px 18px}
   .xm h2{margin:0 0 10px;font:700 1.25rem 'Hiragino Mincho ProN','Iowan Old Style','Palatino Linotype',Georgia,serif;letter-spacing:.02em}   .xm .row>button{background:rgba(42,35,28,.08);color:var(--ink);border:1px solid var(--line);border-radius:10px;padding:8px 14px;font:600 .85rem system-ui,sans-serif;cursor:pointer;min-height:36px}
@@ -28,7 +28,7 @@ export function initExtras(C){
   .xcard .tx{padding:7px 9px;font-size:.78rem;line-height:1.35;color:var(--muted)}
   .xcard b{display:block;color:var(--ink);font-size:.85rem}
   .xcard.no{opacity:.55}
-  #lantB{position:fixed;right:max(14px,env(safe-area-inset-right));bottom:calc(16px + env(safe-area-inset-bottom));z-index:6;background:var(--panel);border:1px solid var(--lamp);color:var(--lamp);border-radius:99px;padding:9px 16px;font:700 .85rem system-ui,sans-serif;cursor:pointer;backdrop-filter:blur(6px)}
+  #lantB{position:fixed;right:max(14px,env(safe-area-inset-right));bottom:calc(16px + env(safe-area-inset-bottom));z-index:6;background:var(--panel);border:1px solid var(--lamp);color:var(--lamp);border-radius:99px;padding:9px 16px;font:700 .85rem system-ui,sans-serif;cursor:pointer}
   #xph{background:rgba(230,218,191,.55);left:0;right:0;bottom:0;padding:10px max(12px,env(safe-area-inset-right)) calc(12px + env(safe-area-inset-bottom)) max(12px,env(safe-area-inset-left));border-radius:18px 18px 0 0;display:flex;flex-direction:column;gap:9px;align-items:center}
   #xph .fr{display:flex;gap:7px;flex-wrap:wrap;justify-content:center}
   #xph .chip2{padding:6px 12px;border-radius:99px;border:1px solid var(--line);background:rgba(42,35,28,.06);color:var(--muted);font:600 .8rem system-ui,sans-serif;cursor:pointer}
