@@ -1,6 +1,6 @@
 /* Piezas de los lugares: cajas/cilindros/brillos, objetos japoneses tradicionales, garza, materiales y fusión de mallas (optimizeLM/disposeLM). */
 import {natural} from '../noise.js';
-import {toonGrad,bake,tex,lumpy,n3,tierGeo} from '../style.js';
+import {toonGrad,bake,tex,DENS,lumpy,n3,tierGeo} from '../style.js';
 import * as THREE from 'three';
 import {mergeGeometries} from 'three/examples/jsm/utils/BufferGeometryUtils.js';
 import {MT,spr,glowTex} from './core.js';
@@ -10,8 +10,18 @@ import {hash} from './util.js';
 import {CylinderGeometry,ConeGeometry,SphereGeometry} from '../smooth.js';
 const _UPH=new THREE.Vector3(0,1,0);
 /* ---- primitivas ---- */
-export const bx=(g,w,h,d,c,x,y,z,o)=>{const m=new THREE.Mesh(new THREE.BoxGeometry(w,h,d),MT(c,o));m.position.set(x,y,z);g.add(m);return m};
-export const cyl=(g,r1,r2,h,c,x,y,z,seg=7,o)=>{const m=new THREE.Mesh(new CylinderGeometry(r1,r2,h,seg),MT(c,o));m.position.set(x,y,z);g.add(m);return m};
+/* madera y piedra lisas: por su color se reconoce el material y recibe textura (y con ella relieve, ver relieve.js) a escala real.
+   Va por color y no por tamaño: así las piezas de un mismo color siguen fundiéndose en una sola malla. */
+const _hs={},_kc=new Map(),_c0=new THREE.Color();
+const kindOf=c=>{let k=_kc.get(c);if(k===undefined){_c0.set(c).getHSL(_hs,THREE.SRGBColorSpace);const{h,s,l}=_hs;k=s<.1&&l>.36&&l<.76?'hewn':h>.012&&h<.12&&s>.12&&s<.42&&l>.14&&l<.62?'wood':null;_kc.set(c,k)}return k};
+/* la textura oscurece un poco: se compensa para conservar el color elegido */
+const matK=(c,k)=>{const m=MT(c,{map:tex(k)});m.color.multiplyScalar(k==='hewn'?1.2:1.14);return m};
+/* UV en metros, con la veta siempre a lo largo del lado más largo de cada cara; el corrimiento evita que dos piezas salgan iguales */
+const grainUV=(g,w,h,d,dens,sh)=>{const uv=g.attributes.uv,D=[[d,h],[d,h],[w,d],[w,d],[w,h],[w,h]];
+  for(let f=0;f<6;f++){const[a,b]=D[f],sw=b>a;for(let i=0;i<4;i++){const q=f*4+i,u=uv.getX(q)*a*dens,v=uv.getY(q)*b*dens;uv.setXY(q,(sw?v:u)+sh,(sw?u:v)+sh*1.7)}}};
+const cylUV=(g,r,h,dens,sh)=>{const uv=g.attributes.uv,n=g.parameters.radialSegments+1,cu=Math.max(1,Math.round(6.283*r*dens));for(let i=0;i<n*2;i++)uv.setXY(i,uv.getY(i)*h*dens+sh,uv.getX(i)*cu)};
+export const bx=(g,w,h,d,c,x,y,z,o)=>{const k=o?null:kindOf(c),q=new THREE.BoxGeometry(w,h,d);if(k)grainUV(q,w,h,d,DENS[k],hash(x*1.3+z,y+w));const m=new THREE.Mesh(q,k?matK(c,k):MT(c,o));m.position.set(x,y,z);g.add(m);return m};
+export const cyl=(g,r1,r2,h,c,x,y,z,seg=7,o)=>{const k=o?null:kindOf(c),q=new CylinderGeometry(r1,r2,h,seg);if(k)cylUV(q,Math.max(r1,r2),h,DENS[k],hash(x*1.3+z,y+h));const m=new THREE.Mesh(q,k?matK(c,k):MT(c,o));m.position.set(x,y,z);g.add(m);return m};
 export const gl=(g,col,sz,x,y,z,base=.7)=>{const s=spr(col,sz);s.position.set(x,y,z);s.userData.base=base;g.add(s);lmG.push(s);return s};
 const kTex=new Map();
 export function kanjiTex(ch,bg,fg,wp=64,hp=256){const key=ch+bg+wp;if(kTex.has(key))return kTex.get(key);const c=document.createElement('canvas');c.width=wp;c.height=hp;const x=c.getContext('2d');x.fillStyle=bg;x.fillRect(0,0,wp,hp);x.fillStyle=fg;x.fillRect(0,0,wp,5);x.fillRect(0,hp-5,wp,5);
@@ -122,7 +132,7 @@ export function optimizeLM(g){
     if(o.isSprite&&o.userData.base!=null){glows.push(o);return}
     if(!o.isMesh||o.isInstancedMesh||o.material.isShaderMaterial||!o.material.isMaterial)return;
     for(let p=o;p&&p!==g;p=p.parent)if(p.userData.noMerge)return;
-    const mt=o.material,key=[mt.type,mt.color.getHex(),mt.emissive?mt.emissive.getHex():0,mt.side,mt.map?mt.map.uuid:0,mt.transparent,mt.opacity,mt.depthWrite].join('|');
+    const mt=o.material,key=[mt.type,mt.color.getHex(),mt.emissive?mt.emissive.getHex():0,mt.side,mt.map?mt.map.uuid:0,mt.transparent,mt.opacity,mt.depthWrite,mt.userData.nat||''].join('|');
     let geo=o.geometry;geo=geo.index?geo.toNonIndexed():geo.clone();
     for(const n of Object.keys(geo.attributes))if(n!=='position'&&n!=='normal'&&n!=='uv')geo.deleteAttribute(n);
     if(!geo.attributes.normal)geo.computeVertexNormals();if(!geo.attributes.uv)geo.setAttribute('uv',new THREE.BufferAttribute(new Float32Array(geo.attributes.position.count*2),2));

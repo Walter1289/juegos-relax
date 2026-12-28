@@ -1,12 +1,13 @@
 // Estilo compartido "indie pintado a mano": texturas procedurales y sombreado por bandas (toon).
 import * as THREE from 'three';
 import {gn} from './noise.js';
+import {heightOf,normalFrom} from './relieve.js';
 import {mergeGeometries} from 'three/examples/jsm/utils/BufferGeometryUtils.js';
 
 function rng(seed){let a=seed>>>0;return()=>{a|=0;a=a+0x6D2B79F5|0;let t=Math.imul(a^a>>>15,1|a);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296}}
 const cache={};
 // densidad = repeticiones de la textura por metro
-export const DENS={wood:.7,woodV:.7,stone:.55,shingle:.6,rock:.22,grass:.12,bark:.9,sand:.2,leaf:.25,needle:.3,cloth:1.2,straw:1.0,plank:.8};
+export const DENS={wood:.7,woodV:.7,stone:.55,shingle:.6,rock:.22,grass:.12,bark:.9,sand:.2,leaf:.25,needle:.3,cloth:1.2,straw:1.0,plank:.8,hewn:.45};
 
 function paint(kind){
   const S=256,c=document.createElement('canvas');c.width=c.height=S;const g=c.getContext('2d'),r=rng(kind.length*97+kind.charCodeAt(0));
@@ -59,6 +60,11 @@ function paint(kind){
       for(let i=0;i<22;i++){const yy=y+3+r()*(h-6);g.strokeStyle=r()>.5?'rgba(95,70,55,'+(.1+r()*.14)+')':'rgba(255,248,238,.18)';g.lineWidth=.8+r()*1.5;g.beginPath();g.moveTo(r()*60,yy);g.bezierCurveTo(80,yy+3,160,yy-3,S,yy+1);g.stroke()}
       g.fillStyle='rgba(60,42,32,.55)';g.fillRect(0,y,S,2.5);
       for(const nx of[18,S-18]){g.fillStyle='rgba(50,40,36,.55)';g.beginPath();g.arc(nx,y+h/2,2.2,0,7);g.fill()}}
+  }else if(kind==='hewn'){
+    /* cantera labrada: grano y picado de cincel, sin grietas (escalones, plazas, faroles de piedra) */
+    const im=g.createImageData(S,S),d=im.data;
+    for(let y=0;y<S;y++)for(let x=0;x<S;x++){const u=x/S,v=y/S,m=gn(u*6,v*6,6)*.5+gn(u*14,v*14,14)*.3,p=Math.max(0,gn(u*40+3,v*40,40)-.25),q=232+m*20-p*46+(r()-.5)*7,k=(y*S+x)*4;d[k]=q;d[k+1]=q-1;d[k+2]=q-3;d[k+3]=255}
+    g.putImageData(im,0,0);
   }else if(kind==='needle'){
     g.fillStyle='#d7dbd2';g.fillRect(0,0,S,S);
     for(let row=0;row<8;row++){for(let x=-10;x<S+10;x+=9){const xx=x+(row%2)*5+r()*6,y0=row*S/8+gn(xx/S*8,row*1.7,8)*22,l=14+r()*18,v=r()>.5?(235|0):(130+r()*50|0);
@@ -67,8 +73,9 @@ function paint(kind){
       for(let x=0;x<S;x+=8){const w=q=>row*S/8+S/8-2+gn(q/S*8,row*1.7,8)*22,a=.2+gn(x/S*16,row*3.1+.5,16)*.4;if(a<=.03)continue;
         for(const oy of[-S,0,S]){g.strokeStyle='rgba(50,70,50,'+a.toFixed(3)+')';g.lineWidth=3;g.beginPath();g.moveTo(x,w(x)+oy);g.lineTo(x+8,w(x+8)+oy);g.stroke()}}}
   }
+  const hh=heightOf(kind,g,S);
   painterly(g,S,r,kind);
-  const t=new THREE.CanvasTexture(c);t.wrapS=t.wrapT=THREE.RepeatWrapping;t.colorSpace=THREE.SRGBColorSpace;t.anisotropy=8;return t;
+  const t=new THREE.CanvasTexture(c);t.wrapS=t.wrapT=THREE.RepeatWrapping;t.colorSpace=THREE.SRGBColorSpace;t.anisotropy=8;if(hh)normalFrom(kind,hh,S,t);return t;
 }
 /* pase pictórico: manchas amplias de aguada, pinceladas sueltas y una leve deriva cálido/frío, todo repetible en los bordes.
    Rompe la uniformidad «generada» de cada patrón sin cambiar su valor medio (los colores del juego siguen saliendo del material). */

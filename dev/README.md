@@ -79,3 +79,9 @@ El sendero del bambú ya no termina en un claro: sube por una escalinata de pied
 - GPU: `noiseTex` (256², repetible; r fbm, g crestas, ba pendiente) llega a todos los materiales desde `fogfx.js`. `natural(mat,{amp,bump,far,rock,sk})` da manchas y ondulación de luz por píxel al suelo y a las rocas; los toon con textura reciben una aguada amplia que oculta la repetición. `WNGLSL` es el ruido del agua, sin `sin()`.
 - `world.js: relief` sube y baja las lomas solo a más de 34 m de la orilla y a más de 62 m de cada lugar: los sitios conservan su terreno exacto. `vn` se queda como está porque de él depende la posición de todo.
 - En la cabaña, los lomos de `ground()` empiezan lejos de la casa, del camino y del río.
+
+## Relieve (`relieve.js`, normal mapping)
+- Cada textura de madera, tablas, corteza, roca, piedra, teja, paja y cantera (`hewn`) genera su mapa de normales desde su propio dibujo (claro = alto, oscuro = hondo), leído antes de las aguadas. Se asigna solo: cualquier `MeshToonMaterial` cuyo `map` sea una de esas texturas recibe `normalMap`. Fuerza por material en `REL`.
+- Las bandas toon ven solo el 30 % de la normal con relieve (`BANDA`); el resto entra como luz continua según el sol/luna y el cielo. Así no se ensucian los bordes de las bandas.
+- `lm-parts.js: bx/cyl` sin opciones reconocen madera y piedra por color (`kindOf`) y les ponen textura con UV en metros y la veta a lo largo de la pieza. Para dejar una pieza lisa, pasar `{}` como opciones.
+- Follaje, hierba y tela van sin relieve a propósito (rendimiento). La muralla del castillo tampoco: usa su propio sombreador sin UV.
