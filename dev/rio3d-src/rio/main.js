@@ -16,6 +16,8 @@ import {swayU} from './props.js';
 import {ensureTerrain,cullInstances,completa} from './terrain.js';
 import {iniciaSombras,silueta,sombrasPaso,sombrasListas,SHU} from '../sombras.js';
 import {pineM,crownM,trunkM,umbM,bushM,bambM,bleafM,padM,lotM} from './props.js';
+import {causticas,causeRio,causeEstanque} from '../caustica.js';
+import {SU} from './skyfx.js';
 import {espejo,sinEspejo,AT,aguaNiebla} from '../reflejo.js';
 import {dir} from './core.js';
 import {boat} from './boat.js';
@@ -114,8 +116,10 @@ function frame(now,manual){
   {const f=Math.hypot(cam.position.x-P.px,cam.position.z-P.pz)>3;if(f!==botF){botF=f;boat.traverse(o=>{if(!o.isLight){if(f)o.layers.enable(0);else o.layers.set(1)}})}}
   /* reflejo planar: el estanque más próximo si se está a su lado; si no, el río. En interiores no hace falta */
   velo.visible=!X.photo;AT.value=P.t;aguaNiebla(scene.fog);
+  causticas(dt,SU.sunI.value>.05?SU.sunDir.value:SU.moonDir.value,SU.sunI.value,SU.moonI.value,Math.min(1,(W.rain||0)+.5*(W.fog||0)),X.fx&&X.fx()<2?0:1,window.UX&&UX.calm&&UX.calm());
   if(medir)medirAntes();
-  if(!manual||window.__rfTest){let y=0,dm=17;for(const [,g] of lmMade){const A=g.userData.plano;if(!A||g.userData.job)continue;for(const m of A){m.getWorldPosition(_pv);const d=Math.hypot(_pv.x-cam.position.x,_pv.z-cam.position.z);if(d<dm&&cam.position.y>_pv.y&&cam.position.y-_pv.y<9){dm=d;y=_pv.y}}}
+  if(!manual||window.__rfTest){let y=0,dm=17,pz=null;for(const [,g] of lmMade){const A=g.userData.plano;if(!A||g.userData.job)continue;for(const m of A){m.getWorldPosition(_pv);const d=Math.hypot(_pv.x-cam.position.x,_pv.z-cam.position.z);if(d<dm&&cam.position.y>_pv.y&&cam.position.y-_pv.y<9){dm=d;y=_pv.y;pz=[_pv.x,_pv.z,Math.max(m.scale.x,m.scale.z)]}}}
+    if(pz)causeEstanque(pz[0],pz[1],pz[2],y);else causeRio(-cam.position.z,cx,hw,0);
     const q=X.fx?X.fx():2;espejo(R,scene,cam,dt,q===0||window.__sinRf||(medir&&sinReflejo())||!SHU.shMap.value?null:y,q===2?3:4,dir)}
   if(!manual){X.render();sombrasListas();if(medir)medirDespues()}
 }

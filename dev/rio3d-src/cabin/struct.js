@@ -65,7 +65,7 @@ box(.2,.2,6.8,DARK,-3.3,7.15,-1,W);box(.2,.2,6.8,DARK,6.3,7.15,-1,W);
  const rf=new THREE.Mesh(new ConeGeometry(.62,.42,4),mat(sm));rf.rotation.y=Math.PI/4;rf.position.y=2.17;tg.add(rf);const kb=new THREE.Mesh(new SphereGeometry(.12,8,6),mat(sm));kb.position.y=2.45;tg.add(kb);
  const gl=spr(glowTex,0xffc27a,3,0,true);gl.position.y=1.7;tg.add(gl);LT.porchL.push({body:lb,gl,L:{intensity:0}});S(tg.children[1]);
  const bg=new THREE.Group();bg.position.set(6.4,Y0,-2.2);W.add(bg);const bs=new THREE.Mesh(new CylinderGeometry(.5,.42,.4,10),mat('#b1aca3'));bs.position.y=.2;bg.add(bs);
- const wt=new THREE.Mesh(new THREE.CircleGeometry(.42,10).rotateX(-Math.PI/2),agua(0x8fb8bc,0x3f6f78,{onda:.9}));wt.position.y=.38;bg.add(wt);
+ const wt=new THREE.Mesh(new THREE.CircleGeometry(.42,10).rotateX(-Math.PI/2),agua(0x8fb8bc,0x3f6f78,{onda:.9,red:3}));wt.position.y=.38;bg.add(wt);
  const bam=new THREE.Mesh(new CylinderGeometry(.05,.05,.9,6),mat('#7aa05f'));bam.rotation.z=1.2;bam.position.set(.35,.75,0);bg.add(bam)}
 // escalera: largueros siempre visibles
 {const x0=8.2,y0=Y0,x1=15.1,y1=Y0-5.9,L=Math.hypot(x1-x0,y1-y0),a=Math.atan2(y1-y0,x1-x0);

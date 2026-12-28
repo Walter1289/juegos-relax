@@ -267,7 +267,7 @@ function buildLM0(k){
       {const gx=sd*(B.w+3.4),gz=3.4;for(let i=0;i<5;i++){const a=i*1.26;rock(g,.42+hash(k,i+950)*.2,i%2?0x9c9a94:0x8a8882,gx+Math.cos(a)*.85,gy(gx,gz)+.05,gz+Math.sin(a)*.85,i+950,.5)}moss(g,gx+.5,gy(gx,gz)+.04,gz-.4,.4,951,0x7fb36a)}
       g.userData.obs=[sd>0?[B.w+N.pier.UB,B.w+N.pier.UA,N.pier.z0-1.3,N.pier.z0+1.3]:[-(B.w+N.pier.UA),-(B.w+N.pier.UB),N.pier.z0-1.3,N.pier.z0+1.3]];
       const sx=N.lat(L.U0-3.2),sz=zA+4.6,sy=gy(sx,sz),c=new THREE.Group();c.position.set(sx,sy,sz);g.add(c);
-      const bs=new THREE.Mesh(rockGeo(.75,k,1,.6),MT(0x8f918c,{map:tex('rock')}));bs.position.y=.2;c.add(bs);const wt=new THREE.Mesh(new THREE.CircleGeometry(.42,12).rotateX(-Math.PI/2),agua(0x9cc7c9,0x3e6f74,{onda:.9}));wt.position.y=.5;c.add(wt);
+      const bs=new THREE.Mesh(rockGeo(.75,k,1,.6),MT(0x8f918c,{map:tex('rock')}));bs.position.y=.2;c.add(bs);const wt=new THREE.Mesh(new THREE.CircleGeometry(.42,12).rotateX(-Math.PI/2),agua(0x9cc7c9,0x3e6f74,{onda:.9,red:3}));wt.position.y=.5;c.add(wt);
       for(const z of[-.16,.16])cyl(c,.04,.05,1.1,0x7a9a5a,.75,.55,z,6);cyl(c,.035,.035,.9,0x8fb06a,1.25,1.25,0,6).rotation.z=1.1;
       const arm=new THREE.Group();arm.position.set(.75,.95,0);arm.userData.noMerge=true;c.add(arm);const tb=cyl(arm,.075,.085,1.5,0x8fb06a,-.25,0,0,7);tb.rotation.z=Math.PI/2;cyl(arm,.09,.09,.06,0x6f8a4a,.2,0,0,7).rotation.z=Math.PI/2;
       rock(g,1.0,0x9a9c96,sx-sd*1.6,sy+.12,sz+1.2,k+2,.42);

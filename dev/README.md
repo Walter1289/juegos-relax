@@ -125,3 +125,9 @@ El sendero del bambú ya no termina en un claro: sube por una escalinata de pied
 - `agua(orilla,hondo,{op,onda,flujo})`: material para estanques, pilas, cuencos y arroyos. Está en caché y `disposeLM` no lo libera (`userData.comp`).
 - Viñeta y papel ya no son capas CSS con mezcla: son un rectángulo al final del dibujo (`veloQuad` en `style.js`). La niebla del follaje va por vértice (`NV_VERT`) y cada macizo tiene una sola bruma.
 - `?medir=2` compara por parejas (con todo / sin la pieza), tres vueltas intercaladas, y da la diferencia con su rango: el teléfono se calienta y una sola pasada en orden engaña.
+
+## Cáusticas (`caustica.js`)
+- Textura de 256×256 calculada al arrancar: ~260 mil rayos refractados por una superficie ondulada en mosaico (`crea`). `caus(p)` devuelve la luz respecto a su media, así no cambia la exposición; lejos, los mipmaps la llevan a cero.
+- Fondo: río (`rio/env.js`, con arena visible cerca de la orilla) y `agua()` en estanques y pilas (`red` = escala de la red; más alta cuanto más pequeña el agua).
+- Rebote en objetos (`relieve.js`): materiales con relieve a < 5.5 m sobre el agua, en costados y caras de abajo. Usa `textureLod`: está dentro de una rama y ahí no hay derivadas fiables.
+- `causeRio` ajusta una cúbica al cauce alrededor de la cámara para saber en el sombreador la distancia a la orilla; `causeEstanque` la cambia por un círculo. `causticas` fija la fuerza según sol, luna, lluvia y bruma, y se mueve más lento con movimiento reducido.

@@ -23,6 +23,8 @@ import {D} from './tod.js';
 import {initAmbient,ambientStep,initParts,partsStep} from './fx.js';
 import {buildStruct} from './struct.js';
 import {buildSecret,secretStep,SPX,SPZ} from './secret.js';
+import {causticas,causeEstanque} from '../caustica.js';
+import {SU} from '../rio/skyfx.js';
 import {espejo,AT,aguaNiebla} from '../reflejo.js';
 import {RY} from './terrain.js';
 import {initSign} from './sign.js';
@@ -110,6 +112,7 @@ function frame(now){
   A.update(-3,1,RT.T);
   aoCabana(dt,W,CAJA,.14,fijaCab);
   /* reflejo planar: el estanque secreto si la cámara está cerca; si no, el río del valle. Si el equipo ya tuvo que bajar la nitidez, se quita */
+  causeEstanque(SPX,SPZ,3.3,Y0+.313);causticas(dt,SU.sunI.value>.05?SU.sunDir.value:SU.moonDir.value,SU.sunI.value,SU.moonI.value,.15,secreto()?.8:0,window.UX&&UX.calm&&UX.calm());
   AT.value=RT.T;aguaNiebla(scene.fog);
   {const cerca=secreto()&&Math.hypot(cam.position.x-SPX,cam.position.z-SPZ)<9&&cam.position.y>Y0+.6;espejo(R,scene,cam,dt,pr<Math.min(devicePixelRatio||1,1.5)-.3||window.__sinRf?null:cerca?Y0+.313:RY,cerca?2:4,LS.key)}
   R.render(scene,cam);

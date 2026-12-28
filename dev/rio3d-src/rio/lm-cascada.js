@@ -86,7 +86,7 @@ export function cascada(h,k,side,gh){
 
   /* ---------- poza turquesa con borde de rocas, caída doble y espuma ---------- */
   const PX=10,PZ=0,PRX=4.4,PRZ=3.8,PY=1.15;
-  const pool=new THREE.Mesh(new THREE.CircleGeometry(1,28).rotateX(-Math.PI/2),SN?agua(0xcfe6ee,0xa9cbd8):agua(0x62bfc2,0x1f7f8c,{onda:1.4}));pool.layers.set(1);pool.scale.set(PRX,1,PRZ);pool.position.set(X(PX),PY,PZ);h.add(pool);
+  const pool=new THREE.Mesh(new THREE.CircleGeometry(1,28).rotateX(-Math.PI/2),SN?agua(0xcfe6ee,0xa9cbd8):agua(0x62bfc2,0x1f7f8c,{onda:1.4,red:1.3}));pool.layers.set(1);pool.scale.set(PRX,1,PRZ);pool.position.set(X(PX),PY,PZ);h.add(pool);
   for(let i=0;i<20;i++){const a=i/20*6.283+hash(k,i+400)*.3,rr=.9+hash(k,i+420)*.7,x=PX+Math.cos(a)*(PRX+.2),z=PZ+Math.sin(a)*(PRZ+.2);
     if(x>13.2&&Math.abs(z)<2.4)continue;if(x<7.2&&z>1.7&&z<3.2)continue;rock(x,PY-.1,z,rr,i+450,1.1,.75,1,i%2===0)}
   /* los dos saltos: el alto cae a la cornisa y el bajo a la poza */

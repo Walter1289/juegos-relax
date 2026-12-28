@@ -10,6 +10,7 @@ import {FU} from './fogfx.js';
 import {NVPARS,NVU,NV} from './niebla.js';
 import {MOJ} from './relieve.js';
 import {AO} from './oclusion.js';
+import {CAU,CAGLSL} from './caustica.js';
 export const RF={T:{value:null},M:{value:new THREE.Matrix4()},P:{value:new THREE.Vector4(0,0,0,0)}};
 export const RFU={rfT:RF.T,rfM:RF.M,rfP:RF.P};
 export const RFGLSL=`uniform sampler2D rfT;uniform mat4 rfM;uniform vec4 rfP;
@@ -49,17 +50,19 @@ export function espejo(R,scene,cam,dt,y,cada,luz){const P=RF.P.value;
    Mismo carácter que el río: ondas de ruido, cielo o reflejo planar, orilla más clara y centro hondo. */
 export const AT={value:0};
 const cache=new Map();
-export function agua(orilla,hondo,o){o=Object.assign({op:1,onda:1,flujo:0},o||{});const key=[orilla,hondo,o.op,o.onda,o.flujo].join();let m=cache.get(key);if(m)return m;
+export function agua(orilla,hondo,o){o=Object.assign({op:1,onda:1,flujo:0,red:1},o||{});const key=[orilla,hondo,o.op,o.onda,o.flujo,o.red].join();let m=cache.get(key);if(m)return m;
   m=new THREE.ShaderMaterial({transparent:o.op<1||!!o.borde,depthWrite:o.op>=1,side:THREE.DoubleSide,
-   uniforms:{...SU,...NVU,...RFU,fogSunDir:FU.sunDir,at:AT,cO:{value:new THREE.Color(orilla)},cH:{value:new THREE.Color(hondo)},pa:{value:new THREE.Vector3(o.op,o.onda,o.flujo)},fogN:{value:22},fogF:{value:250}},
+   uniforms:{...SU,...NVU,...RFU,...CAU,fogSunDir:FU.sunDir,at:AT,cO:{value:new THREE.Color(orilla)},cH:{value:new THREE.Color(hondo)},pa:{value:new THREE.Vector4(o.op,o.onda,o.flujo,o.red)},fogN:{value:22},fogF:{value:250}},
    vertexShader:'varying vec3 vW;varying vec2 vU;void main(){vU=uv;vec4 w=modelMatrix*vec4(position,1.);vW=w.xyz;gl_Position=projectionMatrix*viewMatrix*w;}',
-   fragmentShader:`varying vec3 vW;varying vec2 vU;uniform float at,fogN,fogF;uniform vec3 cO,cH,pa;
-   ${SKYGLSL}${NVPARS}${RFGLSL}
+   fragmentShader:`varying vec3 vW;varying vec2 vU;uniform float at,fogN,fogF;uniform vec3 cO,cH;uniform vec4 pa;   /* pa: opacidad, onda, corriente, escala de la red de cáusticas */
+   ${SKYGLSL}${NVPARS}${RFGLSL}${CAGLSL}
    void main(){vec3 vv=cameraPosition-vW;float L=length(vv);vv/=L;
     vec2 a=texture2D(noiseTex,vW.xz*.16+vec2(at*.011,-at*.017)).ba-.5,b=texture2D(noiseTex,vW.zx*.31+vec2(-at*.019,at*.013+at*pa.z)).ab-.5;
     vec2 d=(a+b*.6)*.13*pa.y;vec3 n=normalize(vec3(-d.x,1.,-d.y));
     float r=length(vU-.5)*2.,fr=pow(1.-max(dot(n,vv),0.),3.);
     vec3 base=mix(cH,cO,smoothstep(.35,.98,r))*mix(1.,.4,night)*(.55+.45*clamp(hor.g*1.15,0.,1.));
+    {float hf=mix(.75,.15,smoothstep(.3,1.,r))/pa.w;vec2 fp=vW.xz-vv.xz/max(vv.y,.25)*hf*.7+d*hf*2.+vec2(0.,at*pa.z*2.);
+     base*=1.+clamp(caus(fp*pa.w)*caK.x*2.2,-.32,1.1)*(1.-smoothstep(20.,50.,L));}
     vec3 rf=conReflejo(reflect(-vv,normalize(vec3(n.x*.5,1.,n.z*.5))),vW,d,L);
     vec3 c=mix(base,rf,clamp(fr*.85+.3,0.,1.));
     float t=clamp((L-fogN)/(fogF-fogN),0.,1.);t=t*t*(3.-2.*t);t=1.-(1.-t)*(1.-nieblaVol(cameraPosition,-vv,L));c=mix(c,nvC,t);

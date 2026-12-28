@@ -1,4 +1,5 @@
 /* Entorno: cielo, sol/luna, estrellas, ciclo del día (setEnv/applyEnv) y agua. */
+import {CAU,CAGLSL} from '../caustica.js';
 import {RFU,RFGLSL} from '../reflejo.js';
 import {SSS,SSC} from '../translucidez.js';
 import {SHU,SHGLSL} from '../sombras.js';
@@ -87,12 +88,12 @@ export function applyEnv(px,pz){
 }
 /* ---------- agua: refleja el cielo (degradado, nubes, sol y luna) y se funde con la niebla ---------- */
 export const water=new THREE.Mesh(new THREE.PlaneGeometry(1000,1000),new THREE.ShaderMaterial({
-  uniforms:{...SU,t:{value:0},ruf:{value:0},...NVU,...RFU,...SHU,fwP:{value:[new THREE.Vector3(),new THREE.Vector3()]},fwC:{value:[new THREE.Color(0,0,0),new THREE.Color(0,0,0)]},deep:{value:new THREE.Color('#5a8f9c')},shallow:{value:new THREE.Color('#a3c8c4')},fog:{value:new THREE.Color()},
+  uniforms:{...SU,t:{value:0},ruf:{value:0},...NVU,...RFU,...CAU,...SHU,fwP:{value:[new THREE.Vector3(),new THREE.Vector3()]},fwC:{value:[new THREE.Color(0,0,0),new THREE.Color(0,0,0)]},deep:{value:new THREE.Color('#5a8f9c')},shallow:{value:new THREE.Color('#a3c8c4')},fog:{value:new THREE.Color()},
     lDir:{value:new THREE.Vector3(0,1,0)},lCol:{value:new THREE.Color()},fogN:{value:22},fogF:{value:250},fogSunDir:FU.sunDir,fogSunCol:FU.sunCol,fogMisc:FU.misc},
   vertexShader:'varying vec3 vW;void main(){vec4 w=modelMatrix*vec4(position,1.);vW=w.xyz;gl_Position=projectionMatrix*viewMatrix*w;}',
   fragmentShader:`varying vec3 vW;uniform float t,fogN,fogF,ruf;uniform vec3 fwP[2],fwC[2];uniform vec3 deep,shallow,fog,lDir,lCol,fogSunDir,fogSunCol;uniform vec4 fogMisc;
   ${SKYGLSL}
-  ${NVPARS}${RFGLSL}${SHGLSL}${WNGLSL}
+  ${NVPARS}${RFGLSL}${CAGLSL}${SHGLSL}${WNGLSL}
   void main(){
     /* deformación de dominio con el ruido de las nubes: rompe la regularidad de las ondas y hace serpentear las vetas de corriente */
     vec3 wz=texture2D(cloudTex,vW.xz*.011+vec2(t*.0035,-t*.006)).rgb;
@@ -117,12 +118,18 @@ export const water=new THREE.Mesh(new THREE.PlaneGeometry(1000,1000),new THREE.S
     float streak=smoothstep(.62,.9,st)*.55+smoothstep(.66,.92,st2)*.4;
     float dk=smoothstep(.55,.2,wn(vec2(p.x*.05,p.y*.9+t*.15)));
     base=mix(base,base*.78,dk*.6);
+    /* fondo: cerca de la orilla el agua es clara, deja ver la arena y la red de cáusticas; hacia el centro se hunde y se apaga */
+    float cau=0.;if(dist<70.){float od=orilla(vW),hf=1.5-1.7*smoothstep(-5.5,0.,od),cla=1.-smoothstep(.1,1.5,hf);
+     vec2 fp=vW.xz-v.xz/max(v.y,.25)*clamp(hf,.15,1.5)*.7+n.xz*hf*1.6;   /* el fondo está más abajo: se corre con la mirada y con la onda */
+     base=mix(base,vec3(.52,.47,.33)*mix(.75,.1,night),cla*.42);
+     cau=caus(fp)*caK.x*(.42+.58*cla)*smoothstep(-.1,.35,hf)*(1.-smoothstep(28.,70.,dist))*(1.-.6*ruf);}
     vec3 c=mix(base,refl,clamp(fr*.9+.26-.09*gu,0.,1.));
     c=mix(c,mix(hor,vec3(1.),.55),streak*(1.-night*.7)*.38);
     float sp=dist<60.?smoothstep(.9,1.,wn(p*2.6+vec2(t*.5,-t*.3))):0.;if(sp>0.)sp*=smoothstep(.45,.75,wn(p*7.3-vec2(t*.4,t*.2)));c+=lCol*sp*.38;   /* destellos del agua suaves a propósito (WCAG 2.3.1) */
     /* fuegos artificiales: cada estallido deja un reguero de su color sobre el agua, roto por las ondas */
     {vec3 rf=reflect(-v,normalize(vec3(n.x*2.2,1.,n.z*.9)));for(int i=0;i<2;i++){vec3 fd=normalize(fwP[i]-vW);c+=fwC[i]*(pow(max(dot(rf,fd),0.),220.)*.9+pow(max(dot(rf,fd),0.),30.)*.12);}}
-    float shA=sombraAgua(vW);c*=mix(vec3(.66,.7,.8),vec3(1.),shA);
+    float shA=sombraAgua(vW);c+=base*vec3(1.05,1.,.86)*clamp(cau*2.8,-.32,1.15)*(1.-clamp(fr*.9+.26,0.,1.))*mix(.25,1.,shA);
+    c*=mix(vec3(.66,.7,.8),vec3(1.),shA);
     vec3 h=normalize(lDir+v);c+=shA*lCol*pow(max(dot(n,h),0.),90.)*.6;
     float tF=clamp((dist-fogN)/(fogF-fogN),0.,1.);float cF=tF*tF*(3.-2.*tF);float ffF=mix(cF,1.,smoothstep(.82,1.,tF));
     vec3 nvD=normalize(vW-cameraPosition);ffF=1.-(1.-ffF)*(1.-nieblaVol(cameraPosition,nvD,dist));
