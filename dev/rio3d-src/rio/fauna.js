@@ -1,4 +1,5 @@
 /* Fauna: carpas koi, patos, libélulas, garzas y sus encuentros con la canoa (curiosidad, huida, aterrizaje). */
+import {tinta,serMat} from '../escultura.js';
 import {A} from '../audio-rio.js';
 import {albumSee} from '../album.js';
 import {toonGrad,bake} from '../style.js';
@@ -19,23 +20,17 @@ import {mkHeron} from './lm-parts.js';
 import {splash,spawnWake,updateShoreFx} from './shore.js';
 export const FISH=5,fish=[];
 const fishCols=[[0xf0884a,0xfff1e0],[0xe8a24a,0xf6d9a0],[0xe2603f,0xffe9d2],[0xd9c9a0,0xf0884a]];
+const SERM=serMat(toonGrad);
 const FISHM=new THREE.MeshToonMaterial({gradientMap:toonGrad,vertexColors:true,side:THREE.DoubleSide});
 /* koi de ~0,85 m (antes 1,4 m): cuerpo en tres tramos encadenados (cabeza, lomo, cola) para que la ondulación viaje de la cabeza a la cola */
-function mkFish(i){const g=new THREE.Group(),cs=fishCols[i%fishCols.length],m0=MT(cs[0]),m1=MT(cs[1]),mf=MT(cs[0],{side:THREE.DoubleSide});
-  const front=new THREE.Group();g.add(front);
-  const b1=new THREE.Mesh(new THREE.SphereGeometry(.5,12,8),m0);b1.scale.set(.3,.25,.62);b1.position.z=-.12;front.add(b1);
-  const p1=new THREE.Mesh(new THREE.SphereGeometry(.5,10,6),m1);p1.scale.set(.27,.1,.3);p1.position.set(.03,.115,-.2);front.add(p1);
-  const dor=new THREE.Mesh(new THREE.ConeGeometry(.07,.26,3),mf);dor.scale.set(.3,1,1);dor.position.set(0,.22,-.02);dor.rotation.x=-.9;front.add(dor);
-  const fins=[-1,1].map(sd=>{const f=new THREE.Mesh(new THREE.ConeGeometry(.09,.24,4).translate(0,-.12,0),mf);f.scale.set(1,1,.2);f.position.set(sd*.13,-.03,-.22);f.rotation.set(-.5,0,sd*1.1);front.add(f);return f});
-  const mid=new THREE.Group();mid.position.z=.12;g.add(mid);
-  const b2=new THREE.Mesh(new THREE.SphereGeometry(.5,10,8),m0);b2.scale.set(.25,.21,.56);b2.position.z=.14;mid.add(b2);
-  const p2=new THREE.Mesh(new THREE.SphereGeometry(.5,8,6),m1);p2.scale.set(.18,.09,.2);p2.position.set(-.03,.09,.24);mid.add(p2);
-  const tail=new THREE.Group();tail.position.z=.4;mid.add(tail);
-  [-1,1].forEach(sd=>{const tf=new THREE.Mesh(new THREE.ConeGeometry(.13,.4,4).translate(0,-.2,0),mf);tf.rotation.order='YXZ';tf.rotation.set(-Math.PI/2,sd*.38,0);tf.scale.set(1,1,.14);tail.add(tf)});
+function mkFish(i){const g=new THREE.Group(),cs=fishCols[i%fishCols.length];
+  /* piel tallada: opérculo, barbillas, escamas y radios de las aletas; las manchas van por vértice */
+  const front=new THREE.Group();g.add(front);front.add(new THREE.Mesh(tinta('koiCab',[cs[1],cs[0],0x1c1a1a]),SERM));
+  const mid=new THREE.Group();mid.position.z=.12;g.add(mid);mid.add(new THREE.Mesh(tinta('koiLomo',[cs[1],cs[0]]),SERM));
+  const tail=new THREE.Group();tail.position.z=.4;mid.add(tail);tail.add(new THREE.Mesh(tinta('koiCola',[cs[1],cs[0]]),SERM));
   front.position.y=mid.position.y=.06;                     // el lomo asoma del agua y la silueta se lee desde arriba
-  [front,mid,tail].forEach(q=>bake(q,{vc:true,mat:FISHM}));
   g.scale.setScalar(.62);
-  g.userData={tail,mid,front,fins,sw:Math.random()*6,hd0:0,bank:0,st:0,t:0,ph:Math.random()*6,sp:.7+Math.random()*.6,tx:0,tz:0,jt:0};scene.add(g);return g}
+  g.userData={tail,mid,front,sw:Math.random()*6,hd0:0,bank:0,st:0,t:0,ph:Math.random()*6,sp:.7+Math.random()*.6,tx:0,tz:0,jt:0};scene.add(g);return g}
 /* nado: la frecuencia sube con la velocidad, la cabeza compensa la cola y el cuerpo se ladea al virar */
 function swimFish(f,u,dt,k){u.sw+=dt*(3.2+u.sp*3.4)*k;const a=(.2+Math.min(.22,u.sp*.07))*Math.min(1.6,k),w=u.sw;
   u.front.rotation.y=-a*.4*Math.sin(w);u.mid.rotation.y=a*Math.sin(w-1.1);u.tail.rotation.y=a*1.35*Math.sin(w-2.2);
@@ -102,15 +97,12 @@ const DUCK=[{b:0x8a6a4e,ch:0x6b3f4a,wg:0xd9a55a,hd:0x2f5a4a,bk:0xd8523c,sail:0xe
   {b:0xdcc67e,ch:0xead99a,wg:0xb89a5a,hd:0xa98a4e,bk:0x6a5a4a}];
 function mkWB(i){const g=new THREE.Group(),k=DUCK[i>=2?2:i%2];
   const sph=(par,c,r,sx,sy,sz,x,y,z)=>{const m=new THREE.Mesh(new THREE.SphereGeometry(r,r>.2?16:10,r>.2?12:8),MT(c));m.scale.set(sx,sy,sz);m.position.set(x,y,z);par.add(m);return m};
-  sph(g,k.b,.3,.84,.58,1.3,0,.12,.02);sph(g,k.ch,.3,.72,.57,.72,0,.13,-.2);
-  [-1,1].forEach(sd=>{const w=sph(g,k.wg,.3,.2,.38,.95,sd*.2,.2,.08);w.rotation.set(.12,0,-sd*.4)});
-  if(k.sail)[-1,1].forEach(sd=>{const v=new THREE.Mesh(new THREE.SphereGeometry(.1,8,6),MT(k.sail));v.scale.set(.16,.95,1.15);v.position.set(sd*.075,.34,.2);v.rotation.set(-.55,0,-sd*.3);g.add(v)});
+  g.add(new THREE.Mesh(tinta('patoCuerpo',[k.b,k.ch,k.wg],{mate:.6}),SERM));
+  if(k.sail)[-1,1].forEach(sd=>{const v=new THREE.Mesh(tinta('patoVela',[k.sail,k.st],{espejo:sd<0,mate:.6}),SERM);v.position.set(sd*.075,.33,.2);v.rotation.set(-.45,0,-sd*.3);g.add(v)});
   const tail=new THREE.Mesh(new THREE.ConeGeometry(.1,.24,7).translate(0,.12,0),MT(k.b));tail.scale.set(1,1,.4);tail.rotation.x=1.15;tail.position.set(0,.2,.34);g.add(tail);
   const neck=new THREE.Group();neck.position.set(0,.3,-.22);g.add(neck);
-  const nk=new THREE.Mesh(new THREE.CylinderGeometry(.055,.075,.28,7),MT(k.ch));nk.position.set(0,.12,-.02);nk.rotation.x=-.15;neck.add(nk);
-  sph(neck,k.hd,.1,1,.95,1.15,0,.3,-.05);sph(neck,k.bk,.05,.75,.42,1.5,0,.285,-.165);
-  if(k.sail)sph(neck,k.hd,.07,.8,.8,1.6,0,.33,.06);
-  [-1,1].forEach(sd=>{sph(neck,0x1c1a1a,.014,1,1,1,sd*.078,.32,-.1);if(k.st)sph(neck,k.st,.022,.4,.8,2.4,sd*.09,.338,-.02);if(k.ck)sph(neck,k.ck,.06,.45,1,1.2,sd*.072,.26,.0)});
+  neck.add(new THREE.Mesh(tinta('patoCab',[k.hd,k.bk,k.ch],{mate:.45}),SERM));
+  [-1,1].forEach(sd=>{sph(neck,0x1c1a1a,.014,1,1,1,sd*.079,.322,-.1);if(k.st)sph(neck,k.st,.022,.4,.8,2.4,sd*.088,.342,-.03);if(k.ck)sph(neck,k.ck,.06,.42,1,1.2,sd*.074,.26,-.0)});
   tail.userData.dyn=true;bake(neck,{vc:true,mat:FISHM});bake(g,{vc:true,mat:FISHM});g.rotation.order='YXZ';g.scale.setScalar(.82);g.userData={neck,tail,pd:Math.random()*6,wg:3+Math.random()*6,t:Math.random()*6,dip:0,nd:3+Math.random()*5,hd:Math.random()*6.28,tx:0,tz:0};scene.add(g);return g}
 function _placeWB(b,ps){const s=ps+14+Math.random()*60,e=(Math.random()*2-1)*(hw(s)-6);b.position.set(cx(s)+e,0,-s);b.userData.hd=tanAng(s)+(Math.random()-.5)*2}
 for(let i=0;i<4;i++){const b=mkWB(i);if(i>=2)b.scale.setScalar(.5);wbirds.push(b)}wbirds.forEach(b=>placeWB(b,30));
@@ -151,7 +143,7 @@ const ALB_MAP={heron:'garza',koi:'koi',duck:'pato',dragonfly:'libelula',festival
 export function encounter(k,msg){try{ALB_MAP[k]&&albumSee(ALB_MAP[k])}catch(e){}if(ENC[k])return;ENC[k]=Date.now();try{localStorage.setItem('rio3d-enc',JSON.stringify(ENC))}catch(e){}toast(msg)}
 // garza en vuelo: geometría fusionada de una garza, usada para las garzas «vivas» de la reserva
 const heronGeo=(()=>{const h=mkHeron(1,0);lmAnim.pop();h.updateMatrixWorld(true);const gs=[];
-  h.traverse(o=>{if(!o.isMesh)return;const g=o.geometry.clone().applyMatrix4(o.matrixWorld);g.deleteAttribute('uv');if(!g.attributes.color){const c=o.material.color,n=g.attributes.position.count,a=new Float32Array(n*3);for(let i=0;i<n;i++){a[i*3]=c.r;a[i*3+1]=c.g;a[i*3+2]=c.b}g.setAttribute('color',new THREE.BufferAttribute(a,3))}gs.push(g.index?g.toNonIndexed():g)});
+  h.traverse(o=>{if(!o.isMesh)return;const g=o.geometry.clone().applyMatrix4(o.matrixWorld);g.deleteAttribute('uv');g.deleteAttribute('aRug');if(!g.attributes.color){const c=o.material.color,n=g.attributes.position.count,a=new Float32Array(n*3);for(let i=0;i<n;i++){a[i*3]=c.r;a[i*3+1]=c.g;a[i*3+2]=c.b}g.setAttribute('color',new THREE.BufferAttribute(a,3))}gs.push(g.index?g.toNonIndexed():g)});
   return mergeGeometries(gs)})();
 export const liveH=new THREE.InstancedMesh(heronGeo,new THREE.MeshToonMaterial({gradientMap:toonGrad,vertexColors:true}),24);liveH.frustumCulled=false;liveH.count=0;scene.add(liveH);
 export const fliers=[],flierPool=[];

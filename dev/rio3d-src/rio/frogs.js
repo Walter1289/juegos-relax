@@ -1,5 +1,6 @@
 /* Ranitas de San Antonio (amagaeru) sobre algunas rocas: respiran, de vez en cuando se recolocan o croan,
    y si la canoa pasa muy cerca saltan al agua. Dos mallas por rana (cuerpo y patas traseras). */
+import {tinta,junta,serMat} from '../escultura.js';
 import {A} from '../audio-rio.js';
 import {toonGrad} from '../style.js';
 import * as THREE from 'three';
@@ -10,23 +11,14 @@ import {W} from './weather.js';
 import {bake} from '../style.js';
 import {spawnRipple} from './ripples.js';
 import {splash} from './shore.js';
-const FROGM=new THREE.MeshToonMaterial({gradientMap:toonGrad,vertexColors:true});
-const GR=0x86c26e,GD=0x5f9a58,CR=0xeeeac6,BK=0x23261f,GO=0xd8b85a;
+const FROGM=serMat(toonGrad);
+const GR=0x86c26e,CR=0xeeeac6,BK=0x23261f,GO=0xd8b85a;
 const sph=(par,c,r,sx,sy,sz,x,y,z,rx=0,ry=0)=>{const m=new THREE.Mesh(new THREE.SphereGeometry(r,10,7),MT(c));m.scale.set(sx,sy,sz);m.position.set(x,y,z);m.rotation.set(rx,ry,0);par.add(m);return m};
 let bodyG=null,legG=null;
-function build(){const b=new THREE.Group(),l=new THREE.Group();
-  sph(b,GR,.1,1,.66,1.3,0,.085,.025,.38);                 // cuerpo sentado: grupa baja, pecho alto
-  sph(b,GD,.07,.9,.4,1.1,0,.125,.06,.38);                  // lomo más oscuro
-  sph(b,GR,.074,1.2,.72,1.12,0,.135,-.105);               // cabeza ancha
-  sph(b,CR,.062,1.05,.6,1,0,.092,-.1);                    // garganta clara
-  sph(b,BK,.05,1.5,.12,.5,0,.128,-.168);                  // antifaz oscuro del hocico al ojo
-  [-1,1].forEach(s=>{sph(b,GR,.03,1,1,1,s*.05,.178,-.115);sph(b,GO,.02,1,1,1,s*.062,.182,-.122);sph(b,BK,.012,1,1,1,s*.074,.184,-.127);
-    const a=new THREE.Mesh(new THREE.CylinderGeometry(.014,.012,.11,5),MT(GR));a.position.set(s*.078,.05,-.085);a.rotation.set(-.25,0,s*-.22);b.add(a);
-    sph(b,GR,.03,1.1,.3,1.3,s*.092,.008,-.11,0,s*-.4);                                 // mano
-    sph(l,GR,.062,.62,.6,1.3,s*.105,.055,.07,0,s*.55);                                 // muslo plegado
-    sph(l,GD,.04,.55,.5,1.35,s*.135,.03,.02,0,s*-.5);                                  // pierna
-    sph(l,GR,.04,1.1,.22,1.5,s*.14,.008,-.03,0,s*-.3)});                               // pie largo
-  bake(b,{vc:true,mat:FROGM});bake(l,{vc:true,mat:FROGM});bodyG=b.children[0].geometry;legG=l.children[0].geometry}
+function build(){const M=(x,y,z,s=1)=>new THREE.Matrix4().makeTranslation(x,y,z).scale(new THREE.Vector3(s,s,s)),L=[[tinta('rana',[GR,CR,BK]),null]];
+  /* cuerpo y patas tallados; ojos dorados con pupila, pulidos para que brillen mojados */
+  [-1,1].forEach(s=>L.push([new THREE.SphereGeometry(.0225,10,7),GO,M(s*.062,.176,-.12),.15],[new THREE.SphereGeometry(.0125,8,6),BK,M(s*.0745,.178,-.126),.1]));
+  bodyG=junta(L);legG=tinta('ranaPata',[GR])}
 export function mkFrog(){if(!bodyG)build();const g=new THREE.Group(),b=new THREE.Mesh(bodyG,FROGM),l=new THREE.Mesh(legG,FROGM);g.add(b,l);g.rotation.order='YXZ';g.scale.setScalar(1.1);
   g.userData={st:0,b,l,t:Math.random()*9,hop:6+Math.random()*12,hk:0,ry0:0,ry1:0,ck:4+Math.random()*10,j:0,hx:0,hy:0,hz:0,tx:0,tz:0};return g}
 const _w=new THREE.Vector3();

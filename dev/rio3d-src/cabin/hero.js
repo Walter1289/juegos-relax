@@ -3,6 +3,7 @@
    prepara el té, riega, coloca la decoración y acaricia al gato. Las acciones puntuales (heroDo) se confirman cuando él termina el gesto;
    el fregado (heroScrub) es continuo y nunca bloquea al jugador. Sin tareas descansa sentado mirando el río.
    Esqueleto: pelvis, piernas y brazos de dos huesos (cinemática inversa) en metros; el grupo raíz se escala por HS. Delante = -z, derecha = +x. */
+import {torsoT,cabezaT,mangaT,antebrazoT,musloT,espinillaT,pieT} from '../persona.js';
 import * as THREE from 'three';
 import {scene,RT} from './core.js';
 import {toonGrad,tex,bake,gustAt} from '../style.js';
@@ -39,41 +40,23 @@ function build(){
   torso=new THREE.Group();hero.add(torso);
   head=new THREE.Group();head.position.y=.615;torso.add(head);
   hatG=new THREE.Group();hatG.position.y=.15;head.add(hatG);
-  tails=new THREE.Group();tails.position.set(0,.135,.1);head.add(tails);
+  tails=new THREE.Group();tails.position.set(0,.13,.127);head.add(tails);
   // torso torneado (cintura, pecho, hombros caídos), faldón, obi con lazo, solapas cruzadas y mon blanco en la espalda
-  const prof=[[.212,-.07],[.2,0],[.174,.1],[.17,.16],[.186,.26],[.2,.36],[.196,.42],[.158,.482],[.085,.52],[.05,.555]].map(([r,y])=>new THREE.Vector2(r,y));
-  const bd=new THREE.Mesh(new THREE.LatheGeometry(prof,18),indigo);bd.scale.z=.74;torso.add(bd);
-  const hem=new THREE.Mesh(new CylinderGeometry(.208,.214,.028,18,1,true),wm);hem.position.y=-.05;hem.scale.z=.74;torso.add(hem);
-  const obi=new THREE.Mesh(new THREE.TorusGeometry(.176,.021,6,20),wrap);obi.rotation.x=Math.PI/2;obi.position.y=.125;obi.scale.y=.76;torso.add(obi);
-  ball(torso,[.04,.125,-.14],.028,wrap);seg(torso,[.04,.12,-.142],[.07,.04,-.15],.012,.008,wrap,5);seg(torso,[.04,.12,-.142],[.015,.035,-.152],.012,.008,wrap,5);
-  [-1,1].forEach(sd=>{const cv=new THREE.CatmullRomCurve3([new THREE.Vector3(sd*.07,.515,-.02),new THREE.Vector3(sd*.085,.44,-.118),new THREE.Vector3(sd*.06,.31,-.143),new THREE.Vector3(-sd*.02,.15,-.132)]);
-    torso.add(new THREE.Mesh(new THREE.TubeGeometry(cv,10,sd>0?.02:.017,5,false),indigoL))});
+  torsoT(torso);
   {const cv=new THREE.CatmullRomCurve3([new THREE.Vector3(-.05,.53,-.01),new THREE.Vector3(0,.455,-.085),new THREE.Vector3(.05,.53,-.01)]);torso.add(new THREE.Mesh(new THREE.TubeGeometry(cv,8,.013,5,false),wm))}
-  const mon=new THREE.Mesh(new THREE.RingGeometry(.04,.078,22),wm);mon.position.set(0,.31,.147);mon.rotation.x=-.04;torso.add(mon);
-  const mon2=new THREE.Mesh(new THREE.CircleGeometry(.018,12),wm);mon2.position.set(0,.31,.148);torso.add(mon2);
-  seg(torso,[0,.53,0],[0,.62,-.005],.05,.045,skin);
-  // cabeza: cráneo, mandíbula, orejas, cara sencilla, pelo recogido y hachimaki
-  ball(head,[0,.1,0],.105,skin,.95,1.06,1,14,12);ball(head,[0,.05,-.02],.08,skin,.95,.9,1);
-  [-1,1].forEach(sd=>{ball(head,[sd*.098,.09,.012],.022,skinD,.6,1,.8,6,5);
-    const ey=ball(head,[sd*.038,.1,-.094],.013,hair,1.25,.85,.5,6,5);ey.userData.dyn=true;eyes.push(ey);
-    const br=new THREE.Mesh(new BoxGeometry(.034,.006,.008),hair);br.position.set(sd*.04,.128,-.096);br.rotation.z=-sd*.16;head.add(br)});
-  ball(head,[0,.082,-.103],.014,skinD,.9,1.1,1,6,5);
-  {const mo=new THREE.Mesh(new BoxGeometry(.03,.004,.006),skinD);mo.position.set(0,.05,-.096);head.add(mo)}
-  const hr=new THREE.Mesh(new SphereGeometry(.111,14,10,0,Math.PI*2,0,Math.PI*.56),hair);hr.position.set(0,.102,.012);hr.rotation.x=.5;head.add(hr);
-  seg(head,[0,.2,.035],[0,.235,-.02],.022,.018,hair,6);
-  const hb=new THREE.Mesh(new THREE.TorusGeometry(.103,.011,5,20),wm);hb.rotation.x=Math.PI/2+.1;hb.position.y=.137;head.add(hb);
+  const mon=new THREE.Mesh(new THREE.RingGeometry(.04,.078,22),wm);mon.position.set(0,.31,.1625);mon.rotation.x=-.04;torso.add(mon);
+  const mon2=new THREE.Mesh(new THREE.CircleGeometry(.018,12),wm);mon2.position.set(0,.31,.1635);torso.add(mon2);
+  cabezaT(head);
+  [-1,1].forEach(sd=>{const ey=ball(head,[sd*.038,.1,-.0945],.013,hair,1.25,.85,.5,6,5);ey.userData.dyn=true;eyes.push(ey);
+    const br=new THREE.Mesh(new BoxGeometry(.034,.006,.008),hair);br.position.set(sd*.04,.1225,-.1015);br.rotation.set(0,sd*.3,-sd*.16);head.add(br)});
   [-1,1].forEach(sd=>{const t=new THREE.Mesh(new BoxGeometry(.022,.12,.004).translate(0,-.06,0),wm);t.position.x=sd*.014;t.rotation.z=sd*.14;tails.add(t)});
   kasaMesh(hatG,kasa,kasaD,cord);
   // brazos: manga ancha hasta el codo, antebrazo con tekkō y mano
   [-1,1].forEach(sd=>{const up=new THREE.Group(),fo=new THREE.Group();torso.add(up,fo);
-    ball(up,[0,0,0],.068,indigo);up.add(new THREE.Mesh(new CylinderGeometry(.064,.08,L1+.02,10,1).translate(0,-(L1+.02)/2,0),indigo));
-    const cuff=new THREE.Mesh(new CylinderGeometry(.079,.086,.085,10,1,true).translate(0,-.03,0),indigoD);cuff.material.side=THREE.DoubleSide;fo.add(cuff);
-    fo.add(new THREE.Mesh(new CylinderGeometry(.041,.032,.25,8,1).translate(0,-.125,0),skin));
-    fo.add(new THREE.Mesh(new CylinderGeometry(.039,.035,.1,8,1).translate(0,-.185,0),wrap));
-    ball(fo,[0,-L2,0],.043,skin,1,1.15,.82);arms.push({up,fo,t:new THREE.Vector3(sd*.27,-.07,0),hw:0})});
+    mangaT(up,sd);antebrazoT(fo,sd);arms.push({up,fo,t:new THREE.Vector3(sd*.27,-.07,0),hw:0})});
   // piernas: muslo y espinilla estirables entre cadera, rodilla y tobillo; pie con tabi y suela de zōri
-  [-1,1].forEach(sd=>{const th=limb(.088,.07,pants),sh=limb(.066,.05,pants),kn=ball(hero,[0,0,0],.074,pants),ft=new THREE.Group();
-    ball(ft,[0,-.015,-.075],.058,wrap,1,.62,2.1);const so=new THREE.Mesh(new BoxGeometry(.1,.016,.27),zori);so.position.set(0,-.062,-.07);ft.add(so);
+  [-1,1].forEach(sd=>{const th=new THREE.Group(),sh=new THREE.Group(),kn=ball(hero,[0,0,0],.074,pants),ft=new THREE.Group();
+    musloT(th);espinillaT(sh);pieT(ft,sd);const so=new THREE.Mesh(new BoxGeometry(.1,.016,.27),zori);so.position.set(0,-.062,-.07);ft.add(so);
     hero.add(th,sh,ft);legs.push({th,sh,kn,ft,k:new THREE.Vector3(),a:new THREE.Vector3(sd*.1,.07,0)})});
   // kasa de mano / de espalda no existe: al entrar al cuarto se cuelga (se encoge sobre la cabeza); aquí solo la sombra y las herramientas
   const sc=document.createElement('canvas');sc.width=sc.height=64;{const g=sc.getContext('2d'),gr=g.createRadialGradient(32,32,2,32,32,32);gr.addColorStop(0,'rgba(0,0,0,.55)');gr.addColorStop(1,'rgba(0,0,0,0)');g.fillStyle=gr;g.fillRect(0,0,64,64)}

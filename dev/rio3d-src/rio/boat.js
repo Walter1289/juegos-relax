@@ -1,6 +1,7 @@
 /* Canoa y lanchero: casco, remos, personaje (3ª persona) y su animación por fotograma.
    Movimiento: la canoa se mece con muelles (no con senos fijos), el farol cuelga como un péndulo y el lanchero rema con brazos articulados,
    respira, mira alrededor y descansa entre remadas. */
+import {torsoT,cabezaT,mangaT,antebrazoT,lotoT} from '../persona.js';
 import {toonGrad,tex,gustAt,bake} from '../style.js';
 import * as THREE from 'three';
 import {clamp} from './util.js';
@@ -87,7 +88,7 @@ const SC=1.12,me=new THREE.Group();boat.add(me);me.position.set(0,.47,.55);me.sc
 const torso=new THREE.Group();torso.position.y=.1;me.add(torso);
 const head=new THREE.Group();head.position.y=.615;torso.add(head);
 const hatG=new THREE.Group();hatG.position.y=.15;head.add(hatG);
-const tails=new THREE.Group();tails.position.set(0,.135,.1);head.add(tails);
+const tails=new THREE.Group();tails.position.set(0,.13,.127);head.add(tails);
 const _Y=new THREE.Vector3(0,1,0),_D=new THREE.Vector3(0,-1,0),_Z=new THREE.Vector3(0,0,1);
 const seg=(par,a,b,r0,r1,mat,rs)=>{const A=new THREE.Vector3(a[0],a[1],a[2]),B=new THREE.Vector3(b[0],b[1],b[2]),m=new THREE.Mesh(new CylinderGeometry(r1,r0,A.distanceTo(B),rs||8,1),mat);
   m.position.copy(A).add(B).multiplyScalar(.5);m.quaternion.setFromUnitVectors(_Y,B.sub(A).normalize());par.add(m);return m};
@@ -96,33 +97,17 @@ const L1=.26,L2=.27,SH=[new THREE.Vector3(-.2,.44,0),new THREE.Vector3(.2,.44,0)
 {const indigo=MTc(0x2b4a82,{map:tex('cloth')}),indigoD=MTc(0x223c6c,{map:tex('cloth')}),indigoL=MTc(0x7c9bcc,{map:tex('cloth')}),pants=MTc(0x2a3148,{map:tex('cloth')}),skin=MTc(0xdcae88),skinD=MTc(0xc99873),
   kasa=MTc(0xe4c27e,{map:tex('straw'),side:THREE.DoubleSide}),kasaD=MTc(0xb48a4a,{map:tex('straw')}),hair=MTc(0x24212a),cord=MTc(0xa83a2c),wrap=MTc(0xe2dac6,{map:tex('cloth')}),wm=MTc(0xf2efe6,{side:THREE.DoubleSide});
   // piernas cruzadas: muslo, rodilla, espinilla y pie con tabi
-  ball(me,[0,.09,.03],.17,pants,1.25,.6,1);
-  [-1,1].forEach(sd=>{const hip=[sd*.09,.09,.02],knee=[sd*.33,.085,-.27],ank=[-sd*.07,.06+(sd>0?.03:0),-.37];
-    seg(me,hip,knee,.088,.07,pants);ball(me,knee,.074,pants);seg(me,knee,ank,.066,.05,pants);ball(me,[ank[0]-sd*.05,ank[1],ank[2]-.01],.055,wrap,1.5,.62,.85)});
-  // torso torneado (cintura, pecho, hombros caídos) y aplanado de pecho a espalda, con faldón del hanten
-  const prof=[[.212,-.07],[.2,0],[.174,.1],[.17,.16],[.186,.26],[.2,.36],[.196,.42],[.158,.482],[.085,.52],[.05,.555]].map(([r,y])=>new THREE.Vector2(r,y));
-  const bd=new THREE.Mesh(new THREE.LatheGeometry(prof,18),indigo);bd.scale.z=.74;torso.add(bd);
-  const hem=new THREE.Mesh(new CylinderGeometry(.208,.214,.028,18,1,true),wm);hem.position.y=-.05;hem.scale.z=.74;torso.add(hem);
-  const obi=new THREE.Mesh(new THREE.TorusGeometry(.176,.021,6,20),wrap);obi.rotation.x=Math.PI/2;obi.position.y=.125;obi.scale.y=.76;torso.add(obi);
-  ball(torso,[.04,.125,-.14],.028,wrap);seg(torso,[.04,.12,-.142],[.07,.04,-.15],.012,.008,wrap,5);seg(torso,[.04,.12,-.142],[.015,.035,-.152],.012,.008,wrap,5);
-  // solapas cruzadas (izquierda sobre derecha) y cuello interior claro
-  [-1,1].forEach(sd=>{const cv=new THREE.CatmullRomCurve3([new THREE.Vector3(sd*.07,.515,-.02),new THREE.Vector3(sd*.085,.44,-.118),new THREE.Vector3(sd*.06,.31,-.143),new THREE.Vector3(-sd*.02,.15,-.132)]);
-    const t=new THREE.Mesh(new THREE.TubeGeometry(cv,10,sd>0?.02:.017,5,false),indigoL);torso.add(t)});
+  lotoT(me);
+  // torso con hanten: pliegues, obi anudado y solapas cruzadas; el cuello interior claro va aparte
+  torsoT(torso);
   {const cv=new THREE.CatmullRomCurve3([new THREE.Vector3(-.05,.53,-.01),new THREE.Vector3(0,.455,-.085),new THREE.Vector3(.05,.53,-.01)]);torso.add(new THREE.Mesh(new THREE.TubeGeometry(cv,8,.013,5,false),wm))}
   // espalda: mon blanco (anillo con punto) siguiendo la curva de la espalda
-  const mon=new THREE.Mesh(new THREE.RingGeometry(.04,.078,22),wm);mon.position.set(0,.31,.147);mon.rotation.x=-.04;torso.add(mon);
-  const mon2=new THREE.Mesh(new THREE.CircleGeometry(.018,12),wm);mon2.position.set(0,.31,.148);torso.add(mon2);
-  seg(torso,[0,.53,0],[0,.62,-.005],.05,.045,skin);
-  // cabeza: cráneo, mandíbula suave, orejas, cara sencilla, pelo recogido y hachimaki con las puntas sueltas
-  ball(head,[0,.1,0],.105,skin,.95,1.06,1,14,12);ball(head,[0,.05,-.02],.08,skin,.95,.9,1);
-  [-1,1].forEach(sd=>{ball(head,[sd*.098,.09,.012],.022,skinD,.6,1,.8,6,5);
-    const ey=ball(head,[sd*.038,.1,-.094],.013,hair,1.25,.85,.5,6,5);ey.userData.dyn=true;eyes.push(ey);
-    const br=new THREE.Mesh(new BoxGeometry(.034,.006,.008),hair);br.position.set(sd*.04,.128,-.096);br.rotation.z=-sd*.16;head.add(br)});
-  ball(head,[0,.082,-.103],.014,skinD,.9,1.1,1,6,5);
-  {const mo=new THREE.Mesh(new BoxGeometry(.03,.004,.006),skinD);mo.position.set(0,.05,-.096);head.add(mo)}
-  const hr=new THREE.Mesh(new SphereGeometry(.111,14,10,0,Math.PI*2,0,Math.PI*.56),hair);hr.position.set(0,.102,.012);hr.rotation.x=.5;head.add(hr);
-  seg(head,[0,.2,.035],[0,.235,-.02],.022,.018,hair,6);
-  const hb=new THREE.Mesh(new THREE.TorusGeometry(.103,.011,5,20),wm);hb.rotation.x=Math.PI/2+.1;hb.position.y=.137;head.add(hb);
+  const mon=new THREE.Mesh(new THREE.RingGeometry(.04,.078,22),wm);mon.position.set(0,.31,.1625);mon.rotation.x=-.04;torso.add(mon);
+  const mon2=new THREE.Mesh(new THREE.CircleGeometry(.018,12),wm);mon2.position.set(0,.31,.1635);torso.add(mon2);
+  // cabeza tallada: rostro, orejas, pelo recogido y hachimaki; ojos y cejas aparte
+  cabezaT(head);
+  [-1,1].forEach(sd=>{const ey=ball(head,[sd*.038,.1,-.0945],.013,hair,1.25,.85,.5,6,5);ey.userData.dyn=true;eyes.push(ey);
+    const br=new THREE.Mesh(new BoxGeometry(.034,.006,.008),hair);br.position.set(sd*.04,.1225,-.1015);br.rotation.set(0,sd*.3,-sd*.16);head.add(br)});
   [-1,1].forEach(sd=>{const t=new THREE.Mesh(new BoxGeometry(.022,.12,.004).translate(0,-.06,0),wm);t.position.x=sd*.014;t.rotation.z=sd*.14;tails.add(t)});
   // kasa: cono ancho (0,8 m) con aros de bambú, remate y cordón rojo anudado bajo la barbilla
   const ht=new THREE.Mesh(new ConeGeometry(.4,.2,30,1,true),kasa);ht.position.y=.1;hatG.add(ht);
@@ -132,11 +117,7 @@ const L1=.26,L2=.27,SH=[new THREE.Vector3(-.2,.44,0),new THREE.Vector3(.2,.44,0)
   [-1,1].forEach(sd=>seg(hatG,[sd*.1,.02,.0],[sd*.012,-.225,-.07],.005,.005,cord,4));ball(hatG,[0,-.228,-.072],.014,cord,1,1,1,6,5);
   // brazos: manga ancha hasta el codo, antebrazo con tekkō y mano
   [-1,1].forEach((sd,i)=>{const up=new THREE.Group(),fo=new THREE.Group();torso.add(up,fo);
-    ball(up,[0,0,0],.068,indigo);const sl=new THREE.Mesh(new CylinderGeometry(.064,.08,L1+.02,10,1).translate(0,-(L1+.02)/2,0),indigo);up.add(sl);
-    const cuff=new THREE.Mesh(new CylinderGeometry(.079,.086,.085,10,1,true).translate(0,-.03,0),indigoD);cuff.material.side=THREE.DoubleSide;fo.add(cuff);
-    const fa=new THREE.Mesh(new CylinderGeometry(.041,.032,.25,8,1).translate(0,-.125,0),skin);fo.add(fa);
-    const tk=new THREE.Mesh(new CylinderGeometry(.039,.035,.1,8,1).translate(0,-.185,0),wrap);fo.add(tk);
-    ball(fo,[0,-L2,0],.043,skin,1,1.15,.82);
+    mangaT(up,sd);antebrazoT(fo,sd);
     arms.push({up,fo,t:new THREE.Vector3(sd*.2,.15,-.2)})})}
 /* remo de 3ª persona: 1,7 m (antes 2,3 m): pala de hoja, caña y empuñadura en T */
 const cPad=new THREE.Group();boat.add(cPad);const PADL=1.5;

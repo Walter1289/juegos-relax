@@ -2,6 +2,7 @@
    Dos joysticks flotantes, uno por mano: el que pones en el lado izquierdo de la pantalla mueve la mano izquierda y el del lado derecho la derecha (teclado: WASD = izquierda, flechas = derecha).
    «Tomar» lo hace la mano que está sobre un material; «Soltar» deja lo que sostiene la mano que esté sobre el paño (o la que lleva algo).
    Coloca en el paño de trabajo lo que pide la receta y pulsa «Armar»: la otra mano sostiene la pieza mientras la unes. Nada corre solo: cada paso lo haces tú. */
+import {palmaT,dedoT} from '../persona.js';
 import * as THREE from 'three';
 import {scene,cam,RT} from './core.js';
 import {toonGrad,tex} from '../style.js';
@@ -60,9 +61,9 @@ function build(){built=true;scene.add(W);
   /* manos: manga añil, tekkō claro y piel; los dedos se curvan al agarrar */
   const skin=MT(0xdcae88),sl=indigo(),wr=MT(0xe2dac6,{map:tex('cloth')});
   [-1,1].forEach(sd=>{const hand=new THREE.Group(),arm=new THREE.Mesh(new CylinderGeometry(.04,.03,1,10).translate(0,-.5,0),sl),cuff=mesh(new CylinderGeometry(.044,.044,.05,10).rotateX(Math.PI/2),wr,0,0,.07);
-    hand.add(mesh(new BoxGeometry(.078,.026,.09),skin,0,0,-.04),cuff);
-    const fing=[];[-.027,-.009,.009,.027].forEach((x,i)=>{const f=new THREE.Group();f.position.set(x,0,-.085);f.add(mesh(new BoxGeometry(.017,.017,.06),skin,0,0,-.03+(i===1||i===2?-.005:0)));hand.add(f);fing.push(f)});
-    const th=new THREE.Group();th.position.set(-sd*.042,0,-.02);th.rotation.y=sd*.7;th.add(mesh(new BoxGeometry(.018,.018,.05),skin,0,0,-.02));hand.add(th);
+    hand.add(cuff);palmaT(hand);
+    const fing=[];[-.027,-.009,.009,.027].forEach((x,i)=>{const f=new THREE.Group();f.position.set(x,0,-.085);dedoT(f,[[1,1,1.02],[1.04,1.04,1.14],[1.04,1.04,1.1],[.88,.9,.88]][sd<0?i:3-i]);hand.add(f);fing.push(f)});
+    const th=new THREE.Group();th.position.set(-sd*.042,0,-.02);th.rotation.y=sd*.7;dedoT(th,[1.2,1.15,.92]);hand.add(th);
     W.add(arm,hand);hands.push({sd,hand,arm,fing,th,sh:new THREE.Vector3()})});
   markers=[0,1].map(()=>{const m=new THREE.Mesh(new THREE.RingGeometry(.035,.05,24).rotateX(-Math.PI/2),new THREE.MeshBasicMaterial({color:0xffe7b0,transparent:true,opacity:.5,depthWrite:false}));m.renderOrder=2;W.add(m);return m});   // marca sobre la mesa dónde está cada mano
   /* interfaz */

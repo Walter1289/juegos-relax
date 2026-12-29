@@ -1,4 +1,6 @@
 /* cat.js — gato dormido en el porche (aparece tras la primera reparación) y el corazoncito al acariciarlo */
+import {tinta,serMat} from '../escultura.js';
+import {toonGrad} from '../style.js';
 import * as THREE from 'three';
 import {scene} from './core.js';
 import {A} from '../audio.js';
@@ -8,12 +10,14 @@ import {state} from './state.js';
 import {toast} from './ui.js';
 export let cat;
 let heart,heartT=0;
+/* cuerpo enroscado, cabeza, orejas y cola talladas; cada una en el sistema que mueve catStep. La cabeza descansa ladeada, mirando hacia el porche */
+export function gatoPiezas(g,P,m,u){const bd=new THREE.Mesh(tinta('gatoCuerpo',P,{pos:[0,-.25,0],sc:[1/1.3,1/.7,1/.9],mate:.9}),m);bd.scale.set(1.3,.7,.9);bd.position.y=.25;g.add(bd);u.bd=bd;
+  const hd=new THREE.Group();hd.position.set(.46,.33,.13);hd.rotation.set(.1,.55,-.1);g.add(hd);hd.add(new THREE.Mesh(tinta('gatoCab',P,{mate:.75}),m));u.hd=hd;u.ears=[];
+  [-1,1].forEach(sd=>{const p=new THREE.Group(),e=new THREE.Mesh(tinta('gatoOreja',[P[0],P[1],0xf0b0a8],{sc:[.92,.92,.92],mate:.9}),m);p.position.set(sd*.125,.135,.02);p.rotation.set(-.12,sd*.25,-sd*.38);p.add(e);hd.add(p);u.ears.push(e)});
+  const tl=new THREE.Mesh(tinta('gatoCola',P,{mate:.9}),m);tl.position.set(-.3,.1,.16);tl.rotation.x=1.5;g.add(tl);u.tl=tl}
 export function makeCat(){
   cat=new THREE.Group();
-  {const cm=mat('#e8d6c0');const bd=new THREE.Mesh(new SphereGeometry(.42,12,10),cm);bd.scale.set(1.3,.7,.9);bd.position.y=.25;cat.add(bd);cat.userData.bd=bd;cat.userData.ears=[];
-    const hd=new THREE.Mesh(new SphereGeometry(.26,10,8),cm);hd.position.set(.5,.3,.05);cat.add(hd);
-    [[.58,.54],[.42,.54]].forEach(([x,y],i)=>{const e=new THREE.Mesh(new ConeGeometry(.08,.16,4),cm);e.position.set(x,y,.05+(i?-.1:.1));cat.add(e);cat.userData.ears.push(e)});
-    const tl=new THREE.Mesh(new THREE.TorusGeometry(.3,.06,6,12,4),mat('#d9b995'));tl.position.set(-.35,.12,.2);tl.rotation.x=1.5;cat.add(tl);cat.userData.tl=tl}
+  {const P=[0xead0ac,0xc48f58,0xfaf3e6],m=serMat(toonGrad),u=cat.userData;gatoPiezas(cat,P,m,u)}
   cat.position.set(4.3,Y0+.05,2.6);cat.rotation.y=-.5;cat.userData.itemId='gato';cat.visible=false;scene.add(cat);
   heart=spr(glowTex,0xff9fb0,.5,0,true);heart.visible=false;scene.add(heart);
 }

@@ -1,4 +1,5 @@
 /* Escenario lejano y cercano: piedras del río, macizos kársticos con niebla y botes de pescadores. */
+import {torsoT,cabezaT} from '../persona.js';
 import {conNiebla} from '../niebla.js';
 import {ridge,fbm} from '../noise.js';
 import {veg} from '../pbr.js';
@@ -125,13 +126,9 @@ function mkFarBoat(i){const g=new THREE.Group(),row=i%2===1,cl=FCLOTH[i%3],M=c=>
   else{f.position.set(-.05,.33,.55);f.rotation.y=-Math.PI/2;const lap=add(pr,new SphereGeometry(.3,9,6),0x2f3a4c,-.02,.4,.55);lap.scale.set(1.15,.42,1.25);ub.position.y=.08}
   add(pr,new BoxGeometry(.16,.25,.16),0xf1e2bf,0,1.3,-2.7);
   bake(pr,{vc:true,mat:FBM});
-  const prof=[[.205,-.06],[.19,0],[.172,.1],[.185,.26],[.2,.36],[.195,.42],[.155,.482],[.08,.52],[.05,.555]].map(([r,y])=>new THREE.Vector2(r,y));
-  const bd=new THREE.Mesh(new THREE.LatheGeometry(prof,12),M(cl));bd.scale.z=.74;ub.add(bd);
-  {const o=add(ub,new THREE.TorusGeometry(.176,.02,5,14).rotateX(Math.PI/2),0xe2dac6,0,.12,0);o.scale.z=.76}
+  torsoT(ub,cl,0x9aa6b4);
   if(i!==1){const mi=add(ub,new CylinderGeometry(.13,.3,.4,10,1,true),0xcfae66,0,.34,.02);mi.scale.z=.82}       // mino: capa de paja
-  sg(ub,0xdcae88,[0,.53,0],[0,.62,0],.05,.045);
-  {const hd=add(ub,new SphereGeometry(.1,10,8),0xdcae88,0,.7,0);hd.scale.set(.95,1.05,1);const hr=add(ub,new SphereGeometry(.105,10,6,0,Math.PI*2,0,Math.PI*.55),0x24212a,0,.705,.012);hr.rotation.x=.5;
-   [-1,1].forEach(sd=>add(ub,new SphereGeometry(.012,5,4),0x24212a,sd*.037,.705,-.092));add(ub,new SphereGeometry(.013,5,4),0xc99873,0,.685,-.1)}
+  {const hd=new THREE.Group();hd.position.y=.6;ub.add(hd);cabezaT(hd);[-1,1].forEach(sd=>add(ub,new SphereGeometry(.012,5,4),0x24212a,sd*.038,.7,-.094))}
   if(row){add(ub,new ConeGeometry(.3,.26,12,1,true),0x8a7a5a,0,.87,0);add(ub,new THREE.TorusGeometry(.3,.01,4,14).rotateX(Math.PI/2),0x6a5a3e,0,.74,0)}           // amigasa: sombrero hondo de junco
   else{add(ub,new ConeGeometry(.38,.19,14,1,true),0xe4c27e,0,.865,0);add(ub,new THREE.TorusGeometry(.378,.011,4,16).rotateX(Math.PI/2),0xb48a4a,0,.77,0)}
   bake(ub,{vc:true,mat:FBM});

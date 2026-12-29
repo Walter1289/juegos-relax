@@ -1,7 +1,8 @@
 /* Esculpe todas las piezas y las guarda en rio3d-src/escultura-datos.js. Uso: node dev/rio3d-src/esculpido/esculpir.mjs [pieza,pieza]  (sin argumentos: todas)
    Vértice: 3×uint16 posición, 3×int8 normal, 3×uint8 color lineal (oclusión incluida; raíz cuadrada para no perder sombras), uint8 rugosidad. Índices uint16 */
 import fs from 'fs';import path from 'path';import {fileURLToPath} from 'url';
-import {esculpe} from './sdf.mjs';import {PIEZAS} from './piezas.mjs';
+import {esculpe} from './sdf.mjs';import {PIEZAS as P0} from './piezas.mjs';import {SERES} from './seres.mjs';
+const PIEZAS={...P0,...SERES};
 const D=path.dirname(fileURLToPath(import.meta.url)),OUT=path.join(D,'../escultura-datos.js'),solo=process.argv[2]&&process.argv[2].split(',');
 let prev={};if(solo&&fs.existsSync(OUT))prev=(await import('file://'+OUT+'?'+Date.now())).DATOS;const S={};let tot=0,T=0;
 for(const [n,p] of Object.entries(PIEZAS)){if(solo&&!solo.includes(n)){S[n]=prev[n];continue}

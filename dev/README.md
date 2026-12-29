@@ -177,3 +177,12 @@ El sendero del bambú ya no termina en un claro: sube por una escalinata de pied
 - Al añadir piezas a un lugar: `yield;` entre bloques. No dentro de funciones flecha.
 - `marca(nombre)` anota trabajos ocasionales. `?medir=3` compara por parejas el porcentaje de fotogramas tarde (>21 ms) con y sin cada pieza, y qué marca los precede.
 
+## Personajes y animales esculpidos (`persona.js`, `esculpido/seres.mjs`)
+
+- Cada pieza que se mueve por su cuenta se talla aparte y **en el mismo sistema local que tenía la pieza vieja**, así que las animaciones (cinemática inversa, respiración, nado, salto) no cambian. Personas, koi, pato y rana miran a −z; la garza a +z.
+- `persona.js` arma al lanchero para la canoa, la cabaña, los pescadores y las manos del taller. Ojos y cejas son mallas sueltas porque parpadean.
+- **Tintas**: en estas tallas el color guardado (rojo, verde, azul) dice cuánta tinta 1, 2 y 3 lleva cada vértice. `tinta(pieza,[c1,c2,c3],opciones)` las cambia por la paleta: con un solo pato tallado salen macho, hembra y patitos.
+  Opciones: `mate` (0 pulido, 1 sin brillo: algodón, plumón), `espejo` (lado izquierdo), `tela:[vueltas,rep/m]` (coordenadas para la trama), `sc`, `pos`.
+- Al esculpir con `tintas:` el color pesa en la simplificación y los triángulos a caballo entre dos tintas toman la del centro: bordes limpios sin texturas.
+- `junta([...])` une tallas con piezas sencillas (ojos de la rana) en una malla con color y rugosidad.
+- Sin esculpir todavía: gente de las fiestas del castillo (de lejos; tallarlas sumaría unos 90 mil vértices), aves en vuelo, libélulas, zorro y búho visitantes.

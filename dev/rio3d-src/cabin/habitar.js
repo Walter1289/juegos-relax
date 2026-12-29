@@ -1,4 +1,7 @@
 /* habitar.js — modo Habitar de la Cabaña 3D: espacios para decorar, rituales, visitantes y diario (catálogo y textos en ../habdata.js) */
+import {gatoPiezas} from './cat.js';
+import {serMat} from '../escultura.js';
+import {toonGrad} from '../style.js';
 import * as THREE from 'three';
 import {scene,RT,cam} from './core.js';
 import {A} from '../audio.js';
@@ -62,7 +65,10 @@ BUILD.frasco=function(){const g=new THREE.Group();const j=cyl(.22,.22,.55,'#bee1
 BUILD.lotocuenco=function(){const g=new THREE.Group();const c=cyl(.34,.2,.22,'#5f7f8f',0,.12,0,g,12);const w=cyl(.3,.3,.02,'#78bed7',0,.22,0,g,12);w.material=new THREE.MeshBasicMaterial({color:0x78bed7});const fl=[];for(let i=-2;i<=2;i++){const p=sph(.1,i%2?'#f6b9cb':'#f9d2de',i*.09,.38+(2-Math.abs(i))*.03,0,.8,1.5,.8,g);p.rotation.z=-i*.25;fl.push(p)}sph(.05,'#f2d27a',0,.3,0,1,1,1,g);g.userData.anim=t=>{g.rotation.y=Math.sin(t*.3)*.1};return g};
 /* visitantes: gato negro, zorro, búho, mariposa lunar */
 const VBUILD={
-  gato(){const g=new THREE.Group();sph(.4,'#3a3548',0,.3,0,1.3,.75,.9,g);sph(.25,'#3a3548',.5,.52,0,1,1,1,g);for(const z of[-.12,.12]){const e=M(new ConeGeometry(.07,.16,4),'#3a3548');e.position.set(.5,.78,z);g.add(e);const ey=sph(.03,'#ffe27a',.72,.55,z*.8,1,1,1,g);ey.material=new THREE.MeshBasicMaterial({color:0xffe27a})}const tl=M(new THREE.TorusGeometry(.3,.06,6,12,4),'#3a3548');tl.position.set(-.42,.18,.2);tl.rotation.x=1.5;g.add(tl);g.userData.anim=t=>{tl.rotation.z=Math.sin(t*2)*.3};return g},
+  /* el gato de la noche usa las mismas tallas que el del porche, en negro azulado y con los ojos abiertos */
+  gato(){const g=new THREE.Group(),u={};gatoPiezas(g,[0x3a3548,0x2c2838,0x4a4458],serMat(toonGrad),u);u.hd.position.y=.44;u.hd.rotation.set(0,.35,0);
+    for(const s of[-1,1]){const ey=sph(.03,'#ffe27a',s*.1,.03,.172,1.1,1,.5,u.hd);ey.material=new THREE.MeshBasicMaterial({color:0xffe27a});const p=sph(.013,'#1c1826',s*.103,.03,.186,.5,1.5,.6,u.hd);p.material=new THREE.MeshBasicMaterial({color:0x1c1826})}
+    g.userData.anim=t=>{u.tl.rotation.z=Math.sin(t*2)*.3;u.hd.rotation.y=.35+Math.sin(t*.4)*.18};return g},
   zorro(){const g=new THREE.Group();sph(.45,'#c7703a',0,.45,0,1.5,.8,.8,g);sph(.28,'#c7703a',.75,.75,0,1.2,.9,.9,g);sph(.12,'#fff2e0',1.0,.7,0,1.2,.7,1,g);for(const z of[-.14,.14]){const e=M(new ConeGeometry(.09,.25,4),'#c7703a');e.position.set(.72,1.02,z);g.add(e)}const tl=sph(.3,'#c7703a',-.75,.5,0,2,.8,.8,g);sph(.14,'#fff2e0',-1.1,.55,0,1,1,1,g);g.userData.anim=t=>{tl.rotation.z=Math.sin(t*1.5)*.15};return g},
   buho(){const g=new THREE.Group();sph(.34,'#8a7560',0,.5,0,1,1.4,1,g);sph(.22,'#e8dcc4',0,.46,.14,1,1.3,.6,g);for(const x of[-.14,.14]){const e=sph(.1,'#fff1b0',x,.78,.22,1,1,.6,g);const p=sph(.04,'#2a2030',x,.78,.3,1,1,1,g);const t=M(new ConeGeometry(.06,.18,4),'#8a7560');t.position.set(x*1.5,1.05,0);g.add(t)}return g},
   mariposa(){const g=new THREE.Group(),w=[];for(const s of[-1,1]){const p=new THREE.Group();const m=new THREE.Mesh(new THREE.CircleGeometry(.3,8),new THREE.MeshBasicMaterial({color:0x7fe8a0,side:THREE.DoubleSide,transparent:true,opacity:.9}));m.position.x=s*.28;p.add(m);g.add(p);w.push([p,s])}sph(.05,'#3a3a50',0,0,0,1,1,1,g);glow(g,0xbeebc8,1.6,0,0,0,.35);g.userData.anim=t=>{const f=Math.sin(t*14)*.9;w.forEach(([p,s])=>{p.rotation.y=s*f})};return g},
