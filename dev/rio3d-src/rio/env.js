@@ -1,4 +1,5 @@
 /* Entorno: cielo, sol/luna, estrellas, ciclo del día (setEnv/applyEnv) y agua. */
+import {BOU,BOGLSL} from '../sombrabote.js';
 import {atmosfera,AEREA} from '../atmosfera.js';
 import {ONU,ONGLSL} from '../ondas.js';
 import {CAU,CAGLSL} from '../caustica.js';
@@ -91,12 +92,12 @@ export function applyEnv(px,pz){
 }
 /* ---------- agua: refleja el cielo (degradado, nubes, sol y luna) y se funde con la niebla ---------- */
 export const water=new THREE.Mesh(new THREE.PlaneGeometry(1000,1000),new THREE.ShaderMaterial({
-  uniforms:{...SU,t:{value:0},ruf:{value:0},...NVU,...RFU,...CAU,...ONU,...SHU,fwP:{value:[new THREE.Vector3(),new THREE.Vector3()]},fwC:{value:[new THREE.Color(0,0,0),new THREE.Color(0,0,0)]},deep:{value:new THREE.Color('#5a8f9c')},shallow:{value:new THREE.Color('#a3c8c4')},fog:{value:new THREE.Color()},
+  uniforms:{...SU,t:{value:0},ruf:{value:0},...NVU,...RFU,...CAU,...ONU,...SHU,...BOU,fwP:{value:[new THREE.Vector3(),new THREE.Vector3()]},fwC:{value:[new THREE.Color(0,0,0),new THREE.Color(0,0,0)]},deep:{value:new THREE.Color('#5a8f9c')},shallow:{value:new THREE.Color('#a3c8c4')},fog:{value:new THREE.Color()},
     lDir:{value:new THREE.Vector3(0,1,0)},lCol:{value:new THREE.Color()},fogN:{value:22},fogF:{value:250},fogSunDir:FU.sunDir,fogSunCol:FU.sunCol,fogMisc:FU.misc},
   vertexShader:'varying vec3 vW;void main(){vec4 w=modelMatrix*vec4(position,1.);vW=w.xyz;gl_Position=projectionMatrix*viewMatrix*w;}',
   fragmentShader:`varying vec3 vW;uniform float t,fogN,fogF,ruf;uniform vec3 fwP[2],fwC[2];uniform vec3 deep,shallow,fog,lDir,lCol,fogSunDir,fogSunCol,atC;uniform vec4 fogMisc;
   ${SKYGLSL}
-  ${NVPARS}${RFGLSL}${CAGLSL}${ONGLSL}${SHGLSL}${WNGLSL}
+  ${NVPARS}${RFGLSL}${CAGLSL}${ONGLSL}${SHGLSL}${BOGLSL}${WNGLSL}
   void main(){
     /* deformación de dominio con el ruido de las nubes: rompe la regularidad de las ondas y hace serpentear las vetas de corriente */
     vec3 wz=texture2D(cloudTex,vW.xz*.011+vec2(t*.0035,-t*.006)).rgb;
@@ -136,7 +137,7 @@ export const water=new THREE.Mesh(new THREE.PlaneGeometry(1000,1000),new THREE.S
     /* la cara de la onda que mira a la luz se aclara y la otra se hunde: línea limpia, como de pincel */
     if(dist<40.){float of=1.-smoothstep(16.,40.,dist);vec2 vd=normalize(v.xz+vec2(1e-4)),ld=normalize(vd+vec2(-vd.y,vd.x)*.8);float ol=dot(og.xy,ld);   /* luz de costado respecto a la mirada: así se dibujan los dos brazos de la estela */
      c=mix(c,mix(hor,vec3(1.),.5)*(1.-night*.55),smoothstep(.035,.36,ol)*.46*of);c*=1.-smoothstep(.035,.36,-ol)*.32*of;}
-    float shA=sombraAgua(vW);c+=base*vec3(1.05,1.,.86)*clamp(cau*2.8,-.32,1.15)*(1.-clamp(fr*.9+.26,0.,1.))*mix(.25,1.,shA);
+    float shA=sombraAgua(vW);if(dist<30.)shA=min(shA,sombraCasco(vW));c+=base*vec3(1.05,1.,.86)*clamp(cau*2.8,-.32,1.15)*(1.-clamp(fr*.9+.26,0.,1.))*mix(.25,1.,shA);
     c*=mix(vec3(.66,.7,.8),vec3(1.),shA);
     /* el brillo directo casi no sigue las ondas simuladas: si lo hiciera, la lluvia sobre el camino de luna titilaría (WCAG 2.3.1) */
     vec3 h=normalize(lDir+v),nq=normalize(n+vec3(og.x,0.,og.y)*.32);c+=shA*lCol*pow(max(dot(nq,h),0.),90.)*.6;

@@ -1,5 +1,6 @@
 /* Río 3D: entrada fina — arranque, bucle de fotogramas y enlace entre módulos y extras. */
 /* OJO: el orden de estos imports es el orden de creación del escenario (afecta al orden de la escena y a la secuencia de Math.random/UUID); no reordenar. */
+import {marcaBote,boteSombra} from '../sombrabote.js';
 import '../fogfx.js';
 import {A} from '../audio-rio.js';
 import {addVignette,addPaper,windTick} from '../style.js';
@@ -25,7 +26,7 @@ import * as THREE from 'three';
 import {mergeGeometries} from 'three/examples/jsm/utils/BufferGeometryUtils.js';
 import {sm} from './util.js';
 import {updateFireflies} from './fireflies.js';
-import {placeBoat,updatePaddles,updateCharacter,bowLight,blGlow,bl} from './boat.js';
+import {placeBoat,updatePaddles,updateCharacter,bowLight,blGlow,bl,lanchero} from './boat.js';
 import {updateRipples,spawnRipple} from './ripples.js';
 import './input.js';
 import {pollPad} from './ctlui.js';
@@ -49,8 +50,8 @@ import {cineStep} from './cine.js';
 import {updateCamera,setCam} from './camera.js';
 import {updateLandmarks} from './landmarks.js';
 import {buildFoam,foamMat,foam} from './shore.js';
-import {updateCritters,updateFish,updateFauna} from './fauna.js';
-import {updateRocks,updateFarBoats,updateMassifs,massMistMat,rockAt,RCELL} from './scenery.js';
+import {updateCritters,updateFish,updateFauna,fish,wbirds} from './fauna.js';
+import {updateRocks,updateFarBoats,updateMassifs,massMistMat,rockAt,RCELL,farBoats} from './scenery.js';
 import {nuevoCuadro,TZ} from '../traza.js';
 import {ondasPaso,ondasFin} from '../ondas.js';
 import {updatePetals,updateFW,updateAur} from './moments.js';
@@ -76,7 +77,9 @@ iniciaSombras(R,dir);
  silueta(scene,new THREE.OctahedronGeometry(.95).translate(0,.3,0),500,de(bushM),45);
  silueta(scene,cil(.17,.17,1),900,de(bambM),45);
  silueta(scene,new THREE.OctahedronGeometry(.8).scale(1,.6,1),900,de(bleafM),45)}
-boat.traverse(o=>{if(o.isMesh&&o.material.isMeshToonMaterial)o.receiveShadow=true});
+marcaBote(lanchero,2);{const q=lanchero.parent;q.remove(lanchero);marcaBote(q,1);q.add(lanchero)}
+/* lo que flota cerca también recibe la sombra de los árboles */
+for(const o of [...farBoats,...fish,...wbirds])o.traverse(m=>{if(m.isMesh&&m.material.isMeshToonMaterial&&!m.material.transparent)m.receiveShadow=true});
 if(medir)window.__medCam=(e,l)=>{cam.position.copy(e);cam.lookAt(l);cam.updateMatrixWorld()};
 /* ---------- bucle ---------- */
 function frame(now,manual){
@@ -120,6 +123,7 @@ function frame(now,manual){
   cam.updateMatrixWorld();cullInstances(cam,scene.fog.far);
   /* fuerza de la sombra: nace y se apaga con la altura del sol o la luna; llovizna y bruma la diluyen; en calidad baja se quita */
   {const e=Math.abs(Math.sin(Math.PI*2*(S.tod-.12)));sombrasPaso(R,cam,X.low&&X.low()?0:.92*sm(.07,.24,e)*(1-.7*(W.rain||0))*(1-.3*(W.fog||0)))}
+  boteSombra(boat,SU.sunI.value>.05?SU.sunDir.value:SU.moonDir.value,Math.min(1,SHU.shK.value*1.25),lanchero.visible);
   water.visible=!!SHU.shMap.value||!!manual;
   /* la canoa propia se refleja vista desde fuera (3ª persona o en tierra); en 1ª persona su casco taparía el espejo */
   {const f=Math.hypot(cam.position.x-P.px,cam.position.z-P.pz)>3;if(f!==botF){botF=f;boat.traverse(o=>{if(!o.isLight){if(f)o.layers.enable(0);else o.layers.set(1)}})}}

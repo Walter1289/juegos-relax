@@ -29,15 +29,15 @@ function gridGeo(rows,uvK){ // rows: [{z,pts:[[x,y]..]}] → superficie con UV (
   for(let s=0;s<rows.length-1;s++)for(let i=0;i<W-1;i++){const a=s*W+i,b2=a+1,c=a+W,d=c+1;idx.push(a,c,b2,b2,c,d)}
   const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.Float32BufferAttribute(pos,3));g.setAttribute('uv',new THREE.Float32BufferAttribute(uv,2));g.setIndex(idx);g.computeVertexNormals();return g}
 const stIdx=[...Array(NST+1).keys()],uOf=i=>i/NST;
-const hullPlank=new THREE.MeshToonMaterial({gradientMap:toonGrad,color:0x9c6a48,emissive:0x2a1a10,map:tex('plank'),side:THREE.DoubleSide});
-const hullIn=new THREE.MeshToonMaterial({gradientMap:toonGrad,color:0xb98a62,emissive:0x2a1a10,map:tex('plank'),side:THREE.DoubleSide});
-const woodD=MTc(0x6e4a34,{map:tex('wood')}),trim=MTc(0xd9b98c,{map:tex('woodV')}),plk=MTc(0xc89a74,{map:tex('plank'),side:THREE.DoubleSide});
+const hullPlank=new THREE.MeshToonMaterial({gradientMap:toonGrad,color:0x9c6a48,emissive:0x2a1a10,map:tex('cedro'),side:THREE.DoubleSide});
+const hullIn=new THREE.MeshToonMaterial({gradientMap:toonGrad,color:0xb98a62,emissive:0x2a1a10,map:tex('cedro'),side:THREE.DoubleSide});
+const woodD=MTc(0x6e4a34,{map:tex('wood')}),trim=MTc(0xd9b98c,{map:tex('woodV')}),plk=MTc(0xc89a74,{map:tex('cedro'),side:THREE.DoubleSide});
 {boat.add(new THREE.Mesh(gridGeo(stIdx.map(i=>({z:zAt(uOf(i)),pts:rowPts(uOf(i),false)})),.8),hullPlank));
   boat.add(new THREE.Mesh(gridGeo(stIdx.map(i=>({z:zAt(uOf(i)),pts:rowPts(uOf(i),true)})),.8),hullIn));
   // cinta de borda (parte superior entre el casco exterior e interior)
   [-1,1].forEach(sx=>{const rows=stIdx.map(i=>{const o=rowPts(uOf(i),false),n=rowPts(uOf(i),true),k=sx<0?0:o.length-1;return{z:zAt(uOf(i)),pts:[o[k],n[k]]}});boat.add(new THREE.Mesh(gridGeo(rows,.8),trim))});
   // espejo de popa (cierre trasero)
-  {const o=rowPts(0,false),pos=[0,(keelY(0)+sheerH(0))/2,ZS],idx=[];o.forEach(p=>pos.push(p[0],p[1],ZS));for(let i=1;i<o.length;i++)idx.push(0,i,i+1);
+  {const o=rowPts(0,false),pos=[0,(keelY(0)+sheerH(0))/2,ZS],idx=[];o.forEach(p=>pos.push(p[0],p[1],ZS));for(let i=1;i<o.length;i++)idx.push(0,i,i+1);idx.push(0,o.length,1);
     const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.Float32BufferAttribute(pos,3));g.setIndex(idx);g.computeVertexNormals();boat.add(new THREE.Mesh(g,hullPlank))}
   // borda (tubo de madera clara siguiendo el borde, con un leve resalte en la proa)
   [-1,1].forEach(sx=>{const cv=new THREE.CatmullRomCurve3(stIdx.map(i=>{const u=uOf(i);return new THREE.Vector3(sx*bw(u)*1.06,sheerH(u)+.012,zAt(u))}));
@@ -46,15 +46,14 @@ const woodD=MTc(0x6e4a34,{map:tex('wood')}),trim=MTc(0xd9b98c,{map:tex('woodV')}
   {const rows=stIdx.map(i=>{const u=uOf(i),b=bw(u)*.84-.03,y=keelY(u)+.34;/* el piso queda siempre por encima del agua: antes rozaba la superficie y el río «entraba» en la canoa al cabecear */return{z:zAt(u),pts:[[-b,y],[b,y]]}});const fg=gridGeo(rows,.8);boat.add(new THREE.Mesh(fg,plk))}
   // travesaños (bancos) a lo ancho
   [[-1.55,.3],[-2.25,.4],[.55,.34],[-.55,.3]].forEach(([z,y])=>{const u=(ZS-z)/(ZS-ZB),w=bw(u)*1.72;const t=new THREE.Mesh(new BoxGeometry(w,.045,.14),z===.55?plk:trim);t.position.set(0,y+.1,z);boat.add(t)});
-  // cuerdas atadas a la proa y rollo de cuerda
+  // rollo de cuerda
   const rope=new THREE.Mesh(new THREE.TorusGeometry(.2,.04,6,14),MTc(0xd9c392));rope.rotation.x=Math.PI/2;rope.scale.setScalar(.7);rope.position.set(.3,.3,-2.2);boat.add(rope);
   const rope2=rope.clone();rope2.scale.setScalar(.6);rope2.position.set(.3,.34,-2.2);boat.add(rope2);
-  [.55,.7,.85].forEach(u=>{const z=zAt(u),b=bw(u)*1.06,h=sheerH(u);const l=new THREE.Mesh(new THREE.TorusGeometry(b*.55,.012,4,16,Math.PI),MTc(0xd9c392));l.rotation.set(0,Math.PI/2,0);l.rotation.z=Math.PI;l.position.set(0,h-.2,z);l.scale.set(1,.5,1);/* costilla de cuerda */boat.add(l)});
   // remate de proa (adorno)
   const bw2=new THREE.Mesh(new SphereGeometry(.06,8,6),woodD);bw2.position.set(0,sheerH(1)+.03,ZB+.02);boat.add(bw2)}
 const cargoMs=[];
 {const nm=MTc(0x8a7b5e,{map:tex('cloth')}),pm=MTc(0xa88a5c,{map:tex('woodV')});
-  [[-.35,.4,-1.55,.34],[-.05,.38,-1.35,.28],[-.3,.36,-1.1,.26]].forEach(([x,y,z,r])=>{const n=new THREE.Mesh(new THREE.IcosahedronGeometry(r,1),nm);n.scale.set(1.1,.65,1);n.position.set(x,y,z);n.userData.dyn=true;boat.add(n);cargoMs.push(n)});
+  [[-.13,.4,-1.55,.29],[.13,.38,-1.32,.25],[-.14,.36,-1.1,.24]].forEach(([x,y,z,r])=>{const n=new THREE.Mesh(new THREE.IcosahedronGeometry(r,1),nm);n.scale.set(1.1,.65,1);n.position.set(x,y,z);n.userData.dyn=true;boat.add(n);cargoMs.push(n)});
   // pértiga de bambú con nudos
   const bg=new THREE.Group();bg.position.set(-.52,.46,-1.9);bg.rotation.set(Math.PI/2,0,0);boat.add(bg);
   const bp=new THREE.Mesh(new CylinderGeometry(.025,.035,4.6,8),pm);bg.add(bp);
@@ -121,7 +120,7 @@ const L1=.26,L2=.27,SH=[new THREE.Vector3(-.2,.44,0),new THREE.Vector3(.2,.44,0)
     arms.push({up,fo,t:new THREE.Vector3(sd*.2,.15,-.2)})})}
 /* remo de 3ª persona: 1,7 m (antes 2,3 m): pala de hoja, caña y empuñadura en T */
 const cPad=new THREE.Group();boat.add(cPad);const PADL=1.5;
-{const m1=MTc(0xb98a56,{map:tex('woodV')}),m2=MTc(0xcf8d74,{map:tex('plank')});const sh=new THREE.Mesh(new CylinderGeometry(.019,.021,1.3,6),m1);sh.rotation.x=Math.PI/2;sh.position.z=.65;cPad.add(sh);
+{const m1=MTc(0xb98a56,{map:tex('woodV')}),m2=MTc(0xcf8d74,{map:tex('cedro')});const sh=new THREE.Mesh(new CylinderGeometry(.019,.021,1.3,6),m1);sh.rotation.x=Math.PI/2;sh.position.z=.65;cPad.add(sh);
   const bl2=new THREE.Mesh(new CylinderGeometry(.085,.06,.46,8,1),m2);bl2.rotation.x=Math.PI/2;bl2.scale.set(1,1,.16);bl2.position.z=1.5;cPad.add(bl2);
   const tip=new THREE.Mesh(new SphereGeometry(.085,8,6),m2);tip.scale.set(1,.16,.5);tip.position.z=1.73;cPad.add(tip);
   const gr=new THREE.Mesh(new CylinderGeometry(.018,.018,.11,6),m1);gr.rotation.z=Math.PI/2;gr.position.z=-.01;cPad.add(gr)}
@@ -228,3 +227,4 @@ export function updateCharacter(dt){
   {const g=gustAt(P.px,P.pz)*ck;tails.rotation.set(.25+g*.55+Math.sin(t*5.3)*.1*(.3+g),Math.sin(t*3.1)*.2*(.3+g),0)}
   AN.blink-=dt;{const k=AN.blink<.12?.15:1;eyes[0].scale.y=eyes[1].scale.y=.85*k;if(AN.blink<=0)AN.blink=2.5+Math.random()*4.5}
 }
+export {me as lanchero};

@@ -2,7 +2,8 @@
    · Filtro: tienda de 5×5 texeles con 9 lecturas bilineales (Castaño). Borde ancho y liso, sin el grano del muestreo aleatorio que trae three.
    · Río: el mapa sigue al jugador y se redibuja cada pocos fotogramas, no en todos. Los árboles proyectan con siluetas de pocos triángulos
      (el recorte por vista quita árboles que están fuera de pantalla pero cuya sombra sí se ve).
-   · La canoa y las personas reciben sombra pero no la proyectan: se mueven y el mapa va unos fotogramas detrás. */
+   · La canoa y el lanchero reciben la del mapa y proyectan la suya con sombrabote.js: se mueven y el mapa va unos fotogramas detrás. */
+import {BOGLSL} from './sombrabote.js';
 import {marca,TZ} from './traza.js';
 import * as THREE from 'three';
 const SC=THREE.ShaderChunk;
@@ -17,8 +18,8 @@ const SC=THREE.ShaderChunk;
  const i=r.indexOf('float shadow = 1.0;');r=r.slice(0,i)+'if(shadowIntensity<.01)return 1.;\n'+r.slice(i);
  /* en dibujo la sombra también enfría la luz del cielo; si no, con tanta luz ambiente casi no se lee (aoP.w = cuánto) */
  const j=r.indexOf('return mix( 1.0, shadow, shadowIntensity );');if(j<0)throw new Error('sombras.js: cambió getShadow');
- r=r.slice(0,j)+'gSomb=min(gSomb,mix(1.,shadow,shadowIntensity));\n'+r.slice(j);
- SC.shadowmap_pars_fragment='#ifdef USE_SHADOWMAP\nfloat gSomb=1.;\n#endif\n'+r;
+ r=r.slice(0,j)+'#if defined(BOTE)&&defined(USE_FOG)\n#if BOTE==1\nshadow=min(shadow,sombraDentro(cameraPosition+vFogWP));\n#else\nshadow=min(shadow,sombraKasa(cameraPosition+vFogWP));\n#endif\n#endif\n'+'gSomb=min(gSomb,mix(1.,shadow,shadowIntensity));\n'+r.slice(j);
+ SC.shadowmap_pars_fragment='#ifdef USE_SHADOWMAP\nfloat gSomb=1.;\n#endif\n#ifdef BOTE\n'+BOGLSL+'\n#endif\n'+r;
  SC.lights_fragment_end+='\n#if defined(TOON)&&defined(USE_SHADOWMAP)&&defined(USE_FOG)\nreflectedLight.indirectDiffuse*=mix(vec3(1.),vec3(.52,.58,.8),aoP.w*(1.-gSomb));\n#endif\n'}
 export const SHGLSL=`uniform highp sampler2DShadow shMap;uniform mat4 shMat;uniform float shK;
  float sombraAgua(vec3 p){if(shK<.01)return 1.;vec3 c=(shMat*vec4(p,1.)).xyz;vec2 b=min(c.xy,1.-c.xy);float e=min(b.x,b.y);if(e<=0.||c.z>1.)return 1.;const float o=1.3/1024.;

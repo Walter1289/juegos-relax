@@ -1,7 +1,7 @@
 /* caustica.js — cáusticas: la red de luz que las ondas enfocan.
    La textura no está dibujada a mano: se lanzan ~260 mil rayos a través de una superficie ondulada que se repite sin costura y se cuenta dónde caen.
    En el sombreador una segunda copia, más grande y con otro rumbo, tuerce a la primera; así la red se estira y se cierra sin repetirse.
-   Se ve en tres sitios: el fondo del río y los estanques, y el reflejo que sube a rocas, pilotes y la cara de abajo de puentes y muelles.
+   Solo se ve bajo el agua: en el fondo del río y de los estanques. Lo que está fuera (canoa, rocas, pilares, muelles) se ilumina con sol, cielo y sombras suaves.
    Movimiento lento, media constante y tope de brillo: nada destella (WCAG 2.3.1). */
 import * as THREE from 'three';
 const N=256;

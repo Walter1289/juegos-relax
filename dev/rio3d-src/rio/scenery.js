@@ -108,7 +108,7 @@ const hullGeos=(()=>{const N=12,pos=[],uv=[],idx=[],fp=[],fuv=[],fi=[];
   const mk=(p,u,ix)=>{const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.Float32BufferAttribute(p,3));g.setAttribute('uv',new THREE.Float32BufferAttribute(u,2));g.setIndex(ix);g.computeVertexNormals();return g};
   const col=(g,hex)=>{const c=new THREE.Color(hex),n=g.attributes.position.count,a=new Float32Array(n*3);for(let i=0;i<n;i++){a[i*3]=c.r;a[i*3+1]=c.g;a[i*3+2]=c.b}g.setAttribute('color',new THREE.BufferAttribute(a,3));return g.toNonIndexed()};
   return mergeGeometries([col(mk(pos,uv,idx),0x6a5140),col(mk(fp,fuv,fi),0xc4a376)])})();   // casco y piso en una sola malla (color por vértice sobre la textura de tablas)
-const HULLM=MT(0xffffff,{map:tex('plank'),side:THREE.DoubleSide,vertexColors:true});
+const HULLM=MT(0xffffff,{map:tex('cedro'),side:THREE.DoubleSide,vertexColors:true});
 const FCLOTH=[0x3f6475,0x7a5a46,0x5c7052];
 function mkFarBoat(i){const g=new THREE.Group(),row=i%2===1,cl=FCLOTH[i%3],M=c=>MT(c);
   const add=(par,geo,c,x,y,z)=>{const m=new THREE.Mesh(geo,M(c));m.position.set(x,y,z);par.add(m);return m};

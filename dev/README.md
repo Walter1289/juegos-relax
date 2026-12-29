@@ -129,7 +129,7 @@ El sendero del bambú ya no termina en un claro: sube por una escalinata de pied
 ## Cáusticas (`caustica.js`)
 - Textura de 256×256 calculada al arrancar: ~260 mil rayos refractados por una superficie ondulada en mosaico (`crea`). `caus(p)` devuelve la luz respecto a su media, así no cambia la exposición; lejos, los mipmaps la llevan a cero.
 - Fondo: río (`rio/env.js`, con arena visible cerca de la orilla) y `agua()` en estanques y pilas (`red` = escala de la red; más alta cuanto más pequeña el agua).
-- Rebote en objetos (`relieve.js`): materiales con relieve a < 5.5 m sobre el agua, en costados y caras de abajo. Usa `textureLod`: está dentro de una rama y ahí no hay derivadas fiables.
+- **Solo bajo el agua** (v159). Antes también subían a cascos, rocas y pilares; se quitó: confundía la madera y la piedra. Lo que está fuera se ilumina con sol, cielo, faroles y sombras.
 - `causeRio` ajusta una cúbica al cauce alrededor de la cámara para saber en el sombreador la distancia a la orilla; `causeEstanque` la cambia por un círculo. `causticas` fija la fuerza según sol, luna, lluvia y bruma, y se mueve más lento con movimiento reducido.
 
 ## Texturas PBR de vegetación y suelo (`pbr.js`)
@@ -186,3 +186,10 @@ El sendero del bambú ya no termina en un claro: sube por una escalinata de pied
 - Al esculpir con `tintas:` el color pesa en la simplificación y los triángulos a caballo entre dos tintas toman la del centro: bordes limpios sin texturas.
 - `junta([...])` une tallas con piezas sencillas (ojos de la rana) en una malla con color y rugosidad.
 - Sin esculpir todavía: gente de las fiestas del castillo (de lejos; tallarlas sumaría unos 90 mil vértices), aves en vuelo, libélulas, zorro y búho visitantes.
+
+## Canoa: madera y sombras propias (`sombrabote.js`, v159)
+
+- Textura `cedro` (`style.js`, 512 px): anillos de crecimiento, fibras, nudos y juntas finas. La usan la canoa y los botes de pescadores.
+- La canoa se mueve cada fotograma y el mapa de sombras no, así que su sombra se calcula: rayo hacia la luz en el sistema de la canoa contra la silueta del casco, el cuerpo y el sombrero.
+  `BOTE 1` = interior (bordas + lanchero), `BOTE 2` = lanchero (solo sombrero), y `sombraCasco()` en el agua. La fuerza es la misma que la del mapa (`SHU.shK`).
+- Si cambia la forma del casco en `rio/boat.js` (`bw`, `sheerH`, `keelY`, `ZS`, `ZB`), hay que cambiar `boW`, `boH`, `k` y `boU`.

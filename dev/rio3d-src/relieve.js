@@ -5,10 +5,9 @@
      · el resto entra como luz continua: la diferencia entre la normal con y sin relieve, vista desde el sol/luna y desde el cielo.
    Follaje, hierba y tela quedan fuera: apenas se nota y son lo que más píxeles repinta en el iPad. */
 import * as THREE from 'three';
-import {CAGLSL} from './caustica.js';
 import {gn} from './noise.js';
 /* r: [rugosidad de lo alto y pulido, rugosidad de lo hondo] · s: profundidad del relieve al generar el mapa · k: fuerza en el material · blur: radio de suavizado (quita el grano) */
-const REL={wood:{s:2.2,k:.8,blur:1,r:[.6,.92]},woodV:{s:2.2,k:.8,blur:1,r:[.6,.92]},plank:{s:2.6,k:.9,blur:1,r:[.48,.9]},bark:{s:3.2,k:1,blur:1,r:[.85,1]},rock:{s:3,k:1,blur:2,r:[.66,.96]},stone:{s:2.6,k:.9,blur:1,r:[.6,.95]},shingle:{s:2.4,k:1,blur:1,ramp:.5,r:[.36,.75]},straw:{s:1.8,k:.8,blur:1,r:[.7,.96]},hewn:{s:2.2,k:.8,blur:1,r:[.58,.92]}};
+const REL={wood:{s:2.2,k:.8,blur:1,r:[.6,.92]},woodV:{s:2.2,k:.8,blur:1,r:[.6,.92]},plank:{s:2.6,k:.9,blur:1,r:[.48,.9]},cedro:{s:1.5,k:.7,blur:1,r:[.6,.92]},bark:{s:3.2,k:1,blur:1,r:[.85,1]},rock:{s:3,k:1,blur:2,r:[.66,.96]},stone:{s:2.6,k:.9,blur:1,r:[.6,.95]},shingle:{s:2.4,k:1,blur:1,ramp:.5,r:[.36,.75]},straw:{s:1.8,k:.8,blur:1,r:[.7,.96]},hewn:{s:2.2,k:.8,blur:1,r:[.58,.92]}};
 const BANDA=.3,maps=new WeakMap();
 /* lienzo -> altura: se lee antes de las aguadas, para que las manchas de color no se vuelvan bultos */
 export function heightOf(kind,g,S){const o=REL[kind];if(!o)return null;const d=g.getImageData(0,0,S,S).data;let h=new Float32Array(S*S);
@@ -122,7 +121,7 @@ SC.lights_toon_pars_fragment=ON+`uniform vec4 moj,seco;
 #define U_FAROL
 uniform vec4 farol[4];
 #endif
-${CAGLSL}vec3 gN,gS=vec3(0.);float gR,gM,gF,gC=1.;
+vec3 gN,gS=vec3(0.);float gR,gM,gF,gC=1.;
 void brillo(vec3 L,vec3 col,vec3 V){
  float a=1.-gR,e=exp2(1.5+7.5*a),nl=smoothstep(0.,.25,dot(gN,L));
  gS+=col*nl*a*a*(.6+e*.02)*pow(max(dot(gN,normalize(L+V)),0.),e);}
@@ -136,13 +135,7 @@ SC.lights_fragment_end+='\n'+REP+`#if NUM_DIR_LIGHTS>0
 #endif
 `+ON+`#ifdef USE_FOG
  if(gF>0.){vec3 gw=cameraPosition+vFogWP;for(int i=0;i<4;i++){if(farol[i].w>.004){vec3 gd=farol[i].xyz-gw;float d2=dot(gd,gd);vec3 fl=vec3(1.,.62,.3)*farol[i].w*5./(1.+.3*d2),gl=normalize((viewMatrix*vec4(gd,0.)).xyz);
-  brillo(gl,fl*1.6,geometryViewDir);reflectedLight.directDiffuse+=fl*.4*max(dot(gN,gl),0.)*diffuseColor.rgb*RECIPROCAL_PI;}}
- /* cáusticas reflejadas: la luz que rebota en el agua sube a lo que tiene cerca, sobre todo a las caras de abajo y los costados */
- float ch=gw.y-caK.z;if(caK.x*caK.w>.01&&ch>-.3&&ch<5.5){float cd=caP.z>0.?length(gw.xz-caP.xy)-caP.z:orilla(gw);
-  float cw=clamp(.95-dot(normal,normalize((viewMatrix*vec4(0.,1.,0.,0.)).xyz))*1.1,0.,1.)*(1.-smoothstep(.3,2.6,cd))*exp(-max(ch,0.)*.38)*(1.-smoothstep(12.,34.,length(vViewPosition)))*(1.-moj.w);
-  if(cw>.01){vec2 cp=gw.xz*1.25+max(ch,0.)*(caL.xz/max(caL.y,.7)+vec2(.35,.5));float cl=max(0.,log2(length(vViewPosition)*.1));   /* nivel de mipmap a mano: dentro de una rama no hay derivadas fiables */
-   float cc=max(textureLod(caT,caT2(cp,textureLod(caT,caB(cp),cl).r),cl).r-caS.w,0.);
-   reflectedLight.directDiffuse+=min(cc*4.4,1.5)*cw*caK.x*caK.w*vec3(1.,.96,.84)*(diffuseColor.rgb*.8+.09);}}}
+  brillo(gl,fl*1.6,geometryViewDir);reflectedLight.directDiffuse+=fl*.4*max(dot(gN,gl),0.)*diffuseColor.rgb*RECIPROCAL_PI;}}}
 #endif
  {float a=1.-gR;vec3 gT=vec3(1.);
 #ifdef METAL
