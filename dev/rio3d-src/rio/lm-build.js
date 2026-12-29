@@ -17,12 +17,13 @@ import {jardinYashiki,gladeCut} from './lm-yashiki.js';
 import {jardinTemplo} from './lm-tera.js';
 import {toriiAdornos,toriiDetalle} from './lm-torii.js';
 import {puente} from './lm-puente.js';
-import {casaEdo,aldeaEdo,canaveralEdo,lotosEdo,canalClaro} from './lm-edo.js';
+import {casa,REPARTO,PLANTA,K as KEN} from './casas.js';
+import {aldeaEdo,canaveralEdo,lotosEdo,canalClaro} from './lm-edo.js';
 import {tallerFuera,tallerInterior} from './lm-taller.js';
 import {cascada} from './lm-cascada.js';
 import {paintTex,pic,byobu,ranma,yoroi,irori,ikebana,niwaki,tsukubai,takegaki,chochin,furin,zabuton,moss,shokudai,katanaKake} from './lm-deco.js';
 import {calienta} from '../calienta.js';
-import {fundeLM,bx,gl,cyl,roof,signs,farCabin,mkHeron,tourou,torii,pagoda,fallMat,kanjiTex,hipRoof,rock,rockGeo,fallGeo} from './lm-parts.js';
+import {fundeLM,bx,gl,cyl,roof,signs,farCabin,mkHeron,tourou,torii,pagoda,kanjiTex,hipRoof,rock,rockGeo} from './lm-parts.js';
 import {CylinderGeometry,ConeGeometry,SphereGeometry} from '../smooth.js';
 /* bandeja con tetera de hierro, dos tazas y un hilo de vapor (para la casa de té) */
 function teaSet(h,x,y,z,st){bx(h,.62,.03,.4,0x5a3a2c,x,y+.015,z);
@@ -52,30 +53,23 @@ function* buildLM0(k){
     yield;const lb=new THREE.Mesh(new SphereGeometry(.4,10,8),new THREE.MeshBasicMaterial({color:0xffcf8a}));lb.position.set(0,py+3.6,0);g.add(lb);gl(g,0xffc77a,6,0,py+3.6,0,.9);}
   else if(type===1){torii(g,0,-.7,0,1.45,0xc4452f,{w:2.5,water:true});toriiDetalle(g,k);g.userData.obs=[[-3.63,0,.65],[3.63,0,.65],...toriiAdornos(g,k,hwv,gy)];gl(g,0xffc77a,3,0,6,0,.6)}
   else if(type===2){
-    yield;const house=(h,lx,lz,w,d,ht,roof,rot,thatch)=>{const y=gy(lx,lz);h.position.set(lx,y-.2,lz);h.rotation.y=rot;g.add(h);
-      bx(h,w,ht,d,0xe8d3b6,0,ht/2,0,{map:tex('plank')});bx(h,w+.3,.35,d+.3,0x6f4a3a,0,.1,0);
-      /* tejado a cuatro aguas con alero ancho (paja o teja), postes vistos en las esquinas, engawa y celosía en las ventanas */
-      hipRoof(h,w+1.7,d+1.6,ht*.66,ht-.03,roof,{lift:.45,kind:thatch?'straw':'shingle',ridgeCol:thatch?0x6f5a40:0x3a3640});
-      for(const sx of[-1,1])for(const sz of[-1,1])bx(h,.2,ht,.2,0x5a3f33,sx*w/2,ht/2,sz*d/2);bx(h,w+.1,.16,.16,0x5a3f33,0,ht*.86,d/2);bx(h,w+.7,.14,1.1,0xb0876c,0,.3,d/2+.55,{map:tex('plank')});
-      for(const sx of[-1,1]){bx(h,.05,.9,.05,0x5a3f33,sx*w*.22,ht*.55,d/2+.09);bx(h,.9,.05,.05,0x5a3f33,sx*w*.22,ht*.55,d/2+.09)}
-      const wm=new THREE.MeshBasicMaterial({color:0xffe0a0});const wn=bx(h,.9,.9,.12,0xffe0a0,-w*.22,ht*.55,d/2+.02);wn.material=wm;const wn2=bx(h,.9,.9,.12,0xffe0a0,w*.22,ht*.55,d/2+.02);wn2.material=wm;bx(h,.8,1.5,.14,0x7a4a3a,0,.85,d/2+.04);
-      gl(h,0xffc77a,4.2,-w*.22,ht*.55,d/2+.6,.85);gl(h,0xffc77a,4.2,w*.22,ht*.55,d/2+.6,.85);
-      const ch=bx(h,.7,1.6,.7,0x8a7a72,w*.25,ht+1.1,-d*.2);const sm_=spr(0xffffff,3);sm_.material.blending=THREE.NormalBlending;sm_.material.opacity=.3;sm_.position.set(w*.25,ht+2.8,-d*.2);h.add(sm_);
-      casaEdo(h,{w,d,ht,thatch,seed:lx*7+lz})};
-    yield;const roofs=[0x5a5862,0x4a4952,0x655f66,0x514f58];let n=0;
-    yield;for(const sd of[-1,1])for(let i=0;i<7;i++){yield;if(sd===side&&(i===3||i===0))continue;const lz=-26+i*8.5+hash(k,i+sd*9)*3+(sd===side?(i===2?-1.5:i===4?1.5:0):0),off=hwv+7+hash(k,i+30+sd)*6+(i%2)*5,w=4+hash(k,i+50)*2.5,d=3.6+hash(k,i+60)*2,ht=2.6+hash(k,i+70)*1.6,thatch=hash(k,i+90+sd)>.45;
-      house(new THREE.Group(),sd*off,lz,w,d,ht,thatch?[0xb59a6a,0xa48a5e][i%2]:roofs[(i+n)%4],(sd>0?-Math.PI/2:Math.PI/2)+(hash(k,i+80+sd)-.5)*.35,thatch);n++}
+    /* casas por reglas (casas.js): el solar da el sitio, el oficio da la forma */
+    const pone=function*(lx,lz,rot,o){const w=o.nx*KEN/2,d=o.nz*KEN/2,c=Math.cos(rot),q=Math.sin(rot);let a=-9,b=99;for(const [u,v] of[[0,0],[w,d],[w,-d],[-w,d],[-w,-d]]){const e=gy(lx+u*c+v*q,lz-u*q+v*c);a=Math.max(a,e);b=Math.min(b,e)}
+      const y=Math.min(a,b+.9)-.12;return yield* casa(g,{...o,x:lx,z:lz,rot,y,bajo:Math.max(.2,y-b+.3)})};
+    yield;for(const sd of[-1,1])for(let i=0;i<7;i++){yield;if(sd===side&&(i===3||i===0))continue;const lz=-26+i*8.5+hash(k,i+sd*9)*3+(sd===side?(i===2?-1.5:i===4?1.5:0):0),off=hwv+7+hash(k,i+30+sd)*6+(i%2)*5,tipo=REPARTO[sd===side?1:0][(i+k)%7],[nx,nz]=PLANTA[tipo];
+      yield* pone(sd*off,lz,(sd>0?-Math.PI/2:Math.PI/2)+(hash(k,i+80+sd)-.5)*.3,{tipo,nx:nx+(tipo==='vivienda'&&hash(k,i+50+sd)>.6?-1:0),nz,seed:k*31+i*7+(sd>0?3:0)})}
     /* taller de faroles: último solar de la orilla antes de salir de la aldea (río abajo), a pie de agua y a ras de suelo; ocupa el lugar de la casa 0 */
-    yield;{const sd=side,lz=-27.5,off=hwv+5.2,w=7.6,d=5.6,ht=3.4,th=new THREE.Group();house(th,sd*off,lz,w,d,ht,0x4a4952,sd>0?-Math.PI/2:Math.PI/2,false);tallerFuera(th,{w,d,ht});g.userData.tallerAt=[sd*off,lz]}
+    yield;{const sd=side,lz=-27.5,off=hwv+5.2,C=yield* pone(sd*off,lz,sd>0?-Math.PI/2:Math.PI/2,{tipo:'tienda',nx:5,nz:4,pl:1,H:3.0,seed:k*31+900,sinVida:true});tallerFuera(C.h,{w:C.w,d:C.d,ht:3.4});g.userData.tallerAt=[sd*off,lz]}
     // muelles con botes amarrados y postes con faroles
     yield;g.userData.obs=[[-(hwv-.5),-34,.5],[hwv-.5,-34,.5]];
     yield;for(const [sd,lz] of[[-1,-10],[1,6],[-1,18]]){const dk=new THREE.Group();dk.position.set(sd*(hwv-3.2),.35,lz);g.add(dk);if(sd===side&&!g.userData.dockRef)g.userData.dockRef=dk;g.userData.obs.push(sd>0?[hwv-3.4,hwv+2,lz-1.2,lz+1.2]:[-hwv-2,-(hwv-3.4),lz-1.2,lz+1.2],[sd*(hwv-6.4),lz+1.3,.75],[sd*(hwv-6.4),lz+3.1,.75]);
       bx(dk,8,.25,2.2,0xb0876c,sd*-0+0,0,0,{map:tex('plank')}).position.x=sd*4;for(const px of[0,3,6.4])for(const pz of[-1,1])cyl(dk,.1,.12,1.8,0x6f4a3a,sd*px+0,.2,pz,5);
       const ln=new THREE.Mesh(new SphereGeometry(.26,8,6),new THREE.MeshBasicMaterial({color:0xffd59a}));ln.position.set(sd*6.4,1.5,1);dk.add(ln);gl(dk,0xffc77a,3.6,sd*6.4,1.5,1,.9);
       const bt=new THREE.Mesh(new SphereGeometry(1,10,6),MT(0x6a4a3a));bt.scale.set(.6,.3,1.9);bt.position.set(sd*-3.2,-.15,2.2);dk.add(bt)}
-    // hilo de faroles entre casas y gran resplandor del pueblo
-    yield;for(let i=0;i<18;i++){const t=i/17,lz=-24+t*48,sdd=i%2?1:-1;const ln=new THREE.Mesh(new SphereGeometry(.25,8,6),new THREE.MeshBasicMaterial({color:i%3?0xffd59a:0xff9a7a}));
-      ln.position.set(sdd*(hwv+4+Math.sin(i)*1.2),4.2+Math.sin(i*1.9)*.5,lz);g.add(ln);gl(g,i%3?0xffc77a:0xff9a6a,3.2,ln.position.x,ln.position.y,lz,.85)}
+    /* faroles de calle (tsuji-andon) a lo largo de la orilla: poste, caja de papel y tejadillo */
+    yield;for(let i=0;i<14;i++){const sdd=i%2?1:-1,lz=-25+i*3.7,x=sdd*(hwv+3.6+Math.sin(i)*.7),y=gy(x,lz),wm=i%3>0,h=new THREE.Group();h.position.set(x,y,lz);h.rotation.y=hash(k,i+140)*.6;g.add(h);
+      bx(h,.12,1.7,.12,0x4a352c,0,.8,0);bx(h,.4,.07,.4,0x4a352c,0,1.66,0);bx(h,.32,.46,.32,0xffffff,0,1.92,0).material=new THREE.MeshBasicMaterial({color:wm?0xffdfa6:0xffb98a});for(const [a,b] of[[1,1],[1,-1],[-1,1],[-1,-1]])bx(h,.035,.5,.035,0x3a2a24,a*.16,1.92,b*.16);
+      const tp=new THREE.Mesh(new ConeGeometry(.36,.2,4),MT(0x3b3c44));tp.rotation.y=Math.PI/4;tp.position.y=2.25;h.add(tp);gl(h,wm?0xffc77a:0xff9a6a,3,0,1.95,0,.8)}
     yield;gl(g,0xffb066,46,side*(hwv+11),6,0,.28);
     /* plaza de la piedra ceremonial: terraza de piedra entre las casas, monolito con soga sagrada y ocho faroles que se encienden al meditar */
     yield;{const pxc=side*(hwv+12.5),pzc=1,yt=Math.max(gy(pxc,pzc),gy(pxc-4,pzc),gy(pxc+4,pzc),gy(pxc,pzc+4),gy(pxc,pzc-4))+.3,pz=new THREE.Group();pz.position.set(pxc,yt,pzc);g.add(pz);
@@ -194,7 +188,7 @@ function* buildLM0(k){
       farCabin(hc,k+700)}}
   else if(type===6){
     yield;const lx=side*(hwv+3.6),y=gy(lx,0),h=new THREE.Group();h.position.set(lx,y,0);g.add(h);signs(g,gy,hwv,'滝',false,'#3f7a8a');
-    yield;const C=yield* cascada(h,k,side,(x,z)=>gy(lx+x,z)-y);g.userData.plano=C.plano;
+    yield;const C=yield* cascada(h,k,side,(x,z)=>gy(lx+x,z)-y);g.userData.plano=C.plano;g.userData.saltos=C.saltos;
     yield;g.userData.fall=[lx+C.fall[0],C.fall[1]];
     yield;g.userData.visit={kind:6,range:60,views:C.views}}
   else if(type===7){signs(g,gy,hwv,'茶',true,'#a9453a');

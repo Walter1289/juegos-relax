@@ -7,7 +7,7 @@ import {mergeGeometries} from 'three/examples/jsm/utils/BufferGeometryUtils.js';
 function rng(seed){let a=seed>>>0;return()=>{a|=0;a=a+0x6D2B79F5|0;let t=Math.imul(a^a>>>15,1|a);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296}}
 const cache={};
 // densidad = repeticiones de la textura por metro
-export const DENS={wood:.7,woodV:.7,stone:.55,shingle:.6,rock:.22,grass:.12,bark:.9,sand:.2,leaf:.25,needle:.3,cloth:1.2,straw:1.0,plank:.8,cedro:.8,hewn:.45};
+export const DENS={wood:.7,woodV:.7,stone:.55,shingle:.6,rock:.22,grass:.12,bark:.9,sand:.2,leaf:.25,needle:.3,cloth:1.2,straw:1.0,plank:.8,cedro:.8,kawara:.62,cal:.4,namako:1,hewn:.45};
 
 function paint(kind){
   const S=kind==='cedro'?512:256,c=document.createElement('canvas');c.width=c.height=S;const g=c.getContext('2d'),r=rng(kind.length*97+kind.charCodeAt(0));
@@ -73,6 +73,22 @@ function paint(kind){
       const an=q*1.9-Math.floor(q*1.9),ri=Math.pow(an,3.2)*(1-Math.min(1,Math.max(0,(an-.93)/.07))),fi=gn(u*7,y*.62+k*31,7)*.6+gn(u*13,y*1.1+k*17+5,13)*.4,po=Math.max(0,gn(u*26,y*.9+k*11,26)-.34);
       const jn=Math.max(0,1-Math.min(f,1-f)*S/N/1.3),t=(Math.sin(k*2.9)*.5)*9,m=231+t-ri*44+fi*17-po*52-nu*88-jn*96;
       const o=(y*S+x)*4;d[o]=m+3;d[o+1]=m-3-ri*7;d[o+2]=m-11-ri*13;d[o+3]=255}
+    g.putImageData(im,0,0);
+  }else if(kind==='kawara'){
+    /* teja sangawara: valle ancho y rollo a la derecha de cada pieza; cada hilada monta sobre la de abajo */
+    const im=g.createImageData(S,S),d=im.data,NX=5,NY=6;
+    for(let y=0;y<S;y++)for(let x=0;x<S;x++){const X=x/S*NX,Y=y/S*NY,i=X|0,f=X-i,onda=f<.3?Math.sin(f/.3*3.1416):-.34*Math.sin((f-.3)/.7*3.1416),yy=Y+onda*.07,j=Math.floor(yy),e=yy-j,id=gn(i*3.7+.5,((j+NY)%NY)*5.3+.5)*22;
+      const sb=Math.max(0,1-e/.13),fl=Math.max(0,(e-.86)/.14),q=196+onda*30+e*20+id-sb*sb*92+fl*18+gn(x/S*26,y/S*26,26)*9,k=(y*S+x)*4;d[k]=q-2;d[k+1]=q;d[k+2]=q+4;d[k+3]=255}
+    g.putImageData(im,0,0);
+  }else if(kind==='cal'){
+    /* enlucido de barro y cal: paleta, chorreras bajo el alero y algún desconchón */
+    const im=g.createImageData(S,S),d=im.data;
+    for(let y=0;y<S;y++)for(let x=0;x<S;x++){const u=x/S,v=y/S,m=gn(u*4,v*4,4)*.6+gn(u*9,v*9,9)*.3,ch=Math.max(0,gn(u*22,v*2,22)-.2)*Math.max(0,.5+gn(u*3,v*3,3)),pa=gn(u*14,v*34,0)*0+gn(u*17+m,v*17,17),q=232+m*13-ch*26+pa*5+(r()-.5)*4,k=(y*S+x)*4;d[k]=q+2;d[k+1]=q-1;d[k+2]=q-6;d[k+3]=255}
+    g.putImageData(im,0,0);
+  }else if(kind==='namako'){
+    /* zócalo de almacén: losetas negras en rombo con cordón de cal */
+    const im=g.createImageData(S,S),d=im.data;
+    for(let y=0;y<S;y++)for(let x=0;x<S;x++){const a=(x+y)/S*2,b=(x-y+S)/S*2,fa=Math.abs(a-Math.round(a)),fb=Math.abs(b-Math.round(b)),m=Math.min(fa,fb)/.13,q=m<1?205+45*Math.sqrt(1-m*m):78+gn(Math.floor(a)*2.3+.4,Math.floor(b)*3.1+.4)*22+gn(x/S*20,y/S*20,20)*8,k=(y*S+x)*4;d[k]=q;d[k+1]=q;d[k+2]=q+(m<1?-6:5);d[k+3]=255}
     g.putImageData(im,0,0);
   }else if(kind==='hewn'){
     /* cantera labrada: grano y picado de cincel, sin grietas (escalones, plazas, faroles de piedra) */

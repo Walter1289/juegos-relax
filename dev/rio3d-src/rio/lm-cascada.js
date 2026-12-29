@@ -9,7 +9,9 @@ import {tex,toonGrad,lumpy,tuftGeo} from '../style.js';
 import {MT,spr} from './core.js';
 import {SE} from './world.js';
 import {hash} from './util.js';
-import {bx,cyl,rockGeo,tourou,fallGeo,fallMat} from './lm-parts.js';
+import {bx,cyl,rockGeo,tourou,fallGeo} from './lm-parts.js';
+import {matCortina,salientes,mapaPoza,mapaArroyo,bruma,salpica} from './salto.js';
+const MAPAS=new Map(),mapa=(k,f)=>{let t=MAPAS.get(k);if(!t){t=f();MAPAS.set(k,t)}return t};
 
 const SN=!!SE.snow,NM=SE.name;
 const MOSS=SN?[0xf1f5f8,0xe6edf2,0xf6f9fb]:NM==='Otoño'?[0x7fa04c,0x8ea850,0x6f9244]:[0x5f9a46,0x6fae52,0x558a3e,0x7cbb5a];
@@ -86,18 +88,25 @@ export function* cascada(h,k,side,gh){
     yield;const f=new THREE.Mesh(tuftGeo(6,.9+hash(k,i+320)*.8,.5,i),MT(SN?0xe6edf2:i%2?0x6fa86a:0x8cc27a,{side:THREE.DoubleSide}));f.position.set(X(x),y,z);f.rotation.z=(hash(k,i+350)-.5)*.6;h.add(f)}
 
   /* ---------- poza turquesa con borde de rocas, caída doble y espuma ---------- */
-  yield;const PX=10,PZ=0,PRX=4.4,PRZ=3.8,PY=1.15;
-  yield;const pool=new THREE.Mesh(new THREE.CircleGeometry(1,28).rotateX(-Math.PI/2),SN?agua(0xcfe6ee,0xa9cbd8):agua(0x62bfc2,0x1f7f8c,{onda:1.4,red:1.3}));pool.layers.set(1);pool.scale.set(PRX,1,PRZ);pool.position.set(X(PX),PY,PZ);h.add(pool);
+  yield;const PX=10,PZ=0,PRX=4.4,PRZ=3.8;
+  /* nivel de la poza: por encima del terreno que tenga debajo, sin llegar a la pasarela */
+  let alto=0;for(let i=0;i<24;i++){const a=i/24*6.283,q=i%2?.95:.55;alto=Math.max(alto,gh(X(PX+Math.cos(a)*PRX*q),PZ+Math.sin(a)*PRZ*q))}const PY=Math.max(1.15,Math.min(BY-.1,alto+.07));
+  /* corriente de la poza: nace donde golpea el salto, rodea dos piedras y se va por el vertedero */
+  yield;const PP=[[11.0,1.85,.52],[8.5,-1.35,.46]],MP={k:'poza'+side,esc:[PRX*2,PRZ*2],t:mapa('poza'+side,()=>mapaPoza([[side*.68,0],[side*.66,.3],[side*.66,-.3]],[-side*.8,-.6],PP.map(([x,z,r])=>[side*(x-PX)/PRX,-(z-PZ)/PRZ,r/4.1])))};
+  yield;PP.forEach(([x,z,r],i)=>rock(x,PY-.05,z,r,i+470,1.15,.8,1,i===0));
+  yield;const pool=new THREE.Mesh(new THREE.CircleGeometry(1,28).rotateX(-Math.PI/2),SN?agua(0xcfe6ee,0xa9cbd8,{mapa:MP}):agua(0x62bfc2,0x1f7f8c,{onda:1.5,red:1.3,mapa:MP}));pool.layers.set(1);pool.scale.set(PRX,1,PRZ);pool.position.set(X(PX),PY,PZ);h.add(pool);
   yield;for(let i=0;i<20;i++){const a=i/20*6.283+hash(k,i+400)*.3,rr=.9+hash(k,i+420)*.7,x=PX+Math.cos(a)*(PRX+.2),z=PZ+Math.sin(a)*(PRZ+.2);
     yield;if(x>13.2&&Math.abs(z)<2.4)continue;if(x<7.2&&z>1.7&&z<3.2)continue;rock(x,PY-.1,z,rr,i+450,1.1,.75,1,i%2===0)}
   /* los dos saltos: el alto cae a la cornisa y el bajo a la poza */
-  yield;const fa=new THREE.Mesh(fallGeo(3,5.9,-.55,.14),fallMat);fa.position.set(X(16.2),(7.7+13.4)/2,0);fa.rotation.y=Math.PI/2;h.add(fa);
-  yield;const fb=new THREE.Mesh(fallGeo(4.2,7.0,-.55,.14),fallMat);fb.position.set(X(13.9),(7.6+PY)/2-.15,0);fb.rotation.y=Math.PI/2;h.add(fb);
+  yield;const fa=new THREE.Mesh(fallGeo(3,5.9,-.55*side,.14),matCortina(3,3,5.9));fa.position.set(X(16.2),(7.7+13.4)/2,0);fa.rotation.y=Math.PI/2;h.add(fa);
+  yield;const fb=new THREE.Mesh(fallGeo(4.2,7.0,-.55*side,.14),matCortina(8,4.2,7));fb.position.set(X(13.9),(7.6+PY)/2-.15,0);fb.rotation.y=Math.PI/2;h.add(fb);
   /* cauce de arriba */
-  yield;{const st=new THREE.Mesh(new THREE.PlaneGeometry(7,2.2).rotateX(-Math.PI/2),agua(0xbfe4e8,0x8cc8d0,{op:.9,flujo:.05}));st.position.set(X(19.6),13.5,0);h.add(st)}
-  /* espuma y bruma al pie de cada salto */
-  yield;for(const [x,y,z,s,o] of[[13.3,PY+.3,0,4.2,.6],[13.0,PY+.2,-1.3,3,.5],[13.0,PY+.2,1.3,3,.5],[15.2,8.0,0,3.4,.5]]){const f=spr(0xffffff,s);f.material.blending=THREE.NormalBlending;f.material.opacity=o;f.material.depthWrite=false;f.userData.noMerge=true;f.position.set(X(x),y,z);h.add(f)}
-  yield;{const m=spr(0xffffff,22);m.material.blending=THREE.NormalBlending;m.material.opacity=.3;m.material.depthWrite=false;m.userData.noMerge=true;m.position.set(X(12.5),3.4,0);h.add(m)}
+  yield;{const st=new THREE.Mesh(new THREE.PlaneGeometry(2.2,7).rotateX(-Math.PI/2).rotateY(side*Math.PI/2),agua(0xbfe4e8,0x6fb6c0,{op:.9,mapa:{k:'cauce',esc:[2.2,7],t:mapa('cauce',()=>mapaArroyo(2.2,7,[[-.5,2.2,.26],[.45,4.6,.3]]))}}));st.position.set(X(19.6),13.5,0);h.add(st)}
+  /* piedras que asoman en la cortina, justo donde el mapa parte el agua */
+  yield;for(const [sem,cx,cy,W,HH] of[[3,16.2,(7.7+13.4)/2,3,5.9],[8,13.9,(7.6+PY)/2-.15,4.2,7]])salientes(sem).forEach((p,i)=>{const f=p.y;rock(cx-.55*f*f*.8+.12,cy+HH*(.5-p.y)-.08,-side*(p.x-.5)*W*(1+.14*f)*side,p.a*W*.95,i+sem*20+700,.9,.75,1.1,i%3===0)});
+  /* bruma y salpicaduras al pie de cada salto (salto.js) */
+  yield;const zr=zc(5.4),saltos=[bruma(h,[[X(13.0),PY+.1,0,1.9,1.5],[X(15.2),7.9,0,1.2,.7],[X(4.9),PY-.75,zr,.6,.18]],15,k),
+    salpica(h,[[X(13.0),PY+.04,0,2.0,1.2],[X(15.4),7.75,0,1.4,.9],[X(4.9),PY-.8,zr,.8,.45]],230,k)];
   /* roca sagrada con soga y papeles (shimenawa) en el borde de la poza */
   yield;{const sx=6.6,sz=-2.9;rock(sx,PY+.7,sz,1.5,160,1,1.15,1,true);
    const rp=new THREE.Mesh(new THREE.TorusGeometry(1.7,.09,5,16),MT(0xe6d8a0));rp.position.set(X(sx),PY+1.35,sz);rp.rotation.x=Math.PI/2;h.add(rp);
@@ -108,9 +117,11 @@ export function* cascada(h,k,side,gh){
    const NP=pts.length,pos=[],idx=[],uv=[];
    pts.forEach((x,i)=>{const z=zc(x),w=1.0+(5.1-x)*.04,y=gh(X(x),z)+.1;for(const sd of[-1,1]){pos.push(X(x),y,z+sd*w);uv.push(sd>0?1:0,i/NP)}if(i>0){const a=(i-1)*2,b=i*2;idx.push(a,b,a+1,a+1,b,b+1)}});
    const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.Float32BufferAttribute(pos,3));g.setAttribute('uv',new THREE.Float32BufferAttribute(uv,2));g.setIndex(idx);g.computeVertexNormals();
-   const rb=new THREE.Mesh(g,SN?agua(0xd6e8ef,0xb8d3de,{op:.9,flujo:.05}):agua(0x74c5c8,0x3f9aa4,{op:.9,onda:1.6,flujo:.06}));rb.userData.noMerge=true;h.add(rb);
+   const PA=[[-.45,1.5,.24],[.4,2.7,.28],[-.2,4.2,.2],[.5,5.5,.24],[-.5,6.8,.28],[.15,8.2,.22]],MA={k:'arroyo'+side,esc:[2.5,9.6],t:mapa('arroyo',()=>mapaArroyo(2.5,9.6,PA))};
+   PA.forEach(([a,b,r],i)=>{const x=5.1-b;rock(x,gh(X(x),zc(x)+a)+.08,zc(x)+a,r*1.1,i+640,1,.8,1.1,i%3===0)});   /* piedras dentro del cauce: las mismas que desvían la corriente en el mapa */
+   const rb=new THREE.Mesh(g,SN?agua(0xd6e8ef,0xb8d3de,{op:.9,mapa:MA}):agua(0x74c5c8,0x3f9aa4,{op:.9,onda:1.7,mapa:MA}));rb.userData.noMerge=true;h.add(rb);
    for(let i=0;i<pts.length;i++){const x=pts[i],z=zc(x);for(const sd of[-1,1]){const w=1.15+(5.1-x)*.04+hash(k,i*2+sd+500)*.25;rock(x+hash(k,i+520)*.3,gh(X(x),z+sd*w)+.05,z+sd*w,.35+hash(k,i+540)*.3,i*2+(sd>0?1:0)+560,1,.7,1,i%2===0)}}}
-  yield;{const f=new THREE.Mesh(fallGeo(1.8,.85,-.2,.1),fallMat);f.position.set(X(5.4),PY-.45,zc(5.4));f.rotation.y=Math.PI/2;h.add(f);for(const dz of[-1.1,1.1])rock(6.3,PY-.15,zc(6.3)+dz,.55,590+(dz>0?1:0),1.2,.8,1)}
+  yield;{const f=new THREE.Mesh(fallGeo(1.8,.85,-.2*side,.1),matCortina(5,1.8,.85));f.position.set(X(5.4),PY-.45,zc(5.4));f.rotation.y=Math.PI/2;h.add(f);for(const dz of[-1.1,1.1])rock(6.3,PY-.15,zc(6.3)+dz,.55,590+(dz>0?1:0),1.2,.8,1)}
   /* ---------- losas de paso y musgo en el sendero al pie ---------- */
   yield;for(let i=0;i<8;i++){moss(.4+hash(k,i+600)*5,Math.max(0,ground(1,-3))+.05,-3.2+hash(k,i+620)*7.8,.5+hash(k,i+640)*.5,i+660,.35)}
 
@@ -125,5 +136,5 @@ export function* cascada(h,k,side,gh){
     {ref:h,eye:[X(8.0),BY+1.1,.4],look:[X(14),6.4,0],act:'feet',tgt:[X(7.4),PY,1.2],label:{es:'Subir al mirador',en:'Climb to the lookout',ja:'展望台へ'},walk:W(true)}];
   /* el primer salto de la ruta es el mirador: el ojo parte de la cubierta alta */
   yield;views[0].eye[1]=12.4+1.62;
-  return{views,plano:[pool],fall:[X(-3.2),zc(-3.2)]};
+  return{views,plano:[pool],saltos,fall:[X(-3.2),zc(-3.2)]};
 }

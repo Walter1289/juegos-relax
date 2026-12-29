@@ -7,7 +7,7 @@
 import * as THREE from 'three';
 import {gn} from './noise.js';
 /* r: [rugosidad de lo alto y pulido, rugosidad de lo hondo] · s: profundidad del relieve al generar el mapa · k: fuerza en el material · blur: radio de suavizado (quita el grano) */
-const REL={wood:{s:2.2,k:.8,blur:1,r:[.6,.92]},woodV:{s:2.2,k:.8,blur:1,r:[.6,.92]},plank:{s:2.6,k:.9,blur:1,r:[.48,.9]},cedro:{s:1.5,k:.7,blur:1,r:[.6,.92]},bark:{s:3.2,k:1,blur:1,r:[.85,1]},rock:{s:3,k:1,blur:2,r:[.66,.96]},stone:{s:2.6,k:.9,blur:1,r:[.6,.95]},shingle:{s:2.4,k:1,blur:1,ramp:.5,r:[.36,.75]},straw:{s:1.8,k:.8,blur:1,r:[.7,.96]},hewn:{s:2.2,k:.8,blur:1,r:[.58,.92]}};
+const REL={wood:{s:2.2,k:.8,blur:1,r:[.6,.92]},woodV:{s:2.2,k:.8,blur:1,r:[.6,.92]},plank:{s:2.6,k:.9,blur:1,r:[.48,.9]},kawara:{s:3,k:1,blur:1,r:[.34,.72]},cal:{s:1.1,k:.6,blur:2,r:[.85,.97]},namako:{s:2.4,k:.9,blur:1,r:[.4,.9]},cedro:{s:1.5,k:.7,blur:1,r:[.6,.92]},bark:{s:3.2,k:1,blur:1,r:[.85,1]},rock:{s:3,k:1,blur:2,r:[.66,.96]},stone:{s:2.6,k:.9,blur:1,r:[.6,.95]},shingle:{s:2.4,k:1,blur:1,ramp:.5,r:[.36,.75]},straw:{s:1.8,k:.8,blur:1,r:[.7,.96]},hewn:{s:2.2,k:.8,blur:1,r:[.58,.92]}};
 const BANDA=.3,maps=new WeakMap();
 /* lienzo -> altura: se lee antes de las aguadas, para que las manchas de color no se vuelvan bultos */
 export function heightOf(kind,g,S){const o=REL[kind];if(!o)return null;const d=g.getImageData(0,0,S,S).data;let h=new Float32Array(S*S);

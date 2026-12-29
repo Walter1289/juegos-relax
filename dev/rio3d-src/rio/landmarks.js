@@ -6,12 +6,14 @@ import {A} from '../audio-rio.js';
 import {S,P} from './state.js';
 import {LMS,lmPos,lmType,dragonS,setCaminoOn} from './world.js';
 import {buildDragon,dragonU} from './dragon.js';
-import {scene} from './core.js';
+import {scene,cam} from './core.js';
 import {toast,updateDiary} from './hud.js';
 import {spawnRipple} from './ripples.js';
 const ann=new Set();
 import {lmMade,lmFound,retaken,lmSeen,LM,saveFound,lmG,lmAnim} from './lm-data.js';
-import {disposeLM,glowMat,fallMat} from './lm-parts.js';
+import {disposeLM,glowMat} from './lm-parts.js';
+import {saltoPaso} from './salto.js';
+let tSal=0;
 import {buildLM,obraLM} from './lm-build.js';
 import {optimizeLM} from './lm-parts.js';
 import {startCine} from './cine.js';
@@ -96,8 +98,10 @@ export function updateLandmarks(ps){
   for(const [,g] of lmMade){if(g.userData.job){const r=avanza(g.userData.job,'lugar');if(r.done){g.userData.job=null;const t0=performance.now();optimizeLM(g);marca('fundir lugar',performance.now()-t0)}}else if(g.userData.cas)castleStep(g,env.night,.016)}
   /* un lugar entero detrás de la niebla ya es del color de la niebla: se omiten sus mallas (los halos de los faroles siguen) */
   for(const [,g] of lmMade){const L=g.userData.solido;if(!L)continue;const v=Math.abs(g.position.z-P.pz)-62<scene.fog.far+6;if(v!==g.userData.cerca){g.userData.cerca=v;for(const m of L)m.visible=v}}
+  /* detalle menudo de cada casa: solo a menos de 46 m (se quita a 50 para que no oscile) */
+  for(const [,g] of lmMade){const L=g.userData.finos;if(L)for(const f of L){_fv.set(f.x,0,f.z);g.localToWorld(_fv);const q=Math.hypot(_fv.x-cam.position.x,_fv.z-cam.position.z),v=q<(f.m.visible?50:46);if(v!==f.m.visible)f.m.visible=v}}
   for(const s of lmG){s.material.opacity=s.userData.base*(.3+.7*S.glowK)}glowMat.uniforms.k.value=S.glowK;
-  dragonU.value=P.t;fallMat.uniforms.t.value=P.t;fallMat.uniforms.fogCol.value.copy(scene.fog.color);
+  dragonU.value=P.t;{const d=Math.min(.1,Math.max(0,P.t-tSal));tSal=P.t;saltoPaso(d,lmMade,cam,scene.fog.color,env.night,env.hor,S.X&&S.X.fx?S.X.fx():2,!!(window.UX&&UX.calm&&UX.calm()))}
   /* la cascada bate el agua: ondas que nacen al pie de la caída */
   if(P.t>fallNext){fallNext=P.t+.4+Math.random()*.4;for(const [,g] of lmMade){const f=g.userData.fall;if(f&&Math.abs(g.position.z-P.pz)<150){_fv.set(f[0]+(Math.random()-.5)*2.5,0,f[1]+(Math.random()-.5)*6);g.localToWorld(_fv);spawnRipple(_fv.x,_fv.z,1.2+Math.random()*.5,3.6,.75)}}}
   for(const q of lmAnim){if(q.fn)q.fn(P.t);else if(q.nk)q.nk.rotation.x=Math.sin(P.t*.5+q.ph)*.08+Math.pow(Math.max(0,Math.sin(P.t*.23+q.ph*3)),6)*.9;else q.b.rotation.y=Math.sin(P.t*1.1+q.ph)*.12}

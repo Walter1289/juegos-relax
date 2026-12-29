@@ -13,12 +13,18 @@ export const tanAng=s=>Math.atan((cx(s+1)-cx(s-1))/2);
 /* relieve extra de las lomas: solo desde 34 m tierra adentro y en los tramos entre lugares (los sitios, senderos y terrazas conservan su terreno) */
 const relief=(x,s,d)=>{const m=sm(34,85,d)*sm(62,104,Math.abs(s-lmPos(Math.round((s-265)/LMS))));
   return m>0?((ridge(x*.013,s*.013,3)-.62)*13+fbm(x*.045+7,s*.045,3)*2.6)*m:0};
-export function H(x,s){
+function H0(x,s){
   const d=Math.abs(x-cx(s))-hw(s);
   if(d<0)return -1.5+1.7*sm(-5,0,d);
   const hills=vn(x*.018,s*.018)*12+vn(x*.055,s*.055)*4;
   return castleH(x,s,.2+.6*sm(0,4,d)+hills*sm(5,60,d)+Math.min(d,160)*.1*sm(30,100,d)+relief(x,s,d));
 }
+/* cuenco de la cascada: el terreno se hunde bajo la poza y el pie del salto (solo rebaja, nunca sube) */
+const pozC=new Map();
+export function H(x,s){const h=H0(x,s),k=Math.round((s-240)/260);if(lmType(k)!==6||Math.abs(s-lmPos(k))>16)return h;
+  const I=casInfo(k),wx=x-I.x0,wz=I.s0-s,l=I.hw0+3.6,ex=(wx*I.ca+wz*I.sa-l-10.4)/6,ez=(-wx*I.sa+wz*I.ca)/4.7,e=ex*ex+ez*ez;if(e>1.6)return h;
+  let y=pozC.get(k);if(y===undefined){y=H0(I.x0+l*I.ca,I.s0-l*I.sa)+.85;pozC.set(k,y)}
+  return h>y?h+(y-h)*(1-sm(.75,1.5,e)):h}
 /* ---------- Castillo de la Garza Blanca: meseta + foso tallados en el terreno (marco local del castillo) ----------
    Marco del castillo: origen en el centro de la meseta, +z hacia el río, x a lo largo de la orilla, y absoluta (agua = 0). */
 export const CAS={PO:66,PH:7,X:66,ZF:44,ZB:-52,MZ0:50,MZ1:60};

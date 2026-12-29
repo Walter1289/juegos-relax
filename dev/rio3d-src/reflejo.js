@@ -12,6 +12,7 @@ import {NVPARS,NVU,NV} from './niebla.js';
 import {MOJ} from './relieve.js';
 import {AO} from './oclusion.js';
 import {CAU,CAGLSL} from './caustica.js';
+import {FLUYE} from './flujo.js';
 export const RF={D:{value:1e4},T:{value:null},M:{value:new THREE.Matrix4()},P:{value:new THREE.Vector4(0,0,0,0)}};
 export const RFU={rfT:RF.T,rfM:RF.M,rfP:RF.P,rfD:RF.D};
 export const RFGLSL=`uniform sampler2D rfT;uniform mat4 rfM;uniform vec4 rfP;uniform float rfD;
@@ -57,21 +58,25 @@ export function espejo(R,scene,cam,dt,y,cada,luz,lejos){const P=RF.P.value;
    Mismo carácter que el río: ondas de ruido, cielo o reflejo planar, orilla más clara y centro hondo. */
 export const AT={value:0};
 const cache=new Map();
-export function agua(orilla,hondo,o){o=Object.assign({op:1,onda:1,flujo:0,red:1},o||{});const key=[orilla,hondo,o.op,o.onda,o.flujo,o.red].join();let m=cache.get(key);if(m)return m;
+export function agua(orilla,hondo,o){o=Object.assign({op:1,onda:1,flujo:0,red:1},o||{});const F=o.mapa,key=[orilla,hondo,o.op,o.onda,o.flujo,o.red,F?F.k:''].join();let m=cache.get(key);if(m)return m;
   m=new THREE.ShaderMaterial({transparent:o.op<1||!!o.borde,depthWrite:o.op>=1,side:THREE.DoubleSide,
-   uniforms:{...SU,...NVU,...RFU,...CAU,fogSunDir:FU.sunDir,at:AT,cO:{value:new THREE.Color(orilla)},cH:{value:new THREE.Color(hondo)},pa:{value:new THREE.Vector4(o.op,o.onda,o.flujo,o.red)},fogN:{value:22},fogF:{value:250}},
+   uniforms:{...SU,...NVU,...RFU,...CAU,fogSunDir:FU.sunDir,at:AT,cO:{value:new THREE.Color(orilla)},cH:{value:new THREE.Color(hondo)},pa:{value:new THREE.Vector4(o.op,o.onda,o.flujo,o.red)},fogN:{value:22},fogF:{value:250},...(F?{flT:{value:F.t},esc:{value:new THREE.Vector2(...F.esc)}}:{})},
    vertexShader:'varying vec3 vW;varying vec2 vU;void main(){vU=uv;vec4 w=modelMatrix*vec4(position,1.);vW=w.xyz;gl_Position=projectionMatrix*viewMatrix*w;}',
    fragmentShader:`varying vec3 vW;varying vec2 vU;uniform float at,fogN,fogF;uniform vec3 cO,cH;uniform vec4 pa;   /* pa: opacidad, onda, corriente, escala de la red de cáusticas */
-   ${SKYGLSL}${NVPARS}${RFGLSL}${CAGLSL}
+   ${SKYGLSL}${NVPARS}${RFGLSL}${CAGLSL}${F?FLUYE+'uniform vec2 esc;':''}
    void main(){vec3 vv=cameraPosition-vW;float L=length(vv);vv/=L;
-    vec2 a=texture2D(noiseTex,vW.xz*.16+vec2(at*.011,-at*.017)).ba-.5,b=texture2D(noiseTex,vW.zx*.31+vec2(-at*.019,at*.013+at*pa.z)).ab-.5;
-    vec2 d=(a+b*.6)*.13*pa.y;vec3 n=normalize(vec3(-d.x,1.,-d.y));
-    float r=length(vU-.5)*2.,fr=pow(1.-max(dot(n,vv),0.),3.);
+    ${F?`/* mapa de flujo: la corriente arrastra ondas y espuma, rodea las piedras y se frena en la orilla */
+    vec4 fm=texture2D(flT,vU);vec2 fl=(fm.rg-.502)*2.,q=(vU-.5)*esc;float ve=length(fl);
+    vec2 a=fluye(q*.2,fl*.34,at*.5).ba-.5,b=fluye(q.yx*.43+.21,fl.yx*.75,at*.7+.25).ab-.5;vec2 d=(a+b*.8)*.15*pa.y*(.45+ve);float r=1.-fm.a;`:`vec2 a=texture2D(noiseTex,vW.xz*.16+vec2(at*.011,-at*.017)).ba-.5,b=texture2D(noiseTex,vW.zx*.31+vec2(-at*.019,at*.013+at*pa.z)).ab-.5;
+    vec2 d=(a+b*.6)*.13*pa.y;float r=length(vU-.5)*2.;`}
+    vec3 n=normalize(vec3(-d.x,1.,-d.y));
+    float fr=pow(1.-max(dot(n,vv),0.),3.);
     vec3 base=mix(cH,cO,smoothstep(.35,.98,r))*mix(1.,.4,night)*(.55+.45*clamp(hor.g*1.15,0.,1.));
     {float hf=mix(.75,.15,smoothstep(.3,1.,r))/pa.w;vec2 fp=vW.xz-vv.xz/max(vv.y,.25)*hf*.7+d*hf*2.+vec2(0.,at*pa.z*2.);
      base*=1.+clamp(caus(fp*pa.w)*caK.x*2.2,-.32,1.1)*(1.-smoothstep(20.,50.,L));}
     vec3 rf=conReflejo(reflect(-vv,normalize(vec3(n.x*.5,1.,n.z*.5))),vW,d,L);
     vec3 c=mix(base,rf,clamp(fr*.85+.3,0.,1.));
+    ${F?`{vec4 e1=fluye(q*.38,fl*.62,at*.55+.4);float en=e1.g*.62+e1.r*.5,es=smoothstep(.46,.9,fm.b*.72+(en-.5)*1.5)*.82;c=mix(c,mix(hor,vec3(1.),.62)*mix(1.,.34,night),es);}`:''}
     float t=clamp((L-fogN)/(fogF-fogN),0.,1.);t=t*t*(3.-2.*t);t=1.-(1.-t)*(1.-nieblaVol(cameraPosition,-vv,L));c=mix(c,nvC,t);
     gl_FragColor=vec4(c,pa.x);
 #include <colorspace_fragment>

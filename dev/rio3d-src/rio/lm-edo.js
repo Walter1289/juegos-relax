@@ -1,5 +1,4 @@
 /* lm-edo.js — detalles de la era Edo para los lugares de vida cotidiana del río, en la misma línea que el puente y el torii:
-   · casaEdo: cada casa de la aldea con zócalo de tablas negras, noren, celosía (koshi), farol chōchin, letrero, tendedero y barril.
    · aldeaEdo: torre de vigía contra incendios (hinomi yagura) con campana, pozo con techo, jizō con baberos rojos, redes secándose, pacas de arroz.
    · canaveralEdo: cabaña de pescador con redes, muelle y barca, pescadores con cormoranes sobre estacas, cañizo (yoshizu) y capillita (hokora).
    · lotosEdo: islote de Benzaiten con capilla, puente curvo de madera, pinos y faroles; pabellón (azumaya) en la orilla; lotos erguidos o secos.
@@ -21,30 +20,6 @@ const SNOW=0xf4f8fb,WD=0x5a3d32,WDD=0x3f2b25,INDIGO=0x26396b,STRAW=0xc9b27a;
 const KAN=['酒','宿','茶','米','魚','味','湯'];
 const dbl=c=>MT(c,{side:THREE.DoubleSide});
 const snowRoof=(g,w,d,h,y,o)=>{if(!SN)return;const m=new THREE.Mesh(roofGeo(w,d,h,o),MT(SNOW,{side:THREE.DoubleSide}));m.position.set(o&&o.x||0,y+.06,o&&o.z||0);m.scale.set(.97,.99,.97);g.add(m)};
-
-/* ---- una casa de la aldea (marco h: x ancho, z fondo, frente en +z) ---- */
-export function casaEdo(h,o){
-  const {w,d,ht,thatch,seed}=o,fz=d/2;
-  /* zócalo de tablas ennegrecidas y base de piedra */
-  bx(h,w+.05,.75,d+.05,0x34343a,0,.5,0,{map:tex('plank')});
-  bx(h,w+.35,.22,d+.35,0x6b6a66,0,.03,0,{map:tex('stone')});
-  /* noren: tres paños añil sobre la puerta, con un trazo claro */
-  bx(h,.9,.05,.06,WDD,0,1.78,fz+.14);
-  for(const dx of[-.3,0,.3]){const p=new THREE.Mesh(new THREE.PlaneGeometry(.27,.62),dbl(hash(seed,3)>.5?INDIGO:0x7a3a32));p.position.set(dx,1.45,fz+.15);h.add(p);
-    bx(h,.05,.2,.012,0xe9e0cf,dx,1.5,fz+.16)}
-  /* celosía en las ventanas */
-  for(const sx of[-1,1])for(let i=-1;i<=1;i++)bx(h,.035,.92,.035,WDD,sx*w*.22+i*.2,ht*.55,fz+.1);
-  /* farol chōchin y, en algunas casas, letrero vertical con un kanji */
-  chochin(h,w/2-.2,ht*.62,fz+.45,0xd9453a,1.05);bx(h,.03,.03,.3,WDD,w/2-.2,ht*.62+.38,fz+.3);
-  if(seed%3<1.2){const ch=KAN[Math.floor(hash(seed,9)*KAN.length)],sg=new THREE.Mesh(new THREE.PlaneGeometry(.34,1.0),new THREE.MeshBasicMaterial({map:kanjiTex(ch,'#e9e0cf','#2a211d',64,192),side:THREE.DoubleSide}));
-    sg.position.set(-w/2+.05,1.9,fz+.5);h.add(sg);bx(h,.05,1.3,.05,WDD,-w/2+.28,1.8,fz+.5);bx(h,.3,.04,.04,WDD,-w/2+.15,2.45,fz+.5)}
-  /* tendedero de caquis o rábanos, barril con agua y escoba */
-  if(Math.floor(seed)%2===0){const rx=-w/2-.7;for(const z of[-.5,.5])cyl(h,.05,.05,1.9,WDD,rx,.95,fz-.6+z,5);bx(h,.06,.06,1.2,WDD,rx,1.85,fz-.6);
-    for(let i=0;i<5;i++){const c=AUT||SN?0xe8803a:0xf2ead8,it=new THREE.Mesh(AUT||SN?new SphereGeometry(.1,6,5):new ConeGeometry(.06,.45,5),MT(c));it.position.set(rx+(i%2?.06:-.06),1.62-(AUT||SN?0:.2),fz-1.1+i*.22);if(!AUT&&!SN)it.rotation.x=Math.PI;h.add(it)}}
-  cyl(h,.3,.26,.5,0x6a4a3a,w/2+.5,.27,fz-.1,10);const wt=cyl(h,.26,.26,.02,0x7fb6c4,w/2+.5,.5,fz-.1,10);void wt;
-  cyl(h,.03,.03,.9,0x8a6a3a,w/2+.95,.5,fz-.2,5).rotation.z=.25;
-  if(SN)snowRoof(h,w+1.7,d+1.6,ht*.66,ht-.03,{lift:.45});
-}
 
 /* ---- aldea: torre de vigía, pozo, jizō, redes y pacas ---- */
 export function* aldeaEdo(g,o){

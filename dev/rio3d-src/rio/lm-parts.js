@@ -104,25 +104,8 @@ export function mkHeron(sc,ph){const h=new THREE.Group(),w=0xf6f3ee,w2=0xe2ddd2,
   const nk=new THREE.Group();nk.userData.noMerge=true;nk.position.set(0,.64,.2);h.add(nk);
   {const c=new THREE.Mesh(tinta('garzaCuello',[w,0xe3a24a,0x1c1a1a],{mate:.55}),GARM);c.userData.noMerge=true;nk.add(c)}
   h.scale.setScalar(sc);lmAnim.push({nk,ph});return h}
-/* agua que cae: velos verticales que aceleran al bajar, bordes irregulares, labio brillante arriba y espuma abajo */
-export const fallMat=new THREE.ShaderMaterial({transparent:true,depthWrite:false,side:THREE.DoubleSide,uniforms:{t:{value:0},fogCol:{value:new THREE.Color(0xdde4ee)}},
-  vertexShader:'varying vec2 vU;varying float vD;void main(){vU=uv;vec4 mv=modelViewMatrix*vec4(position,1.);vD=-mv.z;gl_Position=projectionMatrix*mv;}',
-  fragmentShader:`varying vec2 vU;varying float vD;uniform float t;uniform vec3 fogCol;
-  float h1(float n){return fract(sin(n*127.1)*43758.5453);}
-  float n1(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);float a=h1(i.x+i.y*57.),b=h1(i.x+1.+i.y*57.),c=h1(i.x+(i.y+1.)*57.),d=h1(i.x+1.+(i.y+1.)*57.);return mix(mix(a,b,f.x),mix(c,d,f.x),f.y);}
-  void main(){float fall=1.-vU.y,acc=fall*fall*.9+fall*.6;                 /* la caída acelera */
-    float v1=n1(vec2(vU.x*26.,acc*3.2-t*1.5)),v2=n1(vec2(vU.x*11.+3.,acc*1.7-t*.9)),v3=n1(vec2(vU.x*52.,acc*6.-t*2.4));
-    float veil=v1*.5+v2*.35+v3*.25;
-    float ed=.5-abs(vU.x-.5),wob=.06+.07*n1(vec2(vU.y*5.-t*.7,vU.x<.5?1.:9.));
-    float e=smoothstep(0.,wob+.05,ed);
-    float lip=smoothstep(.93,1.,vU.y),foam=smoothstep(.22,0.,vU.y)*(.6+.4*n1(vec2(vU.x*14.,t*2.)));
-    float a=(.5+.42*smoothstep(.3,.85,veil))*e;a=max(a,foam*e*.95);a=max(a,lip*e*.8);
-    vec3 c=mix(vec3(.66,.85,.93),vec3(1.),clamp(smoothstep(.45,.95,veil)+foam+lip*.7,0.,1.));
-    float fg=smoothstep(70.,220.,vD);c=mix(c,fogCol,fg*.85);gl_FragColor=vec4(c,a*(1.-fg*.45));
-#include <colorspace_fragment>
-}`});
 /* cortina de la cascada: lámina que se abomba hacia fuera y se ensancha al caer */
-export function fallGeo(w,h,bulge=.5,spread=.18){const g=new THREE.PlaneGeometry(w,h,6,6),p=g.attributes.position;
+export function fallGeo(w,h,bulge=.5,spread=.18){const g=new THREE.PlaneGeometry(w,h,8,10),p=g.attributes.position;
   for(let i=0;i<p.count;i++){const x=p.getX(i),y=p.getY(i),f=.5-y/h,u=2*x/w;p.setXYZ(i,x*(1+spread*f),y,bulge*(1-u*u)*(.35+.65*f)+f*f*bulge*.8)}g.computeVertexNormals();return g}
 export const glowMat=new THREE.ShaderMaterial({transparent:true,depthWrite:false,blending:THREE.AdditiveBlending,uniforms:{map:{value:glowTex},k:{value:1}},
   vertexShader:'attribute vec3 iC;attribute float iS;attribute vec3 iCol;attribute float iB;uniform float k;varying vec2 vU;varying vec3 vCol;varying float vA;void main(){vU=uv;vCol=iCol;vA=iB*(.3+.7*k);vec4 mv=modelViewMatrix*vec4(iC,1.);mv.xy+=position.xy*iS;gl_Position=projectionMatrix*mv;}',
@@ -153,7 +136,7 @@ export function* fundeLM(g){
     ig.setAttribute('iC',new THREE.InstancedBufferAttribute(C,3));ig.setAttribute('iS',new THREE.InstancedBufferAttribute(S,1));ig.setAttribute('iCol',new THREE.InstancedBufferAttribute(L,3));ig.setAttribute('iB',new THREE.InstancedBufferAttribute(B,1));ig.instanceCount=n;
     const gm=new THREE.Mesh(ig,glowMat);gm.userData.halos={C,S,B};gm.frustumCulled=false;gm.renderOrder=4;g.add(gm)}
   yield;proyecta(g);return g}
-export function disposeLM(g){aoSuelta(g);const sh=new Set([glowMat,fallMat,reedM.material]);
+export function disposeLM(g){aoSuelta(g);const sh=new Set([glowMat,reedM.material]);
   g.traverse(o=>{if(o.isInstancedMesh&&o.userData.keep){o.dispose();return}
     if(o.geometry)o.geometry.dispose();const ms=o.material?(Array.isArray(o.material)?o.material:[o.material]):[];ms.forEach(x=>{if(!sh.has(x)&&!x.userData.comp)x.dispose()})});
   for(let i=lmAnim.length-1;i>=0;i--){const q=lmAnim[i],ob=q.b||q.nk;let p=ob;while(p&&p!==g)p=p.parent;if(p===g)lmAnim.splice(i,1)}

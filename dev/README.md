@@ -206,3 +206,17 @@ El sendero del bambú ya no termina en un claro: sube por una escalinata de pied
 - Las montañas (`massifs` y las del horizonte) llevan la capa 1: no entran en el espejo. Además `espejo(...,lejos)` desvanece el reflejo entre el 55 % y el 100 % de esa distancia (130 m en el río); más allá el agua devuelve solo cielo.
 - `?medir=4`: parejas con y sin cada pieza a 1.5× en amanecer, templo y aldea. «Todo oculto» da el costo fijo que no depende del dibujo.
 
+## Arquitectura procedural (`rio/casas.js`, v162)
+
+- Cada casa sale de una semilla y seis pasos: solar en tramos (`K` = 1.45 m) → oficio → armazón → fachadas por tramo → tejado → enseres. Oficios en `OFICIO`; piezas de fachada en `PZ`; enseres en `VIDA`; reparto por orilla en `REPARTO` y `PLANTA`.
+- Para añadir una pieza: función en `PZ` con `(F,b,c)`; `F` es el grupo del tramo (x a lo largo, z hacia fuera), `b` el lote de detalle (Batch) en el mismo marco.
+- Detalle por distancia: lo grande se funde con el lugar; lo menudo va en una malla por casa (`g.userData.finos`) que solo se dibuja a menos de 46 m y no entra en el espejo.
+- Papeles, celosías y mostradores son un solo atlas pintado (`ATLAS`): sin geometría por listón. Texturas nuevas: `kawara` (teja), `cal` (enlucido), `namako` (zócalo de almacén).
+
+## Saltos de agua (`rio/salto.js`, `flujo.js`, v162)
+
+- **Mapas de flujo** calculados, no pintados: `mapaCortina` suelta 2600 gotas que esquivan `salientes()` (las mismas piedras que se ven); `mapaPoza` y `mapaArroyo` suman fuente, desagüe y piedras. `fluye()` arrastra el ruido en dos fases que se relevan.
+- `agua(...,{mapa:{k,t,esc}})` activa la corriente en cualquier estanque o arroyo; `k` es la clave de caché.
+- `bruma()` y `salpica()`: mallas instanciadas animadas enteras en la GPU. `saltoPaso()` les da tiempo y luz, y recorta su número según la calidad y «menos movimiento».
+- `H()` en `world.js` hunde el terreno bajo la poza: antes asomaba en algunas vueltas.
+
