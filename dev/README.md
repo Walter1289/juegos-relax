@@ -201,3 +201,8 @@ El sendero del bambú ya no termina en un claro: sube por una escalinata de pied
 - Calidad automática (`extras.js`): empieza según la cantidad de píxeles (tope 1,9 millones), por debajo de 27 fps baja efectos y nitidez a la vez, y recuerda en `rio3d-auto` lo que aguantó ese tamaño de pantalla.
 - `?medir=3` da milisegundos además de porcentaje tarde, y compara 2×, 1.5×, 1.25× y los tres niveles de efectos. Fuerza calidad alta: no es el ritmo de una partida normal.
 
+## Reflejo solo de lo cercano y prueba para tableta (v161)
+
+- Las montañas (`massifs` y las del horizonte) llevan la capa 1: no entran en el espejo. Además `espejo(...,lejos)` desvanece el reflejo entre el 55 % y el 100 % de esa distancia (130 m en el río); más allá el agua devuelve solo cielo.
+- `?medir=4`: parejas con y sin cada pieza a 1.5× en amanecer, templo y aldea. «Todo oculto» da el costo fijo que no depende del dibujo.
+

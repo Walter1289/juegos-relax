@@ -133,7 +133,7 @@ function frame(now,manual){
   if(medir)medirAntes();
   if(!manual||window.__rfTest){let y=0,dm=17,pz=null;for(const [,g] of lmMade){const A=g.userData.plano;if(!A||g.userData.job)continue;for(const m of A){m.getWorldPosition(_pv);const d=Math.hypot(_pv.x-cam.position.x,_pv.z-cam.position.z);if(d<dm&&cam.position.y>_pv.y&&cam.position.y-_pv.y<9){dm=d;y=_pv.y;pz=[_pv.x,_pv.z,Math.max(m.scale.x,m.scale.z)]}}}
     if(pz)causeEstanque(pz[0],pz[1],pz[2],y);else causeRio(-cam.position.z,cx,hw,0);
-    const q=X.fx?X.fx():2;espejo(R,scene,cam,dt,q===0||window.__sinRf||(medir&&sinReflejo())||!SHU.shMap.value?null:y,q===2?3:4,dir)}
+    const q=X.fx?X.fx():2;espejo(R,scene,cam,dt,q===0||window.__sinRf||(medir&&sinReflejo())||!SHU.shMap.value?null:y,q===2?3:4,dir,130)}
   if(!manual){X.render();sombrasListas();if(medir)medirDespues()}
 }
 /* ---------- enlace con los extras (calidad, modo foto, diario con fotos, ajustes) ---------- */

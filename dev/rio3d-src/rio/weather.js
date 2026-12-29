@@ -47,7 +47,7 @@ const ridges=[[480,150,.55,3.1],[545,200,.4,7.7],[610,260,.28,12.9]].map(([r,hb,
 #include <colorspace_fragment>
 ${DITHER}
 }`}));
-  m.renderOrder=-8;m.frustumCulled=false;m.userData.t=t;scene.add(m);return m});
+  m.renderOrder=-8;m.frustumCulled=false;m.layers.set(1);m.userData.t=t;scene.add(m);return m});
 export const _c=new THREE.Color(),_c2=new THREE.Color();
 let nvIni=0;
 export function weather(dt,s){

@@ -12,11 +12,12 @@ import {NVPARS,NVU,NV} from './niebla.js';
 import {MOJ} from './relieve.js';
 import {AO} from './oclusion.js';
 import {CAU,CAGLSL} from './caustica.js';
-export const RF={T:{value:null},M:{value:new THREE.Matrix4()},P:{value:new THREE.Vector4(0,0,0,0)}};
-export const RFU={rfT:RF.T,rfM:RF.M,rfP:RF.P};
-export const RFGLSL=`uniform sampler2D rfT;uniform mat4 rfM;uniform vec4 rfP;
+export const RF={D:{value:1e4},T:{value:null},M:{value:new THREE.Matrix4()},P:{value:new THREE.Vector4(0,0,0,0)}};
+export const RFU={rfT:RF.T,rfM:RF.M,rfP:RF.P,rfD:RF.D};
+export const RFGLSL=`uniform sampler2D rfT;uniform mat4 rfM;uniform vec4 rfP;uniform float rfD;
  /* dir: rayo reflejado hacia el cielo, que se ve donde no hay nada encima · w: punto del agua · d: inclinación de la onda · L: distancia */
- vec3 conReflejo(vec3 dir,vec3 w,vec2 d,float L){float k=rfP.x*(1.-smoothstep(.1,.35,abs(w.y-rfP.y)));if(k<.01)return skyRefl(dir)*.86;
+ vec3 conReflejo(vec3 dir,vec3 w,vec2 d,float L){float k=rfP.x*(1.-smoothstep(.1,.35,abs(w.y-rfP.y)))*(1.-smoothstep(rfD*.55,rfD,L));   /* de lejos el agua solo devuelve cielo */
+  if(k<.01)return skyRefl(dir)*.86;
   vec4 q=rfM*vec4(w.x,rfP.y,w.z,1.);vec2 uv=q.xy/q.w+d*vec2(.3,.5)/(1.+L*.025);
   vec4 s=texture2D(rfT,uv+vec2(.0015,.005))*.5+texture2D(rfT,uv-vec2(.0015,.006))*.5;
   if(k>.99&&s.a>.99)return pow(s.rgb,vec3(2.2))*.93;   /* tapado del todo: no hace falta calcular el cielo ni sus nubes */
@@ -29,7 +30,7 @@ const PUN=[];export const puntos=m=>{PUN.push(m);return m};
 const tam=new THREE.Vector2(),ojo=new THREE.PerspectiveCamera(),pl=new THREE.Plane(),cp=new THREE.Vector4(),qv=new THREE.Vector4(),v=new THREE.Vector3(),at=new THREE.Vector3(),UP=new THREE.Vector3(0,1,0),NEG=new THREE.Color(0),cc=new THREE.Color();
 let n=0,esp=0,rt=null,yAct=0,k=0;
 /* y: altura del plano pedido o null (sin reflejo) · cada: un dibujo cada tantos fotogramas · luz: direccional cuya sombra se omite en el espejo */
-export function espejo(R,scene,cam,dt,y,cada,luz){const P=RF.P.value;
+export function espejo(R,scene,cam,dt,y,cada,luz,lejos){const P=RF.P.value;
   /* cambiar de plano: se funde a cero, se cambia y vuelve */
   const quiere=y!==null&&cam.position.y>y+.15?1:0;if(quiere&&y!==yAct&&k<.02){yAct=y;n=0}
   const meta=quiere&&y===yAct?1:0;k+=(meta-k)*Math.min(1,dt*(meta?2.2:5));if(!meta&&k<.012)k=0;P.x=k;P.y=yAct;
@@ -39,7 +40,7 @@ export function espejo(R,scene,cam,dt,y,cada,luz){const P=RF.P.value;
   if(!rt){rt=new THREE.WebGLRenderTarget(w,h);rt.isXRRenderTarget=true;rt.texture.colorSpace=THREE.SRGBColorSpace;RF.T.value=rt.texture}else if(rt.width!==w||rt.height!==h)rt.setSize(w,h);
   /* cámara espejo y recorte oblicuo en el plano del agua (lo sumergido no se refleja) */
   cam.updateMatrixWorld();ojo.position.set(cam.position.x,2*yAct-cam.position.y,cam.position.z);cam.getWorldDirection(at);at.y=-at.y;at.add(ojo.position);
-  ojo.up.set(0,1,0).applyQuaternion(cam.quaternion).reflect(UP);ojo.lookAt(at);ojo.near=cam.near;ojo.far=cam.far;ojo.updateMatrixWorld();ojo.projectionMatrix.copy(cam.projectionMatrix);
+  ojo.up.set(0,1,0).applyQuaternion(cam.quaternion).reflect(UP);ojo.lookAt(at);ojo.near=cam.near;ojo.far=cam.far;ojo.updateMatrixWorld();ojo.projectionMatrix.copy(cam.projectionMatrix);RF.D.value=lejos||1e4;
   RF.M.value.set(.5,0,0,.5,0,.5,0,.5,0,0,.5,.5,0,0,0,1).multiply(ojo.projectionMatrix).multiply(ojo.matrixWorldInverse);
   pl.setFromNormalAndCoplanarPoint(UP,v.set(0,yAct-.03,0)).applyMatrix4(ojo.matrixWorldInverse);cp.set(pl.normal.x,pl.normal.y,pl.normal.z,pl.constant);
   const m=ojo.projectionMatrix.elements;qv.set((Math.sign(cp.x)+m[8])/m[0],(Math.sign(cp.y)+m[9])/m[5],-1,(1+m[10])/m[14]);cp.multiplyScalar(2/cp.dot(qv));m[2]=cp.x;m[6]=cp.y;m[10]=cp.z+1;m[14]=cp.w;

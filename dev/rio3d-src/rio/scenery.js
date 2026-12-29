@@ -80,7 +80,7 @@ const massGeos=[0,1,2,3].map(v=>{const NA=56,NR=34,pos=[],col=[],idx=[];
 const massMat=new THREE.MeshLambertMaterial({vertexColors:true,color:0xb9c6c0,fog:false});
 export const massMistMat=new THREE.SpriteMaterial({map:glowTex,transparent:true,opacity:.5,depthWrite:false,fog:false,color:0xffffff});
 function mkMassif(c,sd){const hv=hash(c,60+sd),R=44+hv*46,Hh=95+hash(c,61+sd)*120,s=c*MC+hash(c,62+sd)*MC*.9,lat=hw(s)+150+hash(c,63+sd)*170;
-  const g=new THREE.Group(),mesh=new THREE.Mesh(massGeos[(c*2+(sd>0?1:0)+4)%4],conNiebla(massMat.clone()));mesh.scale.set(R,Hh,R*(.8+hash(c,64)*.4));mesh.position.y=-30;mesh.rotation.y=hash(c,65)*6;g.add(mesh);
+  const g=new THREE.Group(),mesh=new THREE.Mesh(massGeos[(c*2+(sd>0?1:0)+4)%4],conNiebla(massMat.clone()));mesh.scale.set(R,Hh,R*(.8+hash(c,64)*.4));mesh.position.y=-30;mesh.rotation.y=hash(c,65)*6;mesh.layers.set(1);g.add(mesh);   /* las montañas no van en el espejo del agua: solo el río y su orilla */
   {const sp=new THREE.Sprite(massMistMat);sp.scale.set(R*4.2,Hh*.85,1);sp.position.set(0,Hh*.27,0);sp.layers.set(1);sp.renderOrder=2;g.add(sp)}   /* una sola bruma por macizo: son enormes y transparentes */
   g.position.set(cx(s)+sd*lat,0,-s);g.userData={s};return g}
 /* el castillo ocupa la ladera de su lado: sin macizos kársticos encima */
