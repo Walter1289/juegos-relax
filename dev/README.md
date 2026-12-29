@@ -220,3 +220,11 @@ El sendero del bambú ya no termina en un claro: sube por una escalinata de pied
 - `bruma()` y `salpica()`: mallas instanciadas animadas enteras en la GPU. `saltoPaso()` les da tiempo y luz, y recorta su número según la calidad y «menos movimiento».
 - `H()` en `world.js` hunde el terreno bajo la poza: antes asomaba en algunas vueltas.
 
+
+## Lotes: menos órdenes de dibujo (`lotes.js`, v163)
+- La medición del iPad (`?medir=4`) sigue el mismo orden que las llamadas a la GPU por fotograma, no el de los píxeles. Es una correlación: la confirma la fila «Separar los lotes».
+- `lotes.js` agrupa por acabado (`firma` + sombras + orden) las mallas pequeñas y opacas en un `THREE.BatchedMesh`. La malla original sigue en la escena, se anima y se oculta igual; su `layers.test` devuelve `false` mientras el lote la dibuja. `sincroniza` corre en `scene.onBeforeRender`, una vez por pasada (juego, espejo).
+- Un lote solo actúa con 5 piezas o más a la vista (`MIN`); con menos, sus tablas cuestan más que dibujarlas sueltas. Quedan fuera: geometría de más de 4200 vértices, transparencias con textura, materiales con sombreador propio, escala negativa y `userData.noLote`.
+- Los halos (`spr`) van en una malla instanciada. `?sinlotes` lo apaga todo; en pruebas, `__r3d.lotesOn(false)`: la imagen debe quedar igual.
+- Espejo: sin koi, libélulas ni ranas, y sin lugares a más de 160 m. Plantas con cero copias: `visible=false`.
+- `?medir=4` indica versión y dibujos por escena.

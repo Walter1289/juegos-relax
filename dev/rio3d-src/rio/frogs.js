@@ -1,5 +1,6 @@
 /* Ranitas de San Antonio (amagaeru) sobre algunas rocas: respiran, de vez en cuando se recolocan o croan,
    y si la canoa pasa muy cerca saltan al agua. Dos mallas por rana (cuerpo y patas traseras). */
+import {sinEspejo} from '../reflejo.js';
 import {tinta,junta,serMat} from '../escultura.js';
 import {A} from '../audio-rio.js';
 import {toonGrad} from '../style.js';
@@ -19,7 +20,7 @@ function build(){const M=(x,y,z,s=1)=>new THREE.Matrix4().makeTranslation(x,y,z)
   /* cuerpo y patas tallados; ojos dorados con pupila, pulidos para que brillen mojados */
   [-1,1].forEach(s=>L.push([new THREE.SphereGeometry(.0225,10,7),GO,M(s*.062,.176,-.12),.15],[new THREE.SphereGeometry(.0125,8,6),BK,M(s*.0745,.178,-.126),.1]));
   bodyG=junta(L);legG=tinta('ranaPata',[GR])}
-export function mkFrog(){if(!bodyG)build();const g=new THREE.Group(),b=new THREE.Mesh(bodyG,FROGM),l=new THREE.Mesh(legG,FROGM);g.add(b,l);g.rotation.order='YXZ';g.scale.setScalar(1.1);
+export function mkFrog(){if(!bodyG)build();const g=new THREE.Group(),b=new THREE.Mesh(bodyG,FROGM),l=new THREE.Mesh(legG,FROGM);g.add(b,l);sinEspejo(g);g.rotation.order='YXZ';g.scale.setScalar(1.1);
   g.userData={st:0,b,l,t:Math.random()*9,hop:6+Math.random()*12,hk:0,ry0:0,ry1:0,ck:4+Math.random()*10,j:0,hx:0,hy:0,hz:0,tx:0,tz:0};return g}
 const _w=new THREE.Vector3();
 /* g: rana (hija del grupo de la roca) · rk: datos de la roca {x,z,r} */

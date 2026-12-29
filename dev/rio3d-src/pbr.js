@@ -63,6 +63,9 @@ SC.begin_vertex+='\n'+ON+` vec3 vgS=vec3(length(modelMatrix[0].xyz),length(model
 #ifdef USE_INSTANCING
  vgS*=vec3(length(instanceMatrix[0].xyz),length(instanceMatrix[1].xyz),length(instanceMatrix[2].xyz));vgO=fract(instanceMatrix[3].xyz*.37);   /* cada planta empieza en otro punto de la textura */
 #endif
+#ifdef USE_BATCHING
+ vgS*=vec3(length(batchingMatrix[0].xyz),length(batchingMatrix[1].xyz),length(batchingMatrix[2].xyz));
+#endif
  vVp=position*vgS*VEG+vgO;vVn=normal/vgS;
 #ifdef VEG_A
  vVa=aCapa;

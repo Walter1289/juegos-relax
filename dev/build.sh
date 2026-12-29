@@ -5,7 +5,7 @@ D="$(cd "$(dirname "$0")" && pwd)"; R="$(dirname "$D")"
 cd "$D/rio3d-src"
 # 3D: Three.js en un fragmento compartido con nombre por contenido (se cachea una vez para Río y Cabaña)
 rm -f "$R"/rio3d/three-*.js "$R"/cabana3d/three-*.js
-npx esbuild main.js cabin.js --bundle --splitting --format=esm --minify --target=es2019 \
+npx esbuild main.js cabin.js --bundle --splitting --define:VER="\"$(sed -n "s/^const VERSION = 'v\([0-9]*\)'.*/\1/p" "$R/sw.js")\"" --format=esm --minify --target=es2019 \
   --outdir="$R/.out3d" --entry-names=[name] --chunk-names=three-[hash] --log-level=warning
 CH=$(ls "$R/.out3d"/three-*.js | head -1); CN=$(basename "$CH")
 mkdir -p "$R/shared"; rm -f "$R"/shared/three-*.js; cp "$CH" "$R/shared/$CN"

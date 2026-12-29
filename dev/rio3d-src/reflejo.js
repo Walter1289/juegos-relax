@@ -27,11 +27,11 @@ export const RFGLSL=`uniform sampler2D rfT;uniform mat4 rfM;uniform vec4 rfP;uni
 export const sinEspejo=o=>{if(o)o.traverse(q=>{if(!q.isLight)q.layers.set(1)})   /* las luces se quedan: si cambiara su número habría que compilar otros programas */;return o};
 /* three mide los puntos (PointsMaterial) con la altura de la pantalla aunque dibuje en el espejo, que es varias veces más bajo: saldrían gigantes.
    Los que sí deben reflejarse se apuntan aquí y se encogen mientras dura ese dibujo */
-const PUN=[];export const puntos=m=>{PUN.push(m);return m};
+const OC=[],PUN=[];export const puntos=m=>{PUN.push(m);return m};
 const tam=new THREE.Vector2(),ojo=new THREE.PerspectiveCamera(),pl=new THREE.Plane(),cp=new THREE.Vector4(),qv=new THREE.Vector4(),v=new THREE.Vector3(),at=new THREE.Vector3(),UP=new THREE.Vector3(0,1,0),NEG=new THREE.Color(0),cc=new THREE.Color();
 let n=0,esp=0,rt=null,yAct=0,k=0;
 /* y: altura del plano pedido o null (sin reflejo) · cada: un dibujo cada tantos fotogramas · luz: direccional cuya sombra se omite en el espejo */
-export function espejo(R,scene,cam,dt,y,cada,luz,lejos){const P=RF.P.value;
+export function espejo(R,scene,cam,dt,y,cada,luz,lejos,grupos){const P=RF.P.value;
   /* cambiar de plano: se funde a cero, se cambia y vuelve */
   const quiere=y!==null&&cam.position.y>y+.15?1:0;if(quiere&&y!==yAct&&k<.02){yAct=y;n=0}
   const meta=quiere&&y===yAct?1:0;k+=(meta-k)*Math.min(1,dt*(meta?2.2:5));if(!meta&&k<.012)k=0;P.x=k;P.y=yAct;
@@ -52,7 +52,9 @@ export function espejo(R,scene,cam,dt,y,cada,luz,lejos){const P=RF.P.value;
   const su=R.shadowMap.needsUpdate;R.shadowMap.needsUpdate=false;   /* el mapa de sombras lo rehace el dibujo principal */
   P.x=0;RF.T.value=null;   /* las pilas y arroyos que salgan en el espejo no pueden leer la imagen que se está dibujando */
   const ep=h/s.y;for(const m of PUN)if(m.size!==undefined)m.size*=ep;else m.uniforms.sc.value*=ep;
-  R.setClearColor(NEG,0);R.setRenderTarget(rt);R.render(scene,ojo);R.setRenderTarget(null);for(const m of PUN)if(m.size!==undefined)m.size/=ep;else m.uniforms.sc.value/=ep;P.x=k;RF.T.value=rt.texture;R.setClearColor(cc,ca);R.shadowMap.needsUpdate=su;
+  /* lo que está más allá del alcance del reflejo no se dibuja en él (las luces no van en estos grupos) */
+  OC.length=0;if(lejos&&grupos)for(const g of grupos)if(g&&g.visible&&Math.hypot(g.position.x-cam.position.x,g.position.z-cam.position.z)>lejos+30){g.visible=false;OC.push(g)}
+  R.setClearColor(NEG,0);R.setRenderTarget(rt);R.render(scene,ojo);for(const g of OC)g.visible=true;R.setRenderTarget(null);for(const m of PUN)if(m.size!==undefined)m.size/=ep;else m.uniforms.sc.value/=ep;P.x=k;RF.T.value=rt.texture;R.setClearColor(cc,ca);R.shadowMap.needsUpdate=su;
   MOJ.value.w=a;AO.P.value.x=b;NV.B.value.w=c;if(luz&&luz.shadow)luz.shadow.intensity=d}
 /* ---------- agua de estanques, pilas y arroyos ----------
    Mismo carácter que el río: ondas de ruido, cielo o reflejo planar, orilla más clara y centro hondo. */

@@ -11,7 +11,7 @@ import {tr,initI18n} from '../i18n.js';
 import {el,hash} from './util.js';
 import {P,S,goAt} from './state.js';
 import {lmPos,LMS,cx,hw,lmType} from './world.js';
-import {scene,R,cam,canvas} from './core.js';
+import {scene,R,cam,canvas,glowTex} from './core.js';
 import {applyEnv,water,env,todName,sky,sunS,moonS,stars} from './env.js';
 import {swayU} from './props.js';
 import {ensureTerrain,cullInstances,completa} from './terrain.js';
@@ -53,6 +53,7 @@ import {buildFoam,foamMat,foam} from './shore.js';
 import {updateCritters,updateFish,updateFauna,fish,wbirds} from './fauna.js';
 import {updateRocks,updateFarBoats,updateMassifs,massMistMat,rockAt,RCELL,farBoats} from './scenery.js';
 import {nuevoCuadro,TZ} from '../traza.js';
+import {iniciaLotes,lotesPaso} from '../lotes.js';
 import {ondasPaso,ondasFin} from '../ondas.js';
 import {updatePetals,updateFW,updateAur} from './moments.js';
 import {installDebug} from './debug.js';
@@ -63,7 +64,8 @@ const _pr=[];let _prS=1e9;
 const tierraEn=(x,z)=>{const s=-z;if(Math.abs(x-cx(s))-hw(s)>-1.3)return true;if(Math.abs(s-_prS)>12){_prS=s;_pr.length=0;const c=Math.round(s/RCELL);for(let k=c-2;k<=c+2;k++){const o=rockAt(k);if(o)_pr.push([o.x,o.z,(o.r*.95)**2])}}
   for(const [a,b,r] of _pr)if((x-a)*(x-a)+(z-b)*(z-b)<r)return true;return false};
 let last=performance.now();
-const velo=addVignette(scene);addPaper();cam.layers.enable(1);const _pv=new THREE.Vector3();let botF=false;
+function* lejanos(){yield* lmMade.values();for(const b of farBoats.values())yield b&&b.isObject3D?b:null}
+iniciaLotes(R,scene,cam,glowTex);const velo=addVignette(scene);addPaper();cam.layers.enable(1);const _pv=new THREE.Vector3();let botF=false;
 /* lo que no va en el espejo del agua */
 [sky,sunS,moonS,stars,water,boat,padM,lotM,foam].forEach(sinEspejo);
 /* siluetas para el mapa de sombras: mismas proporciones que cada árbol, con muy pocos triángulos */
@@ -128,12 +130,13 @@ function frame(now,manual){
   /* la canoa propia se refleja vista desde fuera (3ª persona o en tierra); en 1ª persona su casco taparía el espejo */
   {const f=Math.hypot(cam.position.x-P.px,cam.position.z-P.pz)>3;if(f!==botF){botF=f;boat.traverse(o=>{if(!o.isLight){if(f)o.layers.enable(0);else o.layers.set(1)}})}}
   /* reflejo planar: el estanque más próximo si se está a su lado; si no, el río. En interiores no hace falta */
+  lotesPaso();
   velo.visible=!X.photo;AT.value=P.t;aguaNiebla(scene.fog);
   causticas(dt,SU.sunI.value>.05?SU.sunDir.value:SU.moonDir.value,SU.sunI.value,SU.moonI.value,Math.min(1,(W.rain||0)+.5*(W.fog||0)),X.fx&&X.fx()<2?0:1,window.UX&&UX.calm&&UX.calm());
   if(medir)medirAntes();
   if(!manual||window.__rfTest){let y=0,dm=17,pz=null;for(const [,g] of lmMade){const A=g.userData.plano;if(!A||g.userData.job)continue;for(const m of A){m.getWorldPosition(_pv);const d=Math.hypot(_pv.x-cam.position.x,_pv.z-cam.position.z);if(d<dm&&cam.position.y>_pv.y&&cam.position.y-_pv.y<9){dm=d;y=_pv.y;pz=[_pv.x,_pv.z,Math.max(m.scale.x,m.scale.z)]}}}
     if(pz)causeEstanque(pz[0],pz[1],pz[2],y);else causeRio(-cam.position.z,cx,hw,0);
-    const q=X.fx?X.fx():2;espejo(R,scene,cam,dt,q===0||window.__sinRf||(medir&&sinReflejo())||!SHU.shMap.value?null:y,q===2?3:4,dir,130)}
+    const q=X.fx?X.fx():2;espejo(R,scene,cam,dt,q===0||window.__sinRf||(medir&&sinReflejo())||!SHU.shMap.value?null:y,q===2?3:4,dir,130,lejanos())}
   if(!manual){X.render();sombrasListas();if(medir)medirDespues()}
 }
 /* ---------- enlace con los extras (calidad, modo foto, diario con fotos, ajustes) ---------- */

@@ -108,7 +108,8 @@ const PAIR=new Map([[crownM,trunkM],[bambM,bleafM]]);
 const _mc=new THREE.PerspectiveCamera(),_pm=new THREE.Matrix4(),_fr=new THREE.Frustum(),_lp=new THREE.Vector3(1e9,0,0),_lq=new THREE.Quaternion(),_cp=new THREE.Vector3(),_cq=new THREE.Quaternion();
 const LEJOS2=42*42;
 /* envía a la GPU solo las instancias que se van a dibujar, no el arreglo entero */
-const sube=(m,n)=>{m.count=n;for(const [a,z] of[[m.instanceMatrix,16],[m.instanceColor,3]])if(a){a.clearUpdateRanges();if(n){a.addUpdateRange(0,n*z);a.needsUpdate=true}}};
+const sube=(m,n)=>{m.count=n;m.visible=n>0;   /* con cero copias three prepara el material igual */
+  for(const [a,z] of[[m.instanceMatrix,16],[m.instanceColor,3]])if(a){a.clearUpdateRanges();if(n){a.addUpdateRange(0,n*z);a.needsUpdate=true}}};
 export function cullInstances(cam,fogFar){
   cam.getWorldPosition(_cp);cam.getWorldQuaternion(_cq);
   if(!cullDirty&&_cp.distanceToSquared(_lp)<6&&Math.abs(_cq.dot(_lq))>.9997&&Math.abs(fogFar-_lf)<8)return;

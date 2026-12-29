@@ -1,10 +1,11 @@
 /* Fauna: carpas koi, patos, libélulas, garzas y sus encuentros con la canoa (curiosidad, huida, aterrizaje). */
+import {sinEspejo} from '../reflejo.js';
 import {tinta,serMat} from '../escultura.js';
 import {A} from '../audio-rio.js';
 import {albumSee} from '../album.js';
 import {toonGrad,bake} from '../style.js';
 import * as THREE from 'three';
-import {mergeGeometries} from 'three/examples/jsm/utils/BufferGeometryUtils.js';
+import {mergeGeometries,mergeVertices} from 'three/examples/jsm/utils/BufferGeometryUtils.js';
 import {clamp,angD} from './util.js';
 import {P,S} from './state.js';
 import {hw,cx,tanAng,lmType} from './world.js';
@@ -29,7 +30,7 @@ function mkFish(i){const g=new THREE.Group(),cs=fishCols[i%fishCols.length];
   const mid=new THREE.Group();mid.position.z=.12;g.add(mid);mid.add(new THREE.Mesh(tinta('koiLomo',[cs[1],cs[0]]),SERM));
   const tail=new THREE.Group();tail.position.z=.4;mid.add(tail);tail.add(new THREE.Mesh(tinta('koiCola',[cs[1],cs[0]]),SERM));
   front.position.y=mid.position.y=.06;                     // el lomo asoma del agua y la silueta se lee desde arriba
-  g.scale.setScalar(.62);
+  g.scale.setScalar(.62);sinEspejo(g);
   g.userData={tail,mid,front,sw:Math.random()*6,hd0:0,bank:0,st:0,t:0,ph:Math.random()*6,sp:.7+Math.random()*.6,tx:0,tz:0,jt:0};scene.add(g);return g}
 /* nado: la frecuencia sube con la velocidad, la cabeza compensa la cola y el cuerpo se ladea al virar */
 function swimFish(f,u,dt,k){u.sw+=dt*(3.2+u.sp*3.4)*k;const a=(.2+Math.min(.22,u.sp*.07))*Math.min(1.6,k),w=u.sw;
@@ -82,11 +83,11 @@ function mkBird(i){const g=new THREE.Group(),white=i%3!==2,c=white?0xf6f3ee:0x8d
     p.add(new THREE.Mesh(WING_IN,MT(c2,{side:THREE.DoubleSide})));const t=new THREE.Group();t.position.x=.6;t.add(new THREE.Mesh(WING_OUT,MT(ct,{side:THREE.DoubleSide})));p.add(t);tips.push(t);return p});
   g.userData={wings,tips,ph:Math.random()*6,fl:0,sp:5+Math.random()*2.5,hd:0,h:7+Math.random()*7,off:(Math.random()-.5)*20};scene.add(g);return g}
 function mkDf(i){const g=new THREE.Group(),cols=[0x3fc1c9,0xe0524a,0x4f8fd9,0x7bd66a],c=cols[i%4];
-  const bd=new THREE.Mesh(new THREE.CylinderGeometry(.025,.018,.5,6),MT(c,{emissive:c,emissiveIntensity:.35}));bd.rotation.x=Math.PI/2;g.add(bd);
+  const bd=new THREE.Mesh(new THREE.CylinderGeometry(.025,.018,.5,6),MT(new THREE.Color(c).multiplyScalar(1.3).getHex()));bd.rotation.x=Math.PI/2;g.add(bd);
   const hd=new THREE.Mesh(new THREE.SphereGeometry(.055,8,6),MT(c));hd.position.z=-.27;g.add(hd);
   const wm=new THREE.MeshBasicMaterial({color:0xeaf6ff,transparent:true,opacity:.5,side:THREE.DoubleSide,depthWrite:false,forceSinglePass:true});
   const wings=[];[[-1,-.1],[-1,.06],[1,-.1],[1,.06]].forEach(([sd,z])=>{const p=new THREE.Group();p.position.set(0,.02,z);g.add(p);const w=new THREE.Mesh(new THREE.PlaneGeometry(.38,.1).rotateX(-Math.PI/2),wm);w.position.x=sd*.2;p.add(w);wings.push([p,sd])});
-  g.scale.setScalar(.8);g.userData={wings,tx:0,ty:1,tz:0,t:0,ph:Math.random()*6,sp:4};scene.add(g);return g}
+  g.scale.setScalar(.8);g.userData={wings,tx:0,ty:1,tz:0,t:0,ph:Math.random()*6,sp:4};sinEspejo(g);scene.add(g);return g}
 for(let i=0;i<8;i++)dfs.push(mkDf(i));
 /* aves pequeñas nadando: flotan, picotean la superficie buscando peces */
 export const wbirds=[];
@@ -144,7 +145,7 @@ export function encounter(k,msg){try{ALB_MAP[k]&&albumSee(ALB_MAP[k])}catch(e){}
 // garza en vuelo: geometría fusionada de una garza, usada para las garzas «vivas» de la reserva
 const heronGeo=(()=>{const h=mkHeron(1,0);lmAnim.pop();h.updateMatrixWorld(true);const gs=[];
   h.traverse(o=>{if(!o.isMesh)return;const g=o.geometry.clone().applyMatrix4(o.matrixWorld);g.deleteAttribute('uv');g.deleteAttribute('aRug');if(!g.attributes.color){const c=o.material.color,n=g.attributes.position.count,a=new Float32Array(n*3);for(let i=0;i<n;i++){a[i*3]=c.r;a[i*3+1]=c.g;a[i*3+2]=c.b}g.setAttribute('color',new THREE.BufferAttribute(a,3))}gs.push(g.index?g.toNonIndexed():g)});
-  return mergeGeometries(gs)})();
+  return mergeVertices(mergeGeometries(gs),1e-4)})();
 export const liveH=new THREE.InstancedMesh(heronGeo,new THREE.MeshToonMaterial({gradientMap:toonGrad,vertexColors:true}),24);liveH.frustumCulled=false;liveH.count=0;scene.add(liveH);
 export const fliers=[],flierPool=[];
 function launchHeron(x,y,z,hdAway){
