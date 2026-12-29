@@ -67,7 +67,10 @@ const SC=THREE.ShaderChunk,ON='#if defined(TOON)&&defined(USE_FOG)\n';
 SC.lights_toon_pars_fragment=ON+`uniform sampler3D aoV;uniform mat4 aoM;uniform vec4 aoP;
 #endif
 `+SC.lights_toon_pars_fragment;
-SC.lights_fragment_end+='\n'+ON+`#ifndef SIN_AO
+SC.lights_fragment_end+='\n'+ON+`#ifdef DENTRO
+reflectedLight.indirectDiffuse+=diffuseColor.rgb*vec3(1.,.80,.56)*DENTRO;   /* luz de una habitación: papel de las ventanas, fuego y lámparas rebotando */
+#endif
+#ifndef SIN_AO
 if(aoP.x>.01){vec3 aw=cameraPosition+vFogWP,an=normalize((vec4(normal,0.)*viewMatrix).xyz);vec3 a0=(aoM*vec4(aw,1.)).xyz;
  vec3 bd=smoothstep(vec3(0.),vec3(.07),a0)*smoothstep(vec3(0.),vec3(.07),1.-a0);float dn=bd.x*bd.y*bd.z*aoP.x;
  if(dn>.01){float o1=textureLod(aoV,(aoM*vec4(aw+an*aoP.y*1.55,1.)).xyz,0.).r,o2=textureLod(aoV,(aoM*vec4(aw+an*aoP.y*4.2,1.)).xyz,2.).r;

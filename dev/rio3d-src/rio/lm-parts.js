@@ -24,7 +24,7 @@ const kindOf=c=>{let k=_kc.get(c);if(k===undefined){_c0.set(c).getHSL(_hs,THREE.
 /* la textura oscurece un poco: se compensa para conservar el color elegido */
 const matK=(c,k)=>{const m=MT(c,{map:tex(k)});m.color.multiplyScalar(k==='hewn'?1.2:1.14);return m};
 /* UV en metros, con la veta siempre a lo largo del lado más largo de cada cara; el corrimiento evita que dos piezas salgan iguales */
-const grainUV=(g,w,h,d,dens,sh)=>{const uv=g.attributes.uv,D=[[d,h],[d,h],[w,d],[w,d],[w,h],[w,h]];
+export const grainUV=(g,w,h,d,dens,sh)=>{const uv=g.attributes.uv,D=[[d,h],[d,h],[w,d],[w,d],[w,h],[w,h]];
   for(let f=0;f<6;f++){const[a,b]=D[f],sw=b>a;for(let i=0;i<4;i++){const q=f*4+i,u=uv.getX(q)*a*dens,v=uv.getY(q)*b*dens;uv.setXY(q,(sw?v:u)+sh,(sw?u:v)+sh*1.7)}}};
 const cylUV=(g,r,h,dens,sh)=>{const uv=g.attributes.uv,n=g.parameters.radialSegments+1,cu=Math.max(1,Math.round(6.283*r*dens));for(let i=0;i<n*2;i++)uv.setXY(i,uv.getY(i)*h*dens+sh,uv.getX(i)*cu)};
 export const bx=(g,w,h,d,c,x,y,z,o)=>{const k=o?null:kindOf(c),q=bordes(new THREE.BoxGeometry(w,h,d).clone(),w,h,d,(!!o&&h>1&&(o.map===tex('rock')||o.map===tex('stone')))||(k==='hewn'&&h>1.1&&Math.max(w,d)>2.4));if(k)grainUV(q,w,h,d,DENS[k],hash(x*1.3+z,y+w));const m=new THREE.Mesh(q,k?matK(c,k):MT(c,o));m.position.set(x,y,z);g.add(m);return m};

@@ -127,7 +127,7 @@ function frame(now,manual){
   updateHud(dt,s);
   {const q=X.fx&&X.fx()<2?1:0,r=Math.min(1,dt*1.2);NV.B.value.w+=(q-NV.B.value.w)*r;if(Math.abs(q-NV.B.value.w)<.005)NV.B.value.w=q;MOJ.value.w=NV.B.value.w;aoOpc.on=!X.fx||X.fx()>0}
   aoRio(dt,lmMade.values(),cam);
-  farolesCerca(dt,lmMade.values(),cam,Math.max(0,S.glowK-.3)*1.4);
+  farolesCerca(dt,lmMade.values(),cam,Math.max(S.indoor?.8:0,(S.glowK-.3)*1.4));   /* bajo techo, el fuego y las lámparas alumbran también de día */
   X.camAdjust();X.update(dt,P.dist||s);
   cam.updateMatrixWorld();cullInstances(cam,scene.fog.far);
   /* fuerza de la sombra: nace y se apaga con la altura del sol o la luna; llovizna y bruma la diluyen; en calidad baja se quita */
@@ -139,12 +139,12 @@ function frame(now,manual){
   /* reflejo planar: el estanque más próximo si se está a su lado; si no, el río. En interiores no hace falta */
   tonoPaso(dt,{noche:env.night,niebla:W.fog||0,bajo:Math.max(0,1-Math.abs(Math.sin(Math.PI*2*(S.tod-.12)))*2.2)},!/[?&]sintono/.test(location.search)&&!window.__sinTono);
   velo.visible=!X.photo;AT.value=P.t;aguaNiebla(scene.fog);
-  causticas(dt,SU.sunI.value>.05?SU.sunDir.value:SU.moonDir.value,SU.sunI.value,SU.moonI.value,Math.min(1,(W.rain||0)+.5*(W.fog||0)),X.fx&&X.fx()<2?0:1,window.UX&&UX.calm&&UX.calm());
+  causticas(dt,SU.sunI.value>.05?SU.sunDir.value:SU.moonDir.value,SU.sunI.value,SU.moonI.value,Math.min(1,(W.rain||0)+.5*(W.fog||0)),X.fx&&X.fx()<1?0:1,window.UX&&UX.calm&&UX.calm());
   if(medir)medirAntes();
   if(!manual||window.__rfTest){let y=0,dm=17,pz=null;for(const [,g] of lmMade){const A=g.userData.plano;if(!A||g.userData.job)continue;for(const m of A){m.getWorldPosition(_pv);const d=Math.hypot(_pv.x-cam.position.x,_pv.z-cam.position.z);if(d<dm&&cam.position.y>_pv.y&&cam.position.y-_pv.y<9){dm=d;y=_pv.y;pz=[_pv.x,_pv.z,Math.max(m.scale.x,m.scale.z)]}}}
     if(pz)causeEstanque(pz[0],pz[1],pz[2],y);else causeRio(-cam.position.z,cx,hw,0);
     const q=X.fx?X.fx():2;espejo(R,scene,cam,dt,q===0||window.__sinRf||(medir&&sinReflejo())||!SHU.shMap.value?null:y,cadencia(q,pz),dir,130,lejanos(),plantasEspejo)}
-  if((!manual||window.__rfTest)&&SHU.shMap.value)sumergido(R,scene,cam,dt,(!X.fx||X.fx()===2)&&!window.__sinRfr,dir);
+  if((!manual||window.__rfTest)&&SHU.shMap.value)sumergido(R,scene,cam,dt,(!X.fx||X.fx()>0)&&!window.__sinRfr,dir);
   if(!manual){X.render();X.valla();sombrasListas();if(medir)medirDespues();if(SONDA)sondaMide(()=>sumergido(R,scene,cam,0,true,dir),()=>espejo(R,scene,cam,0,0,1,dir,130,lejanos(),plantasEspejo))}
 }
 /* ---------- enlace con los extras (calidad, modo foto, diario con fotos, ajustes) ---------- */

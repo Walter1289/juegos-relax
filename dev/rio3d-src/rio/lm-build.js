@@ -24,9 +24,10 @@ import {aldeaEdo,canaveralEdo,lotosEdo,canalClaro} from './lm-edo.js';
 import {tallerFuera,tallerInterior} from './lm-taller.js';
 import {cascada} from './lm-cascada.js';
 import {paintTex,pic,byobu,ranma,yoroi,irori,ikebana,niwaki,tsukubai,takegaki,chochin,furin,zabuton,moss,shokudai,katanaKake} from './lm-deco.js';
+import {salaDeTe,interior} from './lm-te.js';
 import {calienta} from '../calienta.js';
 import {planta,cerezos} from './terrain.js';
-import {fundeLM,bx,gl,cyl,roof,signs,farCabin,mkHeron,tourou,torii,pagoda,kanjiTex,hipRoof,rock,rockGeo} from './lm-parts.js';
+import {fundeLM,grainUV,bx,gl,cyl,roof,signs,farCabin,mkHeron,tourou,torii,pagoda,kanjiTex,hipRoof,rock,rockGeo} from './lm-parts.js';
 import {CylinderGeometry,ConeGeometry,SphereGeometry} from '../smooth.js';
 /* bandeja con tetera de hierro, dos tazas y un hilo de vapor (para la casa de té) */
 function teaSet(h,x,y,z,st){bx(h,.62,.03,.4,0x5a3a2c,x,y+.015,z);
@@ -112,7 +113,7 @@ function* buildLM0(k){
     /* casa del samurái (buke-yashiki) tras los cerezos: sala de tatami abierta al jardín, con la armadura, las espadas y el arco */
     yield;{const lx=side*(hwv+30),h=new THREE.Group(),pw=0x3a2a24,em={emissive:0x4a3a26};h.position.set(lx,Math.max(gy(lx,0),gy(lx-side*4,0),gy(lx,4),gy(lx,-4))-.1,0);h.rotation.y=-side*Math.PI/2;g.add(h);
       bx(h,9.6,.9,7.6,0x9d9c9a,0,.1,0,{map:tex('stone')});bx(h,9,.2,7,0x6d4a3a,0,.6,0);bx(h,9.2,.16,1.5,0xb0876c,0,.6,4.1,{map:tex('plank')});for(let i=0;i<2;i++)bx(h,2.4-i*.3,.26,.7,0xaaa69d,0,.38-i*.26,5.1+i*.6);
-      bx(h,8.4,.04,6.4,0xcdc490,0,.72,0,{map:tex('straw'),emissive:0x4a3c20});for(const x of[-2.1,0,2.1])bx(h,.06,.045,6.4,0x4f6a4a,x,.722,0);bx(h,8.4,.045,.06,0x4f6a4a,0,.722,0);
+      grainUV(bx(h,8.4,.04,6.4,0xcdc490,0,.72,0,{map:tex('straw'),emissive:0x4a3c20}).geometry,8.4,.04,6.4,2.1,0);for(const x of[-2.1,0,2.1])bx(h,.06,.045,6.4,0x4f6a4a,x,.722,0);bx(h,8.4,.045,.06,0x4f6a4a,0,.722,0);
       bx(h,8.6,2.7,.15,0xe9dcc2,0,2.05,-3.27,em);for(const sx of[-1,1]){bx(h,.15,2.7,6.6,0xe9dcc2,sx*4.27,2.05,0,em);const sh=bx(h,2.4,2.3,.08,0xffe8b8,sx*3,1.85,3.2);sh.material=new THREE.MeshBasicMaterial({color:0xffe8b8});for(const q of[-.8,0,.8])bx(h,.04,2.3,.1,pw,sx*3+q,1.85,3.2);for(const q of[-.6,.2])bx(h,2.4,.04,.1,pw,sx*3,1.85+q,3.2)}
       bx(h,8.7,.4,.18,pw,0,3.2,3.2);bx(h,8.9,.14,6.9,0x4a3428,0,3.45,0);for(const x of[-4.27,-1.8,1.8,4.27])bx(h,.2,2.7,.2,pw,x,2.05,3.2);for(const x of[-4.27,4.27])bx(h,.2,2.7,.2,pw,x,2.05,-3.27);for(const x of[-4.3,-1.8,1.8,4.3])cyl(h,.1,.1,2.7,pw,x,2.05,4.75,6);
       hipRoof(h,12.4,11,2.5,3.5,0x7a4640,{lift:.65,z:.6});
@@ -128,7 +129,8 @@ function* buildLM0(k){
       /* más vida japonesa: pinturas en pan de oro, montante calado, hogar con tetera, biombo, vigas, farolillos y campanilla */
       pic(h,3.3,2.1,paintTex('pine'),2.3,1.95,-3.17);pic(h,3.6,1.9,paintTex('crane'),-4.17,1.85,-.6,Math.PI/2);pic(h,3.6,1.9,paintTex('sakura'),4.17,1.85,-.9,-Math.PI/2);
       ranma(h,3.5,0,2.9,3.19);for(const z of[-2.2,-.7,.8,2.3])bx(h,8.5,.14,.16,0x3a2a24,0,3.34,z);
-      const fire=irori(h,1.0,.72,-.4,3.38);byobu(h,-3.2,.74,2.2,1.1,4,'sakura',1.5,.6);
+      const fire=irori(h,1.0,.752,-.4,3.38);byobu(h,-3.2,.74,2.2,1.1,4,'sakura',1.5,.6);
+      {const D=new Set();for(const c of h.children)if(Math.abs(c.position.x)<4.32&&c.position.z>-3.3&&c.position.z<3.15&&c.position.y>.71&&c.position.y<3.42)c.traverse(o=>D.add(o));interior(h,o=>D.has(o),'.6')}
       for(const x of[-2.9,2.9])chochin(h,x,2.75,4.6,0xfbf1e0,.8);const fr=furin(h,1.4,3.3,4.7);
       /* jardín delantero: pino podado en nubes, pila tsukubai, musgo, cerca de bambú y estandarte */
       {const y0=.02,gf=()=>y0;niwaki(h,-6.2,y0,6.2,k,1.05);niwaki(h,6.6,y0,3.2,k+4,.8);tsukubai(h,4.6,y0,6.4,k);
@@ -217,25 +219,7 @@ function* buildLM0(k){
     yield;for(let i=0;i<6;i++)cyl(h,.5,.55,.14,0xaaa69d,-.6+Math.sin(i*1.1)*.6,.1,6.2+i*1.25,7);
     yield;for(const sd2 of[-1,1]){const t=tourou(g,gy,lx+sd2*7.5,5,1);t.position.y=gy(lx+sd2*7.5,5)}
     /* interior: sala de tatami con mesa baja, té, tokonoma con rollo y farol de papel (se ve al entrar a meditar) */
-    yield;const steam=[];{const R=new THREE.Mesh(new THREE.BoxGeometry(5,2.4,4),MT(0xe9dcc2,{side:THREE.BackSide,emissive:0x5a452c}));R.position.set(0,2.62,-.3);h.add(R);
-      bx(h,4.98,.04,3.98,0xcdc490,0,1.45,-.3,{map:tex('straw'),emissive:0x4a3c20});for(const x of[-1.25,1.25])bx(h,.06,.045,3.98,0x4f6a4a,x,1.452,-.3);bx(h,2.5,.045,.06,0x4f6a4a,0,1.452,-.3);
-      for(const x of[-2.48,2.48])for(const z of[-2.28,1.68])bx(h,.14,2.4,.14,pw,x,2.62,z);bx(h,4.98,.12,.1,pw,0,3.3,-2.27);bx(h,4.98,.12,.1,pw,0,3.3,1.67);
-      /* tokonoma al fondo: tarima, rollo 和 y un arreglo de flores */
-      bx(h,1.7,.16,.55,0x6a4a3a,-1.3,1.55,-2);const kk=new THREE.Mesh(new THREE.PlaneGeometry(.52,1.3),new THREE.MeshBasicMaterial({map:kanjiTex('和','#f3ead6','#2b2b2b',64,160)}));kk.position.set(-1.3,2.65,-2.27);h.add(kk);
-      cyl(h,.07,.09,.2,0x3f5a6b,-.85,1.73,-2,7);const fl=new THREE.Mesh(tuftGeo(5,.5,.14,3),MT(0x6fa86a,{side:THREE.DoubleSide}));fl.position.set(-.85,1.8,-2);h.add(fl);const bl=new THREE.Mesh(new SphereGeometry(.07,6,5),MT(0xf5a4bd));bl.position.set(-.8,2.22,-1.97);h.add(bl);
-      /* ventana redonda y shoji iluminados */
-      const wm=new THREE.MeshBasicMaterial({color:0xffe8b8});const rw=new THREE.Mesh(new THREE.CircleGeometry(.62,20),wm);rw.position.set(1.15,2.7,-2.28);h.add(rw);for(const q of[-.2,.2]){bx(h,1.24,.03,.02,pw,1.15,2.7+q,-2.27);bx(h,.03,1.24,.02,pw,1.15+q,2.7,-2.27)}
-      for(const sd of[-1,1])for(const z of[-1.2,.6]){const sh=bx(h,.02,1.5,1.3,0xffe8b8,sd*2.48,2.5,z);sh.material=wm;for(const q of[-.35,0,.35])bx(h,.03,1.5,.03,pw,sd*2.46,2.5,z+q);bx(h,.03,.03,1.3,pw,sd*2.46,2.5,z)}
-      /* mesa baja, té, cojines y farol andon */
-      cyl(h,.62,.62,.05,0x6a4634,0,1.8,-.5,14,{emissive:0x2c1c12});cyl(h,.3,.36,.3,0x5a3a2c,0,1.62,-.5,8,{emissive:0x22160e});teaSet(h,0,1.825,-.5,steam);
-      zabuton(h,.95,1.47,.5,0x7a3b3b,0x2a1212);zabuton(h,-.95,1.47,.75,0x3f4a6b,0x141a2a);
-      /* más vida japonesa: hogar con tetera colgada, poste natural del tokonoma, montante calado, biombo, vigas de bambú y farol de papel */
-      irori(h,-1.25,1.47,-.55,3.78);const tk=new THREE.Mesh(trunkGeo(.07,.09,2.35,6,6,{bend:.12,seed:k}),MT(0x7a5a44,{map:tex('bark'),emissive:0x1a120c}));tk.position.set(-.3,1.47,-2.05);h.add(tk);
-      ranma(h,4.7,0,3.5,-2.27);byobu(h,1.75,1.49,1.15,-2.3,2,'crane',1.3,.62);ikebana(h,-1.9,1.63,-2,k+2,0xf7c6d4);
-      for(const z of[-1.9,-1.1,-.3,.5,1.3])cyl(h,.045,.045,4.9,0xa9a35e,0,3.74,z,6,{emissive:0x2a2810}).rotation.z=Math.PI/2;
-      chochin(h,.2,3.25,.3,0xfbf1e0,.7,false);pic(h,1.5,1.1,paintTex('wave'),.05,2.3,-2.27);
-      bx(h,.34,.6,.34,0xffe0a0,2.05,1.95,-1.9).material=new THREE.MeshBasicMaterial({color:0xffd9a0});for(const [a,b] of[[1,1],[-1,1],[1,-1],[-1,-1]])bx(h,.03,.72,.03,pw,2.05+a*.17,1.86,-1.9+b*.17);
-      const as=spr(0xffc77a,2.4);as.material.opacity=.5;as.position.set(2.05,1.95,-1.9);h.add(as)}
+    const steam=[];yield* salaDeTe(h,k);
     /* mirador hacia el valle: terraza elevada con banco y, a lo lejos, la cabaña del acantilado */
     yield;{const mx=side*10.5,mh=new THREE.Group();mh.position.set(mx,0,-1);h.add(mh);
      bx(mh,5.4,.3,5.4,wood,0,1.15,0,pl);for(const x of[-2.4,2.4])for(const z of[-2.4,2.4])cyl(mh,.13,.16,1.3,pw,x,.5,z,5);
@@ -250,7 +234,7 @@ function* buildLM0(k){
        for(let i=0;i<5;i++){const x=gx+side*(4.6+hash(k,i+600)*3.5),z=-3+hash(k,i+610)*8;moss(g,x,gy(x,z)+.05,z,.45+hash(k,i+620)*.4,k+i)}
        for(let i=0;i<4;i++){const x=gx+side*(4.4+i*1.25),z=.6+(i%2?.35:-.3);rock(g,.48,0xaaa69d,x,gy(x,z)+.03,z,i+k,.2)}
        takegaki(g,gx+side*4.2,6.2,gx+side*9.6,6.2,gf,.9)}
-     g.userData.visit={kind:7,steam,furin:[fr],views:[{ref:h,eye:[.95,2.32,.75],look:[-.6,1.95,-1.8],name:0,indoor:1,walk:{rect:[-1.95,1.95,-1.75,1.15],up:.6,holes:[[0,-.5,.9],[-1.3,-2.05,.75],[2.05,-1.9,.45],[-1.25,-.55,.8],[1.75,1.15,.6]]}},{ref:h,eye:[-side*3.02,2.28,.9],look:[-side*30,1.2,-24],name:1,walk:{rect:[-3.2,3.2,-2.3,2.8],up:.5,boxes:[[-2.95,2.95,-9,2.45]],holes:[[-side*3.05,-.15,.3]]}}]};
+     g.userData.visit={kind:7,steam,furin:[fr],views:[{ref:h,eye:[.95,2.32,.75],look:[-.6,1.95,-1.8],name:0,indoor:1,walk:{rect:[-1.95,1.95,-1.75,1.15],up:.6,holes:[[.35,-.35,.72],[-1.3,-2.05,.75],[.9,-2.1,.6],[2.05,-1.75,.45],[-1.25,-.55,.82],[2.1,.95,.6],[-1.75,1.4,.62]]}},{ref:h,eye:[-side*3.02,2.28,.9],look:[-side*30,1.2,-24],name:1,walk:{rect:[-3.2,3.2,-2.3,2.8],up:.5,boxes:[[-2.95,2.95,-9,2.45]],holes:[[-side*3.05,-.15,.3]]}}]};
      /* té en la galería que da al río */
      teaSet(h,-side*3.05,1.29,-.15,steam);bx(h,.7,.09,.7,0x3f4a6b,-side*3.02,1.33,.9);
      for(let i=0;i<3;i++)cyl(h,.5,.55,.14,0xaaa69d,side*(5+i*1.15),.1,-.4,7);

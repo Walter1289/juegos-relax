@@ -287,3 +287,10 @@ El sendero del bambú ya no termina en un claro: sube por una escalinata de pied
 - **`rio/lancha.js`**: casco de cinco tablones traslapados por banda, cuadernas, piso de tablas, roda curva, popa con marco y equipaje. Cuatro mallas con color por vértice; el desgaste (gris del sol, línea de agua, verdín, roces, tabla cambiada, parche de cobre) se pinta ahí. `sombrabote.js` repite las curvas `bw`, `sheerH` y `keelY`: si cambian, hay que cambiarlas en los dos sitios.
 - **Caminar**: ojos a 1,72 m del piso en todas las visitas (`PIE` en `visit.js`, medido con `dev/tests/altura.js`), un paso cada 0,72 m. Se llega de pie; solo tras 14 s quieto, o al hacer algo sentado, baja la vista.
 - **Relieve de texturas**: fuera del Río (la Cabaña lo conserva). Cada textura aporta solo su rugosidad media (define `BRI`), así faroles y lluvia siguen brillando.
+
+## Agua siempre transparente, fuego y casa de té (`rio/fuego.js`, `rio/lm-te.js`, v171)
+
+- **Transparencia del agua**: el fondo y las cáusticas solo se dibujaban con efectos en nivel 2 y la calidad automática bajaba a 1 a los pocos segundos. Ahora siguen en el nivel 1, y la escalera agota la nitidez (hasta 1×) antes de quitar efectos.
+- **`rio/fuego.js`**: `llama`, `vela`, `vapor` (planos que giran hacia la cámara, forma por ruido) y `BRASA`. Materiales compartidos. Los usan `irori` y `shokudai` en todos los lugares. Sin destellos (0 % de zonas con más de 3/s).
+- **`rio/lm-te.js`**: interior completo de la casa de té. `interior(h,sel)` pone el define `DENTRO`: luz ambiente cálida multiplicada por el color de cada pieza (sustituye a los `emissive` sueltos) y permite fundir casi todo. También la usa la casa del jardín de sakura.
+- Bajo techo (`S.indoor`), el fuego y las lámparas alumbran también de día.
