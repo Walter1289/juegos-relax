@@ -1,4 +1,5 @@
 /* Luciérnagas nocturnas: nube de puntos que acompaña a la canoa. */
+import {puntos} from '../reflejo.js';
 import * as THREE from 'three';
 import {clamp} from './util.js';
 import {P} from './state.js';
@@ -8,7 +9,7 @@ const FFN=140,ffBase=[];const ffG=new THREE.BufferGeometry(),ffP=new Float32Arra
 for(let i=0;i<FFN;i++)ffBase.push([Math.random()*80-40,Math.random()*3+.4,Math.random()*80-50,Math.random()*6.28]);
 ffG.setAttribute('position',new THREE.BufferAttribute(ffP,3));
 const ffM=new THREE.PointsMaterial({color:0xfff2a0,size:.35,map:glowTex,transparent:true,opacity:0,blending:THREE.AdditiveBlending,depthWrite:false});
-const ff=new THREE.Points(ffG,ffM);ff.frustumCulled=false;scene.add(ff);
+const ff=new THREE.Points(ffG,ffM);ff.frustumCulled=false;puntos(ffM);scene.add(ff);
 export function updateFireflies(night){
   ffM.opacity=clamp(night*1.3-.2,0,.9);ff.visible=ffM.opacity>.01;
   if(ff.visible){for(let i=0;i<FFN;i++){const b=ffBase[i],t=P.t*.4+b[3];

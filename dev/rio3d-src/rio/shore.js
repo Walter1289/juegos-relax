@@ -1,4 +1,5 @@
 /* Orilla y estela: espuma de la orilla, estela de la canoa, gotas y salpicaduras. */
+import {sinEspejo} from '../reflejo.js';
 import * as THREE from 'three';
 import {vn} from './util.js';
 import {S,P} from './state.js';
@@ -56,7 +57,7 @@ export function spawnWake(x,z,vx,vz,sc,life=3.2,mx=.38,rot=Math.random()*6.28,st
 const DN=60,dropG=new THREE.BufferGeometry(),dropP=new Float32Array(DN*3),drops=[];for(let i=0;i<DN;i++){drops.push({l:0,x:0,y:-9,z:0,vx:0,vy:0,vz:0})}
 dropG.setAttribute('position',new THREE.BufferAttribute(dropP,3));
 const dropM=new THREE.PointsMaterial({color:0xeaf6ff,size:.16,transparent:true,opacity:.9,depthWrite:false});
-const dropPts=new THREE.Points(dropG,dropM);dropPts.frustumCulled=false;scene.add(dropPts);let dI=0;
+const dropPts=new THREE.Points(dropG,dropM);dropPts.frustumCulled=false;sinEspejo(dropPts);scene.add(dropPts);let dI=0;
 export function splash(x,y,z,n){for(let i=0;i<n;i++){const d=drops[dI++%DN];d.l=1;d.x=x;d.y=y;d.z=z;const a=Math.random()*6.28,v=.8+Math.random()*1.4;d.vx=Math.cos(a)*v;d.vz=Math.sin(a)*v;d.vy=2+Math.random()*2.2}spawnRipple(x,z,.5+n*.07,3.2,.9)}
 /* gotas y estela por fotograma (cola de updateFish) */
 export function updateShoreFx(dt){

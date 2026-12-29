@@ -1,4 +1,5 @@
 /* Momentos únicos: festival de linternas con fuegos artificiales (aldea, de noche), aurora (invierno) y pétalos/hojas cayendo. */
+import {sinEspejo,puntos} from '../reflejo.js';
 import {A} from '../audio-rio.js';
 import {seasonIdx,SAKURA} from '../season.js';
 import * as THREE from 'three';
@@ -16,7 +17,7 @@ fwG.setAttribute('position',new THREE.BufferAttribute(fwPos,3));fwG.setAttribute
 const fwM=new THREE.ShaderMaterial({transparent:true,blending:THREE.AdditiveBlending,depthWrite:false,uniforms:{map:{value:glowTex},sc:{value:300}},
   vertexShader:'attribute float sz;attribute vec3 color;varying vec3 vC;uniform float sc;void main(){vC=color;vec4 mv=modelViewMatrix*vec4(position,1.);gl_PointSize=sz*sc/max(1.,-mv.z);gl_Position=projectionMatrix*mv;}',
   fragmentShader:'varying vec3 vC;uniform sampler2D map;void main(){vec4 t=texture2D(map,gl_PointCoord);gl_FragColor=vec4(vC*t.rgb*t.a,1.);\n#include <colorspace_fragment>\n}'});
-export const fw=new THREE.Points(fwG,fwM);fw.renderOrder=9;fw.frustumCulled=false;fw.visible=false;scene.add(fw);
+export const fw=new THREE.Points(fwG,fwM);fw.renderOrder=9;fw.frustumCulled=false;fw.visible=false;puntos(fwM);scene.add(fw);
 export const FWC=[[1,.62,.75],[1,.84,.4],[.55,.9,1],[1,.5,.4],[.8,.7,1]],fwB=[];
 for(let i=0;i<FWN;i++)fwB.push({st:0,age:9,t:0,x0:0,y0:0,z0:0,x:0,y:0,z:0,rT:1.2,L:1.5,kind:0,g:.9,c:FWC[0],v:new Float32Array(FWS*3)});
 /* resplandor breve del estallido (ilumina la bruma) y su reflejo en el agua */
@@ -80,7 +81,7 @@ const petTex=(()=>{const c=document.createElement('canvas');c.width=c.height=32;
 const petC=new Float32Array(PN*3),petM=new THREE.PointsMaterial({map:petTex,alphaTest:.3,color:0xffffff,vertexColors:true,size:SE.pet.size,transparent:true,opacity:.85,depthWrite:false});
 let petLast=-1;const petSe=new THREE.Color(SE.pet.c),petPk=new THREE.Color(SAKURA.pet),petTmp=new THREE.Color();
 petG.setAttribute('color',new THREE.BufferAttribute(petC,3));
-const petals=new THREE.Points(petG,petM);petals.frustumCulled=false;scene.add(petals);
+const petals=new THREE.Points(petG,petM);petals.frustumCulled=false;sinEspejo(petals);scene.add(petals);   /* pétalos y hojas en el aire no se reflejan: a su tamaño real ocupan menos de un píxel del espejo y parpadearían */
 /* pétalos por fotograma */
 export function updatePetals(dt){
   if(S.indoor){petG.setDrawRange(0,0);return}

@@ -193,3 +193,11 @@ El sendero del bambú ya no termina en un claro: sube por una escalinata de pied
 - La canoa se mueve cada fotograma y el mapa de sombras no, así que su sombra se calcula: rayo hacia la luz en el sistema de la canoa contra la silueta del casco, el cuerpo y el sombrero.
   `BOTE 1` = interior (bordas + lanchero), `BOTE 2` = lanchero (solo sombrero), y `sombraCasco()` en el agua. La fuerza es la misma que la del mapa (`SHU.shK`).
 - Si cambia la forma del casco en `rio/boat.js` (`bw`, `sheerH`, `keelY`, `ZS`, `ZB`), hay que cambiar `boW`, `boH`, `k` y `boU`.
+
+## Puntos en el espejo y calidad automática (v160)
+
+- three calcula el tamaño de `THREE.Points` con la altura de la pantalla, también al dibujar en el espejo (mucho más bajo): salían ~5 veces más grandes. `puntos(material)` en `reflejo.js` los encoge durante ese dibujo (luciérnagas, fuegos artificiales).
+  Pétalos, hojas, nieve y salpicaduras llevan `sinEspejo`: a su tamaño real miden menos de un píxel del espejo y parpadearían.
+- Calidad automática (`extras.js`): empieza según la cantidad de píxeles (tope 1,9 millones), por debajo de 27 fps baja efectos y nitidez a la vez, y recuerda en `rio3d-auto` lo que aguantó ese tamaño de pantalla.
+- `?medir=3` da milisegundos además de porcentaje tarde, y compara 2×, 1.5×, 1.25× y los tres niveles de efectos. Fuerza calidad alta: no es el ritmo de una partida normal.
+

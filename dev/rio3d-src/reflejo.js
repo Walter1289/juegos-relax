@@ -23,6 +23,9 @@ export const RFGLSL=`uniform sampler2D rfT;uniform mat4 rfM;uniform vec4 rfP;
   vec3 cielo=skyRefl(dir)*.86;return mix(cielo,pow(s.rgb,vec3(2.2))*.93+cielo*(1.-s.a),k);}`;
 /* capa 1: se ve en el juego pero no en el espejo (cielo, agua, la propia canoa, ondas, lluvia) */
 export const sinEspejo=o=>{if(o)o.traverse(q=>{if(!q.isLight)q.layers.set(1)})   /* las luces se quedan: si cambiara su número habría que compilar otros programas */;return o};
+/* three mide los puntos (PointsMaterial) con la altura de la pantalla aunque dibuje en el espejo, que es varias veces más bajo: saldrían gigantes.
+   Los que sí deben reflejarse se apuntan aquí y se encogen mientras dura ese dibujo */
+const PUN=[];export const puntos=m=>{PUN.push(m);return m};
 const tam=new THREE.Vector2(),ojo=new THREE.PerspectiveCamera(),pl=new THREE.Plane(),cp=new THREE.Vector4(),qv=new THREE.Vector4(),v=new THREE.Vector3(),at=new THREE.Vector3(),UP=new THREE.Vector3(0,1,0),NEG=new THREE.Color(0),cc=new THREE.Color();
 let n=0,esp=0,rt=null,yAct=0,k=0;
 /* y: altura del plano pedido o null (sin reflejo) · cada: un dibujo cada tantos fotogramas · luz: direccional cuya sombra se omite en el espejo */
@@ -46,7 +49,8 @@ export function espejo(R,scene,cam,dt,y,cada,luz){const P=RF.P.value;
   MOJ.value.w=1;AO.P.value.x=0;NV.B.value.w=1;if(luz&&luz.shadow)luz.shadow.intensity=0;
   const su=R.shadowMap.needsUpdate;R.shadowMap.needsUpdate=false;   /* el mapa de sombras lo rehace el dibujo principal */
   P.x=0;RF.T.value=null;   /* las pilas y arroyos que salgan en el espejo no pueden leer la imagen que se está dibujando */
-  R.setClearColor(NEG,0);R.setRenderTarget(rt);R.render(scene,ojo);R.setRenderTarget(null);P.x=k;RF.T.value=rt.texture;R.setClearColor(cc,ca);R.shadowMap.needsUpdate=su;
+  const ep=h/s.y;for(const m of PUN)if(m.size!==undefined)m.size*=ep;else m.uniforms.sc.value*=ep;
+  R.setClearColor(NEG,0);R.setRenderTarget(rt);R.render(scene,ojo);R.setRenderTarget(null);for(const m of PUN)if(m.size!==undefined)m.size/=ep;else m.uniforms.sc.value/=ep;P.x=k;RF.T.value=rt.texture;R.setClearColor(cc,ca);R.shadowMap.needsUpdate=su;
   MOJ.value.w=a;AO.P.value.x=b;NV.B.value.w=c;if(luz&&luz.shadow)luz.shadow.intensity=d}
 /* ---------- agua de estanques, pilas y arroyos ----------
    Mismo carácter que el río: ondas de ruido, cielo o reflejo planar, orilla más clara y centro hondo. */

@@ -1,4 +1,5 @@
 /* special.js — momentos únicos: estrella fugaz y celebración final (farolillos que suben + luciérnagas con campanitas) */
+import {puntos} from '../reflejo.js';
 import * as THREE from 'three';
 import {scene,RT} from './core.js';
 import {A} from '../audio.js';
@@ -19,7 +20,7 @@ fl2G=new THREE.BufferGeometry();
 for(let i=0;i<40;i++)fl2B.push([-4+Math.random()*13,Y0+.6+Math.random()*3,2+Math.random()*3,Math.random()*6.28]);
 fl2G.setAttribute('position',new THREE.BufferAttribute(fl2P,3));
 fl2M=new THREE.PointsMaterial({color:0xffe9a8,size:.5,map:glowTex,transparent:true,opacity:0,blending:THREE.AdditiveBlending,depthWrite:false});
-fl2=new THREE.Points(fl2G,fl2M);fl2.frustumCulled=false;fl2.visible=false;scene.add(fl2);
+fl2=new THREE.Points(fl2G,fl2M);fl2.frustumCulled=false;fl2.visible=false;puntos(fl2M);scene.add(fl2);
 for(let i=0;i<FLN;i++){
   const g=new THREE.Group(),bm=new THREE.MeshBasicMaterial({color:i%3?0xffb86b:0xf7a3b8,transparent:true,opacity:0});
   g.add(new THREE.Mesh(new CylinderGeometry(.2,.15,.34,8),bm));

@@ -8,7 +8,7 @@ import {tr,lang,setLang} from './i18n.js';
    linternas que se sueltan y ajustes. Se mantiene aparte de main.js para no inflarlo. */
 export function initExtras(C){
   const {R,scene,cam,canvas,el,toast,P,LM,lmFound,lmPos,LMS,mkLantern,cx,hw,A,SEAS,seasonIdx}=C;
-  const X={photo:false,want:null};
+  const X={photo:false,want:null};if(window.__r3d)window.__r3d.X=X;else window.__xDep=X;
   const ls={get(k,d){try{const v=localStorage.getItem(k);return v===null?d:v}catch(e){return d}},set(k,v){try{localStorage.setItem(k,v);return true}catch(e){return false}},del(k){try{localStorage.removeItem(k)}catch(e){}}};
   const SE=SEAS[seasonIdx()];
 
@@ -49,14 +49,23 @@ export function initExtras(C){
   let qmode=ls.get('rio3d-q','auto'),lvl=Math.max(0,maxL-1),ceil=maxL,ema=1/60,tAcc=0,cool=5,good=0,bad=0,lastUp=0,curRatio=0;
   /* nivel de efectos: 2 todo · 1 sin oclusión ambiental, sin brillo ni niebla cercana · 0 además sin sombras. Cambian con fundidos */
   let fx=2,fxCeil=2,tope=0,prev=null,igual=0;
+  /* punto de partida: una tableta tiene unas tres veces los píxeles de un teléfono, así que se empieza por cantidad de píxeles y no por densidad.
+     Lo que cada equipo aguantó la última vez se recuerda (por tamaño de pantalla) para no empezar siempre lento */
+  const pant=[innerWidth,innerHeight].sort((a,b)=>a-b).join('x');
+  while(lvl>1&&innerWidth*innerHeight*LV[lvl]*LV[lvl]>1.9e6)lvl--;
+  try{const g=JSON.parse(ls.get('rio3d-auto','null'));if(g&&g.p===pant&&g.l>=0&&g.l<=maxL&&g.f>=0&&g.f<=2){lvl=g.l;fx=g.f}}catch(e){}
+  let quieto=0;const recuerda=()=>{ls.set('rio3d-auto',JSON.stringify({p:pant,l:lvl,f:fx}))};
   const FIX={hi:2,mid:1.25,lo:.85},FXF={hi:2,mid:1,lo:0};
-  X.fx=()=>X.photo?2:qmode==='auto'?fx:FXF[qmode]!=null?FXF[qmode]:2;
+  X.fx=()=>X.photo?2:window.__fxM!=null?window.__fxM:qmode==='auto'?fx:FXF[qmode]!=null?FXF[qmode]:2;
   X.low=()=>X.fx()===0;
   const ratioFor=()=>X.photo?Math.min(dpr,1.75):qmode==='auto'?Math.min(LV[lvl],dpr):Math.min(FIX[qmode]||1,dpr);
   function applyRatio(){const r=ratioFor();if(Math.abs(r-curRatio)>.01){curRatio=r;R.setPixelRatio(r);R.setSize(innerWidth,innerHeight,false);rtSize()}}
   /* Baja: primero los efectos y después la nitidez, que es lo que más se nota a lo lejos. Sube en orden inverso.
      tope: algunos equipos limitan la pantalla a 30 fps (ahorro de batería). Si dos recortes seguidos no mejoran nada y el ritmo es ese, se deshacen. */
-  const baja=()=>{prev={ema,fx,lvl};if(fx>0){fx--;if(lastUp&&performance.now()-lastUp<30000)fxCeil=Math.min(fxCeil,fx)}else if(lvl>0&&(LV[lvl]>1.25||ema>.027)){lvl--;if(lastUp&&performance.now()-lastUp<30000)ceil=Math.min(ceil,lvl)}else{prev=null;return}
+  const baja=()=>{prev={ema,fx,lvl};quieto=0;
+    /* muy por debajo (menos de 27 fps): efectos y nitidez a la vez, sin ir de uno en uno */
+    if(ema>.037&&(fx>0||lvl>1)){if(fx>0)fx--;if(lvl>1)lvl-=ema>.055&&lvl>2?2:1;cool=2;bad=good=0;applyRatio();return}
+    if(fx>0){fx--;if(lastUp&&performance.now()-lastUp<30000)fxCeil=Math.min(fxCeil,fx)}else if(lvl>0&&(LV[lvl]>1.25||ema>.027)){lvl--;if(lastUp&&performance.now()-lastUp<30000)ceil=Math.min(ceil,lvl)}else{prev=null;recuerda();return}
     cool=5;bad=good=0;applyRatio()};
   X.tick=function(d){
     if(document.hidden||!C.started()||X.photo)return;
@@ -66,8 +75,9 @@ export function initExtras(C){
     if(prev){const mejora=1-ema/prev.ema;igual=mejora<.04&&ema>.0315&&ema<.0355?igual+1:0;prev=null;if(igual>=2){tope=ema;fx=fxCeil=2;lvl=Math.max(0,maxL-1);igual=0;cool=5;applyRatio();return}}
     const lento=tope?tope*1.2:.0205,rapido=tope?tope*1.05:.0178;
     if(ema>lento){bad++;good=0}else if(ema<rapido){good++;bad=0}else{good=0;bad=0}
+    if(bad===0&&++quieto===20&&!tope)recuerda();
     if(bad>=2)baja();
-    else if(good>=12){if(lvl<Math.min(ceil,maxL)){lvl++;good=0;cool=8;lastUp=performance.now();applyRatio()}else if(fx<fxCeil){fx++;good=0;cool=8;lastUp=performance.now()}}
+    else if(good>=12){if(lvl<Math.min(ceil,maxL)){lvl++;good=quieto=0;cool=8;lastUp=performance.now();applyRatio()}else if(fx<fxCeil){fx++;good=quieto=0;cool=8;lastUp=performance.now()}}
   };
   const qLabel=()=>qmode==='auto'?'Auto (ahora '+Math.min(LV[lvl],dpr).toFixed(2)+'×)':'Fija';
 

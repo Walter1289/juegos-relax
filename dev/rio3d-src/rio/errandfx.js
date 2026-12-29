@@ -10,7 +10,7 @@ export function errandFx(c,f,w){
   if(!pool)build();on=true;const e=c.err,n=Math.min(N,e.n||14),rise=e.mode==='rise',col=((e.col[0]<<16)|(e.col[1]<<8)|e.col[2]);
   for(let i=0;i<N;i++){const s=pool[i];if(i>=n){s.visible=false;continue}
     const o=_o[i],L=(c.t*(rise?.22:.3)+o.ph)%1,a=Math.sin(Math.PI*L);
-    s.visible=true;s.material.color.setHex(col);s.material.opacity=Math.min(1,a*(rise?.95:.85)*w);
+    s.visible=true;s.layers.set(rise?0:1);s.material.color.setHex(col);s.material.opacity=Math.min(1,a*(rise?.95:.85)*w);
     const drift=Math.sin(c.t*.8+o.dr)*(rise?.5:.9);
     s.position.set(f.x+o.x+drift,f.y+(rise?.3+L*6.5:7.5-L*7.5),f.z+o.z+Math.cos(c.t*.7+o.dr)*.5);
     s.scale.setScalar(o.sz*(rise?.9:.7)*(rise?1:1.1))}

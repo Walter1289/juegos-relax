@@ -1,4 +1,5 @@
 /* fx.js — efectos ambientales: humo, lluvia, luciérnagas y partículas de espuma/destellos */
+import {sinEspejo,puntos} from '../reflejo.js';
 import * as THREE from 'three';
 import {scene,RT} from './core.js';
 import {clamp,spr,glowTex,puffTex} from './util.js';
@@ -23,12 +24,12 @@ export function initAmbient(){
   rain=new THREE.LineSegments(rainG,new THREE.LineBasicMaterial({color:0xcfd8ff,transparent:true,opacity:.0,fog:true}));rain.frustumCulled=false;scene.add(rain);
   snG=new THREE.BufferGeometry();for(let i=0;i<SN;i++)sv.push([Math.random()*34-14,Math.random()*18,Math.random()*20-9,Math.random()*6.28,.7+Math.random()*.9]);
   snG.setAttribute('position',new THREE.BufferAttribute(sp,3));
-  snM=new THREE.PointsMaterial({map:glowTex,color:0xffffff,size:.3,transparent:true,opacity:0,depthWrite:false,fog:false});snow=new THREE.Points(snG,snM);snow.frustumCulled=false;snow.visible=false;scene.add(snow);
+  snM=new THREE.PointsMaterial({map:glowTex,color:0xffffff,size:.3,transparent:true,opacity:0,depthWrite:false,fog:false});snow=new THREE.Points(snG,snM);snow.frustumCulled=false;sinEspejo(snow);snow.visible=false;scene.add(snow);
   ffG=new THREE.BufferGeometry();
   for(let i=0;i<FFN;i++)ffB.push([Math.random()*30-14,Math.random()*9+1,Math.random()*14-6,Math.random()*6.28]);
   ffG.setAttribute('position',new THREE.BufferAttribute(ffP,3));
   ffM=new THREE.PointsMaterial({color:0xfff2a0,size:.4,map:glowTex,transparent:true,opacity:0,blending:THREE.AdditiveBlending,depthWrite:false});
-  ff=new THREE.Points(ffG,ffM);ff.frustumCulled=false;scene.add(ff);
+  ff=new THREE.Points(ffG,ffM);ff.frustumCulled=false;puntos(ffM);scene.add(ff);
 }
 // prog: progreso total (0..1); nichos: ¿reparados? (más luciérnagas)
 export function ambientStep(dt,prog,nichos){
