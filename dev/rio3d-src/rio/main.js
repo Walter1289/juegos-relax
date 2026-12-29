@@ -16,7 +16,7 @@ import {applyEnv,water,env,todName,sky,sunS,moonS,stars} from './env.js';
 import {swayU} from './props.js';
 import {plantasEspejo,ensureTerrain,cullInstances,completa} from './terrain.js';
 import {iniciaSombras,silueta,sombrasPaso,sombrasListas,SHU} from '../sombras.js';
-import {sakM,pineM,crownM,trunkM,umbM,bushM,bambM,bleafM,padM,lotM} from './props.js';
+import {reedM,LEJ,sakM,pineM,crownM,trunkM,umbM,bushM,bambM,bleafM,padM,lotM} from './props.js';
 import {causticas,causeRio,causeEstanque} from '../caustica.js';
 import {SU} from './skyfx.js';
 import {espejo,sinEspejo,AT,aguaNiebla} from '../reflejo.js';
@@ -40,6 +40,8 @@ import {stepPlayer} from './player.js';
 import {initPad,addPadTexts} from '../steerpad.js';
 import {skipCine} from './state.js';
 import {LM,lmFound,lmMade} from './lm-data.js';
+import {calienta} from '../calienta.js';
+import {avanza} from '../traza.js';
 import {farolesCerca,MOJ} from '../relieve.js';
 import {aoRio,aoOpc} from '../oclusion.js';
 import {NV} from '../niebla.js';
@@ -89,6 +91,8 @@ marcaBote(lanchero,2);{const q=lanchero.parent;q.remove(lanchero);marcaBote(q,1)
 /* lo que flota cerca también recibe la sombra de los árboles */
 for(const o of [...farBoats,...fish,...wbirds])o.traverse(m=>{if(m.isMesh&&m.material.isMeshToonMaterial&&!m.material.transparent)m.receiveShadow=true});
 if(medir)window.__medCam=(e,l)=>{cam.position.copy(e);cam.lookAt(l);cam.updateMatrixWorld()};
+/* plantas que no se ven al empezar (el bambú, el follaje lejano): sus programas y mallas se preparan en los primeros segundos y no cuando asoman */
+let previa=(function*(){const L=[bambM,bleafM,reedM,umbM,bushM,pineM,crownM,trunkM,...sakM,...LEJ.values()];for(const m of L)if(!m.instanceColor&&(m===bambM||m===bleafM))m.setColorAt(0,new THREE.Color(1,1,1));yield* calienta({updateMatrixWorld(){},traverse:f=>L.forEach(f)},{})})();
 /* ---------- bucle ---------- */
 function frame(now,manual){
   if(!manual)requestAnimationFrame(frame);
@@ -115,6 +119,7 @@ function frame(now,manual){
   bl.material.color.set(0xffe2a8);
   updateRocks(dt,P.dist||s);updateOrilla(P.dist||s);updateFarBoats(dt,P.dist||s);updateMassifs(P.dist||s);massMistMat.color.copy(scene.fog.color).multiplyScalar(1.05);updateCritters(dt,P.dist||s);updateFish(dt,P.dist||s);updateFauna(dt,P.dist||s);foamMat.opacity=.55+.15*Math.sin(P.t*.8);foam.position.y=Math.sin(P.t*.9)*.01;
   updateLanterns(P.t,P.dist||s);updateLandmarks(P.dist||s);
+  if(previa&&S.started&&avanza(previa,'plantas nuevas').done)previa=null;
   collectLanterns();updateDayLamp(P.t,P.dist||s);
   updateRipples(dt);
   /* ondas: la rejilla va delante de la canoa, o donde esté la cámara al bajar a tierra; las orillas y las piedras las devuelven */

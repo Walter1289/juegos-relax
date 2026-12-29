@@ -141,7 +141,7 @@ export function* buildNara(g,gy,k,B){
   yield;for(let i=0;i<8;i++)bx(g,.95,.06,.95,0x9a9a94,lat(u0+.8+i*.95),PY+.06,zA+(hash(k,i+500)-.5)*.2,STX);
   yield;const edge=(ua,za,ub,zb,sd2)=>{const n=Math.max(2,Math.round(Math.hypot(ub-ua,zb-za)/1.4));for(let i=0;i<=n;i++){const t=i/n,u=ua+(ub-ua)*t,z=za+(zb-za)*t,j=i+sd2;
     rock(g,.8+hash(k,j+600)*.35,hash(k,j+601)>.5?STN:STNL,lat(u),PY-.35,z,j+7,.8);if(i%2===0)moss(g,lat(u),PY+.12,z,.34,j,MOSS2)}};
-  yield;edge(u0,zA-6,u1,zA-6,0);edge(u0,zA+6,u1,zA+6,40);edge(u1,zA-6,u1,zA+6,80);edge(u0,zA-6,u0,zA-2.4,120);edge(u0,zA+2.4,u0,zA+6,150);
+  yield;edge(u0,zA-6,u1,zA-6,0);yield;edge(u0,zA+6,u1,zA+6,40);yield;edge(u1,zA-6,u1,zA+6,80);yield;edge(u0,zA-6,u0,zA-2.4,120);yield;edge(u0,zA+2.4,u0,zA+6,150);
   /* cerca de madera en los lados y el fondo de la terraza */
   yield;const rail=(ua,za,ub,zb)=>{const L2=Math.hypot(ub-ua,zb-za),n=Math.max(2,Math.round(L2/1.3));
     for(let i=0;i<=n;i++){const t=i/n;cyl(g,.05,.06,1.0,WOOD,lat(ua+(ub-ua)*t),PY+.5,za+(zb-za)*t,5)}
@@ -160,6 +160,6 @@ export function* buildNara(g,gy,k,B){
   yield;const spots=[{x:lat(uS-3.95),z:zA,r:3.2,a:'suzu'},{x:lat(uK),z:zK,r:3.4,a:'kane'}];
   /* el arroyo que nunca calla: la fuente (shishi-odoshi) y el camino, donde se acerca el agua */
   /* —— árboles: cedros al fondo y a los lados, arces junto a la escalinata —— */
-  yield;[[L.uP0+3,-9.5],[L.uP0+8,9.5],[L.uP0+11,-8.5],[L.uP0+13.5,0],[L.uP0+13,5.5],[L.uP0+12.5,-5],[L.uP0+5,11],[L.uP0-4,-9]].forEach(([u,z],i)=>{const x=lat(u),zz=zA+z;cedar(g,x,gy(x,zz),zz,19+hash(k,i+700)*7,i+1)});
-  yield;[[L.U0+6,-4.8],[L.U0+11,4.9],[L.uL1+2,-4.9]].forEach(([u,z],i)=>{const x=lat(u),zz=zA+z;momiji(g,x,gy(x,zz),zz,1.05+hash(k,i+720)*.3,i+3)});
+  yield;{let i=0;for(const [u,z] of [[L.uP0+3,-9.5],[L.uP0+8,9.5],[L.uP0+11,-8.5],[L.uP0+13.5,0],[L.uP0+13,5.5],[L.uP0+12.5,-5],[L.uP0+5,11],[L.uP0-4,-9]]){yield;const x=lat(u),zz=zA+z;cedar(g,x,gy(x,zz),zz,19+hash(k,i+700)*7,i+1);i++}}
+  yield;{let i=0;for(const [u,z] of [[L.U0+6,-4.8],[L.U0+11,4.9],[L.uL1+2,-4.9]]){yield;const x=lat(u),zz=zA+z;momiji(g,x,gy(x,zz),zz,1.05+hash(k,i+720)*.3,i+3);i++}}
   return {surf,rampY,lat,uS,uK,zK,PY,pier:pr,spots,suzu:sh.userData.suzu,kane:kt.userData.bell,klog:kt.userData.log,mist:mistSprites(g,k,L,lat,gy)}}

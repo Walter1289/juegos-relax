@@ -132,6 +132,12 @@ function suelda(g){const N=Object.keys(g.attributes).map(k=>[k,g.attributes[k]])
   const igual=(a,b)=>{for(const [,q,s,e] of Z)for(let c=0;c<s;c++)if(Math.round(q[a*s+c]*e)!==Math.round(q[b*s+c]*e))return false;return true};
   for(let i=0;i<n;i++){let h=0;const p=Z[0];for(const [,q,s,e] of Z)for(let c=0;c<s;c++)h=(Math.imul(h,31)+Math.round(q[i*s+c]*e))|0;let j=(h>>>0)%M;while(T[j]>=0&&!igual(U[T[j]],i))j=(j+1)%M;if(T[j]<0){T[j]=U.length;U.push(i)}I[i]=T[j]}
   const r=new THREE.BufferGeometry();for(const [k,q,s] of Z){const a=new Float32Array(U.length*s);for(let i=0;i<U.length;i++)for(let c=0;c<s;c++)a[i*s+c]=q[U[i]*s+c];r.setAttribute(k,new THREE.BufferAttribute(a,s))}r.setIndex(new THREE.BufferAttribute(I,1));return r}
+/* une mallas con los mismos atributos copiando unos miles de vértices por paso; mergeGeometries lo haría todo en uno */
+function* une(G){const K=Object.keys(G[0].attributes);if(G.some(x=>!x.index||Object.keys(x.attributes).length!==K.length||K.some(k=>!x.attributes[k])))return mergeGeometries(G);
+  let n=0,m=0;for(const x of G){n+=x.attributes.position.count;m+=x.index.count}const r=new THREE.BufferGeometry(),I=n>65535?new Uint32Array(m):new Uint16Array(m),D=K.map(k=>{const a=G[0].attributes[k];return[k,new Float32Array(n*a.itemSize),a.itemSize]});yield;
+  let o=0,q=0,c=0;for(const x of G){const v=x.attributes.position.count,ix=x.index.array;for(const [k,d,s] of D){const a=x.attributes[k];if(a.normalized||!(a.array instanceof Float32Array)){for(let i=0;i<v;i++)for(let j=0;j<s;j++)d[(o+i)*s+j]=a.getComponent(i,j)}else d.set(a.array.length===v*s?a.array:a.array.subarray(0,v*s),o*s)}
+    for(let i=0;i<ix.length;i++)I[q+i]=ix[i]+o;o+=v;q+=ix.length;if((c+=v)>5000){c=0;yield}}
+  for(const [k,d,s] of D)r.setAttribute(k,new THREE.BufferAttribute(d,s));r.setIndex(new THREE.BufferAttribute(I,1));return r}
 export function* fundeLM(g){
   g.updateMatrixWorld(true);_inv.copy(g.matrixWorld).invert();
   const buckets=new Map(),glows=[],gone=[],todos=[];g.traverse(o=>todos.push(o));let nv=0;
@@ -148,7 +154,7 @@ export function* fundeLM(g){
     let b=buckets.get(key);if(!b){b={mat:nat?mt:enBlanco(mt),geos:[]};buckets.set(key,b)}b.geos.push(geo);gone.push(o);if((nv+=geo.attributes.position.count)>600){nv=0;yield}}
   for(const o of gone){if(o.parent)o.parent.remove(o);o.geometry.dispose();if(o.material.dispose&&!o.material.userData.fijo&&![...buckets.values()].some(b=>b.mat===o.material))o.material.dispose()}
   for(const b of buckets.values()){yield;if(b.geos.some(x=>x.attributes.aBor)){if(!nat0(b.mat)&&b.mat.isMeshToonMaterial){b.mat.defines=Object.assign({},b.mat.defines,{SDF:''});for(const x of b.geos)if(!x.attributes.aBor)x.setAttribute('aBor',new THREE.BufferAttribute(new Float32Array(x.attributes.position.count*4).fill(99),4))}else for(const x of b.geos)x.deleteAttribute('aBor')}
-    const mg=mergeGeometries(b.geos);b.geos.forEach(x=>x.dispose());if(!mg)continue;const me=new THREE.Mesh(mg,b.mat);g.add(me);(g.userData.solido||(g.userData.solido=[])).push(me)}
+    const mg=yield* une(b.geos);b.geos.forEach(x=>x.dispose());if(!mg)continue;const me=new THREE.Mesh(mg,b.mat);g.add(me);(g.userData.solido||(g.userData.solido=[])).push(me)}
   if(glows.length){const n=glows.length,q=new THREE.PlaneGeometry(1,1),ig=new THREE.InstancedBufferGeometry();ig.index=q.index;ig.setAttribute('position',q.attributes.position);ig.setAttribute('uv',q.attributes.uv);
     const C=new Float32Array(n*3),S=new Float32Array(n),L=new Float32Array(n*3),B=new Float32Array(n);
     glows.forEach((s,i)=>{_v.setFromMatrixPosition(s.matrixWorld).applyMatrix4(_inv);C.set([_v.x,_v.y,_v.z],i*3);S[i]=s.scale.x;L.set([s.material.color.r,s.material.color.g,s.material.color.b],i*3);B[i]=s.userData.base;

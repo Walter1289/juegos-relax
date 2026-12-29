@@ -19,13 +19,14 @@ const b8=v=>Math.max(0,Math.min(255,Math.round(v*255)));
 const CW=64,CH=96,memo=new Map();
 /* salientes que parten la cortina: x de lado a lado, y desde arriba, a medio ancho. Los usan el mapa y las piedras que se ven */
 export const salientes=sem=>{const r=i=>hash(sem,i+.5);return Array.from({length:7},(_,i)=>({x:.12+.76*r(i),y:.16+.68*r(i+20),a:.05+.07*r(i+40)}))};
-export function mapaCortina(sem){if(memo.has(sem))return memo.get(sem);
+export const mapaCortina=sem=>{const g=cortinaPorPartes(sem);let r;do r=g.next();while(!r.done);return r.value};
+export function* cortinaPorPartes(sem){if(memo.has(sem))return memo.get(sem);
   const n=CW*CH,q=new Float32Array(n),vx=new Float32Array(n),es=new Float32Array(n),r=i=>hash(sem,i+.5),pie=salientes(sem);
-  for(let i=0;i<2600;i++){const h=r(i+100),c=[.24,.5,.77][i%3];let x=i%5?c+(h-.5)*.36*(.5+r(i+3000)):.06+.88*h,u=0;
+  for(let i=0;i<2600;i++){if(i%130===129)yield;const h=r(i+100),c=[.24,.5,.77][i%3];let x=i%5?c+(h-.5)*.36*(.5+r(i+3000)):.06+.88*h,u=0;
     for(let y=0;y<1;y+=1/CH){let choca=0;for(const p of pie){const dy=p.y-y,dx=x-p.x;if(dy>0&&dy<.09&&Math.abs(dx)<p.a){u+=(dx<0?-1:1)*(1-Math.abs(dx)/p.a)*.0032;choca=1-dy/.09}}
       u+=(c-x)*.00016;u*=.965;x+=u;if(x<.01||x>.99)break;const k=(y*CH|0)*CW+(x*CW|0);q[k]++;vx[k]+=u;es[k]+=choca}}
   const bl=(a,s)=>{for(let e=0;e<s;e++){const o=a.slice();for(let y=0;y<CH;y++)for(let x=0;x<CW;x++){let t=0,w=0;for(const [i,j,m] of[[0,0,4],[1,0,2],[-1,0,2],[0,1,1.5],[0,-1,1.5]]){const X=x+i,Y=y+j;if(X<0||Y<0||X>=CW||Y>=CH)continue;t+=o[Y*CW+X]*m;w+=m}a[y*CW+x]=t/w}}};
-  bl(q,3);bl(vx,3);bl(es,3);let mx=0;for(const v of q)mx=Math.max(mx,v);const d=new Uint8Array(n*4);
+  for(const a of[q,vx,es])for(let i=0;i<3;i++){bl(a,1);yield}let mx=0;for(const v of q)mx=Math.max(mx,v);const d=new Uint8Array(n*4);
   for(let y=0;y<CH;y++)for(let x=0;x<CW;x++){const k=y*CW+x,o=((CH-1-y)*CW+x)*4,m=q[k]||1e-3;d[o]=b8(.5+vx[k]/m*38);d[o+1]=b8(.35+.65*Math.sqrt(y/CH));d[o+2]=b8(Math.pow(q[k]/mx*2.1,.6));d[o+3]=b8(es[k]/m*1.5)}
   const t=DT(d,CW,CH);memo.set(sem,t);return t}
 const FLUJO='uniform sampler2D noiseTex;'+FLUYE;
@@ -48,7 +49,8 @@ export function matCortina(sem,w,h){const key=[sem,w,h].join();let m=AGUACAE.get
 #include <colorspace_fragment>
    }`});m.userData.comp=true;AGUACAE.set(key,m);return m}
 /* ---------- poza y arroyo: rg = rumbo · b = espuma · a = calado ---------- */
-const poner=(W,H,f)=>{const d=new Uint8Array(W*H*4);for(let y=0;y<H;y++)for(let x=0;x<W;x++){const [a,b,e,c]=f((x+.5)/W,(y+.5)/H),o=(y*W+x)*4;d[o]=b8(a*.5+.5);d[o+1]=b8(b*.5+.5);d[o+2]=b8(e);d[o+3]=b8(c)}return DT(d,W,H)};
+/* los mapas se calculan por filas (generadores): unos milisegundos por fotograma */
+const poner=function*(W,H,f){const d=new Uint8Array(W*H*4);for(let y=0;y<H;y++){if(y%6===5)yield;for(let x=0;x<W;x++){const [a,b,e,c]=f((x+.5)/W,(y+.5)/H),o=(y*W+x)*4;d[o]=b8(a*.5+.5);d[o+1]=b8(b*.5+.5);d[o+2]=b8(e);d[o+3]=b8(c)}}return DT(d,W,H)};
 /* campo = fuente + desagüe + piedras que apartan la corriente (dipolos) y dejan espuma detrás */
 const campo=(P,base,F,S,O)=>{let u=base[0],v=base[1],e=0;for(const [x,y,k] of F){const dx=P[0]-x,dy=P[1]-y,r=dx*dx+dy*dy+.03;u+=dx/r*k;v+=dy/r*k}for(const [x,y,k] of S){const dx=x-P[0],dy=y-P[1],r=dx*dx+dy*dy+.05;u+=dx/r*k;v+=dy/r*k}
   for(const [x,y,R] of O){const dx=P[0]-x,dy=P[1]-y,r=Math.hypot(dx,dy)||1e-3,a=R*R/Math.max(r*r,R*R*.6),n=(u*dx+v*dy)/r;u-=2*n*dx/r*a*.55;v-=2*n*dy/r*a*.55;const l=Math.hypot(u,v)||1,de=(dx*u+dy*v)/l,la=Math.abs(dx*v-dy*u)/l;e+=Math.exp(-Math.pow((r-R)/(R*.35),2))*.6+(de>0?Math.exp(-de/(R*2.6))*Math.max(0,1-la/(R*1.05))*.7:0)}

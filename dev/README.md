@@ -294,3 +294,12 @@ El sendero del bambú ya no termina en un claro: sube por una escalinata de pied
 - **`rio/fuego.js`**: `llama`, `vela`, `vapor` (planos que giran hacia la cámara, forma por ruido) y `BRASA`. Materiales compartidos. Los usan `irori` y `shokudai` en todos los lugares. Sin destellos (0 % de zonas con más de 3/s).
 - **`rio/lm-te.js`**: interior completo de la casa de té. `interior(h,sel)` pone el define `DENTRO`: luz ambiente cálida multiplicada por el color de cada pieza (sustituye a los `emissive` sueltos) y permite fundir casi todo. También la usa la casa del jardín de sakura.
 - Bajo techo (`S.indoor`), el fuego y las lámparas alumbran también de día.
+
+## Versiones 0.x y tirones cascada → casa de té (V 0.172)
+
+- **Numeración**: el juego está en desarrollo; la versión pasa a `0.NNN` (`VERSION = 'v0.172'` en `sw.js`). `build.sh` la copia al menú y a la sonda.
+- **Causa de los tirones**: al asomar un lugar, el primer uso de cada programa consulta todos sus uniformes de golpe (~20 programas en un cuadro). `calienta.js` lo hace ahora de uno en uno antes de mostrarlo. El bambú y el follaje lejano se preparan al empezar (`previa` en `main.js`).
+- `R.debug.checkShaderErrors` solo está activo en local: los registros de programa esperan a la GPU.
+- **Obras más finas**: cascada, casa de té, bambú, templo, puente y casa del jardín ceden el paso más a menudo; `fundeLM` une las mallas por partes (`une`); los mapas de corriente y la oclusión se calculan por filas.
+- **Ritmo**: con más de un cuadro largo de cada doce se fija en 30, y espera más antes de volver a probar 60.
+- Pruebas: `dev/tests/pasos.js <sitio> "[6]"` (pasos largos al armar un lugar) y `dev/tests/tramo.js <sitio>` (recorrido con las llamadas a la GPU que más tardan).

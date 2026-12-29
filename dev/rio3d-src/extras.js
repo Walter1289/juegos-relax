@@ -63,14 +63,14 @@ export function initExtras(C){
   function applyRatio(){const r=ratioFor();if(Math.abs(r-curRatio)>.01){curRatio=r;R.setPixelRatio(r);R.setSize(innerWidth,innerHeight,false);rtSize()}}
   /* Ritmo: un equipo que tarda entre 17 y 33 ms alterna cuadros de 16 y de 33 y se siente a tirones; se fija en uno de cada dos.
      En ese modo, la vuelta que se salta sirve para mirar si la GPU ya había terminado: si casi siempre es así, sobra tiempo. */
-  let espera=10,solto=-1e9,fijo=false,cerca=null,nV=0,nL=0;const gl2=R.getContext(),medible=!/[?&]medir=/.test(location.search);
+  let cu=0,la=0,espera=10,solto=-1e9,fijo=false,cerca=null,nV=0,nL=0;const gl2=R.getContext(),medible=!/[?&]medir=/.test(location.search);
   X.salta=ms=>{if(!fijo||qmode!=='auto'||X.photo||ms>=28)return false;if(cerca){nV++;const st=gl2.getSyncParameter(cerca,gl2.SYNC_STATUS);if(st===gl2.SIGNALED)nL++;gl2.deleteSync(cerca);cerca=null}return true};
   X.valla=()=>{if(!fijo||!gl2.fenceSync)return;if(cerca)gl2.deleteSync(cerca);cerca=gl2.fenceSync(gl2.SYNC_GPU_COMMANDS_COMPLETE,0);gl2.flush()};
   const mueve=n=>{const v=Math.max(techo,Math.min(ESCA.length-1,paso+n));if(v===paso)return false;paso=v;quieto=bad=good=0;nV=nL=0;applyRatio();return true};
   let tTecho=0;
   X.tick=function(d){if(/[?&]medir=4/.test(location.search))return;
     if(document.hidden||!C.started()||X.photo)return;
-    d=Math.min(d,.1);ema+=(d-ema)*.05;tAcc+=d;if(tAcc<1)return;const t=tAcc;tAcc=0;
+    d=Math.min(d,.1);ema+=(d-ema)*.05;tAcc+=d;cu++;if(d>.024)la++;if(tAcc<1)return;const tr=la/cu;la=cu=0;const t=tAcc;tAcc=0;
     if(qmode!=='auto'){applyRatio();return}
     if(cool>0){cool--;if(!curRatio)applyRatio();return}
     if(techo&&(tTecho-=t)<=0)techo=0;
@@ -79,7 +79,8 @@ export function initExtras(C){
     if(bad>=2){/* si lo que acaba de subir no cabe, no se intenta otra vez en un buen rato */if(performance.now()-subio<25000){techo=Math.min(ESCA.length-1,paso+1);tTecho=180}
       if(!mueve(ema>.048?2:1))bad=0;cool=3;ema=Math.min(ema,.034);return}
     if(!bad&&++quieto===20)recuerda();
-    if(!fijo&&medible&&ema>.0195&&ema<.0355){fijo=true;good=0;espera=performance.now()-solto<60000?Math.min(90,espera*3):10;return}
+    /* mezclar cuadros de 16 y de 33 se siente peor que 30 parejos: con uno de cada doce largos ya se fija */
+    if(!fijo&&medible&&(ema>.0195||tr>.08)&&ema<.0355){fijo=true;good=0;espera=performance.now()-solto<90000?Math.min(240,espera*4):15;return}
     if(good>=(fijo&&paso<=techo?espera:10)){good=0;subio=performance.now();cool=4;if(!mueve(-1)&&fijo){fijo=false;solto=subio}}
   };
   const qLabel=()=>qmode==='auto'?'Auto (ahora '+ESCA[paso][0].toFixed(2)+'×)':'Fija';

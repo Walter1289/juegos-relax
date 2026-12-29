@@ -112,26 +112,26 @@ export function* jardinTemplo(h,k,side,pg,gh){
   /* ---------- estanque protagonista: agua, rocas de borde con musgo, islote con farol, nenúfares, malecón de observación ---------- */
   yield;{const pw=new THREE.Mesh(new THREE.CircleGeometry(1,36).rotateX(-Math.PI/2),SN?agua(0xd3e6ee,0xb4cfdb,{onda:.5}):agua(0x6aa59c,0x23606a,{onda:.75,red:1.4}));pw.layers.set(1);plano.push(pw);pw.scale.set(PRX,1,PRZ);pw.position.set(X(PCX),LV+.03,PCZ);h.add(pw);
    for(let i=0;i<26;i++){const a=i/26*TAU+hash(k,i+300)*.12,rr=.34+hash(k,i+330)*.34,e=1.04,xg=PCX+Math.cos(a)*PRX*e,z=PCZ+Math.sin(a)*PRZ*e;
-     if(Math.abs(xg-PCX)<2.2&&z>1.9)continue;roca(h,rr,0x8f8e88,X(xg),LV+rr*.12,z,i+1,{sy:.95,musgo:i%2?.2:.6,verde:MOSS[i%MOSS.length]})}
+     if(Math.abs(xg-PCX)<2.2&&z>1.9)continue;yield;roca(h,rr,0x8f8e88,X(xg),LV+rr*.12,z,i+1,{sy:.95,musgo:i%2?.2:.6,verde:MOSS[i%MOSS.length]})}
    boulder(PCX+PRX+.9,-1.4,.9,31);boulder(PCX-PRX-.8,1.3,.75,32);
    /* islote con farol y piedras de paso dentro del agua */
-   {const ix=PCX+2.2,iz=-1.1,m=new THREE.Mesh(lumpy(new THREE.IcosahedronGeometry(.95,1),.15,1.8,9,.4),veg(mat(MOSS[0]),'musgo'));m.scale.set(1.1,.42,.9);m.position.set(X(ix),LV+.12,iz);h.add(m);tourou(h,()=>LV+.28,X(ix),iz,.78);hole(ix,iz,.95)}
+   yield;{const ix=PCX+2.2,iz=-1.1,m=new THREE.Mesh(lumpy(new THREE.IcosahedronGeometry(.95,1),.15,1.8,9,.4),veg(mat(MOSS[0]),'musgo'));m.scale.set(1.1,.42,.9);m.position.set(X(ix),LV+.12,iz);h.add(m);tourou(h,()=>LV+.28,X(ix),iz,.78);hole(ix,iz,.95)}
    for(const [dx,dz] of[[-2.6,.2],[-1.6,-1.2],[.2,1.4],[1.3,.9]])cyl(h,.38,.42,.1,0x8d8b86,X(PCX+dx),LV+.07,PCZ+dz,8);
    if(!SN)for(let i=0;i<9;i++){const l=new THREE.Mesh(new THREE.CircleGeometry(.2+hash(k,i+320)*.14,9,0,5.6).rotateX(-Math.PI/2),mat(0x5f9a54));const a=hash(k,i+340)*TAU,d=hash(k,i+350)*.8;l.position.set(X(PCX+Math.cos(a)*PRX*d),LV+.045,PCZ+Math.sin(a)*PRZ*d);l.rotation.y=i;h.add(l);
      if(i%4===0){const f=new THREE.Mesh(new THREE.SphereGeometry(.12,6,4),mat(0xf2b6c8));f.scale.y=.7;f.position.set(l.position.x+.04,LV+.1,l.position.z);h.add(f)}}
    /* malecón de madera en la orilla sur para mirar a los koi */
-   bx(h,3.6,.1,1.8,0xa88460,X(PCX),LV+.2,PRZ+PCZ+.75,{map:tex('plank')});for(const dx of[-1.6,1.6])for(const dz of[-.75,.75])cyl(h,.08,.09,.3,0x6a4a3a,X(PCX+dx),LV+.05,PRZ+PCZ+.75+dz,6);
+   yield;bx(h,3.6,.1,1.8,0xa88460,X(PCX),LV+.2,PRZ+PCZ+.75,{map:tex('plank')});for(const dx of[-1.6,1.6])for(const dz of[-.75,.75])cyl(h,.08,.09,.3,0x6a4a3a,X(PCX+dx),LV+.05,PRZ+PCZ+.75+dz,6);
    for(const dx of[-1.8,1.8]){bx(h,.08,.55,1.8,0x8a5a3c,X(PCX+dx),LV+.52,PRZ+PCZ+.75)}
    /* senderos de losas por el borde: oeste, norte y sur hasta la galería */
    const flag=(xg,z,i)=>{const r=.42+hash(k,i+700)*.14,m=cyl(h,r,r*1.07,.1,[0xa8a6a2,0x9c9a94,0xb4b0a6][i%3],X(xg),LV+.05,z,9);m.scale.z=.86;m.rotation.y=i};
    const route=[[12.2,8.4],[11.4,6.3],[11.0,4.0],[11.2,1.6],[11.0,-.8],[11.3,-3.3],[12.4,-5.4],[14.6,-5.9],[17.2,-6.0],[19.8,-5.8],[22,-5.2],[23.3,-4.6]];
-   let ci=0;for(let q=1;q<route.length;q++){const [x0,z0]=route[q-1],[x1,z1]=route[q],L=Math.hypot(x1-x0,z1-z0),n=Math.max(1,Math.round(L/1.05));for(let j=0;j<n;j++){const u=j/n;flag(x0+(x1-x0)*u+(hash(k,ci)-.5)*.3,z0+(z1-z0)*u+(hash(k,ci+9)-.5)*.3,ci++)}}
+   let ci=0;for(let q=1;q<route.length;q++){const [x0,z0]=route[q-1],[x1,z1]=route[q],L=Math.hypot(x1-x0,z1-z0),n=Math.max(1,Math.round(L/1.05));for(let j=0;j<n;j++){const u=j/n;if(j%3===0)yield;flag(x0+(x1-x0)*u+(hash(k,ci)-.5)*.3,z0+(z1-z0)*u+(hash(k,ci+9)-.5)*.3,ci++)}}
    /* arbustos (azaleas) y helechos alrededor del agua */
    const BUSH=NM==='Primavera'?[0xe0508a,0xf08fb5,0xd9407e]:NM==='Otoño'?[0xc9532f,0xb8701f,0x8a6a2a]:SN?[0xf1f5f8,0xe3ebf0,0xf6f9fb]:[0x4f8a44,0x5e9c4c,0x6aa855];
-   for(let i=0;i<12;i++){const a=i/12*TAU+.15,e=1.3+hash(k,i+800)*.2,xg=PCX+Math.cos(a)*PRX*e,z=PCZ+Math.sin(a)*PRZ*e;if(z>1.6&&Math.abs(xg-PCX)<3.2)continue;
+   for(let i=0;i<12;i++){yield;const a=i/12*TAU+.15,e=1.3+hash(k,i+800)*.2,xg=PCX+Math.cos(a)*PRX*e,z=PCZ+Math.sin(a)*PRZ*e;if(z>1.6&&Math.abs(xg-PCX)<3.2)continue;
      const r=.3+hash(k,i+820)*.25,b=new THREE.Mesh(lumpy(new THREE.IcosahedronGeometry(r,2),r*.18,2,i+9,.5),veg(mat(BUSH[i%BUSH.length]),'hoja',1.1));b.scale.y=.82;b.position.set(X(xg),LV+r*.62,z);h.add(b);if(r>.6)hole(xg,z,r*.9);
      if(i%2===0){const f=new THREE.Mesh(tuftGeo(6,.55+hash(k,i+840)*.3,.35,i),mat(SN?0xe6edf2:0x6fa86a,{side:THREE.DoubleSide}));f.position.set(X(xg)+.5,LV,z+.3);h.add(f)}}
-   for(let i=0;i<14;i++){const xg=10.6+hash(k,i+860)*13,z=-7.6+hash(k,i+880)*16;if(inPond(xg,z,2.2)||xg>23||Math.hypot(xg-11.2,z-(1.6))<1.6)continue;
+   for(let i=0;i<14;i++){yield;const xg=10.6+hash(k,i+860)*13,z=-7.6+hash(k,i+880)*16;if(inPond(xg,z,2.2)||xg>23||Math.hypot(xg-11.2,z-(1.6))<1.6)continue;
      const f=new THREE.Mesh(tuftGeo(6,.5+hash(k,i+900)*.4,.35,i+3),mat(SN?0xe6edf2:i%2?0x6fa86a:0x8cc27a,{side:THREE.DoubleSide}));f.position.set(X(xg),LV,z);h.add(f)}
    hole(PCX,PCZ,2.3);hole(PCX-2.6,PCZ,2.0);hole(PCX+2.6,PCZ,2.0)}
   yield;lantern(19.9,5.9,.95);lantern(13.2,9.1,1);lantern(24.4,-7.4,.95);lantern(33.4,6.6,.9);
@@ -170,8 +170,8 @@ export function* jardinTemplo(h,k,side,pg,gh){
    for(const dx of[-.9,.9])for(const dz of[-.4,.4])cyl(h,.05,.05,2.3,0x6a4a3a,X(sx+dx),LV+1.15,sz+dz,6);
    const aw=new THREE.Mesh(new THREE.PlaneGeometry(2.2,1.1),new THREE.MeshToonMaterial({gradientMap:toonGrad,map:stripes,side:THREE.DoubleSide}));aw.rotation.x=-Math.PI/2+.38;aw.position.set(X(sx),LV+2.3,sz+.05);aw.userData.noMerge=true;h.add(aw);
    for(let i=0;i<7;i++)bx(h,.14,.2,.04,[0xb3322b,0x3f4a6b,0xd9a85a,0x5f6a45,0xf2ecdc,0x7a3b3b,0x3f4a6b][i],X(sx-.8+i*.27),LV+1.06,sz+.1);
-   chochin(h,X(sx-.9),LV+2.05,sz+.5,0xd9453a,.8,true);chochin(h,X(sx+.9),LV+2.05,sz+.5,0xd9453a,.8,true);hole(sx,sz,1.25);
-   const rx=-6.4,rz=8.0;for(const dx of[-1.2,1.2])cyl(h,.07,.08,2.2,0x6a4a3a,X(rx+dx),LV+1.1,rz,6);bx(h,2.8,.12,.14,0x4a3a32,X(rx),LV+2.15,rz);hipRoof(h,3.2,1.2,.5,LV+2.2,0x4c4a5a,{x:X(rx),z:rz});
+   yield;chochin(h,X(sx-.9),LV+2.05,sz+.5,0xd9453a,.8,true);chochin(h,X(sx+.9),LV+2.05,sz+.5,0xd9453a,.8,true);hole(sx,sz,1.25);
+   yield;const rx=-6.4,rz=8.0;for(const dx of[-1.2,1.2])cyl(h,.07,.08,2.2,0x6a4a3a,X(rx+dx),LV+1.1,rz,6);bx(h,2.8,.12,.14,0x4a3a32,X(rx),LV+2.15,rz);hipRoof(h,3.2,1.2,.5,LV+2.2,0x4c4a5a,{x:X(rx),z:rz});
    for(let i=0;i<9;i++){const e=bx(h,.26,.32,.03,0xc9a06a,X(rx-1.1+i*.275),LV+1.78-(i%3)*.08,rz);e.rotation.z=(hash(k,i+500)-.5)*.2;bx(h,.01,.3,.01,0x6a4a3a,X(rx-1.1+i*.275),LV+2.0,rz)}
    hole(rx,rz,1.0)}
 

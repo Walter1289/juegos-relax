@@ -7,6 +7,8 @@ import * as THREE from 'three';
 /* ---------- renderer / escena ---------- */
 export const canvas=document.getElementById('c');
 export const R=new THREE.WebGLRenderer({canvas,context:lienzo(canvas),antialias:true,powerPreference:'high-performance'});
+/* en el aparato no se piden los registros de cada programa (son llamadas que esperan a la GPU); al probar en local sí, para ver errores */
+R.debug.checkShaderErrors=/^(localhost|127\.)/.test(location.hostname);
 R.setPixelRatio(Math.min(devicePixelRatio||1,2));
 export const scene=new THREE.Scene();
 scene.fog=new THREE.Fog(0xcccccc,22,250);

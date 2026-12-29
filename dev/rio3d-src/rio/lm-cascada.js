@@ -11,8 +11,8 @@ import {MT,spr} from './core.js';
 import {SE,LOMA,arroyoZ} from './world.js';
 import {hash} from './util.js';
 import {bx,cyl,rockGeo,tourou,fallGeo} from './lm-parts.js';
-import {matCortina,salientes,mapaPoza,mapaArroyo,bruma,salpica} from './salto.js';
-const MAPAS=new Map(),mapa=(k,f)=>{let t=MAPAS.get(k);if(!t){t=f();MAPAS.set(k,t)}return t};
+import {matCortina,salientes,mapaPoza,mapaArroyo,bruma,salpica,cortinaPorPartes} from './salto.js';
+const MAPAS=new Map(),mapa=function*(k,f){let t=MAPAS.get(k);if(!t){t=yield* f();MAPAS.set(k,t)}return t};
 
 const SN=!!SE.snow,NM=SE.name;
 const MOSS=SN?[0xf1f5f8,0xe6edf2,0xf6f9fb]:NM==='Otoño'?[0x7fa04c,0x8ea850,0x6f9244]:[0x5f9a46,0x6fae52,0x558a3e,0x7cbb5a];
@@ -79,13 +79,13 @@ export function* cascada(h,k,side,gh){
   yield;stairs([1,zb+BL,BY],[1,zb+BL+2.6,.2],1.7);for(let i=0;i<3;i++){const z=E0[1]+.9+i*.85;cyl(h,.5,.55,.14,0x8a8a86,X(1+(i%2?.2:-.2)),.1,z,8)}
 
   /* ---------- faroles de piedra a lo largo de la ruta ---------- */
-  yield;lantern(15.9,-10.9,12.4);lantern(6.8,-7.2,7.6);lantern(4.1,1.9,BY);lantern(-.3,zb-BL-.6,BY,.85);lantern(2.4,zb+BL+.7,BY,.85);lantern(7.0,-.6,BY,.85);
+  yield;lantern(15.9,-10.9,12.4);yield;lantern(6.8,-7.2,7.6);lantern(4.1,1.9,BY);yield;lantern(-.3,zb-BL-.6,BY,.85);yield;lantern(2.4,zb+BL+.7,BY,.85);lantern(7.0,-.6,BY,.85);
 
   /* ---------- la roca: murallas del barranco, cornisa del segundo salto y cima ---------- */
-  yield;for(let i=0;i<9;i++){const z=-11+i*2.7,y=8.0+hash(k,i)*.8;rock(21.8,y,z,5.2,i+10,1.15,.95,1,i%2===0)}              // macizo del fondo
-  yield;for(let i=0;i<4;i++)rock(17.4,3.3,-4.2+i*2.8,3.3,i+30,1.15,1.15,1.1,true);                                           // cornisa (borde del segundo salto)
-  yield;for(let i=0;i<7;i++){const x=6+i*2.4,y=3.1+i*1.2+hash(k,i+40)*.6;rock(x,y,-13.7+hash(k,i+50)*.9,3.4+hash(k,i+60)*.8,i+70,1.05,1.3,1)}  // muralla izquierda
-  yield;for(let i=0;i<5;i++){const x=7+i*2.7;rock(x,2.2+i*1.1,8.6+hash(k,i+80)*.8,3.1+hash(k,i+90)*.6,i+100,1.05,1.2,1)}      // muralla derecha
+  yield;for(let i=0;i<9;i++){yield;const z=-11+i*2.7,y=8.0+hash(k,i)*.8;rock(21.8,y,z,5.2,i+10,1.15,.95,1,i%2===0)}              // macizo del fondo
+  yield;for(let i=0;i<4;i++){yield;rock(17.4,3.3,-4.2+i*2.8,3.3,i+30,1.15,1.15,1.1,true)}                                           // cornisa (borde del segundo salto)
+  yield;for(let i=0;i<7;i++){yield;const x=6+i*2.4,y=3.1+i*1.2+hash(k,i+40)*.6;rock(x,y,-13.7+hash(k,i+50)*.9,3.4+hash(k,i+60)*.8,i+70,1.05,1.3,1)}  // muralla izquierda
+  yield;for(let i=0;i<5;i++){yield;const x=7+i*2.7;rock(x,2.2+i*1.1,8.6+hash(k,i+80)*.8,3.1+hash(k,i+90)*.6,i+100,1.05,1.2,1)}      // muralla derecha
   yield;for(let i=0;i<4;i++)rock(-1.6,2.3+hash(k,i+110)*.5,-9+i*2.9,2.5,i+120,1,1.2,1.05);                                       // contrafuerte junto a la escalera
   yield;rock(-.4,1.2,-13,2.8,140,1,1,1);
   /* helechos y matas en los muros */
@@ -97,12 +97,13 @@ export function* cascada(h,k,side,gh){
   /* nivel de la poza: por encima del terreno que tenga debajo, sin llegar a la pasarela */
   let alto=0;for(let i=0;i<24;i++){const a=i/24*6.283,q=i%2?.95:.55;alto=Math.max(alto,gh(X(PX+Math.cos(a)*PRX*q),PZ+Math.sin(a)*PRZ*q))}const PY=Math.max(1.15,Math.min(BY-.1,alto+.07));
   /* corriente de la poza: nace donde golpea el salto, rodea dos piedras y se va por el vertedero */
-  yield;const PP=[[11.0,1.85,.52],[8.5,-1.35,.46]],MP={k:'poza'+side,esc:[PRX*2,PRZ*2],t:mapa('poza'+side,()=>mapaPoza([[side*.68,0],[side*.66,.3],[side*.66,-.3]],[-side*.8,-.6],PP.map(([x,z,r])=>[side*(x-PX)/PRX,-(z-PZ)/PRZ,r/4.1])))};
+  yield;const PP=[[11.0,1.85,.52],[8.5,-1.35,.46]],MP={k:'poza'+side,esc:[PRX*2,PRZ*2],t:yield* mapa('poza'+side,()=>mapaPoza([[side*.68,0],[side*.66,.3],[side*.66,-.3]],[-side*.8,-.6],PP.map(([x,z,r])=>[side*(x-PX)/PRX,-(z-PZ)/PRZ,r/4.1])))};
   yield;PP.forEach(([x,z,r],i)=>rock(x,PY-.05,z,r,i+470,1.15,.8,1,i===0));
   yield;const pool=new THREE.Mesh(new THREE.CircleGeometry(1,28).rotateX(-Math.PI/2),SN?agua(0xcfe6ee,0xa9cbd8,{mapa:MP}):agua(0x62bfc2,0x1f7f8c,{onda:1.5,red:1.3,mapa:MP}));pool.layers.set(1);pool.scale.set(PRX,1,PRZ);pool.position.set(X(PX),PY,PZ);h.add(pool);
   yield;for(let i=0;i<20;i++){const a=i/20*6.283+hash(k,i+400)*.3,rr=.9+hash(k,i+420)*.7,x=PX+Math.cos(a)*(PRX+.2),z=PZ+Math.sin(a)*(PRZ+.2);
     yield;if(x>13.2&&Math.abs(z)<2.4)continue;if(x<7.2&&z>1.7&&z<3.2)continue;rock(x,PY-.1,z,rr,i+450,1.1,.75,1,i%2===0)}
   /* los dos saltos: el alto cae a la cornisa y el bajo a la poza */
+  for(const q of[3,8,5]){yield;yield* cortinaPorPartes(q)}
   yield;const fa=new THREE.Mesh(fallGeo(3,5.9,-.55*side,.14),matCortina(3,3,5.9));fa.position.set(X(16.2),(7.7+13.4)/2,0);fa.rotation.y=Math.PI/2;h.add(fa);
   yield;const fb=new THREE.Mesh(fallGeo(4.2,7.0,-.55*side,.14),matCortina(8,4.2,7));fb.position.set(X(13.9),(7.6+PY)/2-.15,0);fb.rotation.y=Math.PI/2;h.add(fb);
   /* ---------- nacimiento: el arroyo brota de una peña en lo alto de la loma, baja serpenteando por ella y se asoma al borde ---------- */
@@ -110,19 +111,19 @@ export function* cascada(h,k,side,gh){
   yield;{const pts=[];for(let x=16.1;x<=FX-1.5;x+=1.15)pts.push(x);const n=pts.length,L=FX-17.6,pos=[],uv=[],idx=[];
    pts.forEach((x,i)=>{const z=arroyoZ(x),dz=(arroyoZ(x+.2)-arroyoZ(x-.2))/.4,l=Math.hypot(1,dz),w=(1.12+.22*Math.sin(x*.7))*(x<19?1.25:1),y=yArr(x);for(const sd of[-1,1]){pos.push(X(x-sd*w*dz/l),y,z+sd*w/l);uv.push(sd>0?1:0,1-i/(n-1))}if(i>0){const a=(i-1)*2,b=i*2;idx.push(a,a+1,b,a+1,b+1,b)}});
    const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.Float32BufferAttribute(pos,3));g.setAttribute('uv',new THREE.Float32BufferAttribute(uv,2));g.setIndex(idx);g.computeVertexNormals();
-   const PI2=[];for(let v=3;v<L-3;v+=4.3)PI2.push([(hash(k,v+1200)-.5)*1.1,v,.2+hash(k,v+1210)*.14]);const MA={k:'loma'+k,esc:[2.4,L],t:mapaArroyo(2.4,L,PI2)};
+   const PI2=[];for(let v=3;v<L-3;v+=4.3)PI2.push([(hash(k,v+1200)-.5)*1.1,v,.2+hash(k,v+1210)*.14]);const MA={k:'loma'+k,esc:[2.4,L],t:yield* mapaArroyo(2.4,L,PI2)};
    yield;const st=new THREE.Mesh(g,SN?agua(0xd6e8ef,0xb8d3de,{op:.92,mapa:MA}):agua(0x86cdd2,0x4aa3ad,{op:.92,onda:1.5,mapa:MA}));st.userData.noMerge=true;st.layers.set(1);h.add(st);
-   yield;for(const [a,v,r] of PI2){const x=FX-1.5-v;rock(x,yArr(x)-.02,arroyoZ(x)-a,r*1.15,Math.round(v*3)+1300,1,.85,1.1,hash(k,v+1220)>.5)}
+   yield;for(const [a,v,r] of PI2){yield;const x=FX-1.5-v;rock(x,yArr(x)-.02,arroyoZ(x)-a,r*1.15,Math.round(v*3)+1300,1,.85,1.1,hash(k,v+1220)>.5)}
    /* orillas: piedras y matas que tapan el canto del agua */
-   for(let i=1;i<n-1;i++){if(i%6===0)yield;const x=pts[i],z=arroyoZ(x);for(const sd of[-1,1]){if(x<20&&hash(k,i+1400)<.2)continue;const q=hash(k,i*2+sd+1410),w=1.32+q*.35+(x<19?.3:0),o=roca(h,.34+q*.42,ROCK[i%3],X(x+(q-.5)*.7),yArr(x)-.02,z+sd*w,i*2+(sd>0?1:0)+1450,{tipo:q>.6?'penasco':'canto',det:q>.6?2:1,musgo:.35+q*.4,verde:MOSS[i%MOSS.length]});void o;
+   for(let i=1;i<n-1;i++){yield;const x=pts[i],z=arroyoZ(x);for(const sd of[-1,1]){if(x<20&&hash(k,i+1400)<.2)continue;const q=hash(k,i*2+sd+1410),w=1.32+q*.35+(x<19?.3:0),o=roca(h,.34+q*.42,ROCK[i%3],X(x+(q-.5)*.7),yArr(x)-.02,z+sd*w,i*2+(sd>0?1:0)+1450,{tipo:q>.6?'penasco':'canto',det:q>.6?2:1,musgo:.35+q*.4,verde:MOSS[i%MOSS.length]});void o;
      if(q>.72){const f=new THREE.Mesh(tuftGeo(5,.5+q*.5,.35,i),MT(SN?0xe6edf2:i%2?0x6fa86a:0x8cc27a,{side:THREE.DoubleSide}));f.position.set(X(x),gh(X(x),z+sd*(w+.7)),z+sd*(w+.7));h.add(f)}}}
    /* la peña del manantial: dos hombros y el agua que sale de la grieta a una pila entre piedras */
-   yield;const zf=arroyoZ(FX),yf=gh(X(FX),zf);rock(FX+3.2,yf+1.4,zf-2.3,2.7,1600,1,1.15,1,true);rock(FX+3.5,yf+1.2,zf+2.4,2.4,1601,1,1.1,1,true);yield;rock(FX+4.6,yf+1.1,zf,2.6,1602,1,1.05,1,true);
-   for(let i=0;i<9;i++){const a=-1.9+i*.475;if(Math.abs(a)>1.95)continue;rock(FX+.4+Math.cos(a)*2.1,yf+.05,zf+Math.sin(a)*2.2,.5+hash(k,i+1620)*.35,i+1630,1,.8,1,i%2===0)}
+   yield;const zf=arroyoZ(FX),yf=gh(X(FX),zf);rock(FX+3.2,yf+1.4,zf-2.3,2.7,1600,1,1.15,1,true);yield;rock(FX+3.5,yf+1.2,zf+2.4,2.4,1601,1,1.1,1,true);yield;rock(FX+4.6,yf+1.1,zf,2.6,1602,1,1.05,1,true);
+   for(let i=0;i<9;i++){const a=-1.9+i*.475;if(Math.abs(a)>1.95)continue;yield;rock(FX+.4+Math.cos(a)*2.1,yf+.05,zf+Math.sin(a)*2.2,.5+hash(k,i+1620)*.35,i+1630,1,.8,1,i%2===0)}
    yield;const ma=new THREE.Mesh(new THREE.CircleGeometry(1,18).rotateX(-Math.PI/2),SN?agua(0xd6e8ef,0xb8d3de,{op:.95}):agua(0x86cdd2,0x3f97a2,{op:.95,onda:1.3}));ma.scale.set(2.2,1,2.1);ma.position.set(X(FX+.2),yArr(FX-1.6)+.03,zf);ma.layers.set(1);h.add(ma);
    const fo=new THREE.Mesh(fallGeo(1.2,1.9,-.3*side,.12),matCortina(5,1.2,1.9));fo.position.set(X(FX+1.7),yArr(FX-1.6)+.9,zf);fo.rotation.y=Math.PI/2;h.add(fo);
    /* labio del salto: losa por la que resbala el agua y dos hombros que la encauzan */
-   yield;cima(rock(17.9,12,0,2.4,1700,1,.55,1.05,false),13.34);cima(rock(17.6,12,2.75,1.7,1701,1.1,.9,1,true),14.15);cima(rock(17.7,12,-2.8,1.75,1702,1.1,.9,1,true),14.3);cima(rock(16.3,7,0,2.1,1703,.8,.5,1.15,false),7.45)}
+   yield;cima(rock(17.9,12,0,2.4,1700,1,.55,1.05,false),13.34);yield;cima(rock(17.6,12,2.75,1.7,1701,1.1,.9,1,true),14.15);yield;cima(rock(17.7,12,-2.8,1.75,1702,1.1,.9,1,true),14.3);yield;cima(rock(16.3,7,0,2.1,1703,.8,.5,1.15,false),7.45)}
   /* piedras que asoman en la cortina, justo donde el mapa parte el agua */
   yield;for(const [sem,cx,cy,W,HH] of[[3,16.2,(7.7+13.4)/2,3,5.9],[8,13.9,(7.6+PY)/2-.15,4.2,7]])salientes(sem).forEach((p,i)=>{const f=p.y;rock(cx-.55*f*f*.8+.12,cy+HH*(.5-p.y)-.08,-side*(p.x-.5)*W*(1+.14*f)*side,p.a*W*.95,i+sem*20+700,.9,.75,1.1,i%3===0)});
   /* bruma y salpicaduras al pie de cada salto (salto.js) */
@@ -136,10 +137,10 @@ export function* cascada(h,k,side,gh){
    const NP=pts.length,pos=[],idx=[],uv=[];
    pts.forEach((x,i)=>{const z=zc(x),w=1.0+(5.1-x)*.04,y=gh(X(x),z)+.1;for(const sd of[-1,1]){pos.push(X(x),y,z+sd*w);uv.push(sd>0?1:0,i/NP)}if(i>0){const a=(i-1)*2,b=i*2;idx.push(a,b,a+1,a+1,b,b+1)}});
    const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.Float32BufferAttribute(pos,3));g.setAttribute('uv',new THREE.Float32BufferAttribute(uv,2));g.setIndex(idx);g.computeVertexNormals();
-   const PA=[[-.45,1.5,.24],[.4,2.7,.28],[-.2,4.2,.2],[.5,5.5,.24],[-.5,6.8,.28],[.15,8.2,.22]],MA={k:'arroyo'+side,esc:[2.5,9.6],t:mapa('arroyo',()=>mapaArroyo(2.5,9.6,PA))};
-   PA.forEach(([a,b,r],i)=>{const x=5.1-b;rock(x,gh(X(x),zc(x)+a)+.08,zc(x)+a,r*1.1,i+640,1,.8,1.1,i%3===0)});   /* piedras dentro del cauce: las mismas que desvían la corriente en el mapa */
+   const PA=[[-.45,1.5,.24],[.4,2.7,.28],[-.2,4.2,.2],[.5,5.5,.24],[-.5,6.8,.28],[.15,8.2,.22]],MA={k:'arroyo'+side,esc:[2.5,9.6],t:yield* mapa('arroyo',()=>mapaArroyo(2.5,9.6,PA))};
+   yield;PA.forEach(([a,b,r],i)=>{const x=5.1-b;rock(x,gh(X(x),zc(x)+a)+.08,zc(x)+a,r*1.1,i+640,1,.8,1.1,i%3===0)});   /* piedras dentro del cauce: las mismas que desvían la corriente en el mapa */
    const rb=new THREE.Mesh(g,SN?agua(0xd6e8ef,0xb8d3de,{op:.9,mapa:MA}):agua(0x74c5c8,0x3f9aa4,{op:.9,onda:1.7,mapa:MA}));rb.userData.noMerge=true;h.add(rb);
-   for(let i=0;i<pts.length;i++){const x=pts[i],z=zc(x);for(const sd of[-1,1]){const w=1.15+(5.1-x)*.04+hash(k,i*2+sd+500)*.25;rock(x+hash(k,i+520)*.3,gh(X(x),z+sd*w)+.05,z+sd*w,.35+hash(k,i+540)*.3,i*2+(sd>0?1:0)+560,1,.7,1,i%2===0)}}}
+   for(let i=0;i<pts.length;i++){const x=pts[i],z=zc(x);for(const sd of[-1,1]){yield;const w=1.15+(5.1-x)*.04+hash(k,i*2+sd+500)*.25;rock(x+hash(k,i+520)*.3,gh(X(x),z+sd*w)+.05,z+sd*w,.35+hash(k,i+540)*.3,i*2+(sd>0?1:0)+560,1,.7,1,i%2===0)}}}
   yield;{const f=new THREE.Mesh(fallGeo(1.8,.85,-.2*side,.1),matCortina(5,1.8,.85));f.position.set(X(5.4),PY-.45,zc(5.4));f.rotation.y=Math.PI/2;h.add(f);for(const dz of[-1.1,1.1])rock(6.3,PY-.15,zc(6.3)+dz,.55,590+(dz>0?1:0),1.2,.8,1)}
   /* ---------- losas de paso y musgo en el sendero al pie ---------- */
   yield;for(let i=0;i<8;i++){moss(.4+hash(k,i+600)*5,Math.max(0,ground(1,-3))+.05,-3.2+hash(k,i+620)*7.8,.5+hash(k,i+640)*.5,i+660,.35)}
