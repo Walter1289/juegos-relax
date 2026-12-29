@@ -3,6 +3,7 @@
    muros blancos, y dos espacios más: el mirador de la pagoda y el techo artesonado del campanario.
    Todo en el marco local h del templo: x a lo largo del río (el jardín queda al lado contrario de la pagoda), z hacia el agua.
    `xg` = distancia hacia el lado del jardín (X(xg) la convierte a x local según la orilla). */
+import {copaLM} from '../follaje.js';
 import {roca} from './rocas.js';
 import {veg} from '../pbr.js';
 import {agua} from '../reflejo.js';
@@ -48,7 +49,7 @@ export function* jardinTemplo(h,k,side,pg,gh){
   yield;const lantern=(xg,z,sc)=>{tourou(h,GY,X(xg),z,sc);hole(xg,z,.5*sc+.1)};
   yield;const maple=(xg,z,sc,seed)=>{const g=new THREE.Group();g.position.set(X(xg),LV,z);h.add(g);
     g.add(new THREE.Mesh(trunkGeo(.12*sc,.26*sc,3.2*sc,6,5,{bend:.4*sc,seed,branches:[[1.8*sc,1.1*sc,3.3*sc,.5*sc,.08*sc],[2.2*sc,-1*sc,3.6*sc,-.5*sc,.07*sc]]}),mat(0x5a3d33,{map:tex('bark')})));
-    [[0,3.9,0,1.6],[1.1,3.5,.4,1.15],[-1,3.6,-.4,1.2],[.2,4.6,-.2,1]].forEach(([px,py,pz,r],i)=>{const rr=r*sc,c=new THREE.Mesh(lumpy(new THREE.IcosahedronGeometry(rr,2),.2,1.9/rr,seed+i,.7),veg(hoja(mat(MAPLE[(seed+i)%MAPLE.length])),'hoja'));c.scale.y=.8;c.position.set(px*sc,py*sc,pz*sc);g.add(c)});
+    copaLM(g,[[0,3.9,0,1.6],[1.1,3.5,.4,1.15],[-1,3.6,-.4,1.2],[.2,4.6,-.2,1]].map(([px,py,pz,r],i)=>[r*sc,px*sc,py*sc,pz*sc,.7,MAPLE[(seed+i)%MAPLE.length]]),{n:760,l:.33*sc,gor:.4,osc:.3,cae:.35,seed});
     hole(xg,z,.55*sc);return g};
 
   /* ---------- terraza: muro de contención de piedra y suelo cubierto de musgo ---------- */
@@ -102,7 +103,7 @@ export function* jardinTemplo(h,k,side,pg,gh){
   yield;tsukubai(h,X(25.2),LV,6.4,2);hole(25.2,6.4,.95);
 
   /* ---------- jardín de arces y musgo ---------- */
-  yield;maple(22.6,-6.9,1.25,1);maple(22.8,5.7,1.1,2);maple(14.6,-7,1.15,3);maple(29,8.3,1.2,4);maple(35.4,7.9,1,5);maple(11.2,1.6,1,6);maple(14.4,5.2,.8,7);
+  yield;yield;maple(22.6,-6.9,1.25,1);yield;maple(22.8,5.7,1.1,2);yield;maple(14.6,-7,1.15,3);yield;maple(29,8.3,1.2,4);yield;maple(35.4,7.9,1,5);yield;maple(11.2,1.6,1,6);yield;maple(14.4,5.2,.8,7);
   yield;boulder(12.2,-7.4,.8,11);boulder(24.8,-7.6,.7,12);boulder(33,-7.7,.9,13);boulder(10.4,5.5,.6,14);boulder(37,3,.8,15);boulder(26,9.4,.6,16);
   yield;for(let i=0;i<30;i++){const xg=10+hash(k,i+40)*27,z=-8+hash(k,i+60)*17.6;if(inPond(xg,z,1.8)||(xg>23.2&&xg<37.2&&z>-7.2&&z<4.8)||xg<10.2)continue;mound(xg,z,.35+hash(k,i+80)*.5,i+100,.5)}
   yield;if(NM==='Otoño')for(let i=0;i<22;i++){const mx=[[22.6,-6.9],[22.8,5.7],[14.6,-7],[29,8.3],[35.4,7.9],[11.2,1.6]][i%6],a=hash(k,i+200)*TAU,d=1+hash(k,i+210)*2.4,xg=mx[0]+Math.cos(a)*d,z=mx[1]+Math.sin(a)*d;

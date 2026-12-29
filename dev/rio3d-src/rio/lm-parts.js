@@ -127,6 +127,11 @@ export const glowMat=new THREE.ShaderMaterial({transparent:true,depthWrite:false
 const _inv=new THREE.Matrix4(),_v=new THREE.Vector3();
 export function optimizeLM(g){const f=fundeLM(g);while(!f.next().done);return g}
 const nat0=m=>!!m.userData.nat;
+/* une los vértices repetidos (misma posición, normal y color). El follaje y el musgo nacen sin índice: así cuestan entre un tercio y un sexto */
+function suelda(g){const N=Object.keys(g.attributes).map(k=>[k,g.attributes[k]]),n=g.attributes.position.count,Z=N.map(([k,a])=>[k,a.array,a.itemSize,k==='position'?1e3:k==='normal'?60:200]),T=new Int32Array(n*2+17).fill(-1),M=T.length,I=new Uint32Array(n),U=[];
+  const igual=(a,b)=>{for(const [,q,s,e] of Z)for(let c=0;c<s;c++)if(Math.round(q[a*s+c]*e)!==Math.round(q[b*s+c]*e))return false;return true};
+  for(let i=0;i<n;i++){let h=0;const p=Z[0];for(const [,q,s,e] of Z)for(let c=0;c<s;c++)h=(Math.imul(h,31)+Math.round(q[i*s+c]*e))|0;let j=(h>>>0)%M;while(T[j]>=0&&!igual(U[T[j]],i))j=(j+1)%M;if(T[j]<0){T[j]=U.length;U.push(i)}I[i]=T[j]}
+  const r=new THREE.BufferGeometry();for(const [k,q,s] of Z){const a=new Float32Array(U.length*s);for(let i=0;i<U.length;i++)for(let c=0;c<s;c++)a[i*s+c]=q[U[i]*s+c];r.setAttribute(k,new THREE.BufferAttribute(a,s))}r.setIndex(new THREE.BufferAttribute(I,1));return r}
 export function* fundeLM(g){
   g.updateMatrixWorld(true);_inv.copy(g.matrixWorld).invert();
   const buckets=new Map(),glows=[],gone=[],todos=[];g.traverse(o=>todos.push(o));let nv=0;
@@ -135,8 +140,8 @@ export function* fundeLM(g){
     if(!o.isMesh||o.isInstancedMesh||o.material.isShaderMaterial||!o.material.isMaterial)continue;
     for(let p=o;p&&p!==g;p=p.parent)if(p.userData.noMerge)continue obj;
     const mt=o.material,key=firma(mt),nat=!!mt.userData.nat;
-    let geo=o.geometry;geo=geo.clone();if(!geo.index){const n=geo.attributes.position.count,a=new Uint32Array(n);for(let i=0;i<n;i++)a[i]=i;geo.setIndex(new THREE.BufferAttribute(a,1))}   /* con índice: los vértices compartidos se calculan una vez */
-    for(const n of Object.keys(geo.attributes))if(n!=='position'&&n!=='normal'&&n!=='uv'&&!(n==='color'&&mt.vertexColors)&&!(n==='aRug'&&mt.defines&&'RUG'in mt.defines)&&n!=='aBor')geo.deleteAttribute(n);
+    let geo=o.geometry;geo=geo.clone();if(!geo.index&&mt.defines&&'VEG'in mt.defines&&!mt.map&&geo.attributes.normal&&geo.attributes.position.count>90){geo.deleteAttribute('uv');geo=suelda(geo)}if(!geo.index){const n=geo.attributes.position.count,a=new Uint32Array(n);for(let i=0;i<n;i++)a[i]=i;geo.setIndex(new THREE.BufferAttribute(a,1))}   /* con índice: los vértices compartidos se calculan una vez */
+    for(const n of Object.keys(geo.attributes))if(n!=='position'&&n!=='normal'&&n!=='uv'&&!(n==='color'&&mt.vertexColors)&&!(n==='aRug'&&mt.defines&&'RUG'in mt.defines)&&n!=='aBor'&&!(n==='aHoja'&&mt.defines&&'HOJA'in mt.defines))geo.deleteAttribute(n);
     if(!geo.attributes.normal)geo.computeVertexNormals();if(!geo.attributes.uv)geo.setAttribute('uv',new THREE.BufferAttribute(new Float32Array(geo.attributes.position.count*2),2));
     geo.applyMatrix4(_inv.clone().multiply(o.matrixWorld));if(!nat)colorAVertice(geo,mt);
     if(geo.attributes.aBor){_v.setFromMatrixScale(o.matrixWorld);const e=Math.cbrt(Math.abs(_v.x*_v.y*_v.z)),a=geo.attributes.aBor.array;if(Math.abs(e-1)>.02)for(let i=0;i<a.length;i++)if(Math.abs(a[i])<98)a[i]*=e}

@@ -180,20 +180,28 @@ vec3 windOff(vec2 ip,float k,float amp){vec2 wd=vec2(.8,.6);
   d*=amp*k*uWS;return vec3(d.x,-length(d)*.3*k,d.y);}
 vec3 windFl(vec3 wp,float fl){float a=uWT*3.7+wp.x*2.9+wp.z*2.3+wp.y*1.7;return vec3(sin(a),cos(a*.83+1.),sin(a*1.21+2.))*fl*uWS;}
 `;
+/* hojas sueltas (follaje.js): aHoja = fase entera + palanca 0..1. Cada hoja cabecea y se ladea a su compás; la base no se mueve */
+const HGLSL=`
+#ifdef HOJA
+attribute float aHoja;
+vec3 hojaT(vec2 ip){float f=floor(aHoja),l=aHoja-f;l*=l;float a=uWT*(1.5+f*.09)+f*2.4+ip.x*.7+ip.y*.5,g=.35+.65*(.5+.5*sin(dot(ip,vec2(.8,.6))*.05-uWT*.6));
+ return vec3(sin(a)*.8,cos(a*1.17+f)*.9-.2,sin(a*.86+f*1.7)*.8)*l*g*uWS*HOJA;}
+#endif
+`;
 const f3=v=>Number(v).toFixed(4);
 /* añade viento a un material. H: altura (en unidades locales) a la que la planta se dobla del todo · amp: metros de vaivén arriba ·
    pow: curva de rigidez · fl: temblor de hoja · base: parte del movimiento que afecta a toda la pieza (copas separadas del tronco) */
 export function windify(m,o){m.defines=Object.assign({},m.defines,{NV_VERT:''});   /* follaje: muchos vértices y muchos píxeles encimados; la bruma es suave y basta calcularla por vértice */
   o=Object.assign({H:1,amp:.2,pow:2,fl:0,base:0},o||{});
   m.onBeforeCompile=sh=>{sh.uniforms.uWT=WIND.t;sh.uniforms.uWS=WIND.s;
-    sh.vertexShader=WGLSL+sh.vertexShader.replace('#include <begin_vertex>',`#include <begin_vertex>
+    sh.vertexShader=WGLSL+HGLSL+sh.vertexShader.replace('#include <begin_vertex>',`#include <begin_vertex>
 #ifdef USE_INSTANCING
  mat4 wM=modelMatrix*instanceMatrix;
 #else
  mat4 wM=modelMatrix;
 #endif
  float wK=${f3(o.base)}+${f3(1-o.base)}*pow(clamp(position.y/${f3(o.H)},0.,1.),${f3(o.pow)});
- vec3 wOff=windOff(wM[3].xz,wK,${f3(o.amp)})+windFl((wM*vec4(position,1.)).xyz,${f3(o.fl)})*wK;`).replace('#include <project_vertex>',`#include <project_vertex>
+ vec3 wOff=windOff(wM[3].xz,wK,${f3(o.amp)})+${m.defines&&'HOJA'in m.defines?'hojaT(wM[3].xz)':`windFl((wM*vec4(position,1.)).xyz,${f3(o.fl)})*wK`};`).replace('#include <project_vertex>',`#include <project_vertex>
  mvPosition.xyz+=(viewMatrix*vec4(wOff,0.)).xyz;gl_Position=projectionMatrix*mvPosition;`)};
   m.customProgramCacheKey=()=>'wind:'+[o.H,o.amp,o.pow,o.fl,o.base].join(',');return m}
 

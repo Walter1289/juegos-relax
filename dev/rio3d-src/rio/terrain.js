@@ -1,11 +1,13 @@
 /* Terreno en streaming: reconstruye la malla y las instancias por ventana (generador por filas) alrededor del jugador. */
+import {mergeGeometries} from 'three/examples/jsm/utils/BufferGeometryUtils.js';
+import {sinEspejo} from '../reflejo.js';
 import {avanza,marca} from '../traza.js';
 import {sombrasSucias} from '../sombras.js';
 import * as THREE from 'three';
 import {vn,hash,sm} from './util.js';
 import {fbm,warp,patch} from '../noise.js';
 import {alza,COLS,ROWS,BACK,DX,DZ,bambooAt,bambooClear,gardenAt,forestAt,H,cx,hw,SE,clearAt,castleClear,castleMask,BLOCK} from './world.js';
-import {tmp,cBed,cG1,cG2,cSand,cHi,cTop,cBam,cSeasG,cGold,cGold2,cPetal,cGravel,MAXT,V3,Q,UP,S3,M4,crownM,trunkM,BLOS,SBLOS,SBBLOS,BRD,umbM,UMB,pineM,PINE,bushM,BBLOS,BUSH,bambM,BAMB,bleafM,BLEAF,reedM,REED,padM,lotM,tPos,tCol,tSue,tGeo,LEJ} from './props.js';
+import {tmp,cBed,cG1,cG2,cSand,cHi,cTop,cBam,cSeasG,cGold,cGold2,cPetal,cGravel,MAXT,V3,Q,UP,S3,M4,crownM,trunkM,BLOS,SBLOS,SBBLOS,BRD,umbM,UMB,pineM,PINE,bushM,BBLOS,BUSH,bambM,BAMB,bleafM,BLEAF,reedM,REED,padM,lotM,tPos,tCol,tSue,tGeo,LEJ,sakM} from './props.js';
 let anchor={a:1e9,b:1e9};
 const cSnA=new THREE.Color('#dfe8f2'),cSnB=new THREE.Color('#cfdcec');   // invierno: sombras azuladas de la nieve en lugar de flores doradas
 const tPosS=new Float32Array(COLS*ROWS*3),tColS=new Float32Array(COLS*ROWS*3),tSueS=new Float32Array(COLS*ROWS),STG=new Map();
@@ -19,7 +21,7 @@ function commitInst(mesh,n){const s=stg(mesh);mesh.instanceMatrix.array.set(s.m.
 function* rebuild(ax,as){
   const cm=[];
   const x0=ax-(COLS/2)*DX,s0=as-BACK;
-  let p=0,np=0,nc=0,nt=0,nu=0,nr=0,nb=0,nk=0;
+  const nsk=[0,0];let p=0,np=0,nc=0,nt=0,nu=0,nr=0,nb=0,nk=0;
   for(let j=0;j<ROWS;j++){if(j%5===0)yield;
     const s=s0+j*DZ,bam=bambooAt(s),ga=gardenAt(s),fo=forestAt(s);
     for(let i=0;i<COLS;i++){
@@ -47,9 +49,9 @@ function* rebuild(ax,as){
           Q.setFromAxisAngle(UP,hash(s,x)*6.28);
           const hb=hash(x*.7,s*.3),blossom=d<60&&hb<(.04+ga*.95);
           if(blossom){
-            S3.set(sc,sc,sc);M4.compose(V3,Q,S3);stM(crownM,nc,M4);stM(trunkM,nc,M4);
+            const sv=hash(x*2.3,s*.9)<.5?0:1,q=nsk[sv];S3.set(sc,sc,sc);M4.compose(V3,Q,S3);stM(sakM[sv],q,M4);
             /* jardín de sakura y cerezos del castillo: SIEMPRE rosados, sea cual sea la estación */
-            stC(crownM,nc,tmp.set((hb<ga*.95?SBLOS:BLOS)[(hash(x,s+3)*4)|0]));nc++;
+            stC(sakM[sv],q,tmp.set((hb<ga*.95?SBLOS:BLOS)[(hash(x,s+3)*4)|0]));if(q<619)nsk[sv]++;
           }else if(hash(x*1.1,s*1.7)<.3){
             S3.set(sc*1.05,sc*(.9+hash(s,5)*.5),sc*1.05);M4.compose(V3,Q,S3);stM(crownM,nc,M4);stM(trunkM,nc,M4);stC(crownM,nc,tmp.set(patch(BRD,x*.021,s*.021,hash(x,s+7),.3)));nc++;
           }else if(hash(x*1.9,s*.8)>.55&&nu<560){
@@ -83,7 +85,7 @@ function* rebuild(ax,as){
       const sc=.7+hash(s+k,7)*.9;V3.set(x,Math.max(-.2,H(x,s)-.15),z);Q.setFromAxisAngle(UP,hash(s,k+5)*6.28);S3.set(sc,sc*(.8+hash(s,k+6)*.7),sc);M4.compose(V3,Q,S3);
       stM(reedM,nr,M4);stC(reedM,nr,tmp.set(REED[(hash(s,k+4)*4)|0]));nr++}}
   cm.push([reedM,nr],[umbM,nu]);
-  cm.push([pineM,nt],[crownM,nc],[trunkM,nc]);
+  cm.push([pineM,nt],[crownM,nc],[trunkM,nc],[sakM[0],nsk[0]],[sakM[1],nsk[1]]);
 
 
   // nenúfares en el agua
@@ -103,10 +105,10 @@ function* rebuild(ax,as){
 
 /* Recorte por vista: las instancias (árboles, arbustos, bambú…) que quedan detrás de la cámara, fuera de pantalla o más allá de la niebla no se dibujan.
    Libera mucha carga de la GPU, y con ella el juego puede mantener la resolución nativa del iPad en vez de bajarla. */
-const CR=new Map([[pineM,16],[crownM,14],[umbM,12],[bambM,26],[bushM,4],[reedM,4],[padM,2.5],[lotM,2.5]]);
+const CR=new Map([[pineM,16],[crownM,14],[sakM[0],9],[sakM[1],9],[umbM,12],[bambM,26],[bushM,4],[reedM,4],[padM,2.5],[lotM,2.5]]);
 const PAIR=new Map([[crownM,trunkM],[bambM,bleafM]]);
 const _mc=new THREE.PerspectiveCamera(),_pm=new THREE.Matrix4(),_fr=new THREE.Frustum(),_lp=new THREE.Vector3(1e9,0,0),_lq=new THREE.Quaternion(),_cp=new THREE.Vector3(),_cq=new THREE.Quaternion();
-const LEJOS2=42*42;
+const LEJOS2=28*28;
 /* envía a la GPU solo las instancias que se van a dibujar, no el arreglo entero */
 const sube=(m,n)=>{m.count=n;m.visible=n>0;   /* con cero copias three prepara el material igual */
   for(const [a,z] of[[m.instanceMatrix,16],[m.instanceColor,3]])if(a){a.clearUpdateRanges();if(n){a.addUpdateRange(0,n*z);a.needsUpdate=true}}};
@@ -139,13 +141,13 @@ export function cullInstances(cam,fogFar){
       if(!vis)continue;
       /* las que quedan fuera del alcance del espejo van al final: él dibuja solo las primeras */
       if(d2>ESPJ2){TARDE[nt++]=i;continue}
-      mete(o,i,lej&&d2>(JUN.has(mesh)?26*26:LEJOS2))}
+      mete(o,i,lej&&d2>(JUN.has(mesh)?26*26:SAK.has(mesh)?30*30:LEJOS2))}
     mesh.userData.nE=k;if(lej)lej.userData.nE=kl;if(mate)mate.userData.nE=km;
     for(let q=0;q<nt;q++)mete(TARDE[q]*16,TARDE[q],!!lej);
     sube(mesh,k);if(lej)sube(lej,kl);if(mate)sube(mate,km);
   }
 }
-const DEN=new Set(),JUN=new Set([reedM]);
+const DEN=new Set(),JUN=new Set([reedM]),SAK=new Set(sakM);
 const _fl=new THREE.Frustum(),_ml=new THREE.Matrix4(),_cl=new THREE.Vector3(),TARDE=new Uint16Array(4096),ESPJ2=125*125,_bx=new THREE.Box3();
 const enEscena=o=>{let q=o;while(q.parent)q=q.parent;return !!q.isScene};
 /* terreno por franjas: el índice va fila por fila río arriba, así que basta con dibujar el tramo de filas que cae en pantalla */
@@ -155,7 +157,13 @@ function franjas(far){let a=1e9,b=-1;const x0=tPos[0],x1=tPos[(COLS-1)*3];for(le
 const tramo=(a,b)=>tGeo.setDrawRange(a*(COLS-1)*6,Math.max(0,b-a+1)*(COLS-1)*6);
 /* plantas de un lugar: pasan al mismo recorte y a la misma versión lejana que las del bosque */
 export function planta(mesh,n,r,parecida){const s=stg(mesh);s.m.set(mesh.instanceMatrix.array.subarray(0,n*16));if(mesh.instanceColor){s.c.set(mesh.instanceColor.array.subarray(0,n*3));s.hc=1}s.dentro=1;
-  const l=new THREE.InstancedMesh(LEJ.get(parecida).geometry,mesh.material,mesh.instanceMatrix.count);l.count=0;l.frustumCulled=false;l.userData.keep=true;l.userData.nom=mesh.userData.nom;LEJ.set(mesh,l);mesh.parent.add(l);CR.set(mesh,r);FULL.set(mesh,n);cullDirty=true;DEN.add(mesh);JUN.add(mesh);mesh.addEventListener('dispose',()=>{DEN.delete(mesh);JUN.delete(mesh);CR.delete(mesh);FULL.delete(mesh);STG.delete(mesh);LEJ.delete(mesh)})}
+  const l=new THREE.InstancedMesh(LEJ.get(parecida).geometry,mesh.material,mesh.instanceMatrix.count);l.count=0;l.frustumCulled=false;l.userData.keep=true;l.userData.nom=mesh.userData.nom;LEJ.set(mesh,l);mesh.parent.add(l);CR.set(mesh,r);FULL.set(mesh,n);cullDirty=true;DEN.add(mesh);(sakM.includes(parecida)?SAK:JUN).add(mesh);mesh.addEventListener('dispose',()=>{DEN.delete(mesh);JUN.delete(mesh);SAK.delete(mesh);CR.delete(mesh);FULL.delete(mesh);STG.delete(mesh);LEJ.delete(mesh)})}
+/* cerezos de un lugar: lista de [x,y,z,escala,giro,color]. Van con el recorte y la versión lejana del bosque; la sombra la da una silueta */
+const _sm=new THREE.MeshBasicMaterial({colorWrite:false,depthWrite:false});let _sg=null;
+export function cerezos(par,L){for(let v=0;v<2;v++){const l=L.filter((_,i)=>i%2===v);if(!l.length)continue;const m=new THREE.InstancedMesh(sakM[v].geometry,sakM[v].material,l.length);m.frustumCulled=false;m.userData.keep=true;
+    l.forEach(([x,y,z,e,a,c],i)=>{M4.compose(V3.set(x,y,z),Q.setFromAxisAngle(UP,a),S3.set(e,e,e));m.setMatrixAt(i,M4);m.setColorAt(i,tmp.set(c))});par.add(m);
+    if(!_sg)_sg=mergeGeometries([new THREE.CylinderGeometry(.16,.3,3.2,4,1,true).toNonIndexed().translate(0,1.6,0),...[[1.7,0,4.7,0],[1.4,1.7,4.1,.6],[1.4,-1.5,4.1,-.8],[1.2,.3,4.2,1.8],[1.2,-.2,4.1,-1.8]].map(([r,x,y,z])=>new THREE.IcosahedronGeometry(r,0).scale(1,.62,1).translate(x,y,z))]);
+    const g=_sg.clone();g.setDrawRange(0,0);const s=new THREE.InstancedMesh(g,_sm,l.length);s.instanceMatrix.array.set(m.instanceMatrix.array);s.frustumCulled=false;s.castShadow=true;s.userData.keep=true;s.onBeforeShadow=()=>g.setDrawRange(0,Infinity);s.onAfterShadow=()=>g.setDrawRange(0,0);sinEspejo(s);par.add(s);planta(m,l.length,9,sakM[v])}}
 /* durante el espejo: solo lo que alcanza a reflejarse, y todo con la versión ligera */
 const GUA=[];
 export function plantasEspejo(si){if(si){GUA.length=0;const q=(o,g)=>{if(!o||!o.visible)return;GUA.push([o,o.count,o.geometry]);const n=o.userData.nE==null?o.count:o.userData.nE;o.count=n;if(!n)o.visible=false;if(g)o.geometry=g};

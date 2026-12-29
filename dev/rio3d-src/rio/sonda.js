@@ -12,7 +12,7 @@ import {lmMade} from './lm-data.js';
 import {W} from './weather.js';
 import {MOJ} from '../relieve.js';
 import {water,sky} from './env.js';
-import {pineM,crownM,trunkM,umbM,bushM,bambM,bleafM,reedM,padM,lotM,terrain,LEJ} from './props.js';
+import {sakM,pineM,crownM,trunkM,umbM,bushM,bambM,bleafM,reedM,padM,lotM,terrain,LEJ} from './props.js';
 import {NV} from '../niebla.js';
 import {SHU} from '../sombras.js';
 import {AO} from '../oclusion.js';
@@ -41,7 +41,7 @@ const PZ=[
  ['Agua entera',ocul(()=>[water])],
  ['Cielo',ocul(()=>[sky])],
  ['Halos y brumas',ocul(()=>{const l=[];scene.traverseVisible(o=>{if(o.isSprite||o.isPoints||(o.material&&o.material.blending===THREE.AdditiveBlending))l.push(o)});return l})],
- ['Árboles y juncos',ocul(()=>[pineM,crownM,trunkM,umbM,bushM,bambM,bleafM,reedM,padM,lotM,...LEJ.values()])],
+ ['Árboles y juncos',ocul(()=>[pineM,crownM,trunkM,umbM,bushM,bambM,bleafM,reedM,padM,lotM,...sakM,...LEJ.values()])],
  ['Terreno',ocul(()=>[terrain])],
  ['Lugares (edificios)',ocul(()=>[...lmMade.values()])],
  ['Todo lo transparente',ocul(()=>{const l=[];scene.traverseVisible(o=>{if(o.material&&o.material.transparent)l.push(o)});return l})],

@@ -265,3 +265,11 @@ El sendero del bambú ya no termina en un claro: sube por una escalinata de pied
 - El ruido `wn()` del agua pasó a textura (`wv()`).
 - La sonda de v166 mostró que el espejo (14 ms con 130 mil píxeles) y unos 8–14 ms del dibujo eran geometría. `planta()` mete los juncos de un lugar en `cullInstances`, con versión lejana desde 26 m; el terreno se dibuja por franjas (`setDrawRange`); `plantasEspejo` deja en el espejo solo plantas y terreno a menos de 125 m y en versión ligera. `cadencia`: el espejo se rehace cada 3 a 6 fotogramas según lo lejos que esté la orilla.
 - `dev/tests/destellos.js <sitio>`: porcentaje de pantalla con más de 3 destellos por segundo.
+
+## Follaje de hojas, cerezos crecidos y castillo ligero (`follaje.js`, `rio/cerezo.js`, v168)
+
+- **Follaje instanciado**: pinos, copas, sombrillas, arbustos y arces son un núcleo oscuro de pocos triángulos más hojas en cometa (4 vértices, 2 triángulos), sin recorte por transparencia. `aHoja` = fase + palanca: el viento mueve la punta de cada hoja y el núcleo queda quieto (define `HOJA` en `windify`). Cada planta tiene versión lejana con menos hojas y más grandes.
+- **Cerezos**: `esqueleto()` crece por colonización del espacio; grosor por regla de vasos; racimos, pétalos y flores de cinco pétalos en las ramas finas. Dos árboles (semillas 11 y 29), instanciados en el bosque, el jardín de sakura y el castillo con `cerezos(par,lista)`.
+- **`aCapa` = 7 (corteza)** no toma el color de la planta: el tronco no cambia con la estación.
+- **`Batch` con índice** (4 vértices por cuadrilátero) y `ishigaki` con sillería de `sdf.js` en lugar de bloques modelados: el castillo pasa de 470k a 199k vértices.
+- `aBor.z` = 99 significa «sin datos»; las medias anchuras reales deben quedar por debajo de 98.

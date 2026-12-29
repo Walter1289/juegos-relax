@@ -40,14 +40,14 @@ SC.begin_vertex+='\n#if defined(TOON)&&defined(SDF)\n vBo=aBor;\n#endif\n';
 SC.color_pars_fragment+='\n#if defined(TOON)&&defined(SDF)\n#ifndef U_SDF\n#define U_SDF\nuniform sampler2D sdfT;\n#endif\nvec2 sdG=vec2(0.);float sdN(float a){return fract(sin(a*91.17)*4375.85);}\n#endif\n';
 SC.color_fragment+=`
 #if defined(TOON)&&defined(SDF)
-if(abs(vBo.z)<50.){vec2 B=abs(vBo.zw),q=vBo.xy,dx=dFdx(q),dy=dFdy(q);float px=max(length(dx),length(dy));
+if(abs(vBo.z)<98.){vec2 B=abs(vBo.zw),q=vBo.xy,dx=dFdx(q),dy=dFdy(q);float px=max(length(dx),length(dy));
  vec3 no=textureGrad(sdfT,q*.41+B*3.1,dx*.41,dy*.41).rgb;
  vec2 e=B-abs(q);float d=min(e.x,e.y),w=min(.05,min(B.x,B.y)*.3)*(.55+.9*no.b),fd=1.-smoothstep(w*.6,w*2.4,px);
  vec2 g=e.x<e.y?vec2(sign(q.x),0.):vec2(0.,sign(q.y));float k=(1.-smoothstep(0.,w,d))*fd;
  sdG=g*k*.75;diffuseColor.rgb*=1.+.13*k*(.4+no.b);
  if(vBo.z<0.){   /* sillería */
-  float al=.46,y=(q.y+B.y)/al,f=floor(y),an=.72+.5*sdN(f+3.),x=(q.x+(no.r-.5)*.02)/an+sdN(f)*7.,c=floor(x);vec2 l=vec2(min(fract(x),1.-fract(x))*an,min(fract(y),1.-fract(y))*al)+(no.g-.5)*.014;
-  float j=min(l.x,l.y),fj=1.-smoothstep(.03,.12,px),kj=(1.-smoothstep(.008,.02+px,j))*fj,bj=(1.-smoothstep(.012,.075,j))*fj;
+  float gr=B.y>3.?2.1:1.,al=.46*gr,y=(q.y+B.y)/al,f=floor(y),an=(.72+.5*sdN(f+3.))*gr,x=(q.x+(no.r-.5)*.02)/an+sdN(f)*7.,c=floor(x);vec2 l=vec2(min(fract(x),1.-fract(x))*an,min(fract(y),1.-fract(y))*al)+(no.g-.5)*.014*gr;
+  float j=min(l.x,l.y),fj=1.-smoothstep(.03*gr,.12*gr,px),kj=(1.-smoothstep(.008,.02+px,j))*fj,bj=(1.-smoothstep(.012*gr,.075*gr,j))*fj;
   vec2 gj=l.x<l.y?vec2(fract(x)<.5?-1.:1.,0.):vec2(0.,fract(y)<.5?-1.:1.);sdG=mix(sdG,gj*.7,bj);
   float to=sdN(c*1.7+f*5.3);diffuseColor.rgb*=mix(vec3(1.),mix(vec3(.84,.87,.9),vec3(1.1,1.06,.98),to),mix(.35,1.,fj))*(1.-.5*kj);}
 }

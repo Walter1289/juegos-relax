@@ -2,6 +2,7 @@
    Todo se acumula en 5 «Batch» con color por vértice (yeso, sólido, oro, emisivo, tela) => ~6 llamadas de dibujo en total.
    Marco local del castillo (grupo h): origen en el centro de la meseta, +z hacia el río, x a lo largo de la orilla, y absoluta (agua = 0). */
 import {roca} from './rocas.js';
+import {cerezos} from './terrain.js';
 import {talla} from '../escultura.js';
 import * as THREE from 'three';
 import {toonGrad} from '../style.js';
@@ -78,21 +79,18 @@ function chidori(bt,w,hh,d,pitch){
 /* shachihoko: pez-tigre dorado; mira hacia +x local (hacia fuera del tejado) */
 export function shachi(bt,sc=1){
   bt.malla(talla('shachi'),sc)}
-/* ---------- muro de piedra (ishigaki) con talud cóncavo y sillares ---------- */
-let sR=7;const rnd2=()=>{sR=(sR*1664525+1013904223)>>>0;return sR/4294967296};   /* azar propio: no mueve la secuencia del castillo */
+/* ---------- muro de piedra (ishigaki): talud cóncavo que se tiende hacia el pie ----------
+   La curva es geometría; los bloques los dibuja el sombreador con distancias (sdf.js): hiladas, juntas hundidas, bisel y un tono por piedra.
+   En las esquinas, sillares largos alternados (sangizumi) sí modelados, porque ahí la silueta los delata. */
 function ishigaki(bt,x0,z0,hx,hz,yb,yt,Bo,rnd){
-  const ys=[yt];while(ys[ys.length-1]>yb+.05){const l=ys[ys.length-1],f=(l-yb)/(yt-yb);ys.push(Math.max(yb,l-(.85+.5*(1-f)+rnd()*.35)))}
-  const off=y=>Bo*Math.pow((yt-y)/(yt-yb),1.6),ring=y=>{const o=off(y),a=hx+o,b=hz+o;return[[x0-a,y,z0-b],[x0+a,y,z0-b],[x0+a,y,z0+b],[x0-a,y,z0+b]]};
-  const NR=[[0,0,-1],[1,0,0],[0,0,1],[-1,0,0]];bt.orient([x0,(yb+yt)/2,z0]);
-  for(let j=0;j<ys.length-1;j++){const ra=ring(ys[j]),rb=ring(ys[j+1]),shade=.78+.22*((ys[j]-yb)/(yt-yb));
-    for(let sd=0;sd<4;sd++){const a0=ra[sd],a1=ra[(sd+1)%4],b0=rb[sd],b1=rb[(sd+1)%4],len=Math.hypot(a1[0]-a0[0],a1[2]-a0[2]);
-      const P=(t,u)=>{const A_=[a0[0]+(a1[0]-a0[0])*t,a0[1],a0[2]+(a1[2]-a0[2])*t],B_=[b0[0]+(b1[0]-b0[0])*t,b0[1],b0[2]+(b1[2]-b0[2])*t];return[A_[0]+(B_[0]-A_[0])*u,A_[1]+(B_[1]-A_[1])*u,A_[2]+(B_[2]-A_[2])*u]};
-      bt.quad(P(0,0),P(1,0),P(1,1),P(0,1),C.stoneD);
-      let t0=-rnd()*.5/len*3;while(t0<1){const w=(1.5+rnd()*1.5)/len,t1=t0+w,ta=Math.max(0,t0)+.05/len*1.3,tb=Math.min(1,t1)-.05/len*1.3;if(tb>ta){
-          const n=NR[sd],q=u=>u,bump=.1,pt=(t,u)=>{const p=P(t,u);return[p[0]+n[0]*bump,p[1],p[2]+n[2]*bump]};
-          const col=tint(C.stone,shade*(.8+rnd()*.34));/* sillar almohadillado: cara abombada, un poco torcida, y cuatro biseles que bajan a la junta */
-          const du=.17,dv=Math.min(.32,.34/(tb-ta)/len),jt=()=>(rnd2()-.5)*.09,pq=(t,u,k)=>{const p=P(t,u);return[p[0]+n[0]*k,p[1],p[2]+n[2]*k]},w0=tb-ta,b0=.1+rnd2()*.12,A=[[ta,.05],[tb,.05],[tb,.95],[ta,.95]],F=[[ta+w0*dv,.05+du],[tb-w0*dv,.05+du],[tb-w0*dv,.95-du],[ta+w0*dv,.95-du]].map(([t,u])=>pq(t+jt()*w0*.6,u+jt(),b0+jt()*.5)),B=A.map(([t,u])=>pq(t,u,.015));
-          bt.quad(F[0],F[1],F[2],F[3],col);for(let e=0;e<4;e++){const f=(e+1)%4;bt.quad(B[e],B[f],F[f],F[e],tint(C.stone,shade*(.72+(e===0?.24:e===2?-.1:.06))))}}t0=t1}}}
+  const NS=7,ys=[];for(let i=0;i<=NS;i++)ys.push(yt+(yb-yt)*i/NS);const off=y=>Bo*Math.pow((yt-y)/(yt-yb),1.6),ring=y=>{const o=off(y),a=hx+o,b=hz+o;return[[x0-a,y,z0-b],[x0+a,y,z0-b],[x0+a,y,z0+b],[x0-a,y,z0+b]]},H2=(yt-yb)/2;
+  bt.orient([x0,(yb+yt)/2,z0]);
+  for(let sd=0;sd<4;sd++){const L=(sd%2?hz:hx)+Bo;for(let j=0;j<NS;j++){const ra=ring(ys[j]),rb=ring(ys[j+1]),a0=ra[sd],a1=ra[(sd+1)%4],b0=rb[sd],b1=rb[(sd+1)%4],f=(ys[j]-yb)/(yt-yb),la=Math.hypot(a1[0]-a0[0],a1[2]-a0[2])/2,lb=Math.hypot(b1[0]-b0[0],b1[2]-b0[2])/2,ya=ys[j]-yb-H2,yc=ys[j+1]-yb-H2;
+      bt.quad(a0,a1,b1,b0,tint(C.stone,.72+.3*f),[[-la,ya,-L,H2],[la,ya,-L,H2],[lb,yc,-L,H2],[-lb,yc,-L,H2]])}}
+  /* esquinas */
+  const nh=Math.max(3,Math.round((yt-yb)/.95));for(let e=0;e<4;e++)for(let j=0;j<nh;j++){const y1=yt-(yt-yb)*j/nh,y2=yt-(yt-yb)*(j+1)/nh,lx=(j+e)%2?2.5:1.15,lz=(j+e)%2?1.15:2.5,sx=e===1||e===2?1:-1,sz=e>1?1:-1,P=(y,dx,dz,s)=>{const o=off(y)+s;return[x0+sx*(hx+o-dx),y,z0+sz*(hz+o-dz)]},k=.07,g=.05,c=tint(C.stone,.86+rnd()*.3),A=y1-g,B_=y2+g;
+      bt.quad(P(A,0,0,k),P(A,lx,0,k),P(B_,lx,0,k),P(B_,0,0,k),c);bt.quad(P(A,0,0,k),P(A,0,lz,k),P(B_,0,lz,k),P(B_,0,0,k),tint(C.stone,.8+rnd()*.3));
+      bt.quad(P(A,0,0,k),P(A,lx,0,k),P(A,lx,lz,k),P(A,0,lz,k),c);bt.quad(P(A,lx,0,k),P(A,lx,0,-.1),P(B_,lx,0,-.1),P(B_,lx,0,k),C.stoneD);bt.quad(P(A,0,lz,k),P(A,0,lz,-.1),P(B_,0,lz,-.1),P(B_,0,lz,k),C.stoneD)}
   bt.free()}
 /* ---------- ventanas con celosía ---------- */
 function window_(X,x,y,z,ry,w=1.0,h=1.4){
@@ -172,11 +170,8 @@ function innerGate(X,x,z,y){
   hipRoof(Pl,x,y+4.45,z,4+1.5,3.2+1.5,2.8,2.2,1.8,{});const rg=irimoya(Pl,x,y+4.45+3,z,2.8+1.6,2.2+1.6,2.4,1.9,1.5,2.2,{});void rg;
   for(const sx of[-1,1])E.box(.7,1.0,.7,C.red,x+sx*3.0,y+3.2,z+3.6);}
 /* ---------- cerezo (siempre en flor) ---------- */
-function cherry(X,x,y,z,sc,rnd){const S=X.S;
-  S.cyl(.3*sc,.46*sc,3.5*sc,6,C.trunk,x,y,z);const lean=(rnd()-.5)*.8;S.cyl(.16*sc,.24*sc,2.2*sc,5,C.trunk,x+lean*.8,y+2.8*sc,z+lean*.4);
-  const cols=[C.pink,C.pink2,C.pink3,tint(C.pink,1.06)];
-  for(const [px,py,pz,r] of[[0,4.7,0,2.9],[1.9,4.1,.7,2.0],[-1.7,4.3,-.9,2.2],[.4,5.9,-.4,1.8]])S.ball(r*sc*(.9+rnd()*.25),cols[(rnd()*4)|0],x+px*sc,y+py*sc,z+pz*sc,1,.78,1,1);
-  S.cyl(2.5*sc,2.5*sc,.04,9,C.pink3,x+(rnd()-.5)*1.4,y+.06,z+(rnd()-.5)*1.4,true)}
+function cherry(X,x,y,z,sc,rnd){(X.cz||(X.cz=[])).push([x,y,z,sc*1.12,rnd()*6.28,[C.pink,C.pink2,C.pink3][(rnd()*3)|0]]);
+  X.S.cyl(2.5*sc,2.5*sc,.04,9,C.pink3,x+(rnd()-.5)*1.4,y+.06,z+(rnd()-.5)*1.4,true)}
 /* linterna de piedra con luz */
 export function tourouB(X,x,y,z,sc=1){const S=X.S,st=C.stone;
   S.at(x,y,z,0,b=>b.malla(talla('farol'),sc,.42));X.E.box(.34*sc,.34*sc,.5*sc,C.win,x,y+2.06*sc,z).box(.5*sc,.34*sc,.34*sc,C.win,x,y+2.06*sc,z);
@@ -252,6 +247,7 @@ export function* castleJob(g,k,ctx){
   for(let i=0;i<12;i++){const tx=-61+i*10.4+rnd()*2;if(Math.abs(tx-SX)<10)continue;tourouB(X,tx,PH+.05,36,.9)}
   mark('arboles');yield;yield* buildFestival(X);mark('festival');yield;yield* castleEdo(X);mark('edo');yield;
   /* mallas finales */
+  cerezos(h,X.cz);yield;
   const M=makeMats();h.add(Pl.mesh(M.plaster));mark('m-pl');yield;h.add(S.mesh(M.solid));mark('m-s');yield;h.add(G.mesh(M.gold),E.mesh(M.emis),CL.mesh(M.cloth));mark('m-rest');yield;
   /* focos dorados que bañan los muros (aditivos; casi invisibles de día) */
   for(const [wx,wy,wz,sz] of[[KX-13.5,Y0+4,KZ+11.5,26],[KX+13.5,Y0+5,KZ+11.5,24],[KX,Y0+13,KZ+11,26],[KX,Y0+21,KZ+8,22],[KX,Y0+28,KZ+6,18],[KX,Y0+34,KZ+5,14],[-22,Y0+4,-21,14],[24,Y0+5,8,14],[-24,Y0+5,9,14],[-10,PH+5,CAS.ZF+3,18]])gl(h,0xffd592,sz,wx,wy,wz,.2);

@@ -58,6 +58,8 @@ export function veg(m,n='hoja',met){const T=met||{hoja:2.3,aguja:2,musgo:1.1,hie
   r.map=null;r.defines=Object.assign({},r.defines,{VEG:(1/T).toFixed(4),VEG_L:capa(n)+'.'});return r}
 /* ---------- sombreador ---------- */
 const SC=THREE.ShaderChunk,ON='#if defined(TOON)&&defined(VEG)\n';
+/* corteza en la misma malla que la copa: no toma el color de la planta (en otoño se ponía roja, en verano lila) */
+SC.color_vertex+='\n'+ON+'#if defined(VEG_A)&&defined(USE_COLOR)\n if(aCapa>6.5)vColor.rgb=color.rgb;\n#endif\n#endif\n';
 SC.color_pars_vertex+='\n'+ON+'#ifdef VEG_A\nattribute float aCapa;\n#endif\n#endif\n';
 SC.common+='\n'+ON+'varying vec3 vVp,vVn;\n#ifdef VEG_A\nvarying float vVa;\n#endif\n#endif\n';
 SC.begin_vertex+='\n'+ON+` vec3 vgS=vec3(length(modelMatrix[0].xyz),length(modelMatrix[1].xyz),length(modelMatrix[2].xyz)),vgO=vec3(0.);
@@ -93,6 +95,10 @@ SC.color_fragment+='\n'+ON+` {vec3 a=abs(vVn),px=dFdx(vVp),py=dFdy(vVp);vec2 u;
  if(vL<.5&&diffuseColor.b>diffuseColor.g*1.05&&diffuseColor.r>diffuseColor.b){vL=6.;u*=1.35;vgX*=1.35;vgY*=1.35;}   /* copa rosada: flores en vez de hojas */
 #endif
  vgT=textureGrad(vegA,vec3(u,vL),vgX,vgY);
+#ifdef HOJA
+ if(vL<6.5)vgT=mix(vec4(.5,.5,.86,.5),vgT,.38);   /* la hoja ya es geometría: la textura solo le deja el nervio */
+#endif
+
 ${ROCA_SDF} /* rugosidad de cada capa: hoja encerada, aguja, musgo, hierba, arena, roca, pétalo, corteza; varía con el tono de cada pieza y sube en los huecos */
  const float RC[8]=float[8](.54,.66,.93,.7,.9,.8,.84,.95);vgR=RC[int(vL+.5)]-(vgT.a-.5)*.45+(1.-vgT.b)*.3;
 #ifdef RUG
