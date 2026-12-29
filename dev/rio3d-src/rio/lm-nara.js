@@ -114,51 +114,51 @@ function pier(g,k,B,gy){
     nobori(g,()=>yD,X(UB+1.5),z0+sg*1.45,'竹林','#4f8a5a')}
   return {yD,UA,UB,z0}}
 /* devuelve {surf(x,z), rampY(u)} y construye escalinata, terraza, torii, linternas, komainu, santuario y árboles */
-export function buildNara(g,gy,k,B){
-  const pr=pier(g,k,B,gy),L=B.lay,sd=B.sd,w=B.w,zA=L.zA,lat=u=>sd*(w+u),th=-sd*Math.PI/2,{yb,rise,PY}=L;
-  const rampY=u=>u<=L.U0?yb:u<L.uL0?yb+(u-L.U0)/L.T1*rise:u<L.uL1?L.yL:u<L.uP0?L.yL+(u-L.uL1)/L.T2*rise:PY;
-  const surf=(x,z)=>{const u=sd*x-w,dz=Math.abs(z-zA);if(u>pr.UB-.3&&u<pr.UA&&Math.abs(z-pr.z0)<1.3)return pr.yD;if(u>L.U0&&u<L.uP0&&dz<2.2)return rampY(u);if(u>=L.uP0&&u<=L.uP0+L.TD&&dz<6.2)return PY;return gy(x,z)};
-  const minG=(u0,u1,z0,z1)=>{let m=1e9;for(const u of[u0,(u0+u1)/2,u1])for(const z of[z0,(z0+z1)/2,z1])m=Math.min(m,gy(lat(u),z));return m};
-  const tread=(u0,u1,top,i,wd=3.7)=>{const bot=minG(u0,u1,zA-wd/2,zA+wd/2)-.5,hh=Math.max(.4,top-bot),c=i%3===0?0x6a6d68:i%3===1?0x60635e:0x72746e;
+export function* buildNara(g,gy,k,B){
+  yield;const pr=pier(g,k,B,gy),L=B.lay,sd=B.sd,w=B.w,zA=L.zA,lat=u=>sd*(w+u),th=-sd*Math.PI/2,{yb,rise,PY}=L;
+  yield;const rampY=u=>u<=L.U0?yb:u<L.uL0?yb+(u-L.U0)/L.T1*rise:u<L.uL1?L.yL:u<L.uP0?L.yL+(u-L.uL1)/L.T2*rise:PY;
+  yield;const surf=(x,z)=>{const u=sd*x-w,dz=Math.abs(z-zA);if(u>pr.UB-.3&&u<pr.UA&&Math.abs(z-pr.z0)<1.3)return pr.yD;if(u>L.U0&&u<L.uP0&&dz<2.2)return rampY(u);if(u>=L.uP0&&u<=L.uP0+L.TD&&dz<6.2)return PY;return gy(x,z)};
+  yield;const minG=(u0,u1,z0,z1)=>{let m=1e9;for(const u of[u0,(u0+u1)/2,u1])for(const z of[z0,(z0+z1)/2,z1])m=Math.min(m,gy(lat(u),z));return m};
+  yield;const tread=(u0,u1,top,i,wd=3.7)=>{const bot=minG(u0,u1,zA-wd/2,zA+wd/2)-.5,hh=Math.max(.4,top-bot),c=i%3===0?0x6a6d68:i%3===1?0x60635e:0x72746e;
     bx(g,u1-u0+.02,hh,wd+hash(k,i)*.16,c,lat((u0+u1)/2),bot+hh/2,zA,STX)};
   /* —— escalones: dos tramos con un descanso en medio —— */
-  let si=0;
-  for(let i=0;i<L.n1;i++){const u0=L.U0+i*L.T1,top=yb+(i+1)*rise;tread(u0,u0+L.T1,top,si++);
-    moss(g,lat(u0+.05),top+.01,zA+(hash(k,i+300)-.5)*3,.3+hash(k,i+310)*.2,i+40,i%2?MOSS:MOSS2);
-    for(const sg of[-1,1])moss(g,lat(u0+L.T1*.5),top+.02,zA+sg*(1.7+hash(k,i+320+sg)*.2),.32+hash(k,i+330)*.18,i*3+sg,MOSS)}
-  tread(L.uL0,L.uL1,L.yL,si++);bx(g,L.LD-.4,.03,3.1,0x56704a,lat((L.uL0+L.uL1)/2),L.yL+.02,zA);
-  for(let i=0;i<L.n2;i++){const u0=L.uL1+i*L.T2,top=L.yL+(i+1)*rise;tread(u0,u0+L.T2,top,si++);
-    moss(g,lat(u0+.05),top+.01,zA+(hash(k,i+400)-.5)*3,.28+hash(k,i+410)*.2,i+90,i%2?MOSS2:MOSS);
-    for(const sg of[-1,1])moss(g,lat(u0+L.T2*.5),top+.02,zA+sg*(1.7+hash(k,i+420+sg)*.2),.3+hash(k,i+430)*.18,i*3+sg+50,MOSS2)}
+  yield;let si=0;
+  yield;for(let i=0;i<L.n1;i++){const u0=L.U0+i*L.T1,top=yb+(i+1)*rise;tread(u0,u0+L.T1,top,si++);
+    yield;moss(g,lat(u0+.05),top+.01,zA+(hash(k,i+300)-.5)*3,.3+hash(k,i+310)*.2,i+40,i%2?MOSS:MOSS2);
+    yield;for(const sg of[-1,1])moss(g,lat(u0+L.T1*.5),top+.02,zA+sg*(1.7+hash(k,i+320+sg)*.2),.32+hash(k,i+330)*.18,i*3+sg,MOSS)}
+  yield;tread(L.uL0,L.uL1,L.yL,si++);bx(g,L.LD-.4,.03,3.1,0x56704a,lat((L.uL0+L.uL1)/2),L.yL+.02,zA);
+  yield;for(let i=0;i<L.n2;i++){const u0=L.uL1+i*L.T2,top=L.yL+(i+1)*rise;tread(u0,u0+L.T2,top,si++);
+    yield;moss(g,lat(u0+.05),top+.01,zA+(hash(k,i+400)-.5)*3,.28+hash(k,i+410)*.2,i+90,i%2?MOSS2:MOSS);
+    yield;for(const sg of[-1,1])moss(g,lat(u0+L.T2*.5),top+.02,zA+sg*(1.7+hash(k,i+420+sg)*.2),.3+hash(k,i+430)*.18,i*3+sg+50,MOSS2)}
   /* rocas de contención a los lados de la escalinata, con musgo encima */
-  for(let u=L.U0-.6;u<L.uP0;u+=1.0)for(const sg of[-1,1]){const j=Math.round(u*10)+sg*7,y=rampY(u);
-    rock(g,.55+hash(k,j)*.3,hash(k,j+1)>.5?STN:STNL,lat(u),y-.2,zA+sg*(2.2+hash(k,j+2)*.12),j,.8);
-    if(hash(k,j+3)>.4)moss(g,lat(u),y+.18,zA+sg*2.2,.3,j,MOSS)}
+  yield;for(let u=L.U0-.6;u<L.uP0;u+=1.0)for(const sg of[-1,1]){const j=Math.round(u*10)+sg*7,y=rampY(u);
+    yield;rock(g,.55+hash(k,j)*.3,hash(k,j+1)>.5?STN:STNL,lat(u),y-.2,zA+sg*(2.2+hash(k,j+2)*.12),j,.8);
+    yield;if(hash(k,j+3)>.4)moss(g,lat(u),y+.18,zA+sg*2.2,.3,j,MOSS)}
   /* —— terraza de piedra del santuario —— */
-  const u0=L.uP0,u1=L.uP0+L.TD,tb=minG(u0,u1,zA-6,zA+6)-.6;
-  bx(g,L.TD,PY-tb,12,0x85877f,lat((u0+u1)/2),(PY+tb)/2-.02,zA,STX);bx(g,L.TD-.5,.05,11.5,0xb7b2a4,lat((u0+u1)/2),PY+.02,zA);
-  for(let i=0;i<8;i++)bx(g,.95,.06,.95,0x9a9a94,lat(u0+.8+i*.95),PY+.06,zA+(hash(k,i+500)-.5)*.2,STX);
-  const edge=(ua,za,ub,zb,sd2)=>{const n=Math.max(2,Math.round(Math.hypot(ub-ua,zb-za)/1.4));for(let i=0;i<=n;i++){const t=i/n,u=ua+(ub-ua)*t,z=za+(zb-za)*t,j=i+sd2;
+  yield;const u0=L.uP0,u1=L.uP0+L.TD,tb=minG(u0,u1,zA-6,zA+6)-.6;
+  yield;bx(g,L.TD,PY-tb,12,0x85877f,lat((u0+u1)/2),(PY+tb)/2-.02,zA,STX);bx(g,L.TD-.5,.05,11.5,0xb7b2a4,lat((u0+u1)/2),PY+.02,zA);
+  yield;for(let i=0;i<8;i++)bx(g,.95,.06,.95,0x9a9a94,lat(u0+.8+i*.95),PY+.06,zA+(hash(k,i+500)-.5)*.2,STX);
+  yield;const edge=(ua,za,ub,zb,sd2)=>{const n=Math.max(2,Math.round(Math.hypot(ub-ua,zb-za)/1.4));for(let i=0;i<=n;i++){const t=i/n,u=ua+(ub-ua)*t,z=za+(zb-za)*t,j=i+sd2;
     rock(g,.8+hash(k,j+600)*.35,hash(k,j+601)>.5?STN:STNL,lat(u),PY-.35,z,j+7,.8);if(i%2===0)moss(g,lat(u),PY+.12,z,.34,j,MOSS2)}};
-  edge(u0,zA-6,u1,zA-6,0);edge(u0,zA+6,u1,zA+6,40);edge(u1,zA-6,u1,zA+6,80);edge(u0,zA-6,u0,zA-2.4,120);edge(u0,zA+2.4,u0,zA+6,150);
+  yield;edge(u0,zA-6,u1,zA-6,0);edge(u0,zA+6,u1,zA+6,40);edge(u1,zA-6,u1,zA+6,80);edge(u0,zA-6,u0,zA-2.4,120);edge(u0,zA+2.4,u0,zA+6,150);
   /* cerca de madera en los lados y el fondo de la terraza */
-  const rail=(ua,za,ub,zb)=>{const L2=Math.hypot(ub-ua,zb-za),n=Math.max(2,Math.round(L2/1.3));
+  yield;const rail=(ua,za,ub,zb)=>{const L2=Math.hypot(ub-ua,zb-za),n=Math.max(2,Math.round(L2/1.3));
     for(let i=0;i<=n;i++){const t=i/n;cyl(g,.05,.06,1.0,WOOD,lat(ua+(ub-ua)*t),PY+.5,za+(zb-za)*t,5)}
     for(const hy of[.35,.8]){const r=bx(g,L2,.07,.06,WOODD,lat((ua+ub)/2),PY+hy,(za+zb)/2);r.rotation.y=-Math.atan2(zb-za,sd*(ub-ua))}};
-  rail(u0+.4,zA-5.7,u1-.4,zA-5.7);rail(u0+.4,zA+5.7,u1-.4,zA+5.7);rail(u1-.4,zA-5.7,u1-.4,zA+5.7);
+  yield;rail(u0+.4,zA-5.7,u1-.4,zA-5.7);rail(u0+.4,zA+5.7,u1-.4,zA+5.7);rail(u1-.4,zA-5.7,u1-.4,zA+5.7);
   /* —— torii, linternas, komainu —— */
-  const tor=(u,z,sc)=>toriiNara(g,lat(u),gy(lat(u),z),z,th,sc);
-  tor(L.U0-1.6,zA,1);
-  const lan=(u,z,sc)=>tourou(g,()=>rampY(u),lat(u),z,sc);
-  for(const sg of[-1,1]){lan(L.U0+.1,zA+sg*2.9,.95);lan(L.uL1-.4,zA+sg*2.7,.9);lan(L.uP0-.1,zA+sg*2.7,.9);lan(L.uP0+1.0,zA+sg*4.8,.9);
-    komainu(g,lat(L.uL0+.9),L.yL,zA+sg*2.35,th,1.05)}
+  yield;const tor=(u,z,sc)=>toriiNara(g,lat(u),gy(lat(u),z),z,th,sc);
+  yield;tor(L.U0-1.6,zA,1);
+  yield;const lan=(u,z,sc)=>tourou(g,()=>rampY(u),lat(u),z,sc);
+  yield;for(const sg of[-1,1]){lan(L.U0+.1,zA+sg*2.9,.95);lan(L.uL1-.4,zA+sg*2.7,.9);lan(L.uP0-.1,zA+sg*2.7,.9);lan(L.uP0+1.0,zA+sg*4.8,.9);
+    yield;komainu(g,lat(L.uL0+.9),L.yL,zA+sg*2.35,th,1.05)}
   /* —— santuario al fondo de la terraza (la puerta mira hacia el río) —— */
-  const uS=L.uP0+8.6,sh=shrine(g,lat(uS),PY,zA,th);
+  yield;const uS=L.uP0+8.6,sh=shrine(g,lat(uS),PY,zA,th);
   /* torre de la campana, a un lado de la terraza; cuerda del cascabel y campana son los puntos de acción */
-  const uK=L.uP0+2.6,zK=zA+5.0,kt=kaneTower(g,lat(uK),PY,zK,th);
-  const spots=[{x:lat(uS-3.95),z:zA,r:3.2,a:'suzu'},{x:lat(uK),z:zK,r:3.4,a:'kane'}];
+  yield;const uK=L.uP0+2.6,zK=zA+5.0,kt=kaneTower(g,lat(uK),PY,zK,th);
+  yield;const spots=[{x:lat(uS-3.95),z:zA,r:3.2,a:'suzu'},{x:lat(uK),z:zK,r:3.4,a:'kane'}];
   /* el arroyo que nunca calla: la fuente (shishi-odoshi) y el camino, donde se acerca el agua */
   /* —— árboles: cedros al fondo y a los lados, arces junto a la escalinata —— */
-  [[L.uP0+3,-9.5],[L.uP0+8,9.5],[L.uP0+11,-8.5],[L.uP0+13.5,0],[L.uP0+13,5.5],[L.uP0+12.5,-5],[L.uP0+5,11],[L.uP0-4,-9]].forEach(([u,z],i)=>{const x=lat(u),zz=zA+z;cedar(g,x,gy(x,zz),zz,19+hash(k,i+700)*7,i+1)});
-  [[L.U0+6,-4.8],[L.U0+11,4.9],[L.uL1+2,-4.9]].forEach(([u,z],i)=>{const x=lat(u),zz=zA+z;momiji(g,x,gy(x,zz),zz,1.05+hash(k,i+720)*.3,i+3)});
+  yield;[[L.uP0+3,-9.5],[L.uP0+8,9.5],[L.uP0+11,-8.5],[L.uP0+13.5,0],[L.uP0+13,5.5],[L.uP0+12.5,-5],[L.uP0+5,11],[L.uP0-4,-9]].forEach(([u,z],i)=>{const x=lat(u),zz=zA+z;cedar(g,x,gy(x,zz),zz,19+hash(k,i+700)*7,i+1)});
+  yield;[[L.U0+6,-4.8],[L.U0+11,4.9],[L.uL1+2,-4.9]].forEach(([u,z],i)=>{const x=lat(u),zz=zA+z;momiji(g,x,gy(x,zz),zz,1.05+hash(k,i+720)*.3,i+3)});
   return {surf,rampY,lat,uS,uK,zK,PY,pier:pr,spots,suzu:sh.userData.suzu,kane:kt.userData.bell,klog:kt.userData.log,mist:mistSprites(g,k,L,lat,gy)}}

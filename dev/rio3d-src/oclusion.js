@@ -4,6 +4,7 @@
    El sombreador mira esa rejilla un poco por delante de la superficie, en dos escalas (contacto y amplia): si está ocupada, llega menos luz del cielo.
    Son dos lecturas, sin pasadas extra, y sirve también al terreno: las casas y los faroles «asientan» sobre el suelo.
    Solo hay un volumen activo a la vez (el lugar más cercano); al cambiar se funde. Se calcula a trozos para no trabar el juego. */
+import {avanza} from './traza.js';
 import * as THREE from 'three';
 const uuid=fn=>{const mr=Math.random;let q=.4217;Math.random=()=>(q=(q*997.13+.731)%1);try{return fn()}finally{Math.random=mr}};
 const tex3=(d,w,h,p,mip)=>uuid(()=>{const t=new THREE.Data3DTexture(d,w,h,p);t.format=THREE.RedFormat;t.unpackAlignment=1;t.wrapS=t.wrapT=t.wrapR=THREE.ClampToEdgeWrapping;t.magFilter=THREE.LinearFilter;
@@ -47,7 +48,7 @@ let act=null,job=null,jobG=null;
 /* Río: elige el lugar más cercano a la cámara, prepara su volumen y lo funde */
 export function aoRio(dt,lugares,cam){
   let g=null,dm=95;for(const q of lugares){if(q.userData.job||q.userData.cas)continue;const d=Math.abs(q.position.z-cam.position.z);if(d<dm){dm=d;g=q}}
-  if(job){const t0=performance.now();let r;do{r=job.next()}while(!r.done&&performance.now()-t0<3);if(r.done){if(jobG.parent)jobG.userData.ao=r.value||0;else if(r.value)r.value.t.dispose();job=jobG=null}}
+  if(job){const r=avanza(job,'oclusión');if(r.done){if(jobG.parent)jobG.userData.ao=r.value||0;else if(r.value)r.value.t.dispose();job=jobG=null}}
   else if(g&&g.userData.ao===undefined){jobG=g;job=(function*(){const b=cajaDe(g,fija,28,16);return b?yield* volumen(g,b,.5,fija):0})()}
   const P=AO.P.value,q=g&&g.userData.ao?g:null;
   if(act&&!act.userData.ao)act=null;
@@ -58,7 +59,7 @@ export function aoSuelta(g){const a=g.userData.ao;if(!a)return;if(AO.V.value===a
 let cjob=null,cact=null,pend=false;export const aoCambio=()=>{pend=true};
 export function aoCabana(dt,raiz,box,cel,usar){
   if(pend&&!cjob){pend=false;cjob=volumen(raiz,box,cel,usar)}
-  if(cjob){const t0=performance.now();let r;do{r=cjob.next()}while(!r.done&&performance.now()-t0<3);if(r.done){cjob=null;const v=r.value;AO.V.value=v.t;AO.M.value.copy(v.M);AO.P.value.y=cel;AO.P.value.z=.55;AO.P.value.w=.28;if(cact)cact.t.dispose();cact=v}}
+  if(cjob){const r=avanza(cjob,'oclusión');if(r.done){cjob=null;const v=r.value;AO.V.value=v.t;AO.M.value.copy(v.M);AO.P.value.y=cel;AO.P.value.z=.55;AO.P.value.w=.28;if(cact)cact.t.dispose();cact=v}}
   AO.P.value.x+=((cact&&aoOpc.on?1:0)-AO.P.value.x)*Math.min(1,dt*2)}
 
 /* ---------- sombreador (materiales toon con niebla) ---------- */

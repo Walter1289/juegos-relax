@@ -1,3 +1,5 @@
+import {calienta} from '../calienta.js';
+import {avanza,marca} from '../traza.js';
 import * as THREE from 'three';
 /* Lugares: crea/descarta lugares según la distancia, detecta el descubrimiento y anima brillos, cascada y garzas. */
 import {A} from '../audio-rio.js';
@@ -10,7 +12,7 @@ import {spawnRipple} from './ripples.js';
 const ann=new Set();
 import {lmMade,lmFound,retaken,lmSeen,LM,saveFound,lmG,lmAnim} from './lm-data.js';
 import {disposeLM,glowMat,fallMat} from './lm-parts.js';
-import {buildLM} from './lm-build.js';
+import {buildLM,obraLM} from './lm-build.js';
 import {optimizeLM} from './lm-parts.js';
 import {startCine} from './cine.js';
 import {castleStep} from './castle.js';
@@ -30,9 +32,13 @@ import {el} from './util.js';
 const T3=a=>a[lang()]||a.es;
 let fallNext=0;const _fv=new THREE.Vector3();
 const dragons=new Map();try{window.__dragons=dragons}catch(e){}
+const obra=new Map();let dObra=null;
 function updateDragons(ps,k0,k1){
   for(const [k,g] of dragons){const s=g.userData.dragon.s;if(s<ps-140||s>ps+380){scene.remove(g);disposeLM(g);dragons.delete(k)}}
-  for(let k=Math.max(0,k0-1);k<=k1+2;k++){if(lmType(k)!==10||dragons.has(k))continue;const s=dragonS(k);if(s<ps-140||s>ps+380)continue;const g=buildDragon(k);dragons.set(k,g);scene.add(g)}
+  for(let k=Math.max(0,k0-1);k<=k1+2;k++){if(lmType(k)!==10||dragons.has(k))continue;const s=dragonS(k);if(s<ps-140||s>ps+380)continue;
+    /* igual que los lugares: por partes si aún está lejos, de golpe si no */
+    const cerca=Math.abs(s-ps)<175;if(!dObra||dObra.k!==k){if(dObra&&!cerca)continue;const op={prisa:false};dObra=(function*(){const g=yield* buildDragon(k);yield* calienta(g,op);return g})();dObra.op=op;dObra.k=k}
+    let r;if(cerca){dObra.op.prisa=true;do r=dObra.next();while(!r.done)}else r=avanza(dObra,'dragón');if(!r.done)continue;dObra=null;const g=r.value;dragons.set(k,g);scene.add(g)}
   for(const [,g] of dragons){const d=g.userData.dragon;if(!d.roared&&ps>d.s-60&&ps<d.s+20){d.roared=true;try{A.roar()}catch(e){}toast('El dragón anuncia el Castillo de la Garza Blanca')}}}
 export function updateLandmarks(ps){
   if(!window.__ofrChk&&S.started&&P.t>6){window.__ofrChk=1;const pn=ofrendaPend();if(pn)openOfrenda(pn)}
@@ -44,8 +50,14 @@ export function updateLandmarks(ps){
   /* la vuelta se cierra en el templo: aviso unos metros antes */
   {const lk=lapK();if(lk>=0){const kc=lk+NL;if(window.__clsK!==kc&&lmPos(kc)-ps<260&&lmPos(kc)-ps>60){window.__clsK=kc;toast(T3({es:'Se acerca el Templo de la campana: aquí cierras tu vuelta y tus linternas suben al cielo',en:'The Bell Temple is near: here you close your lap and your lanterns rise to the sky',ja:'鐘の寺が近づきます。ここで一周を締めくくり、ランタンが空へのぼります'}))}}}
   updateDragons(ps,k0,k1);
-  for(const [k,g] of lmMade)if(k<k0||k>k1){if(g.parent)scene.remove(g);disposeLM(g);lmMade.delete(k)}
-  for(let k=k0;k<=k1;k++){let g=lmMade.get(k);if(!g){g=buildLM(k);lmMade.set(k,g)}if(!g.parent)scene.add(g);
+  for(const [k,g] of lmMade)if(k<k0||k>k1){if(g.parent)scene.remove(g);const t0=performance.now();disposeLM(g);marca('soltar lugar',performance.now()-t0);lmMade.delete(k)}
+  for(const [k,o] of obra)if(k<k0||k>k1){const r=avanza(o,'lugar');if(r.done){disposeLM(r.value);obra.delete(k)}}   /* quedó atrás a medio armar: se termina y se suelta */
+  for(let k=k0;k<=k1;k++){let g=lmMade.get(k);if(!g){
+      /* lejos (más allá de la niebla) se arma por partes, uno a la vez; si ya está cerca (inicio, saltos) se termina de golpe */
+      let o=obra.get(k);const cerca=Math.abs(lmPos(k)-ps)<175;if(!o&&!cerca){if(obra.size)continue;const op={prisa:false};o=obraLM(k,op);o.op=op;obra.set(k,o)}
+      if(cerca){if(o){o.op.prisa=true;let r;do r=o.next();while(!r.done);g=r.value}else g=buildLM(k)}
+      else{const r=avanza(o,'lugar');if(!r.done)continue;g=r.value}
+      obra.delete(k);lmMade.set(k,g)}if(!g.parent)scene.add(g);
     {const t=lmType(k);if(lmFound.has(t)&&!ann.has(k)&&lmPos(k)-ps<(t===2?70:t===10?130:55)&&ps-lmPos(k)<25){ann.add(k);toast(LM[t])}if(lmPos(k)-ps<(t===2?70:t===10?130:55)&&ps-lmPos(k)<25&&(!lmFound.has(t)||(!S.X.hasSnap(t)&&!retaken.has(t)))){const first=!lmFound.has(t);lmFound.add(t);retaken.add(t);lmSeen.add(k);startCine(k);if(t===4)albumSee('garza');if(t===9)albumSee('loto');if(first){toast('Descubriste: '+LM[t]);try{A.chime(0,k%5)}catch(e){}saveFound();updateDiary(ps);S.X.found(t);const lf=LETTER_FIRST[t];if(lf)reward({msg:{es:'Mara: «'+lf.es+'»',en:'Mara: “'+lf.en+'”',ja:'マラ：「'+lf.ja+'」'},delay:3200})}}}}
   /* recompensas intermedias por lugar de la vuelta: mojón (3.º, 6.º y 9.º lugar) y descanso a mitad de camino (5.º) */
   {const lk=lapK();if(lk>=0)for(let k=Math.max(k0,lk+1);k<=k1;k++){
@@ -81,7 +93,7 @@ export function updateLandmarks(ps){
   {let nt=null,nk=-1,nd=60;for(let k=k0;k<=k1;k++){const d=Math.abs(lmPos(k)-ps);if(d<nd){nd=d;nt=lmType(k);nk=k}}
     taskTick(nt,(tp,f)=>{try{A.chime(0,2);if(tp===5||(f&&f.ev==='omisoka'))A.bell(tp===5?146.83:220,A.ctx.currentTime+.4,.2,true,0,-3)}catch(e){}},
       {busy:!!S.cine||!!(S.X&&S.X.photo),night:env.night>.5,done:(tp,f)=>{if(nk>=0)startCine(nk,{err:f})}})}
-  for(const [,g] of lmMade){if(g.userData.job){const t0=performance.now();let r;do{r=g.userData.job.next()}while(!r.done&&performance.now()-t0<5);if(r.done){g.userData.job=null;optimizeLM(g)}}else if(g.userData.cas)castleStep(g,env.night,.016)}
+  for(const [,g] of lmMade){if(g.userData.job){const r=avanza(g.userData.job,'lugar');if(r.done){g.userData.job=null;const t0=performance.now();optimizeLM(g);marca('fundir lugar',performance.now()-t0)}}else if(g.userData.cas)castleStep(g,env.night,.016)}
   /* un lugar entero detrás de la niebla ya es del color de la niebla: se omiten sus mallas (los halos de los faroles siguen) */
   for(const [,g] of lmMade){const L=g.userData.solido;if(!L)continue;const v=Math.abs(g.position.z-P.pz)-62<scene.fog.far+6;if(v!==g.userData.cerca){g.userData.cerca=v;for(const m of L)m.visible=v}}
   for(const s of lmG){s.material.opacity=s.userData.base*(.3+.7*S.glowK)}glowMat.uniforms.k.value=S.glowK;

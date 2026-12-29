@@ -42,7 +42,7 @@ import {LM,lmFound,lmMade} from './lm-data.js';
 import {farolesCerca,MOJ} from '../relieve.js';
 import {aoRio,aoOpc} from '../oclusion.js';
 import {NV} from '../niebla.js';
-import {medir,medirStep,medirAntes,medirDespues,medirInicio,sinReflejo} from './medir.js';
+import {medir,medirStep,quita,medirAntes,medirDespues,medirInicio,sinReflejo} from './medir.js';
 import './lm-parts.js';
 import './lm-build.js';
 import {cineStep} from './cine.js';
@@ -51,6 +51,7 @@ import {updateLandmarks} from './landmarks.js';
 import {buildFoam,foamMat,foam} from './shore.js';
 import {updateCritters,updateFish,updateFauna} from './fauna.js';
 import {updateRocks,updateFarBoats,updateMassifs,massMistMat,rockAt,RCELL} from './scenery.js';
+import {nuevoCuadro,TZ} from '../traza.js';
 import {ondasPaso,ondasFin} from '../ondas.js';
 import {updatePetals,updateFW,updateAur} from './moments.js';
 import {installDebug} from './debug.js';
@@ -81,7 +82,7 @@ if(medir)window.__medCam=(e,l)=>{cam.position.copy(e);cam.lookAt(l);cam.updateMa
 function frame(now,manual){
   if(!manual)requestAnimationFrame(frame);
   if(PZ.on&&!manual){last=now;return}
-  if(medir)medirInicio();
+  nuevoCuadro();if(medir)medirInicio();
   const dt=Math.max(0,Math.min(.05,(now-last)/1000));X.tick(Math.max(0,(now-last)/1000));if(medir&&!manual)medirStep(Math.max(0,(now-last)/1000));last=now;P.t+=dt;pollPad(dt);
   const s=-P.pz;
   stepPlayer(dt,s);
@@ -107,7 +108,7 @@ function frame(now,manual){
   /* ondas: la rejilla va delante de la canoa, o donde esté la cámara al bajar a tierra; las orillas y las piedras las devuelven */
   if((X.fx&&X.fx()===0)||(cam.position.y>16))ondasFin();
   else{const lejos=Math.hypot(cam.position.x-P.px,cam.position.z-P.pz)>14,fx=lejos?cam.position.x:P.px,fz=lejos?cam.position.z:P.pz,yaw=lejos?0:P.psi,hx=fx+Math.sin(yaw)*2.5,hz=fz-Math.cos(yaw)*2.5;
-    ondasPaso(dt,hx,hz,lejos||!S.started?null:{x:P.px,z:P.pz,psi:P.psi,v:P.v},(window.UX&&UX.calm&&UX.calm())?.35:.78,tierraEn)}
+    if(!medir||!quita('ondas3'))ondasPaso(dt,hx,hz,lejos||!S.started?null:{x:P.px,z:P.pz,psi:P.psi,v:P.v},(window.UX&&UX.calm&&UX.calm())?.35:.78,tierraEn)}
   updateFW(dt,night);updateAur(night);
   updateFireflies(night);
   A.update(P.v+Math.abs(P.steer)*1.5,night,P.t);

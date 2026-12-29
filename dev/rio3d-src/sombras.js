@@ -3,6 +3,7 @@
    · Río: el mapa sigue al jugador y se redibuja cada pocos fotogramas, no en todos. Los árboles proyectan con siluetas de pocos triángulos
      (el recorte por vista quita árboles que están fuera de pantalla pero cuya sombra sí se ve).
    · La canoa y las personas reciben sombra pero no la proyectan: se mueven y el mapa va unos fotogramas detrás. */
+import {marca,TZ} from './traza.js';
 import * as THREE from 'three';
 const SC=THREE.ShaderChunk;
 {const s=SC.shadowmap_pars_fragment,a=s.indexOf('vec2 texelSize = vec2( 1.0 ) / shadowMapSize;'),e=s.indexOf(') * 0.2;',a);if(a<0||e<0||!s.includes('float shadow = 1.0;'))throw new Error('sombras.js: cambió el sombreador de three');
@@ -40,7 +41,7 @@ const zv=new THREE.Vector3();let kS=0,ax=1e9,az=1e9;
 export function sombrasPaso(R,cam,k){const sh=luz.shadow;kS+=(k-kS)*.06;if(Math.abs(k-kS)<.004)kS=k;sh.intensity=kS;SHU.shK.value=kS*.8;
   for(const s of siluetas)s.m.visible=false;
   /* el primer mapa se dibuja siempre, aun con fuerza 0: three enlaza mal su textura vacía si todavía no existe */
-  if(sh.map&&kS<.01)return;
+  if(sh.map&&(kS<.01||TZ.sinSombras))return;
   cam.getWorldDirection(fw);fw.y=0;fw.normalize();Z.subVectors(luz.position,luz.target.position).normalize();
   const x=cam.position.x+fw.x*30,z=cam.position.z+fw.z*30;
   /* el mundo está quieto: el mapa vale mientras no nos alejemos de su centro ni el sol se mueva más de una décima de grado
@@ -54,7 +55,7 @@ export function sombrasPaso(R,cam,k){const sh=luz.shadow;kS+=(k-kS)*.06;if(Math.
   /* ancla el mapa a su propia rejilla: al avanzar, el borde no tiembla */
   const t=2*MEDIO/1024;X.crossVectors(UP,Z).normalize();Y.crossVectors(Z,X);off.set(x,0,z);const u=off.dot(X),v=off.dot(Y);
   off.addScaledVector(X,Math.round(u/t)*t-u).addScaledVector(Y,Math.round(v/t)*t-v);
-  luz.target.position.copy(off);luz.position.copy(off).addScaledVector(Z,110);luz.updateMatrixWorld();luz.target.updateMatrixWorld();R.shadowMap.needsUpdate=true}
+  luz.target.position.copy(off);luz.position.copy(off).addScaledVector(Z,110);luz.updateMatrixWorld();luz.target.updateMatrixWorld();R.shadowMap.needsUpdate=true;marca('sombras')}
 /* tras dibujar: el agua usa el mismo mapa y la matriz con que se hizo */
 export function sombrasListas(){const sh=luz.shadow;if(sh.map){SHU.shMap.value=sh.map.depthTexture;SHU.shMat.value.copy(sh.matrix)}else SHU.shK.value=0}
 /* piezas de un lugar ya fundido */

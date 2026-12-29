@@ -1,7 +1,10 @@
 /* ?medir=2: diagnóstico del amanecer. Dibuja a 3× (para pasar de los 60 fps que limita la pantalla y parecerse a la carga de un iPad)
    y repite la escena quitando una pieza cada vez; la que más tiempo ahorra es la que pesa. */
+/* ?medir=3: tirones. En las dos escenas que se quedaban en 56 fps, a la resolución normal (2×), compara por parejas el porcentaje de fotogramas tarde
+   con todo puesto y quitando una pieza, y además qué trabajos ocasionales (traza.js) caen justo antes de un fotograma tarde. */
 /* medir.js — prueba de rendimiento guiada (?medir=1): recorre cuatro escenas con resolución fija y muestra un resumen para copiar.
    index.html deja el almacenamiento en modo de solo lectura, así que la partida del jugador no se toca. */
+import {TZ} from '../traza.js';
 import {ON} from '../ondas.js';
 import {CA} from '../caustica.js';
 import {S,P} from './state.js';
@@ -17,22 +20,27 @@ import {NV} from '../niebla.js';
 import {SHU} from '../sombras.js';
 import {dir} from './core.js';
 import * as THREE from 'three';
-const DIAG=/[?&]medir=2/.test(location.search),AMA={k:3,t:.16,rio:1};
+const DIAG=/[?&]medir=2/.test(location.search),TIR=/[?&]medir=3/.test(location.search),AMA={k:3,t:.16,rio:1},TEM={k:4,t:.95,w:1};
 /* diagnóstico por parejas: cada pieza se mide pegada a una vuelta con todo puesto, tres veces repartidas; así el calor del teléfono afecta igual a las dos */
 const PZS=[['Niebla volumétrica','niebla'],['Sombras','sombra'],['Halos y brumas','halos'],['Reflejo del agua','reflejo'],['Cáusticas','caus'],['Ondas','ondas'],['Agua entera','agua'],['Cielo','cielo'],['Árboles y juncos','hojas'],['Terreno','suelo'],['Bajar de 3× a 2×','x2']];
-const ESC=DIAG?[0,1,2].flatMap(v=>PZS.flatMap(([n,q],k)=>{const a={n:n,base:1,z:k},b={n:n,q,z:k,r:q==='x2'?2:3};return (v+k)%2?[b,a]:[a,b]})).map(e=>Object.assign({},AMA,e)):[{n:'Aldea, de día',k:2,t:.42},{n:'Templo, noche con lluvia',k:4,t:.95,w:1},{n:'Río al amanecer, con niebla',k:3,t:.16,rio:1},{n:'Jardín de sakura, de día',k:9,t:.42}];
-const PREP=DIAG?.45:7,MIDE=DIAG?1.35:8;let cpu=[],c0=0;let i=-1,t=0,ms=[],res=[],caja=null,fin=false;
-export const medir=/[?&]medir=[12]/.test(location.search);
+const PZT=[['Reflejo del agua','reflejo'],['Rehacer sombras','sombras3'],['Ondas (cálculo y envío)','ondas3'],['Bajar de 2× a 1.75×','x175'],['Bajar de 2× a 1.5×','x15']];
+const ESC=TIR?[0,1].flatMap(v=>[['Templo',TEM],['Amanecer',AMA]].flatMap(([z,E],m)=>PZT.flatMap(([n,q],k)=>{const a={...E,n:z+' · '+n,base:1,z:k,m,r:2},b={...E,n:z+' · '+n,q,z:k,m,r:q==='x175'?1.75:q==='x15'?1.5:2};return (v+k)%2?[b,a]:[a,b]}))):DIAG?[0,1,2].flatMap(v=>PZS.flatMap(([n,q],k)=>{const a={n:n,base:1,z:k},b={n:n,q,z:k,r:q==='x2'?2:3};return (v+k)%2?[b,a]:[a,b]})).map(e=>Object.assign({},AMA,e)):[{n:'Aldea, de día',k:2,t:.42},{n:'Templo, noche con lluvia',k:4,t:.95,w:1},{n:'Río al amanecer, con niebla',k:3,t:.16,rio:1},{n:'Jardín de sakura, de día',k:9,t:.42}];
+const PREP=TIR?.7:DIAG?.45:7,MIDE=TIR?3.2:DIAG?1.35:8,TARDE=21;const MK={};let mkA=null,todos=0,tard=0,racha=[];let cpu=[],c0=0;let i=-1,t=0,ms=[],res=[],caja=null,fin=false;
+export const medir=/[?&]medir=[1-3]/.test(location.search);
 const _e=new THREE.Vector3(),_l=new THREE.Vector3();
 function ui(){const st=document.createElement('style');st.textContent='body.medir>*:not(canvas):not(#medir):not(script):not(style){visibility:hidden!important}#medir{position:fixed;left:50%;bottom:max(16px,env(safe-area-inset-bottom));transform:translateX(-50%);z-index:99999;width:min(92vw,430px);background:#e6dabf;color:#2a231c;border:1px solid #a8926a;border-radius:14px;padding:14px 16px;font:15px/1.45 system-ui,sans-serif}#medir pre{white-space:pre-wrap;font:13px/1.5 ui-monospace,monospace;margin:8px 0;user-select:text;-webkit-user-select:text}#medir button{min-height:44px;padding:0 18px;border-radius:99px;border:1px solid #a8382f;background:#a8382f;color:#f6efe1;font:600 15px system-ui}';
   document.head.appendChild(st);document.body.classList.add('medir');caja=document.createElement('div');caja.id='medir';document.body.appendChild(caja)}
 function pon(e){const s=lmPos(e.k)-12;P.v=0;P.pz=-s;P.px=cx(s);P.psi=tanAng(s);P.dist=s}
-function sigue(){i++;t=i===0&&DIAG?-8:0;ms=[];cpu=[];if(i>=ESC.length){fin=true;window.__fc=null;texto();return}pon(ESC[i])}
+function sigue(){i++;t=i===0&&(DIAG||TIR)||(TIR&&i&&i<ESC.length&&ESC[i].m!==ESC[i-1].m)?-7:0;mkA=null;ms=[];cpu=[];if(i>=ESC.length){fin=true;window.__fc=null;texto();return}pon(ESC[i])}
 function resumen(){const B=res.filter(r=>r.base),m=a=>a.reduce((x,y)=>x+y,0)/a.length,v=B.length/3,F=(x)=>x.toFixed(1);
   return ['Todo puesto: '+F(m(B.map(r=>r.med)))+' ms · cpu '+F(m(B.map(r=>r.cpu))),'De principio a fin: '+F(m(B.slice(0,v).map(r=>r.med)))+' → '+F(m(B.slice(-v).map(r=>r.med)))+' ms','Lo que cuesta cada pieza:',
    ...PZS.map(([n],k)=>{const a=res.filter(r=>r.z===k&&r.base),b=res.filter(r=>r.z===k&&!r.base),d=a.map((r,i)=>r.med-b[i].med);return n+': '+F(m(d))+' ms (de '+F(Math.min(...d))+' a '+F(Math.max(...d))+')'})]}
+const pc=x=>(100*x).toFixed(1)+' %';
+function resumenT(){const m=a=>a.reduce((x,y)=>x+y,0)/Math.max(1,a.length),o=[];['Templo, noche con lluvia','Amanecer'].forEach((z,e)=>{const B=res.filter(r=>r.m===e&&r.base);o.push(z+': '+pc(m(B.map(r=>r.tar)))+' tarde · '+m(B.map(r=>1000/r.med)).toFixed(1)+' fps · cpu '+m(B.map(r=>r.cpu)).toFixed(1)+' ms, pico '+Math.max(...B.map(r=>r.pico)).toFixed(0));
+   PZT.forEach(([n],k)=>{const f=b=>m(res.filter(r=>r.m===e&&r.z===k&&!!r.base===b).map(r=>r.tar));o.push('  sin '+n.replace('Bajar','bajar')+': '+pc(f(true))+' → '+pc(f(false)))})});
+  o.push('Tarde en general: '+pc(tard/Math.max(1,todos))+' de '+todos);for(const [k,v] of Object.entries(MK))if(v.n>8)o.push('  tras '+k+' (×'+v.n+'): '+pc(v.t/v.n));o.push('Duraciones: '+['<12','12-15','15-18','18-21','21-27','27-35','>35'].map((n,i)=>n+' '+(racha[i]||0)).join(' · '));return o}
 function texto(){const c=R.getContext(),x=c.getExtension('WEBGL_debug_renderer_info'),gpu=x?c.getParameter(x.UNMASKED_RENDERER_WEBGL):'';
-  const tx='Tomoshibi · '+(DIAG?'Diagnóstico del amanecer':'Río 3D')+'\n'+(DIAG?resumen():res.map(r=>r.n+': '+r.fps+' fps · lento '+r.p95+' ms')).join('\n')+'\n'+innerWidth+'×'+innerHeight+' · ratio '+R.getPixelRatio().toFixed(2)+' (dpr '+devicePixelRatio+')\n'+gpu;
+  const tx='Tomoshibi · '+(TIR?'Tirones':DIAG?'Diagnóstico del amanecer':'Río 3D')+'\n'+(TIR?resumenT():DIAG?resumen():res.map(r=>r.n+': '+r.fps+' fps · lento '+r.p95+' ms')).join('\n')+'\n'+innerWidth+'×'+innerHeight+' · ratio '+R.getPixelRatio().toFixed(2)+' (dpr '+devicePixelRatio+')\n'+gpu;
   caja.innerHTML='<b>Medición terminada</b><pre></pre><button type="button">Copiar resultado</button>';caja.querySelector('pre').textContent=tx;
   const b=caja.querySelector('button');b.onclick=()=>{const ok=()=>{b.textContent='Copiado'};const a=()=>{const s=getSelection(),r=document.createRange();r.selectNodeContents(caja.querySelector('pre'));s.removeAllRanges();s.addRange(r);try{document.execCommand('copy');ok()}catch(e){b.textContent='Mantén pulsado el texto para copiarlo'}};navigator.clipboard?navigator.clipboard.writeText(tx).then(ok,a):a()};
   window.__medido=res}
@@ -42,15 +50,18 @@ export function medirStep(real){if(!medir||fin||!S.started)return;if(!caja){ui()
   const e=ESC[i];pon(e);S.tod=e.t;S.cine=null;W.rain=W.target=e.w?.8:0;W.t=99;if(e.w)MOJ.value.x=1;else MOJ.value.x=0;
   const g=lmMade.get(e.k),v=g&&g.userData.visit;if(v&&!window.__fcM){window.__fcM=1;window.__fc=()=>{const q=lmMade.get(ESC[Math.min(i,ESC.length-1)].k),d=q&&q.userData.visit;if(!d||ESC[Math.min(i,ESC.length-1)].rio)return;const w=d.views[0];w.ref.updateWorldMatrix(true,false);_e.fromArray(w.eye);_l.fromArray(w.look);w.ref.localToWorld(_e);w.ref.localToWorld(_l);window.__medCam(_e,_l)}}
   t+=real;if(t>PREP)ms.push(real*1000);
+  if(TIR){if(t>PREP&&mkA&&e.base){const d=real*1000,l=d>TARDE?1:0;todos++;tard+=l;const h=d<12?0:d<15?1:d<18?2:d<21?3:d<27?4:d<35?5:6;racha[h]=(racha[h]||0)+1;const ks=Object.keys(mkA);for(const k of ks.length?ks:['nada especial']){const q=MK[k]||(MK[k]={n:0,t:0});q.n++;q.t+=l}}mkA=TZ.act={}}
   caja.textContent='Midiendo '+(i+1)+' de '+ESC.length+': '+e.n+'. Faltan '+Math.max(0,Math.ceil((ESC.length-i)*(PREP+MIDE)-t))+' s';
-  if(t>PREP+MIDE&&ms.length>5){const o=[...ms].sort((a,b)=>a-b),m=ms.reduce((a,b)=>a+b,0)/ms.length;res.push({n:e.n,z:e.z,base:e.base,med:m,cpu:cpu.length?cpu.reduce((a,b)=>a+b,0)/cpu.length:0,fps:Math.round(1000/m),p95:Math.round(o[Math.floor(o.length*.95)])});sigue()}}
+  if(t>PREP+MIDE&&ms.length>5){const o=[...ms].sort((a,b)=>a-b),m=ms.reduce((a,b)=>a+b,0)/ms.length;res.push({m:e.m,tar:ms.filter(x=>x>TARDE).length/ms.length,pico:cpu.length?Math.max(...cpu):0,n:e.n,z:e.z,base:e.base,med:m,cpu:cpu.length?cpu.reduce((a,b)=>a+b,0)/cpu.length:0,fps:Math.round(1000/m),p95:Math.round(o[Math.floor(o.length*.95)])});sigue()}}
 
 /* antes de dibujar: aplica lo que se quita en esta vuelta. Devuelve true si hay que restaurar después */
 const HOJ=[pineM,crownM,trunkM,umbM,bushM,bambM,bleafM,reedM,padM,lotM,...LEJ.values()];let ocultos=[];
-export const sinReflejo=()=>DIAG&&!fin&&i>=0&&ESC[i].q==='reflejo';
-export function medirAntes(){if(!DIAG||fin||i<0)return;const e=ESC[i],q=e.q,r=e.r||3;if(R.getPixelRatio()!==r){R.setPixelRatio(r);R.setSize(innerWidth,innerHeight,false)}
+export const sinReflejo=()=>(DIAG||TIR)&&!fin&&i>=0&&ESC[i].q==='reflejo';
+export const quita=q=>TIR&&!fin&&i>=0&&ESC[i].q===q;
+export function medirAntes(){TZ.sinSombras=quita('sombras3');if(TIR&&!fin&&i>=0&&R.getPixelRatio()!==ESC[i].r){R.setPixelRatio(ESC[i].r);R.setSize(innerWidth,innerHeight,false)}
+  if(!DIAG||fin||i<0)return;const e=ESC[i],q=e.q,r=e.r||3;if(R.getPixelRatio()!==r){R.setPixelRatio(r);R.setSize(innerWidth,innerHeight,false)}
   ocultos=[];const oc=o=>{if(o.visible){o.visible=false;ocultos.push(o)}};
   if(q==='niebla')NV.A.value.x=0;else if(q==='caus')CA.K.value.x=0;else if(q==='ondas')ON.P.value.w=0;else if(q==='sombra'){dir.shadow.intensity=0;SHU.shK.value=0}else if(q==='agua')oc(water);else if(q==='cielo')oc(sky);else if(q==='suelo')oc(terrain);else if(q==='hojas')HOJ.forEach(oc);
   else if(q==='halos')scene.traverseVisible(o=>{if(o.isSprite||o.isPoints||(o.material&&o.material.blending===THREE.AdditiveBlending))ocultos.push(o)}),ocultos.forEach(o=>{o.visible=false})}
-export function medirDespues(){if(!DIAG||fin||i<0)return;for(const o of ocultos)o.visible=true;if(t>PREP)cpu.push(performance.now()-c0)}
+export function medirDespues(){if(!(DIAG||TIR)||fin||i<0)return;for(const o of ocultos)o.visible=true;if(t>PREP)cpu.push(performance.now()-c0)}
 export const medirInicio=()=>{c0=performance.now()};

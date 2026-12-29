@@ -168,3 +168,12 @@ El sendero del bambú ya no termina en un claro: sube por una escalinata de pied
 - Ecuación de onda en la CPU, 160×160 celdas de 16 cm, a paso fijo de 1/60 s; la GPU recibe pendiente (rg) y altura (b). Esponja en el borde; orillas y piedras reflejan (`tierraEn` en `main.js`).
 - `empuja(x,z,r,f)` mete energía. `spawnRipple` la usa si cae en la rejilla; si no (lejos o calidad baja), dibuja el anillo de siempre.
 - El brillo directo del agua casi no sigue estas ondas a propósito: con lluvia sobre el camino de luna titilaría. Si se suben las fuerzas, volver a medir destellos.
+
+### Tirones: trabajo repartido (`traza.js`, `calienta.js`)
+
+- **Causa encontrada**: al entrar un lugar en el radio de 340 m se armaba, fundía, compilaba y subía a la GPU entero en uno o dos fotogramas (hasta 264 ms aquí). Ahora `obraLM` (en `rio/lm-build.js`) es un generador: cada `yield` es un punto donde puede parar. Los jardines, el templo, la cascada, el bambú, el dragón y el castillo también son generadores.
+- `calienta(g,op)`: antes de sacarlo a escena compila sus programas (`compileAsync`) y sube texturas y mallas de una en una. Con `op.prisa` (inicio, saltos, a menos de 175 m) se termina de golpe.
+- `avanza(gen,nombre)` reparte **un único presupuesto de 4 ms por fotograma** entre terreno, lugares, dragón y oclusión; antes cada uno gastaba 3–5 ms por su cuenta y se sumaban.
+- Al añadir piezas a un lugar: `yield;` entre bloques. No dentro de funciones flecha.
+- `marca(nombre)` anota trabajos ocasionales. `?medir=3` compara por parejas el porcentaje de fotogramas tarde (>21 ms) con y sin cada pieza, y qué marca los precede.
+

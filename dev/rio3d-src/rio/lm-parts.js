@@ -134,28 +134,29 @@ export const glowMat=new THREE.ShaderMaterial({transparent:true,depthWrite:false
 #include <colorspace_fragment>
 }`});
 const _inv=new THREE.Matrix4(),_v=new THREE.Vector3();
-export function optimizeLM(g){
+export function optimizeLM(g){const f=fundeLM(g);while(!f.next().done);return g}
+export function* fundeLM(g){
   g.updateMatrixWorld(true);_inv.copy(g.matrixWorld).invert();
-  const buckets=new Map(),glows=[],gone=[];
-  g.traverse(o=>{
-    if(o.isSprite&&o.userData.base!=null){glows.push(o);return}
-    if(!o.isMesh||o.isInstancedMesh||o.material.isShaderMaterial||!o.material.isMaterial)return;
-    for(let p=o;p&&p!==g;p=p.parent)if(p.userData.noMerge)return;
+  const buckets=new Map(),glows=[],gone=[],todos=[];g.traverse(o=>todos.push(o));let nv=0;
+  obj:for(const o of todos){
+    if(o.isSprite&&o.userData.base!=null){glows.push(o);continue}
+    if(!o.isMesh||o.isInstancedMesh||o.material.isShaderMaterial||!o.material.isMaterial)continue;
+    for(let p=o;p&&p!==g;p=p.parent)if(p.userData.noMerge)continue obj;
     const mt=o.material,key=firma(mt),nat=!!mt.userData.nat;
     let geo=o.geometry;geo=geo.clone();if(!geo.index){const n=geo.attributes.position.count,a=new Uint32Array(n);for(let i=0;i<n;i++)a[i]=i;geo.setIndex(new THREE.BufferAttribute(a,1))}   /* con índice: los vértices compartidos se calculan una vez */
     for(const n of Object.keys(geo.attributes))if(n!=='position'&&n!=='normal'&&n!=='uv'&&!(n==='color'&&mt.vertexColors)&&!(n==='aRug'&&mt.defines&&'RUG'in mt.defines))geo.deleteAttribute(n);
     if(!geo.attributes.normal)geo.computeVertexNormals();if(!geo.attributes.uv)geo.setAttribute('uv',new THREE.BufferAttribute(new Float32Array(geo.attributes.position.count*2),2));
     geo.applyMatrix4(_inv.clone().multiply(o.matrixWorld));if(!nat)colorAVertice(geo,mt);
-    let b=buckets.get(key);if(!b){b={mat:nat?mt:enBlanco(mt),geos:[]};buckets.set(key,b)}b.geos.push(geo);gone.push(o)});
+    let b=buckets.get(key);if(!b){b={mat:nat?mt:enBlanco(mt),geos:[]};buckets.set(key,b)}b.geos.push(geo);gone.push(o);if((nv+=geo.attributes.position.count)>600){nv=0;yield}}
   for(const o of gone){if(o.parent)o.parent.remove(o);o.geometry.dispose();if(o.material.dispose&&![...buckets.values()].some(b=>b.mat===o.material))o.material.dispose()}
-  for(const b of buckets.values()){const mg=mergeGeometries(b.geos);b.geos.forEach(x=>x.dispose());if(!mg)continue;const me=new THREE.Mesh(mg,b.mat);g.add(me);(g.userData.solido||(g.userData.solido=[])).push(me)}
+  for(const b of buckets.values()){yield;const mg=mergeGeometries(b.geos);b.geos.forEach(x=>x.dispose());if(!mg)continue;const me=new THREE.Mesh(mg,b.mat);g.add(me);(g.userData.solido||(g.userData.solido=[])).push(me)}
   if(glows.length){const n=glows.length,q=new THREE.PlaneGeometry(1,1),ig=new THREE.InstancedBufferGeometry();ig.index=q.index;ig.setAttribute('position',q.attributes.position);ig.setAttribute('uv',q.attributes.uv);
     const C=new Float32Array(n*3),S=new Float32Array(n),L=new Float32Array(n*3),B=new Float32Array(n);
     glows.forEach((s,i)=>{_v.setFromMatrixPosition(s.matrixWorld).applyMatrix4(_inv);C.set([_v.x,_v.y,_v.z],i*3);S[i]=s.scale.x;L.set([s.material.color.r,s.material.color.g,s.material.color.b],i*3);B[i]=s.userData.base;
       if(s.parent)s.parent.remove(s);s.material.dispose()});
     ig.setAttribute('iC',new THREE.InstancedBufferAttribute(C,3));ig.setAttribute('iS',new THREE.InstancedBufferAttribute(S,1));ig.setAttribute('iCol',new THREE.InstancedBufferAttribute(L,3));ig.setAttribute('iB',new THREE.InstancedBufferAttribute(B,1));ig.instanceCount=n;
     const gm=new THREE.Mesh(ig,glowMat);gm.userData.halos={C,S,B};gm.frustumCulled=false;gm.renderOrder=4;g.add(gm)}
-  proyecta(g);return g}
+  yield;proyecta(g);return g}
 export function disposeLM(g){aoSuelta(g);const sh=new Set([glowMat,fallMat,reedM.material]);
   g.traverse(o=>{if(o.isInstancedMesh&&o.userData.keep){o.dispose();return}
     if(o.geometry)o.geometry.dispose();const ms=o.material?(Array.isArray(o.material)?o.material:[o.material]):[];ms.forEach(x=>{if(!sh.has(x)&&!x.userData.comp)x.dispose()})});

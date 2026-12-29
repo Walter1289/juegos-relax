@@ -1,4 +1,5 @@
 /* Terreno en streaming: reconstruye la malla y las instancias por ventana (generador por filas) alrededor del jugador. */
+import {avanza,marca} from '../traza.js';
 import {sombrasSucias} from '../sombras.js';
 import * as THREE from 'three';
 import {vn,hash,sm} from './util.js';
@@ -111,7 +112,7 @@ const sube=(m,n)=>{m.count=n;for(const [a,z] of[[m.instanceMatrix,16],[m.instanc
 export function cullInstances(cam,fogFar){
   cam.getWorldPosition(_cp);cam.getWorldQuaternion(_cq);
   if(!cullDirty&&_cp.distanceToSquared(_lp)<6&&Math.abs(_cq.dot(_lq))>.9997&&Math.abs(fogFar-_lf)<8)return;
-  cullDirty=false;_lp.copy(_cp);_lq.copy(_cq);_lf=fogFar;
+  marca('plantas');cullDirty=false;_lp.copy(_cp);_lq.copy(_cq);_lf=fogFar;
   /* frustum ensanchado (margen para giros rápidos) */
   _mc.fov=Math.min(150,cam.fov*1.4);_mc.aspect=cam.aspect*1.15;_mc.near=cam.near;_mc.far=cam.far;_mc.updateProjectionMatrix();
   _mc.matrixWorld.copy(cam.matrixWorld);_mc.matrixWorldInverse.copy(cam.matrixWorldInverse);
@@ -142,6 +143,6 @@ export function ensureTerrain(px,pz,buildFoam){
   /* salto largo (volver al templo, teletransporte) a mitad de una reconstrucción: esa ventana ya no sirve, se descarta y se rehace entera */
   if(rbGen&&(Math.abs(as-anchor.b)>150||Math.abs(ax-anchor.a)>150))rbGen=null;
   if(!rbGen&&(as!==anchor.b||ax!==anchor.a)){const far=!rbDone||Math.abs(as-anchor.b)>150||Math.abs(ax-anchor.a)>150;anchor={a:ax,b:as};rbGen=rebuild(ax,as);rbAs=as;if(far){while(!rbGen.next().done);buildFoam(as);rbGen=null;rbDone=true}}
-  if(rbGen){const t0=performance.now();let r;do{r=rbGen.next()}while(!r.done&&performance.now()-t0<3);if(r.done){buildFoam(rbAs);rbGen=null;rbDone=true}}
+  if(rbGen){const r=avanza(rbGen,'terreno');if(r.done){buildFoam(rbAs);rbGen=null;rbDone=true}}
 }
 

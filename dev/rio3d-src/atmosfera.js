@@ -4,6 +4,7 @@
    · Mie (polvo y humedad): halo ancho y blanco alrededor del sol. · Ozono: absorbe el naranja y deja el violeta del crepúsculo.
    Hacerlo por píxel sería caro; se calcula en una tabla de 48×32 (rumbo respecto al sol × altura) en la CPU, dos filas por fotograma, y el cielo y el agua la leen.
    Se mezcla con la paleta pintada del juego: la física pone cómo cambia el color hacia el sol y el horizonte; la paleta, el ánimo de cada hora. */
+import {marca} from './traza.js';
 import * as THREE from 'three';
 const W=48,H=32,Rt=6360,Ra=6430,BR=[.0058,.0135,.0331],BM=.0024,OZ=[.00065,.00188,.00009],HR=8,HM=1.3,{exp,sqrt,max,min,cos,sin,PI,pow,abs}=Math;
 /* tabla de transmitancia hacia fuera: altura × coseno cenital (una vez al arrancar) */
@@ -34,8 +35,8 @@ const prom=(o,j0,j1)=>{let r=0,g=0,b=0,n=0;for(let j=j0;j<=j1;j++)for(let i=4;i<
 export function atmosfera(sy,env,turbio=0){
   /* bajo el horizonte el sol del juego se hunde muy rápido: se frena para que el crepúsculo dure lo que dura en la paleta */
   const sol=sy>0?Math.asin(sy)*1.05:Math.max(-.16,sy*.3);EXPO=13+20*max(0,min(1,(.12-sy)*3));
-  if(abs(sol-ult)>.03){for(let j=0;j<H;j++)fila(j,sol);ult=sol;f=0;tex.needsUpdate=true}
-  else{fila(f,sol);fila(f+1,sol);f+=2;if(f>=H){f=0;ult=sol;tex.needsUpdate=true}else if(f%8===0)tex.needsUpdate=true}
+  if(abs(sol-ult)>.03){marca('cielo entero');for(let j=0;j<H;j++)fila(j,sol);ult=sol;f=0;tex.needsUpdate=true}
+  else{fila(f,sol);fila(f+1,sol);f+=2;if(f>=H){f=0;ult=sol;tex.needsUpdate=true;marca('cielo')}}
   const dia=1-env.night,k=dia*dia*(1-.75*turbio);/* al alba y al ocaso manda más la paleta: sus rosas y violetas son del juego */
   const ras=1-.6*max(0,1-abs(sy-.02)/.3);AT3.K.value.x=.62*k*ras;
   prom(A,1,5);prom(B,18,27);env.hor.lerp(A,.34*k*ras);env.top.lerp(B,.4*k*ras);env.fog.lerp(D.copy(A).lerp(env.fog,.35),.3*k);

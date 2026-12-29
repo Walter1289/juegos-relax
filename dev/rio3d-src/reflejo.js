@@ -4,6 +4,7 @@
    el resto del agua refleja el cielo analítico de siempre. Donde el espejo no ve nada (alfa 0) también queda ese cielo.
    El destino se marca como los de realidad virtual (isXRRenderTarget): three le da la misma salida de color que al lienzo, así que sirven los mismos
    programas ya compilados y no hay tirones; por eso lo guardado está en sRGB y el agua lo pasa a lineal al leerlo. */
+import {marca} from './traza.js';
 import * as THREE from 'three';
 import {SU,SKYGLSL} from './rio/skyfx.js';
 import {FU} from './fogfx.js';
@@ -31,7 +32,7 @@ export function espejo(R,scene,cam,dt,y,cada,luz){const P=RF.P.value;
   const meta=quiere&&y===yAct?1:0;k+=(meta-k)*Math.min(1,dt*(meta?2.2:5));if(!meta&&k<.012)k=0;P.x=k;P.y=yAct;
   if(!meta||(luz&&luz.shadow&&!luz.shadow.map)||(n%cada===0&&n>0&&R.shadowMap.needsUpdate&&esp++<1)||n++%cada)return;   /* si toca rehacer el mapa de sombras, el espejo espera al siguiente: así no caen dos trabajos en el mismo fotograma.
      Antes del primer mapa de sombras three enlazaría una textura del tipo equivocado */
-  esp=0;const s=R.getDrawingBufferSize(tam),e=Math.min(.5,Math.sqrt(1.3e5/(s.x*s.y))),w=Math.max(32,Math.floor(s.x*e)),h=Math.max(32,Math.floor(s.y*e));
+  esp=0;marca('reflejo');const s=R.getDrawingBufferSize(tam),e=Math.min(.5,Math.sqrt(1.3e5/(s.x*s.y))),w=Math.max(32,Math.floor(s.x*e)),h=Math.max(32,Math.floor(s.y*e));
   if(!rt){rt=new THREE.WebGLRenderTarget(w,h);rt.isXRRenderTarget=true;rt.texture.colorSpace=THREE.SRGBColorSpace;RF.T.value=rt.texture}else if(rt.width!==w||rt.height!==h)rt.setSize(w,h);
   /* cámara espejo y recorte oblicuo en el plano del agua (lo sumergido no se refleja) */
   cam.updateMatrixWorld();ojo.position.set(cam.position.x,2*yAct-cam.position.y,cam.position.z);cam.getWorldDirection(at);at.y=-at.y;at.add(ojo.position);

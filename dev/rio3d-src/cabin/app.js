@@ -25,6 +25,7 @@ import {buildStruct} from './struct.js';
 import {buildSecret,secretStep,SPX,SPZ} from './secret.js';
 import {causticas,causeEstanque} from '../caustica.js';
 import {SU} from '../rio/skyfx.js';
+import {nuevoCuadro} from '../traza.js';
 import {espejo,AT,aguaNiebla} from '../reflejo.js';
 import {RY} from './terrain.js';
 import {initSign} from './sign.js';
@@ -96,7 +97,7 @@ const CAJA=new THREE.Box3(new THREE.Vector3(-5.2,3.3,-5),new THREE.Vector3(9.6,1
 const fijaCab=o=>{if(!o.isMesh||o.isInstancedMesh||o.userData.item||!o.material.isMeshToonMaterial||o.material.transparent)return false;for(let p=o;p;p=p.parent)if(!p.visible)return false;return true};
 let last=performance.now(),hudT=0,perfAcc=0,perfN=0,slowN=0,pr=Math.min(devicePixelRatio||1,1.5);
 function frame(now){
-  requestAnimationFrame(frame);
+  requestAnimationFrame(frame);nuevoCuadro();
   if(PZ.on){last=now;return}
   const dt=Math.min(.05,(now-last)/1000);last=now;RT.T+=dt;
   // rendimiento: si el dispositivo va lento, baja la resolución de render poco a poco
