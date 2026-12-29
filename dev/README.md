@@ -281,3 +281,9 @@ El sendero del bambú ya no termina en un claro: sube por una escalinata de pied
 - **Fuera los lotes** (`lotes.js`): en el iPad ayudaban 1–2 ms en v166 y nada en v168 (−1 a 0 ms, dentro del margen); no compensan su complejidad. Hay más órdenes de dibujo que antes (Amanecer 130 → ~250). **Fuera la rugosidad fina** por ruido: cambiaba el 0,1 % de los píxeles.
 - **Más barato**: oclusión con lectura de un solo nivel; brillo hasta 48 m; faroles con alcance de 11 m.
 - **`?sin=relieve,brillo,sdf,oclusion`** apaga capas para comparar; `?medir=4` las mide por separado.
+
+## Lancha del viajero, caminar erguido y sin relieve (`rio/lancha.js`, v170)
+
+- **`rio/lancha.js`**: casco de cinco tablones traslapados por banda, cuadernas, piso de tablas, roda curva, popa con marco y equipaje. Cuatro mallas con color por vértice; el desgaste (gris del sol, línea de agua, verdín, roces, tabla cambiada, parche de cobre) se pinta ahí. `sombrabote.js` repite las curvas `bw`, `sheerH` y `keelY`: si cambian, hay que cambiarlas en los dos sitios.
+- **Caminar**: ojos a 1,72 m del piso en todas las visitas (`PIE` en `visit.js`, medido con `dev/tests/altura.js`), un paso cada 0,72 m. Se llega de pie; solo tras 14 s quieto, o al hacer algo sentado, baja la vista.
+- **Relieve de texturas**: fuera del Río (la Cabaña lo conserva). Cada textura aporta solo su rugosidad media (define `BRI`), así faroles y lluvia siguen brillando.

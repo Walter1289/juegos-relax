@@ -49,8 +49,8 @@ export function walkStep(dt){
   if(W.u>=.999&&!arrived){arrived=true;toast(T3({es:'Llegaste a la cabaña de la colina. Aquí el camino descansa.',en:'You reached the hill cabin. The path rests here.',ja:'丘の小屋に着きました。道はここで休みます。'}))}
   let yaw=yaw0;if(arrived){const dx=W.hill[0]-x,dz=W.hill[1]-z;yaw=Math.atan2(dx,-dz)}
   yawOff+=((hold&&!arrived?IN.steer:0)*1.1)*dt;yawOff*=Math.exp(-dt*(hold?.15:.6));yawOff=Math.max(-1.2,Math.min(1.2,yawOff));
-  bobT+=vel*dt*2.4;const cm=(window.UX&&UX.calm&&UX.calm())?.25:1;
-  const y=H(x,-z)+1.7+Math.sin(bobT)*.05*Math.min(1,vel/2)*cm;
+  bobT+=vel*dt*8.2;const cm=(window.UX&&UX.calm&&UX.calm())?.25:1;
+  const y=H(x,-z)+1.72+Math.sin(bobT)*.026*Math.min(1,vel/2)*cm;
   arrP+=((arrived?.34:0)-arrP)*Math.min(1,dt*1.2);
   cam.position.set(x,y,z);cam.rotation.set(-IN.pitch*.2+arrP,-(yaw+yawOff),0,'YXZ');
 }

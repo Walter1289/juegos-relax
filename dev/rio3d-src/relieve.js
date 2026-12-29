@@ -10,7 +10,9 @@ import {gn} from './noise.js';
 const REL={wood:{s:2.2,k:.8,blur:1,r:[.6,.92]},woodV:{s:2.2,k:.8,blur:1,r:[.6,.92]},plank:{s:2.6,k:.9,blur:1,r:[.48,.9]},kawara:{s:3,k:1,blur:1,r:[.34,.72]},cal:{s:1.1,k:.6,blur:2,r:[.85,.97]},namako:{s:2.4,k:.9,blur:1,r:[.4,.9]},cedro:{s:1.5,k:.7,blur:1,r:[.6,.92]},bark:{s:3.2,k:1,blur:1,r:[.85,1]},rock:{s:3,k:1,blur:2,r:[.66,.96]},stone:{s:2.6,k:.9,blur:1,r:[.6,.95]},shingle:{s:2.4,k:1,blur:1,ramp:.5,r:[.36,.75]},straw:{s:1.8,k:.8,blur:1,r:[.7,.96]},hewn:{s:2.2,k:.8,blur:1,r:[.58,.92]}};
 const BANDA=.3,maps=new WeakMap();
 /* lienzo -> altura: se lee antes de las aguadas, para que las manchas de color no se vuelvan bultos */
-export function heightOf(kind,g,S){const o=REL[kind];if(!o)return null;const d=g.getImageData(0,0,S,S).data;let h=new Float32Array(S*S);
+/* En el Río el mapa de normales no se nota (cambiaba el 0,2 % de los píxeles): allí cada textura solo aporta su rugosidad media (define BRI) y no se genera nada más. */
+const PLANO=typeof location!=='undefined'&&/rio3d/.test(location.pathname);
+export function heightOf(kind,g,S){const o=REL[kind];if(!o)return null;if(PLANO)return 1;const d=g.getImageData(0,0,S,S).data;let h=new Float32Array(S*S);
   for(let i=0;i<h.length;i++)h[i]=(d[i*4]*.3+d[i*4+1]*.59+d[i*4+2]*.11)/255;
   /* teja: cada hilera sube hacia su borde inferior, que monta sobre la siguiente */
   if(o.ramp){const r=S/6;for(let y=0;y<S;y++)for(let x=0;x<S;x++)h[y*S+x]+=o.ramp*((y%r)/r)}
@@ -18,7 +20,7 @@ export function heightOf(kind,g,S){const o=REL[kind];if(!o)return null;const d=g
     for(let y=0;y<S;y++)for(let x=0;x<S;x++)q[y*S+x]=(h[y*S+x]*4+(h[y*S+w(x+1)]+h[y*S+w(x-1)]+h[w(y+1)*S+x]+h[w(y-1)*S+x])*2+h[w(y+1)*S+w(x+1)]+h[w(y+1)*S+w(x-1)]+h[w(y-1)*S+w(x+1)]+h[w(y-1)*S+w(x-1)])/16;h=q}
   return h}
 /* altura -> normales en espacio tangente (Sobel), repetible; las filas van de abajo arriba como las UV */
-export function normalFrom(kind,h,S,colorTex){const s=REL[kind].s,[r0,r1]=REL[kind].r,d=new Uint8Array(S*S*4),H=(x,y)=>h[((y+S)%S)*S+(x+S)%S];
+export function normalFrom(kind,h,S,colorTex){if(PLANO){maps.set(colorTex,{b:((REL[kind].r[0]+REL[kind].r[1])/2).toFixed(2)});return}const s=REL[kind].s,[r0,r1]=REL[kind].r,d=new Uint8Array(S*S*4),H=(x,y)=>h[((y+S)%S)*S+(x+S)%S];
   /* rugosidad (canal alfa): lo que sobresale está pulido por el uso y lo hondo queda mate; encima, manchas de desgaste con ruido */
   /* cavidades (canal azul): lo que queda por debajo de su alrededor recibe menos cielo; la z de la normal se reconstruye en el sombreador */
   const hb=new Float32Array(S*S);{const R=7,w=1/(2*R+1),q=new Float32Array(S*S);
@@ -36,7 +38,9 @@ export function normalFrom(kind,h,S,colorTex){const s=REL[kind].s,[r0,r1]=REL[ki
   maps.set(colorTex,{t,k:REL[kind].k})}
 /* todo MeshToonMaterial que use una textura con relieve recibe su mapa solo, se cree donde se cree */
 const TP=THREE.MeshToonMaterial.prototype,base=THREE.Material.prototype.setValues;
-TP.setValues=function(v){base.call(this,v);const m=this.map&&maps.get(this.map);if(m&&!this.normalMap){this.normalMap=m.t;this.normalScale.set(m.k,m.k)}};
+TP.setValues=function(v){base.call(this,v);const m=this.map&&maps.get(this.map);if(m&&m.b){if(!this.defines||this.defines.BRI!==m.b)this.defines=Object.assign({},this.defines,{BRI:m.b})}
+  else if(m&&!this.normalMap){this.normalMap=m.t;this.normalScale.set(m.k,m.k)}};
+const copia=TP.copy;TP.copy=function(s){copia.call(this,s);if(s.defines&&'BRI'in s.defines)this.defines=Object.assign({},this.defines,{BRI:s.defines.BRI});return this};
 /* ---------- brillo estilizado (roughness map) ----------
    El toon de three no tiene especular; se añade uno suave, con la rugosidad por píxel: baja = reflejo pequeño e intenso, alta = casi mate.
    · MOJ.x = humedad 0..1 (lluvia): baja la rugosidad y oscurece, más en lo que mira al cielo · MOJ.y = altura de la línea de agua (franja siempre húmeda)
@@ -64,12 +68,17 @@ export function farolesCerca(dt,grupos,cam,brilloNoche){
   for(let i=0;i<4;i++){const r=ran[i];if(!r)continue;kk[i]+=((r.on?1:0)-kk[i])*Math.min(1,dt*2.5);const d=Math.hypot(r.x-cam.position.x,r.y-cam.position.y,r.z-cam.position.z);
     FAROL.value[i].set(r.x,r.y,r.z,kk[i]*r.b*brilloNoche*Math.max(0,Math.min(1,(30-d)/10)))}}
 
-const SC=THREE.ShaderChunk,REP='#if defined(TOON)&&defined(USE_NORMALMAP_TANGENTSPACE)\n',ON='#if defined(TOON)&&(defined(USE_NORMALMAP_TANGENTSPACE)||defined(LACA)||defined(METAL)||defined(ROCA)||(defined(RUG)&&!defined(VEG)))\n';
+const SC=THREE.ShaderChunk,REP='#if defined(TOON)&&defined(USE_NORMALMAP_TANGENTSPACE)\n',ON='#if defined(TOON)&&(defined(USE_NORMALMAP_TANGENTSPACE)||defined(LACA)||defined(METAL)||defined(ROCA)||((defined(RUG)||defined(BRI))&&!defined(VEG)))\n';
 const must=(s,a,b)=>{if(!s.includes(a))throw new Error('relieve.js: cambió el sombreador de three: '+a.slice(0,50));return s.replace(a,b)};
 /* el mapa de normales trae la rugosidad en alfa: una sola lectura para las dos cosas */
-SC.normal_fragment_maps=ON+'vec3 rG=normal;\n#endif\n'+must(SC.normal_fragment_maps,'vec3 mapN = texture2D( normalMap, vNormalMapUv ).xyz * 2.0 - 1.0;','\n#ifdef SIN_REL\n vec4 mapT=vec4(.5,.5,1.,.78);\n#else\n vec4 mapT=texture2D(normalMap,vNormalMapUv);\n#endif\n vec3 mapN=vec3(mapT.xy*2.-1.,0.);mapN.z=sqrt(max(.04,1.-dot(mapN.xy,mapN.xy)));')+'\n'+REP+`vec3 rD=normal-rG;gN=normal;gR=mapT.a;gC=mapT.b;normal=normalize(rG+rD*${BANDA.toFixed(2)});\n#endif\n`+ON+`
+SC.normal_fragment_maps=ON+'vec3 rG=normal;\n#endif\n'+must(SC.normal_fragment_maps,'vec3 mapN = texture2D( normalMap, vNormalMapUv ).xyz * 2.0 - 1.0;','vec4 mapT=texture2D(normalMap,vNormalMapUv);vec3 mapN=vec3(mapT.xy*2.-1.,0.);mapN.z=sqrt(max(.04,1.-dot(mapN.xy,mapN.xy)));')+'\n'+REP+`vec3 rD=normal-rG;gN=normal;gR=mapT.a;gC=mapT.b;normal=normalize(rG+rD*${BANDA.toFixed(2)});\n#endif\n`+ON+`
 #ifndef USE_NORMALMAP_TANGENTSPACE
- gN=normal;gR=.8;
+ gN=normal;
+#ifdef BRI
+ gR=BRI;
+#else
+ gR=.8;
+#endif
 #endif
  float gP=smoothstep(.3,.8,gR);   /* poros: lo mate absorbe agua y se oscurece; lo pulido no */
 #ifdef LACA

@@ -45,7 +45,7 @@ const PZ=[
  ['Terreno',ocul(()=>[terrain])],
  ['Lugares (edificios)',ocul(()=>[...lmMade.values()])],
  ['Todo lo transparente',ocul(()=>{const l=[];scene.traverseVisible(o=>{if(o.material&&o.material.transparent)l.push(o)});return l})],
- ['Relieve de texturas',()=>capa(scene,['relieve'])],['Brillo y faroles',()=>capa(scene,['brillo'])],['Cantos y grietas (SDF)',()=>capa(scene,['sdf'])],['Solo la oclusión',()=>capa(scene,['oclusion'])],['Esas cuatro juntas',()=>capa(scene,['relieve','brillo','sdf','oclusion'])],
+ ['Brillo y faroles',()=>capa(scene,['brillo'])],['Cantos y grietas (SDF)',()=>capa(scene,['sdf'])],['Solo la oclusión',()=>capa(scene,['oclusion'])],['Esas tres juntas',()=>capa(scene,['brillo','sdf','oclusion'])],
  ['Todo oculto',ocul(()=>scene.children.filter(o=>!o.isLight))],
  ['De 1.5× a 1.25×',razon(1.25)],['De 1.5× a 1×',razon(1)],['Casi sin píxeles (0.12×)',razon(.12)]];
 let caja=null,e=-1,t=0,pz=0,vuelta=0,fin=false,listo=0,rit=[],js=[],js0=0;const res=ES.map(()=>({base:[],d:PZ.map(()=>[]),esp:[],sum:[],som:[]}));

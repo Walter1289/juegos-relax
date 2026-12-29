@@ -162,6 +162,9 @@ const sky=[],boats=[];
 const BELL={es:'La campana se lleva lejos lo que ya no necesitas cargar.',en:'The bell carries far away what you no longer need to carry.',ja:'鐘の音が、もう背負わなくていいものを遠くへ運びます。'};
 /* ---------- interfaz ---------- */
 let box=null,bEnter,bAct,bAct2,bView,bUp,bBack,cap,fade,near=null,V=null,wasStill=false,busy=false;
+/* de pie, los ojos van a 1,72 m del piso en todas las visitas. Cada vista trae su altura propia; esto es lo que le falta a cada una
+   (medido con rayos hacia abajo mientras se camina: dev/tests/altura.js) */
+const PIE={0:[.1],2:[.21,.17,.28],3:[.15,.18,.16],5:[.1,.13,0,.14,.13],6:[.1,.1,.1],7:[.3,.26],8:[.07],10:[.12,.19,.16]},pie=()=>{const a=PIE[V.d.kind];return a&&a[V.vi]||0};
 const _a=new THREE.Vector3(),_b=new THREE.Vector3(),_c=new THREE.Color();
 const C0=new THREE.Color(0x6b645c),C1=new THREE.Color(0xffd9a0);
 function init(){
@@ -189,7 +192,8 @@ function swap(){if(!V||busy||V.d.views.length<2)return;through(()=>{V.vi=(V.vi+1
 function act2(){if(V&&V.d.views[V.vi].act==='taller'){const tl=V.d.tl;if(tl&&tl.s===2&&!(V.bell&&V.t-V.bell<.6)){V.bell=V.t;tl.ki=(tl.ki+1)%PALABRAS.length;const w=PALABRAS[tl.ki];V.d.wl.set(2,12,w.c);try{A.pluck(523.25,.04)}catch(e){}say({es:w.c+' · '+w.es,en:w.c+' · '+w.en,ja:w.c+' · '+w.ja},8)}return}
   if(!V||!V.d.furin||(V.f2&&V.t-V.f2<2))return;V.f2=V.t;for(const f of V.d.furin)f.userData.hit=P.t+Math.random()*.5;
   try{A.cap('Campanillas de viento');const t=A.ctx.currentTime;[1568,1760,2093,2349,1976].forEach((f,i)=>{A.bell(f,t+.05+i*.16+Math.random()*.1,.035,false,(i-2)*1.2,-2);if(i%2)A.bell(f*1.5,t+.9+i*.2,.02,false,(i-2)*1.2,-2)});UX.hap(8)}catch(e){}say(FURIN_L,11)}
-function act(){if(!V)return;const d=V.d,va=d.views[V.vi].act;
+function act(){if(!V)return;V.idle=Math.max(V.idle||0,99);   /* lo que se hace sentado se hace sentado */
+  const d=V.d,va=d.views[V.vi].act;
   if(va==='taller'){tallerAct(d);return}
   if(va==='muelle'){muelleAct(d);return}
   if(va==='rake'){if(V.bell&&V.t-V.bell<2.5)return;V.bell=V.t;const G=d.garden;G.n=G.n%6+1;through(()=>{G.sand.material.map=paintTex('sand',G.n);G.sand.material.needsUpdate=true});try{A.bowl(174.61,.05,0,-2)}catch(e){}say(RAKE[(V.ri=(V.ri||0)+1)%RAKE.length],13);return}
@@ -215,6 +219,7 @@ function act(){if(!V)return;const d=V.d,va=d.views[V.vi].act;
     try{A.bowl(440,.06,0,-2);UX.hap(10)}catch(e){}say(LUZ,11)}
   else{try{A.pluck(349.23,.06);A.bowl(392,.035,0,-1)}catch(e){}V.sip=V.t;say(LINES[7][V.li++%LINES[7].length],12)}}
 /* ---------- por fotograma ---------- */
+const sm01=x=>{x=Math.max(0,Math.min(1,x));return x*x*(3-2*x)};
 export function visitStep(dt){
   if(!box){if(typeof document==='undefined')return;init()}
   const ps=P.dist||-P.pz;near=null;
@@ -254,10 +259,10 @@ export function visitStep(dt){
   const ly=Math.max(-1.9,Math.min(1.9,LOOK.yaw)),sipK=V.sip!=null?Math.max(0,1-Math.abs((V.t-V.sip)-.9)/.9):0;
   S.indoor=!!v.indoor;
   if(v.walk){
-    /* se puede caminar: mantén presionado para avanzar hacia donde miras; el joystick o deslizar gira. Al quedarte quieto vuelves a sentarte.
+    /* se puede caminar: mantén presionado para avanzar hacia donde miras; el joystick o deslizar gira. Tras un rato quieto, donde hay asiento, te sientas; para andar primero te levantas.
        Todo en coordenadas locales del lugar: límite (círculo r o rectángulo), y obstáculos redondos (holes) y rectangulares (boxes) */
-    const w=v.walk;if(!V.w){V.w=[v.eye[0],v.eye[2]];V.up=w.up?0:1;V.idle=9}
-    const hold=P.hold||P.key.up;V.vel+=((hold?(w.up?1.15:1.5):0)-V.vel)*Math.min(1,dt*3);V.hd+=((hold?IN.steer:0)+(P.key.r?1:0)-(P.key.l?1:0))*1.1*dt;
+    const w=v.walk;if(!V.w){V.w=[v.eye[0],v.eye[2]];V.up=1;V.idle=0}   /* se llega caminando, de pie */
+    const hold=P.hold||P.key.up;V.vel+=((hold?(w.up?1.15:1.5)*sm01((V.up-.55)/.4):0)-V.vel)*Math.min(1,dt*3);V.hd+=((hold?IN.steer:0)+(P.key.r?1:0)-(P.key.l?1:0))*1.1*dt;
     const hy=yaw+V.hd-ly;_b.set(V.w[0],0,V.w[1]);v.ref.localToWorld(_b);_b.x+=Math.sin(hy)*V.vel*dt;_b.z-=Math.cos(hy)*V.vel*dt;v.ref.worldToLocal(_b);let x=_b.x,z=_b.z;
     for(let it=0;it<2;it++){
       if(w.r){const r=Math.hypot(x,z);if(r>w.r){x*=w.r/r;z*=w.r/r}}
@@ -268,13 +273,14 @@ export function visitStep(dt){
         if(bd>w.pw){x=bx+(x-bx)/bd*w.pw;z=bz+(z-bz)/bd*w.pw}}}
       for(const [hx,hz,hr] of w.holes||[]){const ex=x-hx,ez=z-hz,r=Math.hypot(ex,ez)||1e-3;if(r<hr){x=hx+ex/r*hr;z=hz+ez/r*hr}}}
     if(w.indoorAt)S.indoor=w.indoorAt(x,z);
-    V.w[0]=x;V.w[1]=z;V.idle=V.vel>.12?0:V.idle+dt;
-    if(w.up)V.up+=((V.idle<2.5?1:0)-V.up)*Math.min(1,dt*1.8);
-    V.bob+=V.vel*dt*2.4;_b.set(x,(w.yf?w.yf(x,z):v.eye[1])+(w.up||0)*V.up,z);v.ref.localToWorld(_b);if(w.ground)_b.y=H(_b.x,-_b.z)+w.ground;
-    cam.position.set(_b.x,_b.y+(Math.sin(V.bob)*.045*Math.min(1,V.vel)+Math.sin(V.t*.8)*.01)*cm,_b.z);
+    V.w[0]=x;V.w[1]=z;V.idle=hold||V.vel>.12?0:V.idle+dt;
+    if(w.up)V.up+=((V.idle<14?1:0)-V.up)*Math.min(1,dt*(V.idle<14?4.5:1.6));
+    V.bob+=V.vel*dt*8.7;   /* un paso cada 0,72 m */
+    _b.set(x,(w.yf?w.yf(x,z):v.eye[1])+((w.up||0)+pie())*V.up,z);v.ref.localToWorld(_b);if(w.ground)_b.y=H(_b.x,-_b.z)+w.ground;
+    {const pk=Math.min(1,V.vel)*cm,lat=Math.sin(V.bob*.5)*.016*pk;cam.position.set(_b.x+Math.cos(yaw+V.hd)*lat,_b.y+Math.sin(V.bob)*.024*pk+Math.sin(V.t*.8)*.008*cm,_b.z+Math.sin(yaw+V.hd)*lat)}
     cam.rotation.set(pit*(w.up?1-.6*V.up:.6)+LOOK.pitch*.8-sipK*.14*(1-V.up*.3),-(yaw+V.hd)+ly,0,'YXZ');
   }else{
-  cam.position.set(_a.x,_a.y+Math.sin(V.t*.8)*.012*cm,_a.z);
+  cam.position.set(_a.x,_a.y+pie()+Math.sin(V.t*.8)*.012*cm,_a.z);
   cam.rotation.set(pit+LOOK.pitch*.8-sipK*.12,-yaw+ly,0,'YXZ');}
   if(Math.abs(cam.fov-66)>.05&&innerWidth/innerHeight>=1){cam.fov=66;cam.updateProjectionMatrix()}
 }

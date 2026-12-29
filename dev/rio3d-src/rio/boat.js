@@ -13,53 +13,24 @@ import {spawnWake,splash} from './shore.js';
 import {MT,scene,spr,R,cam} from './core.js';
 import {CylinderGeometry,ConeGeometry,SphereGeometry} from '../smooth.js';
 import {BoxGeometry} from '../smooth.js';
+import {lancha} from './lancha.js';
+import {kanjiTex} from './lm-parts.js';
 const MTc=MT;
 /* ---------- canoa en primera persona ---------- */
 /* Inspirada en las barcas fluviales japonesas: casco de tablones con proa alta que se curva hacia arriba, popa baja y recta, borda clara, farol de papel colgante. */
 export const boat=new THREE.Group();scene.add(boat);
-const ZS=1.4,ZB=-3.4,NST=26,PF=[[0,0],[.3,.03],[.62,.1],[.88,.3],[1,.62],[1.04,.9],[1.06,1]],PN=PF.length;
+const ZS=1.4,ZB=-3.4;
 const bw=u=>.9*(u<.3?.62+.14*Math.sin(u/.3*Math.PI/2):Math.max(.03,.76*Math.pow(Math.max(0,1-Math.pow((u-.3)/.7,2.2)),.65)));
 const sheerH=u=>.46+.14*Math.pow(1-u,3)+.64*Math.pow(Math.max(0,(u-.55)/.45),2.6);
-const keelY=u=>-.2+.34*Math.pow(Math.max(0,(u-.6)/.4),2)+.08*Math.pow(1-u,2);
-const zAt=u=>ZS+(ZB-ZS)*u;
-function rowPts(u,inner){const b=bw(u),h=sheerH(u),k=keelY(u),o=[];
-  const pt=(f,sx)=>inner?[sx*(f[0]*b*.94-(f[0]>0?.045:0)),k+.06+f[1]*(h-k-.06)]:[sx*f[0]*b,k+f[1]*(h-k)];
-  for(let i=PN-1;i>=1;i--)o.push(pt(PF[i],-1));o.push(pt(PF[0],1));for(let i=1;i<PN;i++)o.push(pt(PF[i],1));return o}
-function gridGeo(rows,uvK){ // rows: [{z,pts:[[x,y]..]}] → superficie con UV (largo, arco)
-  const W=rows[0].pts.length,pos=[],uv=[],idx=[];let L=0;
-  rows.forEach((r,si)=>{if(si)L+=Math.abs(r.z-rows[si-1].z);let arc=0;r.pts.forEach((p,i)=>{if(i){const q=r.pts[i-1];arc+=Math.hypot(p[0]-q[0],p[1]-q[1])}pos.push(p[0],p[1],r.z);uv.push(L*uvK,arc*uvK)})});
-  for(let s=0;s<rows.length-1;s++)for(let i=0;i<W-1;i++){const a=s*W+i,b2=a+1,c=a+W,d=c+1;idx.push(a,c,b2,b2,c,d)}
-  const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.Float32BufferAttribute(pos,3));g.setAttribute('uv',new THREE.Float32BufferAttribute(uv,2));g.setIndex(idx);g.computeVertexNormals();return g}
-const stIdx=[...Array(NST+1).keys()],uOf=i=>i/NST;
-const hullPlank=new THREE.MeshToonMaterial({gradientMap:toonGrad,color:0x9c6a48,emissive:0x2a1a10,map:tex('cedro'),side:THREE.DoubleSide});
-const hullIn=new THREE.MeshToonMaterial({gradientMap:toonGrad,color:0xb98a62,emissive:0x2a1a10,map:tex('cedro'),side:THREE.DoubleSide});
-const woodD=MTc(0x6e4a34,{map:tex('wood')}),trim=MTc(0xd9b98c,{map:tex('woodV')}),plk=MTc(0xc89a74,{map:tex('cedro'),side:THREE.DoubleSide});
-{boat.add(new THREE.Mesh(gridGeo(stIdx.map(i=>({z:zAt(uOf(i)),pts:rowPts(uOf(i),false)})),.8),hullPlank));
-  boat.add(new THREE.Mesh(gridGeo(stIdx.map(i=>({z:zAt(uOf(i)),pts:rowPts(uOf(i),true)})),.8),hullIn));
-  // cinta de borda (parte superior entre el casco exterior e interior)
-  [-1,1].forEach(sx=>{const rows=stIdx.map(i=>{const o=rowPts(uOf(i),false),n=rowPts(uOf(i),true),k=sx<0?0:o.length-1;return{z:zAt(uOf(i)),pts:[o[k],n[k]]}});boat.add(new THREE.Mesh(gridGeo(rows,.8),trim))});
-  // espejo de popa (cierre trasero)
-  {const o=rowPts(0,false),pos=[0,(keelY(0)+sheerH(0))/2,ZS],idx=[];o.forEach(p=>pos.push(p[0],p[1],ZS));for(let i=1;i<o.length;i++)idx.push(0,i,i+1);idx.push(0,o.length,1);
-    const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.Float32BufferAttribute(pos,3));g.setIndex(idx);g.computeVertexNormals();boat.add(new THREE.Mesh(g,hullPlank))}
-  // borda (tubo de madera clara siguiendo el borde, con un leve resalte en la proa)
-  [-1,1].forEach(sx=>{const cv=new THREE.CatmullRomCurve3(stIdx.map(i=>{const u=uOf(i);return new THREE.Vector3(sx*bw(u)*1.06,sheerH(u)+.012,zAt(u))}));
-    boat.add(new THREE.Mesh(new THREE.TubeGeometry(cv,50,.034,6,false),trim))});
-  // piso de tablones
-  {const rows=stIdx.map(i=>{const u=uOf(i),b=bw(u)*.84-.03,y=keelY(u)+.34;/* el piso queda siempre por encima del agua: antes rozaba la superficie y el río «entraba» en la canoa al cabecear */return{z:zAt(u),pts:[[-b,y],[b,y]]}});const fg=gridGeo(rows,.8);boat.add(new THREE.Mesh(fg,plk))}
-  // travesaños (bancos) a lo ancho
-  [[-1.55,.3],[-2.25,.4],[.55,.34],[-.55,.3]].forEach(([z,y])=>{const u=(ZS-z)/(ZS-ZB),w=bw(u)*1.72;const t=new THREE.Mesh(new BoxGeometry(w,.045,.14),z===.55?plk:trim);t.position.set(0,y+.1,z);boat.add(t)});
-  // rollo de cuerda
-  const rope=new THREE.Mesh(new THREE.TorusGeometry(.2,.04,6,14),MTc(0xd9c392));rope.rotation.x=Math.PI/2;rope.scale.setScalar(.7);rope.position.set(.3,.3,-2.2);boat.add(rope);
-  const rope2=rope.clone();rope2.scale.setScalar(.6);rope2.position.set(.3,.34,-2.2);boat.add(rope2);
-  // remate de proa (adorno)
-  const bw2=new THREE.Mesh(new SphereGeometry(.06,8,6),woodD);bw2.position.set(0,sheerH(1)+.03,ZB+.02);boat.add(bw2)}
-const cargoMs=[];
-{const nm=MTc(0x8a7b5e,{map:tex('cloth')}),pm=MTc(0xa88a5c,{map:tex('woodV')});
-  [[-.13,.4,-1.55,.29],[.13,.38,-1.32,.25],[-.14,.36,-1.1,.24]].forEach(([x,y,z,r])=>{const n=new THREE.Mesh(new THREE.IcosahedronGeometry(r,1),nm);n.scale.set(1.1,.65,1);n.position.set(x,y,z);n.userData.dyn=true;boat.add(n);cargoMs.push(n)});
+const keelY=u=>-.2+.34*Math.pow(Math.max(0,(u-.6)/.4),2)+.08*Math.pow(1-u,2);   /* sombrabote.js repite estas tres curvas en el sombreador */
+{const c=lancha({bw,sheerH,keelY,ZS,ZB});for(const m of[...c.children])boat.add(m);
+  /* tablilla de la popa: 旅, viaje */
+  const t=new THREE.Mesh(new THREE.PlaneGeometry(.15,.15),MTc(0xe8dcc4,{map:kanjiTex('旅','#a98a60','#2c211a',128,128)}));t.position.set(0,.33,ZS+.075);t.rotation.x=.27;boat.add(t)}
+{const pm=MTc(0xa88a5c,{map:tex('woodV')});
   // pértiga de bambú con nudos
-  const bg=new THREE.Group();bg.position.set(-.52,.46,-1.9);bg.rotation.set(Math.PI/2,0,0);boat.add(bg);
-  const bp=new THREE.Mesh(new CylinderGeometry(.025,.035,4.6,8),pm);bg.add(bp);
-  for(let k=-4;k<=4;k++){const nd=new THREE.Mesh(new THREE.TorusGeometry(.036-k*.0007,.007,4,8),MTc(0x6f5a34));nd.rotation.x=Math.PI/2;nd.position.y=k*.5;bg.add(nd)}}
+  const bg=new THREE.Group();bg.position.set(-.41,.5,-.8);bg.rotation.set(Math.PI/2,0,.055);boat.add(bg);
+  const bp=new THREE.Mesh(new CylinderGeometry(.022,.03,3.5,8),pm);bg.add(bp);
+  for(let k=-3;k<=3;k++){const nd=new THREE.Mesh(new THREE.TorusGeometry(.029-k*.001,.007,4,8),MTc(0x6f5a34));nd.rotation.x=Math.PI/2;nd.position.y=k*.5;bg.add(nd)}}
 /* farol de papel (chōchin) colgado de un poste curvo en la proa */
 const lanternG=new THREE.Group();lanternG.position.set(0,1.46,-3.28);boat.add(lanternG);
 const postM=MTc(0x5c3d2a,{map:tex('woodV')});
@@ -73,9 +44,9 @@ export const bl=new THREE.Mesh(new SphereGeometry(.15,16,12),new THREE.MeshBasic
 export const blGlow=spr(0xffc77a,2.4);blGlow.position.set(0,-.18,0);lanternG.add(blGlow);
 export const bowLight=new THREE.PointLight(0xffc98a,0,22,1.6);bowLight.position.set(0,1.5,-2.8);boat.add(bowLight);
 function mkPaddle(){
-  const g=new THREE.Group(),mat=new THREE.MeshToonMaterial({gradientMap:toonGrad,color:0xefd0a4,emissive:0x3a2a1a});
+  const g=new THREE.Group(),mat=new THREE.MeshToonMaterial({gradientMap:toonGrad,color:0xb98a56,emissive:0x1c130b,map:tex('woodV')});
   const shaft=new THREE.Mesh(new CylinderGeometry(.022,.022,2.1,6),mat);shaft.rotation.x=Math.PI/2;shaft.position.z=.9;g.add(shaft);
-  const blade=new THREE.Mesh(new BoxGeometry(.2,.03,.62),new THREE.MeshToonMaterial({gradientMap:toonGrad,color:0xe59a86}));blade.position.z=1.55;g.add(blade);
+  const pm=new THREE.MeshToonMaterial({gradientMap:toonGrad,color:0xa87a50,emissive:0x1c130b,map:tex('cedro')}),blade=new THREE.Mesh(new CylinderGeometry(.1,.055,.56,12,1),pm);blade.rotation.x=Math.PI/2;blade.scale.set(1,1,.16);blade.position.z=1.52;g.add(blade);const punta=new THREE.Mesh(new SphereGeometry(.1,10,6),pm);punta.scale.set(1,.16,.5);punta.position.z=1.8;g.add(punta);
   const grip=new THREE.Mesh(new BoxGeometry(.2,.04,.05),mat);grip.position.z=-.15;g.add(grip);
   const w=new THREE.Group();w.add(g);boat.add(w);return w;
 }
@@ -165,9 +136,9 @@ export function updatePaddles(){
 /* personaje y remo en 3ª persona */
 let warmed=false;
 /* precalienta lo que solo se ve en 3ª persona (shaders y texturas) para que el primer cambio de cámara no dé un tirón */
-function warmUp(){warmed=true;try{const vs=[me,cPad,...cargoMs];vs.forEach(o=>o.visible=true);R.compile(scene,cam);
+function warmUp(){warmed=true;try{const vs=[me,cPad];vs.forEach(o=>o.visible=true);R.compile(scene,cam);
   vs.forEach(o=>o.traverse(m=>{if(m.isMesh){const mm=m.material;if(mm&&mm.map)R.initTexture(mm.map)}}));
-  me.visible=cPad.visible=false;cargoMs.forEach(n=>n.visible=false)}catch(e){}}
+  me.visible=cPad.visible=false}catch(e){}}
 /* estado de la animación */
 const _pw=new THREE.Vector3();
 const AN={wet:false,padX:1,th:3.6,left:2,rest:1.5,T:new THREE.Vector3(.78,-.1,1.2),H:new THREE.Vector3(0,.95,.35),ry:0,rx:0,rz:0,gy:0,gyv:0,gp:0,gpv:0,gyT:0,gpT:0,gT:2,blink:3,hv:0,lag:0};
@@ -183,7 +154,7 @@ function solveArm(i,T){const A=arms[i],S=SH[i],sd=i?1:-1;A.t.lerp(T,.35);
 const toTorso=v=>v.sub(me.position).divideScalar(SC).sub(torso.position).applyQuaternion(_q);
 export function updateCharacter(dt){
   if(!warmed)warmUp();
-  const tp=S.camK>.45||S.cineW>.15;me.visible=tp;cargoMs.forEach(n=>n.visible=tp);cPad.visible=tp;paddles.forEach(w=>w.visible=!tp);
+  const tp=S.camK>.45||S.cineW>.15;me.visible=tp;cPad.visible=tp;paddles.forEach(w=>w.visible=!tp);
   if(!tp){BD.sr*=.9;BD.sp*=.9;return}
   const t=P.t,z0=me.position.z,steering=Math.abs(P.steer)>.15,still=P.v<.45,ck=calmK(),e=k=>Math.min(1,dt*k);
   if(P.steer>.2)AN.padX=Math.min(1,AN.padX+dt*1.6);else if(P.steer<-.2)AN.padX=Math.max(-1,AN.padX+-dt*1.6);else AN.padX+=((AN.padX<0?-1:1)-AN.padX)*e(3);
