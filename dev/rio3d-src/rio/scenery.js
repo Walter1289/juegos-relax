@@ -1,6 +1,7 @@
 /* Escenario lejano y cercano: piedras del río, macizos kársticos con niebla y botes de pescadores. */
 import {roca,ROCM,MUSM} from './rocas.js';
 import {olaY} from '../olas.js';
+import {sumerge,emerge} from '../sumergido.js';
 import {torsoT,cabezaT} from '../persona.js';
 import {conNiebla} from '../niebla.js';
 import {ridge,fbm} from '../noise.js';
@@ -54,9 +55,9 @@ function mkRock(o){const g=new THREE.Group();const G=rockGeos[o.v],m=new THREE.M
   return g}
 export function updateRocks(dt,ps){
   const c0=Math.floor((ps-25)/RCELL),c1=Math.floor((ps+280)/RCELL);
-  for(const [c,g] of rockCells)if((c<c0||c>c1)&&g)scene.remove(g);
+  for(const [c,g] of rockCells)if((c<c0||c>c1)&&g&&g.parent){scene.remove(g);emerge(g)}
   for(let c=c0;c<=c1;c++){let g=rockCells.get(c);if(g===undefined){const o=rockAt(c);g=o?mkRock(o):null;rockCells.set(c,g)}
-    if(!g)continue;if(!g.parent)scene.add(g);
+    if(!g)continue;if(!g.parent){scene.add(g);sumerge(g,24)}
     const dx=P.px-g.userData.x,dz=P.pz-g.userData.z,need=g.userData.r*1.2+1.5,d=Math.hypot(dx,dz);
     if(d<need&&d>.01){P.px+=dx/d*(need-d)*.6;P.pz+=dz/d*(need-d)*.6;P.v*=.9;if(P.t-P.bumpT>1.2){A.bump();P.bumpT=P.t;spawnRipple(g.userData.x+dx/d*-g.userData.r,g.userData.z+dz/d*-g.userData.r)}}
     if(g.userData.frog)updateFrog(g.userData.frog,g.userData,dt)}

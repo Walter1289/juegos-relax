@@ -112,6 +112,7 @@ const sube=(m,n)=>{m.count=n;m.visible=n>0;   /* con cero copias three prepara e
   for(const [a,z] of[[m.instanceMatrix,16],[m.instanceColor,3]])if(a){a.clearUpdateRanges();if(n){a.addUpdateRange(0,n*z);a.needsUpdate=true}}};
 export function cullInstances(cam,fogFar){
   cam.getWorldPosition(_cp);cam.getWorldQuaternion(_cq);
+  for(const s of DEN){const e=enEscena(s);if(e!==s.userData.enE){s.userData.enE=e;cullDirty=true}}
   if(!cullDirty&&_cp.distanceToSquared(_lp)<6&&Math.abs(_cq.dot(_lq))>.9997&&Math.abs(fogFar-_lf)<8)return;
   marca('plantas');cullDirty=false;_lp.copy(_cp);_lq.copy(_cq);_lf=fogFar;
   /* frustum ensanchado (margen para giros rápidos) */
@@ -119,24 +120,48 @@ export function cullInstances(cam,fogFar){
   _mc.matrixWorld.copy(cam.matrixWorld);_mc.matrixWorldInverse.copy(cam.matrixWorldInverse);
   _pm.multiplyMatrices(_mc.projectionMatrix,_mc.matrixWorldInverse);_fr.setFromProjectionMatrix(_pm);
   const pl=_fr.planes,far=fogFar+30;
+  franjas(far);
   for(const [mesh,r] of CR){
     const n=FULL.get(mesh);if(!n)continue;const st=stg(mesh),m=st.m,dst=mesh.instanceMatrix.array;
+    /* plantas que viven dentro de un lugar girado: se comparan en su propio marco */
+    let P=pl,X=_cp;if(st.dentro){if(!enEscena(mesh))continue;mesh.updateWorldMatrix(true,false);_fl.setFromProjectionMatrix(_ml.multiplyMatrices(_pm,mesh.matrixWorld));P=_fl.planes;X=_cl.copy(_cp).applyMatrix4(_ml.copy(mesh.matrixWorld).invert())}
     const mate=PAIR.get(mesh),st2=mate&&FULL.get(mate)?stg(mate):null;
     const lej=LEJ.get(mesh),la=lej&&lej.instanceMatrix.array;if(lej&&st.hc&&!lej.instanceColor){lej.setColorAt(0,tmp)}
-    let k=0,kl=0,km=0;
-    for(let i=0;i<n;i++){
-      const o=i*16,x=m[o+12],y=m[o+13],z=m[o+14];
-      const dx=x-_cp.x,dz=z-_cp.z;if(dx*dx+dz*dz>(far+r)*(far+r))continue;
-      let vis=true;for(let q=0;q<6;q++){const pn=pl[q];if(pn.normal.x*x+pn.normal.y*y+pn.normal.z*z+pn.constant<-r){vis=false;break}}
-      if(!vis)continue;
-      const far2=lej&&dx*dx+dz*dz>LEJOS2,ii=far2?kl:k,d=ii*16,ds=far2?la:dst;for(let c=0;c<16;c++)ds[d+c]=m[o+c];
+    let k=0,kl=0,km=0,nt=0;
+    const mete=(o,i,far2)=>{const ii=far2?kl:k,d=ii*16,ds=far2?la:dst;for(let c=0;c<16;c++)ds[d+c]=m[o+c];
       if(st.hc){const ic=(far2?lej:mesh).instanceColor.array;ic[ii*3]=st.c[i*3];ic[ii*3+1]=st.c[i*3+1];ic[ii*3+2]=st.c[i*3+2]}
       if(st2){const da=mate.instanceMatrix.array;const dm=km*16;for(let c=0;c<16;c++)da[dm+c]=st2.m[o+c];if(st2.hc){const ic2=mate.instanceColor.array;ic2[km*3]=st2.c[i*3];ic2[km*3+1]=st2.c[i*3+1];ic2[km*3+2]=st2.c[i*3+2]}km++}
-      if(far2)kl++;else k++;
-    }
+      if(far2)kl++;else k++};
+    for(let i=0;i<n;i++){
+      const o=i*16,x=m[o+12],y=m[o+13],z=m[o+14];
+      const dx=x-X.x,dz=z-X.z,d2=dx*dx+dz*dz;if(d2>(far+r)*(far+r))continue;
+      let vis=true;for(let q=0;q<6;q++){const pn=P[q];if(pn.normal.x*x+pn.normal.y*y+pn.normal.z*z+pn.constant<-r){vis=false;break}}
+      if(!vis)continue;
+      /* las que quedan fuera del alcance del espejo van al final: él dibuja solo las primeras */
+      if(d2>ESPJ2){TARDE[nt++]=i;continue}
+      mete(o,i,lej&&d2>(JUN.has(mesh)?26*26:LEJOS2))}
+    mesh.userData.nE=k;if(lej)lej.userData.nE=kl;if(mate)mate.userData.nE=km;
+    for(let q=0;q<nt;q++)mete(TARDE[q]*16,TARDE[q],!!lej);
     sube(mesh,k);if(lej)sube(lej,kl);if(mate)sube(mate,km);
   }
 }
+const DEN=new Set(),JUN=new Set([reedM]);
+const _fl=new THREE.Frustum(),_ml=new THREE.Matrix4(),_cl=new THREE.Vector3(),TARDE=new Uint16Array(4096),ESPJ2=125*125,_bx=new THREE.Box3();
+const enEscena=o=>{let q=o;while(q.parent)q=q.parent;return !!q.isScene};
+/* terreno por franjas: el índice va fila por fila río arriba, así que basta con dibujar el tramo de filas que cae en pantalla */
+const FR={a:0,b:ROWS-2,s:0};
+function franjas(far){let a=1e9,b=-1;const x0=tPos[0],x1=tPos[(COLS-1)*3];for(let j=0;j<ROWS-1;j+=3){const z=tPos[j*COLS*3+2],z2=tPos[Math.min(ROWS-1,j+3)*COLS*3+2];if(Math.abs(z-_cp.z)>far+9)continue;_bx.min.set(x0,-3,z2);_bx.max.set(x1,50,z);if(_fr.intersectsBox(_bx)){if(j<a)a=j;b=Math.min(ROWS-2,j+2)}}
+  if(b<0){a=0;b=0}FR.a=a;FR.b=b;tramo(a,b)}
+const tramo=(a,b)=>tGeo.setDrawRange(a*(COLS-1)*6,Math.max(0,b-a+1)*(COLS-1)*6);
+/* plantas de un lugar: pasan al mismo recorte y a la misma versión lejana que las del bosque */
+export function planta(mesh,n,r,parecida){const s=stg(mesh);s.m.set(mesh.instanceMatrix.array.subarray(0,n*16));if(mesh.instanceColor){s.c.set(mesh.instanceColor.array.subarray(0,n*3));s.hc=1}s.dentro=1;
+  const l=new THREE.InstancedMesh(LEJ.get(parecida).geometry,mesh.material,mesh.instanceMatrix.count);l.count=0;l.frustumCulled=false;l.userData.keep=true;l.userData.nom=mesh.userData.nom;LEJ.set(mesh,l);mesh.parent.add(l);CR.set(mesh,r);FULL.set(mesh,n);cullDirty=true;DEN.add(mesh);JUN.add(mesh);mesh.addEventListener('dispose',()=>{DEN.delete(mesh);JUN.delete(mesh);CR.delete(mesh);FULL.delete(mesh);STG.delete(mesh);LEJ.delete(mesh)})}
+/* durante el espejo: solo lo que alcanza a reflejarse, y todo con la versión ligera */
+const GUA=[];
+export function plantasEspejo(si){if(si){GUA.length=0;const q=(o,g)=>{if(!o||!o.visible)return;GUA.push([o,o.count,o.geometry]);const n=o.userData.nE==null?o.count:o.userData.nE;o.count=n;if(!n)o.visible=false;if(g)o.geometry=g};
+    for(const m of CR.keys()){const l=LEJ.get(m);q(m,l&&l.geometry);q(l);q(PAIR.get(m))}
+    const z=j=>-tPos[j*COLS*3+2],c=-_cp.z;let a=FR.a,b=FR.b;while(a<b&&z(a)<c-125)a++;while(b>a&&z(b)>c+125)b--;tramo(a,b)}
+  else{for(const [o,n,g] of GUA){o.count=n;o.geometry=g;o.visible=true}GUA.length=0;tramo(FR.a,FR.b)}}
 let _lf=0;
 let rbGen=null,rbAs=0,rbDone=false;
 export function ensureTerrain(px,pz,buildFoam){

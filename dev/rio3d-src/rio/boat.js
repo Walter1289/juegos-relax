@@ -1,6 +1,7 @@
 /* Canoa y lanchero: casco, remos, personaje (3ª persona) y su animación por fotograma.
    Movimiento: la canoa se mece con muelles (no con senos fijos), el farol cuelga como un péndulo y el lanchero rema con brazos articulados,
    respira, mira alrededor y descansa entre remadas. */
+import {sumerge} from '../sumergido.js';
 import {olaY} from '../olas.js';
 import {torsoT,cabezaT,mangaT,antebrazoT,lotoT} from '../persona.js';
 import {toonGrad,tex,gustAt,bake} from '../style.js';
@@ -127,7 +128,7 @@ const cPad=new THREE.Group();boat.add(cPad);const PADL=1.5;
   const gr=new THREE.Mesh(new CylinderGeometry(.018,.018,.11,6),m1);gr.rotation.z=Math.PI/2;gr.position.z=-.01;cPad.add(gr)}
 /* piezas estáticas fusionadas por material: la canoa y el lanchero pasan de más de cien mallas a unas treinta */
 [boat,lanternG,me,torso,head,hatG,tails,cPad,...arms.flatMap(a=>[a.up,a.fo]),...boat.children.filter(o=>o.isGroup&&o!==me&&o!==lanternG&&o!==cPad&&!paddles.includes(o))].forEach(g=>bake(g,{col:true}));
-paddles.forEach(w=>bake(w.children[0]));
+paddles.forEach(w=>bake(w.children[0]));[...paddles,cPad].forEach(o=>sumerge(o,16));
 /* ---------- dinámica de la canoa ---------- */
 const BD={roll:0,rollV:0,pitch:0,pitchV:0,lx:0,lxv:0,lz:0,lzv:0,v0:0,t0:0,sr:0,sp:0};
 const calmK=()=>{try{return window.UX&&UX.calm&&UX.calm()?.4:1}catch(e){return 1}};

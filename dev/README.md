@@ -258,3 +258,10 @@ El sendero del bambú ya no termina en un claro: sube por una escalinata de pied
 - Con datos de v165, juntar órdenes de dibujo (lotes) no bajó los tiempos del iPad: lo que más respondió fue la resolución.
 - `calienta` cede con `yield 'espera'` mientras la GPU compila; `avanza` lo deja para el fotograma siguiente en vez de girar 4 ms.
 - Calidad automática: empieza con un máximo de 1,5 Mpx (antes 1,9).
+
+## Refracción y dieta de geometría (`sumergido.js`, v167)
+- **Lecho** (`SGGLSL.lecho`): dentro del sombreador del agua. `refract` con 0,75, dos pasos hasta `honda()` (la misma curva que `H0`), guijarros, bolos, arena y algas; Beer-Lambert por canal. `suP.w` lo enciende. El suelo del Fresnel baja de 0,26 a 0,07 donde se ve el fondo.
+- **Sumergido** (`sumergido()`): capa 2, misma cámara, recorte oblicuo bajo y=0, unos 220 mil píxeles. Se apuntan objetos con `sumerge(o, alcance)`: carpas, rocas del río y remos. Sin nada cerca no se dibuja. `window.__sinRfr` lo apaga en pruebas. Solo con efectos altos.
+- El ruido `wn()` del agua pasó a textura (`wv()`).
+- La sonda de v166 mostró que el espejo (14 ms con 130 mil píxeles) y unos 8–14 ms del dibujo eran geometría. `planta()` mete los juncos de un lugar en `cullInstances`, con versión lejana desde 26 m; el terreno se dibuja por franjas (`setDrawRange`); `plantasEspejo` deja en el espejo solo plantas y terreno a menos de 125 m y en versión ligera. `cadencia`: el espejo se rehace cada 3 a 6 fotogramas según lo lejos que esté la orilla.
+- `dev/tests/destellos.js <sitio>`: porcentaje de pantalla con más de 3 destellos por segundo.

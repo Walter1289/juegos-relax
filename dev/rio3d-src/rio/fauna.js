@@ -1,5 +1,6 @@
 /* Fauna: carpas koi, patos, libélulas, garzas y sus encuentros con la canoa (curiosidad, huida, aterrizaje). */
 import {sinEspejo} from '../reflejo.js';
+import {sumerge} from '../sumergido.js';
 import {tinta,serMat} from '../escultura.js';
 import {olaY} from '../olas.js';
 import {A} from '../audio-rio.js';
@@ -32,7 +33,7 @@ function mkFish(i){const g=new THREE.Group(),cs=fishCols[i%fishCols.length];
   const tail=new THREE.Group();tail.position.z=.4;mid.add(tail);tail.add(new THREE.Mesh(tinta('koiCola',[cs[1],cs[0]]),SERM));
   front.position.y=mid.position.y=.06;                     // el lomo asoma del agua y la silueta se lee desde arriba
   g.scale.setScalar(.62);sinEspejo(g);
-  g.userData={tail,mid,front,sw:Math.random()*6,hd0:0,bank:0,st:0,t:0,ph:Math.random()*6,sp:.7+Math.random()*.6,tx:0,tz:0,jt:0};scene.add(g);return g}
+  g.userData={tail,mid,front,sw:Math.random()*6,hd0:0,bank:0,st:0,t:0,ph:Math.random()*6,sp:.7+Math.random()*.6,tx:0,tz:0,jt:0};scene.add(g);sumerge(g);return g}
 /* nado: la frecuencia sube con la velocidad, la cabeza compensa la cola y el cuerpo se ladea al virar */
 function swimFish(f,u,dt,k){u.sw+=dt*(3.2+u.sp*3.4)*k;const a=(.2+Math.min(.22,u.sp*.07))*Math.min(1.6,k),w=u.sw;
   u.front.rotation.y=-a*.4*Math.sin(w);u.mid.rotation.y=a*Math.sin(w-1.1);u.tail.rotation.y=a*1.35*Math.sin(w-2.2);
@@ -52,13 +53,13 @@ export function updateFish(dt,ps){
     if(u.st===0){ // nado en superficie
       u.hd+=Math.sin(u.t*.6+u.ph)*.5*dt;
       const e=f.position.x-cx(s),lim=hw(s)-3;if(Math.abs(e)>lim)u.hd+=(tanAng(s)+(e>0?-1:1)*.9-u.hd)*dt*1.5;
-      f.position.x+=Math.sin(u.hd)*u.sp*dt;f.position.z-=Math.cos(u.hd)*u.sp*dt;f.position.y=-.02+Math.sin(u.t*2+u.ph)*.01;
+      f.position.x+=Math.sin(u.hd)*u.sp*dt;f.position.z-=Math.cos(u.hd)*u.sp*dt;{const m=u.cur?.10:.2+.2*Math.sin(u.t*.23+u.ph*3);u.hon=(u.hon||0)+(m-(u.hon||0))*Math.min(1,dt*.9);f.position.y=-.02-u.hon+Math.sin(u.t*2+u.ph)*.01+olaY(f.position.x,f.position.z)}   /* nada entre dos aguas; al acompañarte sube y asoma el lomo */
       swimFish(f,u,dt,1);f.rotation.set(0,-u.hd,u.bank);
       if(Math.random()<dt*.03&&dz<-6&&dz>-45){f.userData.st=1;u.j=0;u.vx=Math.sin(u.hd)*2.6;u.vz=-Math.cos(u.hd)*2.6;splash(f.position.x,.1,f.position.z,5);A.plop((f.position.x-P.px)/25)}
       else if(Math.random()<dt*.05&&Math.abs(dz)<30&&Math.abs(dz)>5)spawnRipple(f.position.x,f.position.z,.6,3.2,.8);
     }else{ // salto
       u.j+=dt;const T=.95,k=u.j/T,h=Math.sin(Math.PI*k)*1.25;
-      f.position.x+=u.vx*dt;f.position.z+=u.vz*dt;f.position.y=-.02+h;
+      f.position.x+=u.vx*dt;f.position.z+=u.vz*dt;u.hon=0;f.position.y=-.02+h;
       const slope=Math.cos(Math.PI*k)*1.25*Math.PI/T;f.rotation.set(0,-u.hd,0);f.rotateX(Math.atan2(slope,2.6));
       swimFish(f,u,dt,3.2);
       if(u.j>=T){f.userData.st=0;f.position.y=-.02;f.rotation.set(0,-u.hd,0);splash(f.position.x,.1,f.position.z,9);A.plop((f.position.x-P.px)/25)}}

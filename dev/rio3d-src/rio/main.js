@@ -14,7 +14,7 @@ import {lmPos,LMS,cx,hw,lmType} from './world.js';
 import {scene,R,cam,canvas,glowTex} from './core.js';
 import {applyEnv,water,env,todName,sky,sunS,moonS,stars} from './env.js';
 import {swayU} from './props.js';
-import {ensureTerrain,cullInstances,completa} from './terrain.js';
+import {plantasEspejo,ensureTerrain,cullInstances,completa} from './terrain.js';
 import {iniciaSombras,silueta,sombrasPaso,sombrasListas,SHU} from '../sombras.js';
 import {pineM,crownM,trunkM,umbM,bushM,bambM,bleafM,padM,lotM} from './props.js';
 import {causticas,causeRio,causeEstanque} from '../caustica.js';
@@ -55,6 +55,7 @@ import {updateCritters,updateFish,updateFauna,fish,wbirds} from './fauna.js';
 import {updateOrilla,updateRocks,updateFarBoats,updateMassifs,massMistMat,rockAt,RCELL,farBoats} from './scenery.js';
 import {nuevoCuadro,TZ} from '../traza.js';
 import {iniciaLotes,lotesPaso} from '../lotes.js';
+import {sumergido} from '../sumergido.js';
 import {olasPaso} from '../olas.js';
 import {tonoPaso} from '../tono.js';
 import {ondasPaso,ondasFin} from '../ondas.js';
@@ -67,6 +68,8 @@ const _pr=[];let _prS=1e9;
 const tierraEn=(x,z)=>{const s=-z;if(Math.abs(x-cx(s))-hw(s)>-1.3)return true;if(Math.abs(s-_prS)>12){_prS=s;_pr.length=0;const c=Math.round(s/RCELL);for(let k=c-2;k<=c+2;k++){const o=rockAt(k);if(o)_pr.push([o.x,o.z,(o.r*.95)**2])}}
   for(const [a,b,r] of _pr)if((x-a)*(x-a)+(z-b)*(z-b)<r)return true;return false};
 let last=performance.now();
+/* cada cuántos fotogramas se rehace el espejo: lejos de la orilla el agua ocupa poco y cambia despacio */
+const cadencia=(q,pz)=>{const d=pz?0:Math.abs(cam.position.x-cx(-cam.position.z))-hw(-cam.position.z);return(q===2?3:4)+(d>9?3:d>3?1:0)};
 function* lejanos(){yield* lmMade.values();for(const b of farBoats.values())yield b&&b.isObject3D?b:null}
 iniciaLotes(R,scene,cam,glowTex);const velo=addVignette(scene);addPaper();cam.layers.enable(1);const _pv=new THREE.Vector3();let botF=false;
 /* lo que no va en el espejo del agua */
@@ -140,8 +143,9 @@ function frame(now,manual){
   if(medir)medirAntes();
   if(!manual||window.__rfTest){let y=0,dm=17,pz=null;for(const [,g] of lmMade){const A=g.userData.plano;if(!A||g.userData.job)continue;for(const m of A){m.getWorldPosition(_pv);const d=Math.hypot(_pv.x-cam.position.x,_pv.z-cam.position.z);if(d<dm&&cam.position.y>_pv.y&&cam.position.y-_pv.y<9){dm=d;y=_pv.y;pz=[_pv.x,_pv.z,Math.max(m.scale.x,m.scale.z)]}}}
     if(pz)causeEstanque(pz[0],pz[1],pz[2],y);else causeRio(-cam.position.z,cx,hw,0);
-    const q=X.fx?X.fx():2;espejo(R,scene,cam,dt,q===0||window.__sinRf||(medir&&sinReflejo())||!SHU.shMap.value?null:y,q===2?3:4,dir,130,lejanos())}
-  if(!manual){X.render();sombrasListas();if(medir)medirDespues();if(SONDA)sondaMide(()=>espejo(R,scene,cam,0,0,1,dir,130,lejanos()))}
+    const q=X.fx?X.fx():2;espejo(R,scene,cam,dt,q===0||window.__sinRf||(medir&&sinReflejo())||!SHU.shMap.value?null:y,cadencia(q,pz),dir,130,lejanos(),plantasEspejo)}
+  if((!manual||window.__rfTest)&&SHU.shMap.value)sumergido(R,scene,cam,dt,(!X.fx||X.fx()===2)&&!window.__sinRfr,dir);
+  if(!manual){X.render();sombrasListas();if(medir)medirDespues();if(SONDA)sondaMide(()=>sumergido(R,scene,cam,0,true,dir),()=>espejo(R,scene,cam,0,0,1,dir,130,lejanos(),plantasEspejo))}
 }
 /* ---------- enlace con los extras (calidad, modo foto, diario con fotos, ajustes) ---------- */
 const X=initExtras({R,scene,cam,canvas,el,toast,P,LM,lmFound,lmPos,LMS,mkLantern,cx,hw,lmType,A,hash,spawnRipple,SEAS,seasonIdx,

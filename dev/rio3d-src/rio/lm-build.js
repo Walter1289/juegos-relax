@@ -25,6 +25,7 @@ import {tallerFuera,tallerInterior} from './lm-taller.js';
 import {cascada} from './lm-cascada.js';
 import {paintTex,pic,byobu,ranma,yoroi,irori,ikebana,niwaki,tsukubai,takegaki,chochin,furin,zabuton,moss,shokudai,katanaKake} from './lm-deco.js';
 import {calienta} from '../calienta.js';
+import {planta} from './terrain.js';
 import {fundeLM,bx,gl,cyl,roof,signs,farCabin,mkHeron,tourou,torii,pagoda,kanjiTex,hipRoof,rock,rockGeo} from './lm-parts.js';
 import {CylinderGeometry,ConeGeometry,SphereGeometry} from '../smooth.js';
 /* bandeja con tetera de hierro, dos tazas y un hilo de vapor (para la casa de té) */
@@ -145,7 +146,7 @@ function* buildLM0(k){
     yield;const NR=900,rm=new THREE.InstancedMesh(bladeGeo,reedM.material,NR);rm.frustumCulled=false;let nr2=0;
     yield;for(let i=0;i<NR;i++){const sd=i%2?1:-1,lx=sd*(hwv-5.5+hash(k,i)*13),lz=(hash(k,i+50)-.5)*84;if(Math.abs(lx)<hwv-5.8||canalClaro(k,hwv,lx,lz))continue;
       const sc=.7+hash(k,i+70)*.6,y=Math.max(-.25,gy(lx,lz)-.15);V3.set(lx,y,lz);Q.setFromAxisAngle(UP,hash(k,i+90)*6.28);S3.set(sc,sc*(1+hash(k,i+30)*.5),sc);/* cañas de 1,5 a 4 m: antes llegaban a 10 m y tapaban a las garzas */M4.compose(V3,Q,S3);rm.setMatrixAt(nr2,M4);rm.setColorAt(nr2,tmp.set(REED[(hash(k,i+4)*4)|0]));nr2++}
-    yield;rm.count=nr2;rm.userData.keep=true;g.add(rm);
+    yield;rm.count=nr2;rm.userData.keep=true;g.add(rm);planta(rm,nr2,5,reedM);
     yield;g.userData.hp=[];
     yield;for(let i=0;i<20;i++){if(i%3===2)yield;const sd=i%2?1:-1,wade=i%3!==0,lx=sd*(hwv-(wade?2.2+hash(k,i)*3.5:-1.5+hash(k,i)*2)),lz=(hash(k,i+10)-.5)*70,sc=.95+hash(k,i+5)*.5,ry=hash(k,i+3)*6.28,py=wade?-.12:gy(lx,lz)-.1;
       if(i>=12){g.userData.hp.push([lx,py,lz,ry,sc,{gone:0}]);continue}if(wade)(g.userData.obs=g.userData.obs||[]).push([lx,lz,.4]);

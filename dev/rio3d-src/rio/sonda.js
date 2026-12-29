@@ -20,6 +20,7 @@ import {ON} from '../ondas.js';
 import {CA} from '../caustica.js';
 import {RF} from '../reflejo.js';
 import {TONO} from '../tono.js';
+import {SG} from '../sumergido.js';
 import {OL} from '../olas.js';
 import {lotesOn} from '../lotes.js';
 import {obrasPend} from './landmarks.js';
@@ -35,6 +36,7 @@ const PZ=[
  ['Oclusión, brillo y niebla cercana',junta(()=>pon1(MOJ.value,'w',1),()=>pon1(AO.P.value,'x',0),()=>pon1(NV.B.value,'w',1))],
  ['Cáusticas',()=>pon1(CA.K.value,'x',0)],
  ['Ondas y olas',junta(()=>pon1(ON.P.value,'w',0),()=>pon1(OL.P.value,'x',0))],
+ ['Refracción (fondo)',()=>pon1(SG.P.value,'w',0)],
  ['Leer el reflejo',()=>pon1(RF.P.value,'x',0)],
  ['Agua entera',ocul(()=>[water])],
  ['Cielo',ocul(()=>[sky])],
@@ -46,7 +48,7 @@ const PZ=[
  ['Lotes (separarlos)',()=>{lotesOn(false);return()=>lotesOn(true)}],
  ['Todo oculto',ocul(()=>scene.children.filter(o=>!o.isLight))],
  ['De 1.5× a 1.25×',razon(1.25)],['De 1.5× a 1×',razon(1)],['Casi sin píxeles (0.12×)',razon(.12)]];
-let caja=null,e=-1,t=0,pz=0,vuelta=0,fin=false,listo=0,rit=[],js=[],js0=0;const res=ES.map(()=>({base:[],d:PZ.map(()=>[]),esp:[],som:[]}));
+let caja=null,e=-1,t=0,pz=0,vuelta=0,fin=false,listo=0,rit=[],js=[],js0=0;const res=ES.map(()=>({base:[],d:PZ.map(()=>[]),esp:[],sum:[],som:[]}));
 const gl=()=>R.getContext(),px=new Uint8Array(4),med=a=>{const s=[...a].sort((x,y)=>x-y);return s.length?s[s.length>>1]:0},F=x=>x.toFixed(1);
 const vacia=()=>{const g=gl();g.bindFramebuffer(g.FRAMEBUFFER,null);g.readPixels(0,0,1,1,g.RGBA,g.UNSIGNED_BYTE,px)};
 /* un dibujo completo, terminado: el mapa de sombras se mide aparte */
@@ -64,13 +66,13 @@ export function sondaPaso(real){js0=performance.now();if(!SONDA||fin||!S.started
   if(listo===1&&t>1){rit.push(real*1000);if(t>4){listo=2;pz=vuelta=0}}
   const tot=ES.length*PZ.length,va=e*PZ.length+(listo===2?pz:0);caja.textContent=listo===0?E.n+': preparando la escena'+(compila()?' (compilando)':''):listo===1?E.n+': ritmo normal':'Midiendo '+E.n+': '+PZ[pz][0]+' ('+Math.round(100*va/tot)+' %)'}
 /* al terminar el fotograma: una pareja */
-export function sondaMide(espejo){if(!SONDA||fin||e<0)return;if(listo===1)js.push(performance.now()-js0);if(listo!==2||document.hidden)return;const r=res[e],f=PZ[pz][1];let a,b;
+export function sondaMide(sumer,espejo){if(!SONDA||fin||e<0)return;if(listo===1)js.push(performance.now()-js0);if(listo!==2||document.hidden)return;const r=res[e],f=PZ[pz][1];let a,b;
   if((vuelta+pz)%2){b=con(f);dibujo();a=dibujo()}else{dibujo();a=dibujo();b=con(f)}r.base.push(a);r.d[pz].push(a-b);
-  if(pz<6){vacia();let c=performance.now();espejo();vacia();r.esp.push(performance.now()-c);R.shadowMap.needsUpdate=true;c=performance.now();R.render(scene,cam);vacia();r.som.push(performance.now()-c-a)}
+  if(pz<6){vacia();let c=performance.now();espejo();vacia();r.esp.push(performance.now()-c);c=performance.now();sumer();vacia();r.sum.push(performance.now()-c);R.shadowMap.needsUpdate=true;c=performance.now();R.render(scene,cam);vacia();r.som.push(performance.now()-c-a)}
   dibujo();   /* lo que llega a la pantalla es siempre la escena completa: nada parpadea al medir */
   if(++vuelta>=NP){vuelta=0;if(++pz>=PZ.length){r.rit=med(rit);r.js=med(js);r.dib=R.info.render.calls;pz=0;t=0;listo=0;if(++e>=ES.length){fin=true;window.__fc=null;texto()}}}}
 function texto(){const q=(f)=>res.map(f).join(' / '),x=gl().getExtension('WEBGL_debug_renderer_info');
-  const tx=['Tomoshibi · Sonda de tableta v'+VER,'('+ES.map(o=>o.n).join(' / ')+', ms)','Ritmo normal: '+q(r=>F(r.rit)),'JS por fotograma: '+q(r=>F(r.js)),'Dibujo principal: '+q(r=>F(med(r.base))),'Espejo del agua (1 de cada 3): '+q(r=>F(med(r.esp))),'Rehacer sombras: '+q(r=>F(med(r.som))),'Lo que ahorra quitar (± margen):',
+  const tx=['Tomoshibi · Sonda de tableta v'+VER,'('+ES.map(o=>o.n).join(' / ')+', ms)','Ritmo normal: '+q(r=>F(r.rit)),'JS por fotograma: '+q(r=>F(r.js)),'Dibujo principal: '+q(r=>F(med(r.base))),'Espejo del agua (1 de cada 3 a 6): '+q(r=>F(med(r.esp))),'Bajo el agua (cada cuadro): '+q(r=>F(med(r.sum))),'Rehacer sombras: '+q(r=>F(med(r.som))),'Lo que ahorra quitar (± margen):',
    ...PZ.map(([n],k)=>n+': '+q(r=>{const m=med(r.d[k]);return F(m)+' ±'+F(med(r.d[k].map(v=>Math.abs(v-m))))})),innerWidth+'×'+innerHeight+' · dibujos '+q(r=>r.dib)+' · dpr '+devicePixelRatio+' · programas '+R.info.programs.length,x?gl().getParameter(x.UNMASKED_RENDERER_WEBGL):''].join('\n');
   caja.innerHTML='<b>Medición terminada</b><pre></pre><button type="button">Copiar resultado</button>';const pre=caja.querySelector('pre'),b=caja.querySelector('button');pre.textContent=tx;
   b.onclick=()=>{const ok=()=>{b.textContent='Copiado'},alt=()=>{const s=getSelection(),r=document.createRange();r.selectNodeContents(pre);s.removeAllRanges();s.addRange(r);try{document.execCommand('copy');ok()}catch(_){b.textContent='Mantén pulsado el texto para copiarlo'}};navigator.clipboard?navigator.clipboard.writeText(tx).then(ok,alt):alt()};window.__medido=tx}
