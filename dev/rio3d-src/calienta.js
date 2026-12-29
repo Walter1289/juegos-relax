@@ -14,4 +14,4 @@ export function* calienta(g,op){if(op.prisa)return;const mats=new Map(),geos=new
   /* los programas enlazan en paralelo donde el navegador lo permite; se espera a que estén, con un tope */
   let faltan=0;for(const o of mats.values()){if(op.prisa)return;const p=new o.constructor(...(o.isInstancedMesh?[o.geometry,o.material,1]:o.isSprite?[o.material]:[o.geometry,o.material]));if(o.isInstancedMesh&&o.instanceColor)p.instanceColor=o.instanceColor;p.receiveShadow=o.receiveShadow;p.castShadow=o.castShadow;
     faltan++;R.compileAsync(p,cam,scene).then(()=>faltan--,()=>faltan--);yield}
-  const t0=performance.now();while(!op.prisa&&faltan>0&&performance.now()-t0<4000)yield}
+  const t0=performance.now();while(!op.prisa&&faltan>0&&performance.now()-t0<4000)yield 'espera'}

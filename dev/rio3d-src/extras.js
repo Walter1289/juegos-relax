@@ -52,7 +52,7 @@ export function initExtras(C){
   /* punto de partida: una tableta tiene unas tres veces los píxeles de un teléfono, así que se empieza por cantidad de píxeles y no por densidad.
      Lo que cada equipo aguantó la última vez se recuerda (por tamaño de pantalla) para no empezar siempre lento */
   const pant=[innerWidth,innerHeight].sort((a,b)=>a-b).join('x');
-  while(lvl>1&&innerWidth*innerHeight*LV[lvl]*LV[lvl]>1.9e6)lvl--;
+  while(lvl>1&&innerWidth*innerHeight*LV[lvl]*LV[lvl]>1.5e6)lvl--;
   try{const g=JSON.parse(ls.get('rio3d-auto','null'));if(g&&g.p===pant&&g.l>=0&&g.l<=maxL&&g.f>=0&&g.f<=2){lvl=g.l;fx=g.f}}catch(e){}
   let quieto=0;const recuerda=()=>{ls.set('rio3d-auto',JSON.stringify({p:pant,l:lvl,f:fx}))};
   const FIX={hi:2,mid:1.25,lo:.85},FXF={hi:2,mid:1,lo:0};
@@ -67,7 +67,7 @@ export function initExtras(C){
     if(ema>.037&&(fx>0||lvl>1)){if(fx>0)fx--;if(lvl>1)lvl-=ema>.055&&lvl>2?2:1;cool=2;bad=good=0;applyRatio();return}
     if(fx>0){fx--;if(lastUp&&performance.now()-lastUp<30000)fxCeil=Math.min(fxCeil,fx)}else if(lvl>0&&(LV[lvl]>1.25||ema>.027)){lvl--;if(lastUp&&performance.now()-lastUp<30000)ceil=Math.min(ceil,lvl)}else{prev=null;recuerda();return}
     cool=5;bad=good=0;applyRatio()};
-  X.tick=function(d){
+  X.tick=function(d){if(/[?&]medir=4/.test(location.search))return;
     if(document.hidden||!C.started()||X.photo)return;
     d=Math.min(d,.1);ema+=(d-ema)*.04;tAcc+=d;if(tAcc<1)return;tAcc=0;
     if(qmode!=='auto'){applyRatio();return}

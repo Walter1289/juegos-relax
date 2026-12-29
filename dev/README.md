@@ -252,3 +252,9 @@ El sendero del bambú ya no termina en un claro: sube por una escalinata de pied
 
 ## Mapeo tonal (`tono.js`, v165)
 - Función `tono()` en espacio de pantalla al final de cada sombreador: sin niebla en `colorspace_fragment`, con niebla al final de `fog_fragment`. Hombro que conserva el color, contraste suave, contención de saturación y tinte de sombras y luces. `espejo()` lo apaga para no aplicarlo dos veces. `?sintono` lo quita. En la cabaña está apagado.
+
+## Sonda de tableta (`rio/sonda.js`, v166)
+- `?medir=4` ya no compara el ritmo de la pantalla (saltaba de 16 a 33 y a 50 ms, el chip cambia de velocidad y las compilaciones del arranque caían en la primera escena). Espera a que no haya obras ni programas pendientes (`obrasPend`), y cronometra cada dibujo vaciando la cola con `readPixels`. Cinco parejas por pieza: mediana y margen. Un ahorro menor que su margen no cuenta.
+- Con datos de v165, juntar órdenes de dibujo (lotes) no bajó los tiempos del iPad: lo que más respondió fue la resolución.
+- `calienta` cede con `yield 'espera'` mientras la GPU compila; `avanza` lo deja para el fotograma siguiente en vez de girar 4 ms.
+- Calidad automática: empieza con un máximo de 1,5 Mpx (antes 1,9).

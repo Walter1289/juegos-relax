@@ -35,6 +35,8 @@ const T3=a=>a[lang()]||a.es;
 let fallNext=0;const _fv=new THREE.Vector3();
 const dragons=new Map();try{window.__dragons=dragons}catch(e){}
 const obra=new Map();let dObra=null;
+/* obras en marcha (lugares, dragones y los que aún se funden): las consulta la sonda para medir en reposo */
+export const obrasPend=()=>{let n=obra.size+(dObra?1:0);for(const g of lmMade.values())if(g.userData.job)n++;return n};
 function updateDragons(ps,k0,k1){
   for(const [k,g] of dragons){const s=g.userData.dragon.s;if(s<ps-140||s>ps+380){scene.remove(g);disposeLM(g);dragons.delete(k)}}
   for(let k=Math.max(0,k0-1);k<=k1+2;k++){if(lmType(k)!==10||dragons.has(k))continue;const s=dragonS(k);if(s<ps-140||s>ps+380)continue;

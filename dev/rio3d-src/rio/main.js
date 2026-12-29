@@ -43,6 +43,7 @@ import {LM,lmFound,lmMade} from './lm-data.js';
 import {farolesCerca,MOJ} from '../relieve.js';
 import {aoRio,aoOpc} from '../oclusion.js';
 import {NV} from '../niebla.js';
+import {SONDA,sondaPaso,sondaMide} from './sonda.js';
 import {medir,medirStep,quita,medirAntes,medirDespues,medirInicio,sinReflejo} from './medir.js';
 import './lm-parts.js';
 import './lm-build.js';
@@ -89,7 +90,7 @@ if(medir)window.__medCam=(e,l)=>{cam.position.copy(e);cam.lookAt(l);cam.updateMa
 function frame(now,manual){
   if(!manual)requestAnimationFrame(frame);
   if(PZ.on&&!manual){last=now;return}
-  nuevoCuadro();if(medir)medirInicio();
+  nuevoCuadro();if(medir)medirInicio();if(SONDA&&!manual)sondaPaso(Math.max(0,(now-last)/1000));
   const dt=Math.max(0,Math.min(.05,(now-last)/1000));X.tick(Math.max(0,(now-last)/1000));if(medir&&!manual)medirStep(Math.max(0,(now-last)/1000));last=now;P.t+=dt;pollPad(dt);
   const s=-P.pz;
   stepPlayer(dt,s);
@@ -140,7 +141,7 @@ function frame(now,manual){
   if(!manual||window.__rfTest){let y=0,dm=17,pz=null;for(const [,g] of lmMade){const A=g.userData.plano;if(!A||g.userData.job)continue;for(const m of A){m.getWorldPosition(_pv);const d=Math.hypot(_pv.x-cam.position.x,_pv.z-cam.position.z);if(d<dm&&cam.position.y>_pv.y&&cam.position.y-_pv.y<9){dm=d;y=_pv.y;pz=[_pv.x,_pv.z,Math.max(m.scale.x,m.scale.z)]}}}
     if(pz)causeEstanque(pz[0],pz[1],pz[2],y);else causeRio(-cam.position.z,cx,hw,0);
     const q=X.fx?X.fx():2;espejo(R,scene,cam,dt,q===0||window.__sinRf||(medir&&sinReflejo())||!SHU.shMap.value?null:y,q===2?3:4,dir,130,lejanos())}
-  if(!manual){X.render();sombrasListas();if(medir)medirDespues()}
+  if(!manual){X.render();sombrasListas();if(medir)medirDespues();if(SONDA)sondaMide(()=>espejo(R,scene,cam,0,0,1,dir,130,lejanos()))}
 }
 /* ---------- enlace con los extras (calidad, modo foto, diario con fotos, ajustes) ---------- */
 const X=initExtras({R,scene,cam,canvas,el,toast,P,LM,lmFound,lmPos,LMS,mkLantern,cx,hw,lmType,A,hash,spawnRipple,SEAS,seasonIdx,

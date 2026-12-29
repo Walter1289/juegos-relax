@@ -24,14 +24,14 @@ import * as THREE from 'three';
 import {lotesOn} from '../lotes.js';
 import {TONO} from '../tono.js';
 /* ?medir=4: para tabletas. Las mismas parejas de ?medir=2 pero a 1.5× y en tres escenas (amanecer, templo de noche, aldea de día) */
-const PAD=/[?&]medir=4/.test(location.search),DIAG=PAD||/[?&]medir=2/.test(location.search),TIR=/[?&]medir=3/.test(location.search),AMA={k:3,t:.16,rio:1},TEM={k:4,t:.95,w:1};
+const PAD=false,DIAG=PAD||/[?&]medir=2/.test(location.search),TIR=/[?&]medir=3/.test(location.search),AMA={k:3,t:.16,rio:1},TEM={k:4,t:.95,w:1};
 /* diagnóstico por parejas: cada pieza se mide pegada a una vuelta con todo puesto, tres veces repartidas; así el calor del teléfono afecta igual a las dos */
 const PZS=[['Niebla volumétrica','niebla'],['Sombras','sombra'],['Halos y brumas','halos'],['Reflejo del agua','reflejo'],['Cáusticas','caus'],['Ondas','ondas'],['Agua entera','agua'],['Cielo','cielo'],['Árboles y juncos','hojas'],['Terreno','suelo'],...(PAD?[['Oclusión, brillo y niebla cercana','det'],['Lugares (edificios)','lugar'],['Todo oculto','todo'],['Separar los lotes (negativo = juntarlos ayuda)','lotes'],['Mapeo tonal','tono'],['Bajar de 1.5× a 1×','x2']]:[['Bajar de 3× a 2×','x2']])];
 const RB=PAD?1.5:3;
 const PZT=[['Reflejo del agua','reflejo'],['Rehacer sombras','sombras3'],['Bajar de 2× a 1.5×','x15'],['Bajar de 2× a 1.25×','x125'],['Efectos medios','fx1'],['Efectos bajos','fx0']];
 const ESC=TIR?[0,1].flatMap(v=>[['Templo',TEM],['Amanecer',AMA]].flatMap(([z,E],m)=>PZT.flatMap(([n,q],k)=>{const a={...E,n:z+' · '+n,base:1,z:k,m,r:2},b={...E,n:z+' · '+n,q,z:k,m,r:q==='x125'?1.25:q==='x15'?1.5:2};return (v+k)%2?[b,a]:[a,b]}))):DIAG?[0,1,2].flatMap(v=>PZS.flatMap(([n,q],k)=>{const a={n:n,base:1,z:k},b={n:n,q,z:k,v,r:q==='x2'?(PAD?1:2):RB};a.v=v;a.r=RB;return (v+k)%2?[b,a]:[a,b]})).map(e=>Object.assign({},PAD?[AMA,TEM,{k:2,t:.42}][e.v]:AMA,e)):[{n:'Aldea, de día',k:2,t:.42},{n:'Templo, noche con lluvia',k:4,t:.95,w:1},{n:'Río al amanecer, con niebla',k:3,t:.16,rio:1},{n:'Jardín de sakura, de día',k:9,t:.42}];
 const PREP0=TIR?.7:PAD?.5:DIAG?.45:7,MIDE=TIR?2.8:PAD?1.7:DIAG?1.35:8,TARDE=21;const MK={};let mkA=null,todos=0,tard=0,racha=[];let cpu=[],c0=0;let i=-1,t=0,ms=[],res=[],caja=null,fin=false;
-export const medir=/[?&]medir=[1-4]/.test(location.search);
+export const medir=/[?&]medir=[1-3]/.test(location.search);
 const _e=new THREE.Vector3(),_l=new THREE.Vector3();
 function ui(){const st=document.createElement('style');st.textContent='body.medir>*:not(canvas):not(#medir):not(script):not(style){visibility:hidden!important}#medir{position:fixed;left:50%;bottom:max(16px,env(safe-area-inset-bottom));transform:translateX(-50%);z-index:99999;width:min(92vw,430px);background:#e6dabf;color:#2a231c;border:1px solid #a8926a;border-radius:14px;padding:14px 16px;font:15px/1.45 system-ui,sans-serif}#medir pre{white-space:pre-wrap;font:13px/1.5 ui-monospace,monospace;margin:8px 0;user-select:text;-webkit-user-select:text}#medir button{min-height:44px;padding:0 18px;border-radius:99px;border:1px solid #a8382f;background:#a8382f;color:#f6efe1;font:600 15px system-ui}';
   document.head.appendChild(st);document.body.classList.add('medir');caja=document.createElement('div');caja.id='medir';document.body.appendChild(caja)}
