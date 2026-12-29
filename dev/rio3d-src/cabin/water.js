@@ -1,5 +1,6 @@
 /* water.js — el agua del Río 3D en el valle de la cabaña: refleja el cielo (degradado, nubes, sol y luna), vetas de corriente que serpentean,
    rachas del viento y niebla con resplandor. Mismo sombreador que el Río (sin fuegos artificiales); los bordes de la cinta se desvanecen en la orilla. */
+import {AEREA} from '../atmosfera.js';
 import {RFU,RFGLSL} from '../reflejo.js';
 import * as THREE from 'three';
 import {SU,SKYGLSL} from '../rio/skyfx.js';
@@ -11,7 +12,7 @@ export const WU={...SU,t:{value:0},ruf:{value:0},...NVU,...RFU,deep:{value:new T
 export function makeWater(geo){
   return new THREE.Mesh(geo,new THREE.ShaderMaterial({uniforms:WU,transparent:true,depthWrite:false,
     vertexShader:'varying vec3 vW;varying float vU;void main(){vec4 w=modelMatrix*vec4(position,1.);vW=w.xyz;vU=uv.x;gl_Position=projectionMatrix*viewMatrix*w;}',
-    fragmentShader:`varying vec3 vW;varying float vU;uniform float t,fogN,fogF,ruf;uniform vec3 deep,shallow,fog,lDir,lCol,fogSunDir,fogSunCol;uniform vec4 fogMisc;
+    fragmentShader:`varying vec3 vW;varying float vU;uniform float t,fogN,fogF,ruf;uniform vec3 deep,shallow,fog,lDir,lCol,fogSunDir,fogSunCol,atC;uniform vec4 fogMisc;
   ${SKYGLSL}
   ${NVPARS}${RFGLSL}${WNGLSL}
   void main(){
@@ -41,6 +42,7 @@ export function makeWater(geo){
     float tF=clamp((dist-fogN)/(fogF-fogN),0.,1.);float cF=tF*tF*(3.-2.*tF);float ffF=mix(cF,1.,smoothstep(.82,1.,tF));
     vec3 nvD=normalize(vW-cameraPosition);ffF=1.-(1.-ffF)*(1.-nieblaVol(cameraPosition,nvD,dist));
     float scF=pow(max(dot(normalize(vW-cameraPosition),fogSunDir),0.),5.)*fogMisc.x*ffF;
+    {float aeL=dist;${AEREA.split('COL').join('c')}}
     c=mix(c,mix(fog,pow(fogSunCol,vec3(2.2)),clamp(scF,0.,.8)),ffF);c+=vec3(1.,.4,.11)*nvFarol(cameraPosition,nvD,dist);
     gl_FragColor=vec4(c,smoothstep(0.,.14,vU)*smoothstep(1.,.86,vU));
 #include <colorspace_fragment>

@@ -1,4 +1,5 @@
 /* Clima: niebla por tramos, bancos de niebla, llovizna, montañas de tinta del horizonte y ajuste de luz/niebla. */
+import {AT3} from '../atmosfera.js';
 import {SSS} from '../translucidez.js';
 import {NV,NVU,NVPARS} from '../niebla.js';
 import {MOJ,mojar} from '../relieve.js';
@@ -71,7 +72,7 @@ export function weather(dt,s){
   // montañas
   ridges.forEach(m=>{m.position.set(P.px,0,P.pz);const t=m.userData.t;
     _c.copy(env.hor);_c2.copy(env.top).multiplyScalar(.55).lerp(_c.set(0x7b86a8).multiplyScalar(1-env.night*.75),.45);
-    m.material.uniforms.col.value.copy(env.hor).lerp(_c2,1-t).lerp(scene.fog.color,f*.75);
+    m.material.uniforms.col.value.copy(env.hor).lerp(_c2,1-t).lerp(AT3.C.value,.4*t*(1-env.night)).lerp(scene.fog.color,f*.75).multiplyScalar(1-.2*AT3.K.value.x);
     m.material.uniforms.hor.value.copy(sky.material.uniforms.hor.value)});
   /* niebla volumétrica: bancos bajos y abiertos al amanecer, pareja y alta con lluvia, fina de noche; bajo techo casi no entra */
   {const T=S.tod,am=sm(.04,.13,T)*(1-sm(.22,.34,T)),at=sm(.52,.64,T)*(1-sm(.68,.76,T)),k=(.004+.062*am+.018*at+.014*env.night+.036*mistAt(s)+.016*W.rain)*(S.indoor?.12:1),r=Math.min(1,dt*.8),A=NV.A.value;

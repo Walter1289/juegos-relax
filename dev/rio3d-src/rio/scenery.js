@@ -19,7 +19,7 @@ import {_c2,_c} from './weather.js';
 import {CylinderGeometry,ConeGeometry,SphereGeometry} from '../smooth.js';
 import {BoxGeometry} from '../smooth.js';
 /* ====== piedras del río ====== */
-const RCELL=38,rockCells=new Map();
+export const RCELL=38,rockCells=new Map();
 const rockGeos=[0,1,2].map(v=>{const g=new THREE.IcosahedronGeometry(1,1).toNonIndexed();const p=g.attributes.position,c=new Float32Array(p.count*3);
   for(let i=0;i<p.count;i++){const x=p.getX(i),y=p.getY(i),z=p.getZ(i),n=1+(hash(Math.round(x*5)+v*9,Math.round(y*5)+Math.round(z*5))-.5)*.35;p.setXYZ(i,x*n*1.15,y*n*.72,z*n);const k=.7+.4*clamp((y+.7)/1.4);c[i*3]=c[i*3+1]=c[i*3+2]=k}
   g.setAttribute('color',new THREE.BufferAttribute(c,3));const uv=g.attributes.uv;for(let i=0;i<uv.count;i++)uv.setXY(i,uv.getX(i)*2,uv.getY(i)*2);g.computeVertexNormals();return g});
@@ -42,7 +42,7 @@ const foamRing=new THREE.ShaderMaterial({transparent:true,depthWrite:false,unifo
   }`});
 const rockFoamG=new THREE.PlaneGeometry(6.2,6.2).rotateX(-Math.PI/2);
 const _rc=new THREE.Raycaster(),_ro=new THREE.Vector3(),_dn=new THREE.Vector3(0,-1,0);
-function rockAt(c){const r=hash(c,41);if(c<2||r>.34)return null;const s=c*RCELL+hash(c,42)*RCELL,e=(hash(c,43)*2-1)*hw(s)*.4;return{s,x:cx(s)+e,z:-s,r:.9+hash(c,44)*1.1,v:Math.floor(hash(c,45)*3),a:hash(c,46)*6.28}}
+export function rockAt(c){const r=hash(c,41);if(c<2||r>.34)return null;const s=c*RCELL+hash(c,42)*RCELL,e=(hash(c,43)*2-1)*hw(s)*.4;return{s,x:cx(s)+e,z:-s,r:.9+hash(c,44)*1.1,v:Math.floor(hash(c,45)*3),a:hash(c,46)*6.28}}
 function mkRock(o){const g=new THREE.Group();const m=new THREE.Mesh(rockGeos[o.v],rockMat);m.scale.setScalar(o.r);m.rotation.y=o.a;m.position.y=o.r*.18;g.add(m);
   const mo=new THREE.Mesh(rockGeos[(o.v+1)%3],mossMat);mo.scale.set(o.r*.62,o.r*.3,o.r*.6);mo.position.set(o.r*.12,o.r*.62,0);mo.rotation.y=o.a+1;g.add(mo);
   const fr=new THREE.Mesh(rockFoamG,foamRing);fr.scale.setScalar(o.r);fr.position.y=.05;fr.rotation.y=-tanAng(o.s);fr.userData.fr=1;fr.layers.set(1);fr.renderOrder=1;g.add(fr);

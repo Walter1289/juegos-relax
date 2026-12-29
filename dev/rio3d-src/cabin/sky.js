@@ -1,5 +1,6 @@
 /* sky.js — cielo y luz de la Cabaña 3D: el mismo cielo del Río (skyfx.js: degradado, nubes, sol, luna, Vía Láctea), su ciclo del día (daycycle.js)
    y su niebla con resplandor (fogfx.js). Cada fotograma reparte la hora entre el cielo, las luces, la niebla y los materiales sin iluminación. */
+import {atmosfera} from '../atmosfera.js';
 import {SSS,SSC} from '../translucidez.js';
 import {NV,NVU,NVPARS} from '../niebla.js';
 import * as THREE from 'three';
@@ -54,6 +55,7 @@ export function skyStep(dt){
   const el=Math.sin(Math.PI*2*(D.tod-.12));
   sunDir.set(.3,el,-.9).normalize();moonDir.set(-.25,-el*.9+.05,-.9).normalize();
   const sy=sunDir.y,my=moonDir.y;
+  atmosfera(sy,env,.1);
   scene.fog.color.copy(env.fog);
   /* cielo (las nubes derivan muy despacio; con «menos movimiento» casi quietas) */
   SU.skyT.value+=dt*(calm()?.2:1);

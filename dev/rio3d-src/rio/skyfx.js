@@ -1,6 +1,7 @@
 /* skyfx.js — cielo artístico compartido por el cielo y el agua: textura de nubes (generada una vez, determinista),
    uniformes comunes (SU) y el código GLSL: degradado + resplandor del crepúsculo, nubes iluminadas por sol/luna, disco solar y lunar, Vía Láctea tenue.
    Nada aquí parpadea: todo varía despacio (WCAG 2.3.1). */
+import {ATU,ATGLSL} from '../atmosfera.js';
 import * as THREE from 'three';
 /* ---------- textura de ruido (r: formas grandes · g: detalle · b: manchas lunares / polvo) ---------- */
 function mulberry(a){return()=>{a|=0;a=a+0x6D2B79F5|0;let t=Math.imul(a^a>>>15,1|a);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296}}
@@ -32,13 +33,14 @@ export const SU={
   sunDir:{value:new THREE.Vector3(0,1,0)},moonDir:{value:new THREE.Vector3(0,1,0)},sunCol:{value:C3()},
   lightDir:{value:new THREE.Vector3(0,1,0)},lightCol:{value:C3()},
   sunI:{value:1},moonI:{value:0},gI:{value:0},night:{value:0},cover:{value:.25},mist:{value:0},skyT:{value:0},
-  cloudTex:{value:cloudTex}};
+  cloudTex:{value:cloudTex},...ATU};
 /* ---------- GLSL compartido ---------- */
 export const SKYGLSL=`
 uniform vec3 top,hor,hz,sunDir,moonDir,sunCol,lightDir,lightCol;
 uniform float sunI,moonI,gI,night,cover,mist,skyT;
 uniform sampler2D cloudTex;
 float cdens(vec2 uv,float det){float d=texture2D(cloudTex,uv*.35).r*(1.-det);if(det>0.)d+=texture2D(cloudTex,uv*1.1+.37).g*det;return d;}
+${ATGLSL}
 /* degradado + resplandor del crepúsculo hacia el sol y cinturón rosado en el lado opuesto */
 vec3 skyBase(vec3 d){
   float h=clamp(d.y,0.,1.);
@@ -47,7 +49,7 @@ vec3 skyBase(vec3 d){
   float az=dot(sa,da);
   c+=hz*gI*(pow(max(az,0.),3.)*exp(-h*5.)*1.15+exp(-h*13.)*.22);
   c+=mix(hor,vec3(1.,.72,.86),.5)*gI*pow(max(-az,0.),2.)*exp(-h*8.)*.28;
-  return c;
+  return cieloAtm(d,c);
 }
 /* nubes: rgb = color, a = cobertura. Iluminadas por el sol (o la luna) con borde plateado hacia la luz.
    soft: bordes más difusos · det: peso de la capa de detalle fino (el agua usa bordes suaves y sin detalle) */

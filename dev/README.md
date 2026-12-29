@@ -158,3 +158,13 @@ El sendero del bambú ya no termina en un claro: sube por una escalinata de pied
 - `LACA` y `METAL` ya no son uniformes: el ruido en metros los marca con zonas opacas. `PATINA` (campanas) pone cardenillo donde no llega el roce.
 - Vegetación: cada capa de `pbr.js` tiene su rugosidad (`RC`), modulada por el tono y el hueco. Usa el mismo lóbulo que `brillo()` y respeta la sombra.
 - Suelo (`natural`): orilla húmeda, guijarros y charcos de lluvia (`nCha`, solo en terreno casi llano). Rocas: `nRug` desde la capa roca.
+
+## Dispersión atmosférica (`atmosfera.js`)
+- Rayleigh + Mie + ozono integrados en la CPU en una tabla 48×32 (rumbo respecto al sol × altura), dos filas por fotograma; entera solo si la hora salta. `skyBase` la lee con `cieloAtm`, así que sirve al cielo y a su reflejo.
+- Se mezcla con la paleta (`atK.x`, menos al alba y al ocaso, nada de noche) y acerca `env.hor/top/fog` a la física. Por eso `atmosfera()` va justo después de `setEnv`.
+- `AEREA`: perspectiva aérea por canal (el azul se dispersa antes) en `fogfx.js` y en el agua. `atK.y` = densidad.
+
+## Simulación de ondas (`ondas.js`)
+- Ecuación de onda en la CPU, 160×160 celdas de 16 cm, a paso fijo de 1/60 s; la GPU recibe pendiente (rg) y altura (b). Esponja en el borde; orillas y piedras reflejan (`tierraEn` en `main.js`).
+- `empuja(x,z,r,f)` mete energía. `spawnRipple` la usa si cae en la rejilla; si no (lejos o calidad baja), dibuja el anillo de siempre.
+- El brillo directo del agua casi no sigue estas ondas a propósito: con lluvia sobre el camino de luna titilaría. Si se suben las fuerzas, volver a medir destellos.

@@ -1,5 +1,6 @@
 /* Ondas en el agua: trenes de anillos concéntricos (cresta clara, valle oscuro) con contorno irregular.
    Todas van en una sola llamada de dibujo (geometría instanciada); las inactivas colapsan a tamaño cero. */
+import {gota} from '../ondas.js';
 import * as THREE from 'three';
 import {scene} from './core.js';
 import {SU} from './skyfx.js';
@@ -29,7 +30,8 @@ export const rippleMat=new THREE.ShaderMaterial({transparent:true,depthWrite:fal
 const mesh=new THREE.Mesh(g,rippleMat);mesh.frustumCulled=false;mesh.renderOrder=2;mesh.layers.set(1);scene.add(mesh);
 let ripI=0;
 /* size: escala general (1 = onda de la canoa o de un pez; .3 = gota de lluvia); life en segundos; amp: opacidad relativa */
-export const spawnRipple=(x,z,size=1,life=4,amp=1)=>{const i=ripI++%N,s=st[i];s.age=0;s.life=life;s.size=size*(.9+Math.random()*.2);s.amp=amp;iA[i*4]=x;iA[i*4+1]=z;iB[i*4+1]=.3*s.size;iB[i*4+3]=Math.random()};
+export const spawnRipple=(x,z,size=1,life=4,amp=1)=>{if(gota(x,z,size,amp))return;   /* cerca, la hace la simulación (ondas.js); lejos o en calidad baja, el anillo dibujado */
+  const i=ripI++%N,s=st[i];s.age=0;s.life=life;s.size=size*(.9+Math.random()*.2);s.amp=amp;iA[i*4]=x;iA[i*4+1]=z;iB[i*4+1]=.3*s.size;iB[i*4+3]=Math.random()};
 export function updateRipples(dt){
   for(let i=0;i<N;i++){const s=st[i];if(s.age>=s.life){if(iB[i*4]!==0){iB[i*4]=0;iB[i*4+2]=0}continue}
     s.age+=dt;const a=Math.min(1,s.age/s.life);

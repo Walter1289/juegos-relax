@@ -50,12 +50,16 @@ import {updateCamera,setCam} from './camera.js';
 import {updateLandmarks} from './landmarks.js';
 import {buildFoam,foamMat,foam} from './shore.js';
 import {updateCritters,updateFish,updateFauna} from './fauna.js';
-import {updateRocks,updateFarBoats,updateMassifs,massMistMat} from './scenery.js';
+import {updateRocks,updateFarBoats,updateMassifs,massMistMat,rockAt,RCELL} from './scenery.js';
+import {ondasPaso,ondasFin} from '../ondas.js';
 import {updatePetals,updateFW,updateAur} from './moments.js';
 import {installDebug} from './debug.js';
 import {walkStep} from './walk.js';
 import {visitStep} from './visit.js';
 import {ceremonyStep} from './ceremony.js';
+const _pr=[];let _prS=1e9;
+const tierraEn=(x,z)=>{const s=-z;if(Math.abs(x-cx(s))-hw(s)>-1.3)return true;if(Math.abs(s-_prS)>12){_prS=s;_pr.length=0;const c=Math.round(s/RCELL);for(let k=c-2;k<=c+2;k++){const o=rockAt(k);if(o)_pr.push([o.x,o.z,(o.r*.95)**2])}}
+  for(const [a,b,r] of _pr)if((x-a)*(x-a)+(z-b)*(z-b)<r)return true;return false};
 let last=performance.now();
 const velo=addVignette(scene);addPaper();cam.layers.enable(1);const _pv=new THREE.Vector3();let botF=false;
 /* lo que no va en el espejo del agua */
@@ -100,6 +104,10 @@ function frame(now,manual){
   updateLanterns(P.t,P.dist||s);updateLandmarks(P.dist||s);
   collectLanterns();updateDayLamp(P.t,P.dist||s);
   updateRipples(dt);
+  /* ondas: la rejilla va delante de la canoa, o donde esté la cámara al bajar a tierra; las orillas y las piedras las devuelven */
+  if((X.fx&&X.fx()===0)||(cam.position.y>16))ondasFin();
+  else{const lejos=Math.hypot(cam.position.x-P.px,cam.position.z-P.pz)>14,fx=lejos?cam.position.x:P.px,fz=lejos?cam.position.z:P.pz,yaw=lejos?0:P.psi,hx=fx+Math.sin(yaw)*2.5,hz=fz-Math.cos(yaw)*2.5;
+    ondasPaso(dt,hx,hz,lejos||!S.started?null:{x:P.px,z:P.pz,psi:P.psi,v:P.v},(window.UX&&UX.calm&&UX.calm())?.35:.78,tierraEn)}
   updateFW(dt,night);updateAur(night);
   updateFireflies(night);
   A.update(P.v+Math.abs(P.steer)*1.5,night,P.t);
