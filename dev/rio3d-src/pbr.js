@@ -117,7 +117,11 @@ SC.normal_fragment_maps+='\n'+ON+` {vec2 g=vgT.rg*2.-1.;vec3 q0=dFdx(-vViewPosit
 SC.lights_fragment_end+='\n'+ON+`#if NUM_DIR_LIGHTS>0
  {vec3 vL=directionalLights[0].direction;reflectedLight.directDiffuse*=clamp(1.+1.1*dot(vgD,vL),.4,1.6);
  /* mismo lóbulo que brillo() en relieve.js; directLight ya trae la sombra */
- float a=1.-vgR,e=exp2(1.5+7.5*a),vf=(1.-smoothstep(25.,75.,length(vViewPosition)))*(1.-moj.w);
+ float a=1.-vgR,e=exp2(1.5+7.5*a),vf=(1.-smoothstep(16.,42.,length(vViewPosition)))*(1.-moj.w);
+#ifdef SIN_BRI
+ vf=0.;
+#endif
+
  if(vf>0.){vec3 vs=directLight.color*smoothstep(0.,.25,dot(vgN,vL))*a*a*(.6+e*.02)*pow(max(dot(vgN,normalize(vL+geometryViewDir)),0.),e);
 #if NUM_HEMI_LIGHTS>0
  vs+=hemisphereLights[0].skyColor*(.5+.5*dot(reflect(-geometryViewDir,vgN),hemisphereLights[0].direction))*a*a*(.05+.5*pow(1.-max(dot(vgN,geometryViewDir),0.),4.));

@@ -45,41 +45,44 @@ export function initExtras(C){
 
   /* ---------- 1. calidad adaptativa ---------- */
   const dpr=Math.min(devicePixelRatio||1,2),LV=[.85,1,1.25,1.5,1.75,2];
-  let maxL=0;LV.forEach((v,i)=>{if(v<=dpr+.001)maxL=i});
-  let qmode=ls.get('rio3d-q','auto'),lvl=Math.max(0,maxL-1),ceil=maxL,ema=1/60,tAcc=0,cool=5,good=0,bad=0,lastUp=0,curRatio=0;
-  /* nivel de efectos: 2 todo · 1 sin oclusión ambiental, sin brillo ni niebla cercana · 0 además sin sombras. Cambian con fundidos */
-  let fx=2,fxCeil=2,tope=0,prev=null,igual=0;
+  /* Meta: 30 cuadros parejos con el paisaje completo, no 60 a costa de quitar sombras y reflejos.
+     Escalera de mejor a peor: primero cede nitidez hasta 1,25×; luego los efectos finos (1: sin brillo, refracción, cáusticas ni niebla cercana; la oclusión se queda porque es de lo que más se nota),
+     después más nitidez y solo al final sombras y reflejo (0). Los cambios de efectos entran con fundidos. */
+  const ESCA=[];for(let i=LV.length-1;i>=2;i--)if(LV[i]<=dpr+.001)ESCA.push([LV[i],2]);if(!ESCA.length)ESCA.push([Math.min(1,dpr),2]);ESCA.push([Math.min(1.25,dpr),1],[Math.min(1.1,dpr),1],[1,1],[1,0],[.85,0]);
+  let qmode=ls.get('rio3d-q','auto'),paso=0,techo=0,ema=1/60,tAcc=0,cool=5,good=0,bad=0,subio=-1e9,curRatio=0,quieto=0;
   /* punto de partida: una tableta tiene unas tres veces los píxeles de un teléfono, así que se empieza por cantidad de píxeles y no por densidad.
      Lo que cada equipo aguantó la última vez se recuerda (por tamaño de pantalla) para no empezar siempre lento */
   const pant=[innerWidth,innerHeight].sort((a,b)=>a-b).join('x');
-  while(lvl>1&&innerWidth*innerHeight*LV[lvl]*LV[lvl]>1.5e6)lvl--;
-  try{const g=JSON.parse(ls.get('rio3d-auto','null'));if(g&&g.p===pant&&g.l>=0&&g.l<=maxL&&g.f>=0&&g.f<=2){lvl=g.l;fx=g.f}}catch(e){}
-  let quieto=0;const recuerda=()=>{ls.set('rio3d-auto',JSON.stringify({p:pant,l:lvl,f:fx}))};
+  while(paso<ESCA.length-1&&ESCA[paso+1][1]===2&&(ESCA[paso][0]>1.75||innerWidth*innerHeight*ESCA[paso][0]**2>1.5e6))paso++;
+  try{const g=JSON.parse(ls.get('rio3d-auto30','null'));if(g&&g.p===pant&&g.i>=0&&g.i<ESCA.length)paso=g.i}catch(e){}
+  const recuerda=()=>{ls.set('rio3d-auto30',JSON.stringify({p:pant,i:paso}))};
   const FIX={hi:2,mid:1.25,lo:.85},FXF={hi:2,mid:1,lo:0};
-  X.fx=()=>X.photo?2:window.__fxM!=null?window.__fxM:qmode==='auto'?fx:FXF[qmode]!=null?FXF[qmode]:2;
+  X.fx=()=>X.photo?2:window.__fxM!=null?window.__fxM:qmode==='auto'?ESCA[paso][1]:FXF[qmode]!=null?FXF[qmode]:2;
   X.low=()=>X.fx()===0;
-  const ratioFor=()=>X.photo?Math.min(dpr,1.75):qmode==='auto'?Math.min(LV[lvl],dpr):Math.min(FIX[qmode]||1,dpr);
+  const ratioFor=()=>X.photo?Math.min(dpr,1.75):qmode==='auto'?ESCA[paso][0]:Math.min(FIX[qmode]||1,dpr);
   function applyRatio(){const r=ratioFor();if(Math.abs(r-curRatio)>.01){curRatio=r;R.setPixelRatio(r);R.setSize(innerWidth,innerHeight,false);rtSize()}}
-  /* Baja: primero los efectos y después la nitidez, que es lo que más se nota a lo lejos. Sube en orden inverso.
-     tope: algunos equipos limitan la pantalla a 30 fps (ahorro de batería). Si dos recortes seguidos no mejoran nada y el ritmo es ese, se deshacen. */
-  const baja=()=>{prev={ema,fx,lvl};quieto=0;
-    /* muy por debajo (menos de 27 fps): efectos y nitidez a la vez, sin ir de uno en uno */
-    if(ema>.037&&(fx>0||lvl>1)){if(fx>0)fx--;if(lvl>1)lvl-=ema>.055&&lvl>2?2:1;cool=2;bad=good=0;applyRatio();return}
-    if(fx>0){fx--;if(lastUp&&performance.now()-lastUp<30000)fxCeil=Math.min(fxCeil,fx)}else if(lvl>0&&(LV[lvl]>1.25||ema>.027)){lvl--;if(lastUp&&performance.now()-lastUp<30000)ceil=Math.min(ceil,lvl)}else{prev=null;recuerda();return}
-    cool=5;bad=good=0;applyRatio()};
+  /* Ritmo: un equipo que tarda entre 17 y 33 ms alterna cuadros de 16 y de 33 y se siente a tirones; se fija en uno de cada dos.
+     En ese modo, la vuelta que se salta sirve para mirar si la GPU ya había terminado: si casi siempre es así, sobra tiempo. */
+  let espera=10,solto=-1e9,fijo=false,cerca=null,nV=0,nL=0;const gl2=R.getContext(),medible=!/[?&]medir=/.test(location.search);
+  X.salta=ms=>{if(!fijo||qmode!=='auto'||X.photo||ms>=28)return false;if(cerca){nV++;const st=gl2.getSyncParameter(cerca,gl2.SYNC_STATUS);if(st===gl2.SIGNALED)nL++;gl2.deleteSync(cerca);cerca=null}return true};
+  X.valla=()=>{if(!fijo||!gl2.fenceSync)return;if(cerca)gl2.deleteSync(cerca);cerca=gl2.fenceSync(gl2.SYNC_GPU_COMMANDS_COMPLETE,0);gl2.flush()};
+  const mueve=n=>{const v=Math.max(techo,Math.min(ESCA.length-1,paso+n));if(v===paso)return false;paso=v;quieto=bad=good=0;nV=nL=0;applyRatio();return true};
+  let tTecho=0;
   X.tick=function(d){if(/[?&]medir=4/.test(location.search))return;
     if(document.hidden||!C.started()||X.photo)return;
-    d=Math.min(d,.1);ema+=(d-ema)*.04;tAcc+=d;if(tAcc<1)return;tAcc=0;
+    d=Math.min(d,.1);ema+=(d-ema)*.05;tAcc+=d;if(tAcc<1)return;const t=tAcc;tAcc=0;
     if(qmode!=='auto'){applyRatio();return}
     if(cool>0){cool--;if(!curRatio)applyRatio();return}
-    if(prev){const mejora=1-ema/prev.ema;igual=mejora<.04&&ema>.0315&&ema<.0355?igual+1:0;prev=null;if(igual>=2){tope=ema;fx=fxCeil=2;lvl=Math.max(0,maxL-1);igual=0;cool=5;applyRatio();return}}
-    const lento=tope?tope*1.2:.0205,rapido=tope?tope*1.05:.0178;
-    if(ema>lento){bad++;good=0}else if(ema<rapido){good++;bad=0}else{good=0;bad=0}
-    if(bad===0&&++quieto===20&&!tope)recuerda();
-    if(bad>=2)baja();
-    else if(good>=12){if(lvl<Math.min(ceil,maxL)){lvl++;good=quieto=0;cool=8;lastUp=performance.now();applyRatio()}else if(fx<fxCeil){fx++;good=quieto=0;cool=8;lastUp=performance.now()}}
+    if(techo&&(tTecho-=t)<=0)techo=0;
+    const holg=fijo?nV>=20&&nL/nV>.93:ema<.0185;nV=nL=0;
+    if(ema>.0355){bad++;good=0}else if(holg){good++;bad=0}else{bad=0;good=Math.max(0,good-1)}
+    if(bad>=2){/* si lo que acaba de subir no cabe, no se intenta otra vez en un buen rato */if(performance.now()-subio<25000){techo=Math.min(ESCA.length-1,paso+1);tTecho=180}
+      if(!mueve(ema>.048?2:1))bad=0;cool=3;ema=Math.min(ema,.034);return}
+    if(!bad&&++quieto===20)recuerda();
+    if(!fijo&&medible&&ema>.0195&&ema<.0355){fijo=true;good=0;espera=performance.now()-solto<60000?Math.min(90,espera*3):10;return}
+    if(good>=(fijo&&paso<=techo?espera:10)){good=0;subio=performance.now();cool=4;if(!mueve(-1)&&fijo){fijo=false;solto=subio}}
   };
-  const qLabel=()=>qmode==='auto'?'Auto (ahora '+Math.min(LV[lvl],dpr).toFixed(2)+'×)':'Fija';
+  const qLabel=()=>qmode==='auto'?'Auto (ahora '+ESCA[paso][0].toFixed(2)+'×)':'Fija';
 
   /* ---------- 2. modo foto ---------- */
   const filters={

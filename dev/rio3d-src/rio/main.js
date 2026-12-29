@@ -54,7 +54,6 @@ import {buildFoam,foamMat,foam} from './shore.js';
 import {updateCritters,updateFish,updateFauna,fish,wbirds} from './fauna.js';
 import {updateOrilla,updateRocks,updateFarBoats,updateMassifs,massMistMat,rockAt,RCELL,farBoats} from './scenery.js';
 import {nuevoCuadro,TZ} from '../traza.js';
-import {iniciaLotes,lotesPaso} from '../lotes.js';
 import {sumergido} from '../sumergido.js';
 import {olasPaso} from '../olas.js';
 import {tonoPaso} from '../tono.js';
@@ -71,7 +70,7 @@ let last=performance.now();
 /* cada cuántos fotogramas se rehace el espejo: lejos de la orilla el agua ocupa poco y cambia despacio */
 const cadencia=(q,pz)=>{const d=pz?0:Math.abs(cam.position.x-cx(-cam.position.z))-hw(-cam.position.z);return(q===2?3:4)+(d>9?3:d>3?1:0)};
 function* lejanos(){yield* lmMade.values();for(const b of farBoats.values())yield b&&b.isObject3D?b:null}
-iniciaLotes(R,scene,cam,glowTex);const velo=addVignette(scene);addPaper();cam.layers.enable(1);const _pv=new THREE.Vector3();let botF=false;
+const velo=addVignette(scene);addPaper();cam.layers.enable(1);const _pv=new THREE.Vector3();let botF=false;
 /* lo que no va en el espejo del agua */
 [sky,sunS,moonS,stars,water,boat,padM,lotM,foam].forEach(sinEspejo);
 /* siluetas para el mapa de sombras: mismas proporciones que cada árbol, con muy pocos triángulos */
@@ -94,6 +93,7 @@ if(medir)window.__medCam=(e,l)=>{cam.position.copy(e);cam.lookAt(l);cam.updateMa
 function frame(now,manual){
   if(!manual)requestAnimationFrame(frame);
   if(PZ.on&&!manual){last=now;return}
+  if(!manual&&X.salta(now-last))return;
   nuevoCuadro();if(medir)medirInicio();if(SONDA&&!manual)sondaPaso(Math.max(0,(now-last)/1000));
   const dt=Math.max(0,Math.min(.05,(now-last)/1000));X.tick(Math.max(0,(now-last)/1000));if(medir&&!manual)medirStep(Math.max(0,(now-last)/1000));last=now;P.t+=dt;pollPad(dt);
   const s=-P.pz;
@@ -125,7 +125,7 @@ function frame(now,manual){
   updateFireflies(night);
   A.update(P.v+Math.abs(P.steer)*1.5,night,P.t);
   updateHud(dt,s);
-  {const q=X.fx&&X.fx()<2?1:0,r=Math.min(1,dt*1.2);NV.B.value.w+=(q-NV.B.value.w)*r;if(Math.abs(q-NV.B.value.w)<.005)NV.B.value.w=q;MOJ.value.w=NV.B.value.w;aoOpc.on=!q}
+  {const q=X.fx&&X.fx()<2?1:0,r=Math.min(1,dt*1.2);NV.B.value.w+=(q-NV.B.value.w)*r;if(Math.abs(q-NV.B.value.w)<.005)NV.B.value.w=q;MOJ.value.w=NV.B.value.w;aoOpc.on=!X.fx||X.fx()>0}
   aoRio(dt,lmMade.values(),cam);
   farolesCerca(dt,lmMade.values(),cam,Math.max(0,S.glowK-.3)*1.4);
   X.camAdjust();X.update(dt,P.dist||s);
@@ -138,7 +138,6 @@ function frame(now,manual){
   {const f=Math.hypot(cam.position.x-P.px,cam.position.z-P.pz)>3;if(f!==botF){botF=f;boat.traverse(o=>{if(!o.isLight){if(f)o.layers.enable(0);else o.layers.set(1)}})}}
   /* reflejo planar: el estanque más próximo si se está a su lado; si no, el río. En interiores no hace falta */
   tonoPaso(dt,{noche:env.night,niebla:W.fog||0,bajo:Math.max(0,1-Math.abs(Math.sin(Math.PI*2*(S.tod-.12)))*2.2)},!/[?&]sintono/.test(location.search)&&!window.__sinTono);
-  lotesPaso();
   velo.visible=!X.photo;AT.value=P.t;aguaNiebla(scene.fog);
   causticas(dt,SU.sunI.value>.05?SU.sunDir.value:SU.moonDir.value,SU.sunI.value,SU.moonI.value,Math.min(1,(W.rain||0)+.5*(W.fog||0)),X.fx&&X.fx()<2?0:1,window.UX&&UX.calm&&UX.calm());
   if(medir)medirAntes();
@@ -146,7 +145,7 @@ function frame(now,manual){
     if(pz)causeEstanque(pz[0],pz[1],pz[2],y);else causeRio(-cam.position.z,cx,hw,0);
     const q=X.fx?X.fx():2;espejo(R,scene,cam,dt,q===0||window.__sinRf||(medir&&sinReflejo())||!SHU.shMap.value?null:y,cadencia(q,pz),dir,130,lejanos(),plantasEspejo)}
   if((!manual||window.__rfTest)&&SHU.shMap.value)sumergido(R,scene,cam,dt,(!X.fx||X.fx()===2)&&!window.__sinRfr,dir);
-  if(!manual){X.render();sombrasListas();if(medir)medirDespues();if(SONDA)sondaMide(()=>sumergido(R,scene,cam,0,true,dir),()=>espejo(R,scene,cam,0,0,1,dir,130,lejanos(),plantasEspejo))}
+  if(!manual){X.render();X.valla();sombrasListas();if(medir)medirDespues();if(SONDA)sondaMide(()=>sumergido(R,scene,cam,0,true,dir),()=>espejo(R,scene,cam,0,0,1,dir,130,lejanos(),plantasEspejo))}
 }
 /* ---------- enlace con los extras (calidad, modo foto, diario con fotos, ajustes) ---------- */
 const X=initExtras({R,scene,cam,canvas,el,toast,P,LM,lmFound,lmPos,LMS,mkLantern,cx,hw,lmType,A,hash,spawnRipple,SEAS,seasonIdx,

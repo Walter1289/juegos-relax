@@ -67,7 +67,7 @@ export function farolesCerca(dt,grupos,cam,brilloNoche){
 const SC=THREE.ShaderChunk,REP='#if defined(TOON)&&defined(USE_NORMALMAP_TANGENTSPACE)\n',ON='#if defined(TOON)&&(defined(USE_NORMALMAP_TANGENTSPACE)||defined(LACA)||defined(METAL)||defined(ROCA)||(defined(RUG)&&!defined(VEG)))\n';
 const must=(s,a,b)=>{if(!s.includes(a))throw new Error('relieve.js: cambió el sombreador de three: '+a.slice(0,50));return s.replace(a,b)};
 /* el mapa de normales trae la rugosidad en alfa: una sola lectura para las dos cosas */
-SC.normal_fragment_maps=ON+'vec3 rG=normal;\n#endif\n'+must(SC.normal_fragment_maps,'vec3 mapN = texture2D( normalMap, vNormalMapUv ).xyz * 2.0 - 1.0;','vec4 mapT=texture2D(normalMap,vNormalMapUv);vec3 mapN=vec3(mapT.xy*2.-1.,0.);mapN.z=sqrt(max(.04,1.-dot(mapN.xy,mapN.xy)));')+'\n'+REP+`vec3 rD=normal-rG;gN=normal;gR=mapT.a;gC=mapT.b;normal=normalize(rG+rD*${BANDA.toFixed(2)});\n#endif\n`+ON+`
+SC.normal_fragment_maps=ON+'vec3 rG=normal;\n#endif\n'+must(SC.normal_fragment_maps,'vec3 mapN = texture2D( normalMap, vNormalMapUv ).xyz * 2.0 - 1.0;','\n#ifdef SIN_REL\n vec4 mapT=vec4(.5,.5,1.,.78);\n#else\n vec4 mapT=texture2D(normalMap,vNormalMapUv);\n#endif\n vec3 mapN=vec3(mapT.xy*2.-1.,0.);mapN.z=sqrt(max(.04,1.-dot(mapN.xy,mapN.xy)));')+'\n'+REP+`vec3 rD=normal-rG;gN=normal;gR=mapT.a;gC=mapT.b;normal=normalize(rG+rD*${BANDA.toFixed(2)});\n#endif\n`+ON+`
 #ifndef USE_NORMALMAP_TANGENTSPACE
  gN=normal;gR=.8;
 #endif
@@ -85,20 +85,12 @@ SC.normal_fragment_maps=ON+'vec3 rG=normal;\n#endif\n'+must(SC.normal_fragment_m
  gR=nRug;gP=.6;
 #endif
 #ifdef USE_FOG
-#if defined(LACA)||defined(METAL)||defined(RUG)
- /* mapa de rugosidad sin UV para lo liso: huellas y zonas opacas (ruido en metros) y, si la pieza es tallada, cantos pulidos y huecos mates */
- {vec3 gw=cameraPosition+vFogWP;float gn=texture2D(noiseTex,gw.xz*.83+gw.y*vec2(.71,.53)).r-.5;
-#if defined(LACA)||defined(METAL)
-#ifdef RUG
-  gR=mix(.16,.78,vRug);
-#endif
-#endif
-  gR=clamp(gR+gn*.55,.12,1.);
+#if (defined(LACA)||defined(METAL))&&defined(RUG)
+ gR=mix(.16,.78,vRug);   /* pieza tallada: cantos pulidos y huecos mates */
 #ifdef PATINA
-  /* bronce viejo: cardenillo donde no llega el roce */
-  float pt=smoothstep(.5,.85,vRug+gn*.5);diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.13,.27,.21),pt*.75);gR=mix(gR,.92,pt);
+ /* bronce viejo: cardenillo donde no llega el roce */
+ {float pt=smoothstep(.5,.85,vRug);diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.13,.27,.21),pt*.75);gR=mix(gR,.92,pt);}
 #endif
- }
 #endif
  {vec3 gw=cameraPosition+vFogWP;float up=max(dot(rG,normalize((viewMatrix*vec4(0.,1.,0.,0.)).xyz)),0.);
   float bajo=step(seco.x,gw.x)*step(gw.x,seco.y)*step(seco.z,gw.z)*step(gw.z,seco.w)*step(gw.y,moj.z);
@@ -109,7 +101,11 @@ SC.normal_fragment_maps=ON+'vec3 rG=normal;\n#endif\n'+must(SC.normal_fragment_m
 #ifdef LACA
  gL=1.;
 #endif
- gN=normalize(mix(gN,rG,gL));gR=mix(gR,gR*.38,gM);gF=(1.-smoothstep(28.,75.,length(vViewPosition)))*(1.-moj.w);
+ gN=normalize(mix(gN,rG,gL));gR=mix(gR,gR*.38,gM);gF=(1.-smoothstep(20.,48.,length(vViewPosition)))*(1.-moj.w);
+#ifdef SIN_BRI
+ gF=0.;
+#endif
+
  diffuseColor.rgb*=1.-.3*gM*gP;
 #endif
 `;
@@ -134,7 +130,7 @@ SC.lights_fragment_end+='\n'+REP+`#if NUM_DIR_LIGHTS>0
  {float cv=mix(1.,gC,.75);reflectedLight.indirectDiffuse*=cv;reflectedLight.directDiffuse*=mix(1.,cv,.6);gS*=gC;}
 #endif
 `+ON+`#ifdef USE_FOG
- if(gF>0.){vec3 gw=cameraPosition+vFogWP;for(int i=0;i<4;i++){if(farol[i].w>.004){vec3 gd=farol[i].xyz-gw;float d2=dot(gd,gd);vec3 fl=vec3(1.,.62,.3)*farol[i].w*5./(1.+.3*d2),gl=normalize((viewMatrix*vec4(gd,0.)).xyz);
+ if(gF>0.){vec3 gw=cameraPosition+vFogWP;for(int i=0;i<4;i++){if(farol[i].w>.004){vec3 gd=farol[i].xyz-gw;float d2=dot(gd,gd);if(d2>121.)continue;/* alcance 11 m */vec3 fl=vec3(1.,.62,.3)*farol[i].w*5./(1.+.3*d2)*(1.-d2/121.),gl=normalize((viewMatrix*vec4(gd,0.)).xyz);
   brillo(gl,fl*1.6,geometryViewDir);reflectedLight.directDiffuse+=fl*.4*max(dot(gN,gl),0.)*diffuseColor.rgb*RECIPROCAL_PI;}}}
 #endif
  {float a=1.-gR;vec3 gT=vec3(1.);

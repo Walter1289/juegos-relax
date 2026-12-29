@@ -21,12 +21,11 @@ import {NV} from '../niebla.js';
 import {SHU} from '../sombras.js';
 import {dir} from './core.js';
 import * as THREE from 'three';
-import {lotesOn} from '../lotes.js';
 import {TONO} from '../tono.js';
 /* ?medir=4: para tabletas. Las mismas parejas de ?medir=2 pero a 1.5× y en tres escenas (amanecer, templo de noche, aldea de día) */
 const PAD=false,DIAG=PAD||/[?&]medir=2/.test(location.search),TIR=/[?&]medir=3/.test(location.search),AMA={k:3,t:.16,rio:1},TEM={k:4,t:.95,w:1};
 /* diagnóstico por parejas: cada pieza se mide pegada a una vuelta con todo puesto, tres veces repartidas; así el calor del teléfono afecta igual a las dos */
-const PZS=[['Niebla volumétrica','niebla'],['Sombras','sombra'],['Halos y brumas','halos'],['Reflejo del agua','reflejo'],['Cáusticas','caus'],['Ondas','ondas'],['Agua entera','agua'],['Cielo','cielo'],['Árboles y juncos','hojas'],['Terreno','suelo'],...(PAD?[['Oclusión, brillo y niebla cercana','det'],['Lugares (edificios)','lugar'],['Todo oculto','todo'],['Separar los lotes (negativo = juntarlos ayuda)','lotes'],['Mapeo tonal','tono'],['Bajar de 1.5× a 1×','x2']]:[['Bajar de 3× a 2×','x2']])];
+const PZS=[['Niebla volumétrica','niebla'],['Sombras','sombra'],['Halos y brumas','halos'],['Reflejo del agua','reflejo'],['Cáusticas','caus'],['Ondas','ondas'],['Agua entera','agua'],['Cielo','cielo'],['Árboles y juncos','hojas'],['Terreno','suelo'],...(PAD?[['Oclusión, brillo y niebla cercana','det'],['Lugares (edificios)','lugar'],['Todo oculto','todo'],['Mapeo tonal','tono'],['Bajar de 1.5× a 1×','x2']]:[['Bajar de 3× a 2×','x2']])];
 const RB=PAD?1.5:3;
 const PZT=[['Reflejo del agua','reflejo'],['Rehacer sombras','sombras3'],['Bajar de 2× a 1.5×','x15'],['Bajar de 2× a 1.25×','x125'],['Efectos medios','fx1'],['Efectos bajos','fx0']];
 const ESC=TIR?[0,1].flatMap(v=>[['Templo',TEM],['Amanecer',AMA]].flatMap(([z,E],m)=>PZT.flatMap(([n,q],k)=>{const a={...E,n:z+' · '+n,base:1,z:k,m,r:2},b={...E,n:z+' · '+n,q,z:k,m,r:q==='x125'?1.25:q==='x15'?1.5:2};return (v+k)%2?[b,a]:[a,b]}))):DIAG?[0,1,2].flatMap(v=>PZS.flatMap(([n,q],k)=>{const a={n:n,base:1,z:k},b={n:n,q,z:k,v,r:q==='x2'?(PAD?1:2):RB};a.v=v;a.r=RB;return (v+k)%2?[b,a]:[a,b]})).map(e=>Object.assign({},PAD?[AMA,TEM,{k:2,t:.42}][e.v]:AMA,e)):[{n:'Aldea, de día',k:2,t:.42},{n:'Templo, noche con lluvia',k:4,t:.95,w:1},{n:'Río al amanecer, con niebla',k:3,t:.16,rio:1},{n:'Jardín de sakura, de día',k:9,t:.42}];
@@ -69,7 +68,7 @@ export const sinReflejo=()=>(DIAG||TIR)&&!fin&&i>=0&&ESC[i].q==='reflejo';
 export const quita=q=>TIR&&!fin&&i>=0&&ESC[i].q===q;
 export function medirAntes(){TZ.sinSombras=quita('sombras3');if(TIR&&!fin&&i>=0&&R.getPixelRatio()!==ESC[i].r){R.setPixelRatio(ESC[i].r);R.setSize(innerWidth,innerHeight,false)}
   if(!DIAG||fin||i<0)return;const e=ESC[i],q=e.q,r=e.r||3;fueR=null;if(R.getPixelRatio()!==r){R.setPixelRatio(r);R.setSize(innerWidth,innerHeight,false)}
-  lotesOn(q!=='lotes');if(q==='tono')TONO.P.value.x=0;ocultos=[];const oc=o=>{if(o.visible){o.visible=false;ocultos.push(o)}};
+  if(q==='tono')TONO.P.value.x=0;ocultos=[];const oc=o=>{if(o.visible){o.visible=false;ocultos.push(o)}};
   if(q==='niebla')NV.A.value.x=0;else if(q==='caus')CA.K.value.x=0;else if(q==='ondas')ON.P.value.w=0;else if(q==='sombra'){dir.shadow.intensity=0;SHU.shK.value=0}else if(q==='agua')oc(water);else if(q==='cielo')oc(sky);else if(q==='suelo')oc(terrain);else if(q==='hojas')HOJ.forEach(oc);
   else if(q==='det'){fueR=[MOJ.value.w,AO.P.value.x,NV.B.value.w];MOJ.value.w=1;AO.P.value.x=0;NV.B.value.w=1}
   else if(q==='lugar')lmMade.forEach(oc);else if(q==='todo')scene.children.forEach(o=>{if(!o.isLight)oc(o)});

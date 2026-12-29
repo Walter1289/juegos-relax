@@ -273,3 +273,11 @@ El sendero del bambú ya no termina en un claro: sube por una escalinata de pied
 - **`aCapa` = 7 (corteza)** no toma el color de la planta: el tronco no cambia con la estación.
 - **`Batch` con índice** (4 vértices por cuadrilátero) y `ishigaki` con sillería de `sdf.js` en lugar de bloques modelados: el castillo pasa de 470k a 199k vértices.
 - `aBor.z` = 99 significa «sin datos»; las medias anchuras reales deben quedar por debajo de 98.
+
+## Meta de 30 cuadros parejos y poda de capas (`extras.js`, `capas.js`, v169)
+
+- **Calidad automática**: antes perseguía 60 fps y, en una tableta que no llega, terminaba quitando sombras y reflejo. Ahora la meta es 30 parejos con el paisaje completo. Escalera: nitidez hasta 1,25× → efectos finos → 1,1× y 1× → al final sombras y reflejo. La oclusión solo se va en el último nivel.
+- **Ritmo**: entre 17 y 33 ms por cuadro se dibuja uno de cada dos (`X.salta`); en la vuelta que se salta se mira una valla de la GPU (`X.valla`) para saber si sobra tiempo y volver a subir.
+- **Fuera los lotes** (`lotes.js`): en el iPad ayudaban 1–2 ms en v166 y nada en v168 (−1 a 0 ms, dentro del margen); no compensan su complejidad. Hay más órdenes de dibujo que antes (Amanecer 130 → ~250). **Fuera la rugosidad fina** por ruido: cambiaba el 0,1 % de los píxeles.
+- **Más barato**: oclusión con lectura de un solo nivel; brillo hasta 48 m; faroles con alcance de 11 m.
+- **`?sin=relieve,brillo,sdf,oclusion`** apaga capas para comparar; `?medir=4` las mide por separado.

@@ -8,7 +8,7 @@ import {avanza} from './traza.js';
 import * as THREE from 'three';
 const uuid=fn=>{const mr=Math.random;let q=.4217;Math.random=()=>(q=(q*997.13+.731)%1);try{return fn()}finally{Math.random=mr}};
 const tex3=(d,w,h,p,mip)=>uuid(()=>{const t=new THREE.Data3DTexture(d,w,h,p);t.format=THREE.RedFormat;t.unpackAlignment=1;t.wrapS=t.wrapT=t.wrapR=THREE.ClampToEdgeWrapping;t.magFilter=THREE.LinearFilter;
-  t.minFilter=mip?THREE.LinearMipmapLinearFilter:THREE.LinearFilter;t.generateMipmaps=!!mip;t.needsUpdate=true;return t});
+  t.minFilter=mip?THREE.LinearMipmapNearestFilter:THREE.LinearFilter;t.generateMipmaps=!!mip;t.needsUpdate=true;return t});
 const NADA=tex3(new Uint8Array(1),1,1,1,false);
 /* aoV volumen · aoM mundo→coordenadas 0..1 del volumen · aoP: x fuerza, y tamaño de celda en metros, z parte que oscurece la luz directa */
 export const AO={V:{value:NADA},M:{value:new THREE.Matrix4()},P:{value:new THREE.Vector4(0,.5,.6,.62)}};
@@ -67,12 +67,14 @@ const SC=THREE.ShaderChunk,ON='#if defined(TOON)&&defined(USE_FOG)\n';
 SC.lights_toon_pars_fragment=ON+`uniform sampler3D aoV;uniform mat4 aoM;uniform vec4 aoP;
 #endif
 `+SC.lights_toon_pars_fragment;
-SC.lights_fragment_end+='\n'+ON+`if(aoP.x>.01){vec3 aw=cameraPosition+vFogWP,an=normalize((vec4(normal,0.)*viewMatrix).xyz);vec3 a0=(aoM*vec4(aw,1.)).xyz;
+SC.lights_fragment_end+='\n'+ON+`#ifndef SIN_AO
+if(aoP.x>.01){vec3 aw=cameraPosition+vFogWP,an=normalize((vec4(normal,0.)*viewMatrix).xyz);vec3 a0=(aoM*vec4(aw,1.)).xyz;
  vec3 bd=smoothstep(vec3(0.),vec3(.07),a0)*smoothstep(vec3(0.),vec3(.07),1.-a0);float dn=bd.x*bd.y*bd.z*aoP.x;
  if(dn>.01){float o1=textureLod(aoV,(aoM*vec4(aw+an*aoP.y*1.55,1.)).xyz,0.).r,o2=textureLod(aoV,(aoM*vec4(aw+an*aoP.y*4.2,1.)).xyz,2.).r;
   float ao=1.-dn*min(.62,.62*smoothstep(.04,.75,o1)+.8*smoothstep(.03,.42,o2));
   /* sombra fría y suave, como una aguada: no baja a negro */
   vec3 tin=mix(vec3(.74,.74,.98),vec3(1.),ao)*ao;
   reflectedLight.indirectDiffuse*=tin;reflectedLight.directDiffuse*=mix(vec3(1.),tin,aoP.z);}}
+#endif
 #endif
 `;

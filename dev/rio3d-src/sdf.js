@@ -23,6 +23,7 @@ export function texSDF(){if(_t)return _t;const N=256,d=new Uint8Array(N*N*4),b=v
 texSDF();
 /* ---------- roca: se inserta en pbr.js justo tras leer la capa (u, vgX, vgY en unidades VEG; vgT = normal.rg, hueco.b, tono.a) ---------- */
 export const ROCA_SDF=`
+#ifndef SIN_SDF
  if(vL>4.5&&vL<5.5){vec2 um=u/(VEG*4.4),dX=vgX/(VEG*4.4),dY=vgY/(VEG*4.4);float px=max(length(dX),length(dY))*4.4,fd=1.-smoothstep(.035,.13,px);
   if(fd>0.){const float E=.0045;vec4 s0=textureGrad(sdfT,um,dX,dY);vec2 s1=textureGrad(sdfT,um+vec2(E,0.),dX,dY).rg,s2=textureGrad(sdfT,um+vec2(0.,E),dX,dY).rg;
    /* metros a la fractura mayor y a la menor */
@@ -31,6 +32,7 @@ export const ROCA_SDF=`
    vec2 g1=vec2(s1.r-s0.r,s2.r-s0.r)*14.,g2=vec2(s1.g-s0.g,s2.g-s0.g)*8.;
    vgT.rg=clamp(vgT.rg-(g1*b1*.34+g2*b2*.22)*fd,0.,1.);   /* el canto se vence hacia la grieta */
    float hu=clamp(k1+k2,0.,1.)*fd;vgT.b=mix(vgT.b*(1.+.12*b1*(1.-k1)*fd),.2,hu*.7);diffuseColor.rgb*=1.-.3*hu;}}
+#endif
 `;
 /* ---------- cajas ---------- */
 const SC=THREE.ShaderChunk;
@@ -39,7 +41,7 @@ SC.color_pars_vertex+='\n#if defined(TOON)&&defined(SDF)\nattribute vec4 aBor;\n
 SC.begin_vertex+='\n#if defined(TOON)&&defined(SDF)\n vBo=aBor;\n#endif\n';
 SC.color_pars_fragment+='\n#if defined(TOON)&&defined(SDF)\n#ifndef U_SDF\n#define U_SDF\nuniform sampler2D sdfT;\n#endif\nvec2 sdG=vec2(0.);float sdN(float a){return fract(sin(a*91.17)*4375.85);}\n#endif\n';
 SC.color_fragment+=`
-#if defined(TOON)&&defined(SDF)
+#if defined(TOON)&&defined(SDF)&&!defined(SIN_SDF)
 if(abs(vBo.z)<98.){vec2 B=abs(vBo.zw),q=vBo.xy,dx=dFdx(q),dy=dFdy(q);float px=max(length(dx),length(dy));
  vec3 no=textureGrad(sdfT,q*.41+B*3.1,dx*.41,dy*.41).rgb;
  vec2 e=B-abs(q);float d=min(e.x,e.y),w=min(.05,min(B.x,B.y)*.3)*(.55+.9*no.b),fd=1.-smoothstep(w*.6,w*2.4,px);

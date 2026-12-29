@@ -1,6 +1,7 @@
 /* fogfx.js — niebla de mejor calidad para TODO el Río 3D (se importa antes del primer render).
    Cambia los fragmentos de niebla de three: curva suave como antes + menos niebla en altura (el valle se llena de bruma y las copas asoman),
    resplandor del sol dentro de la niebla (más clara y cálida hacia el sol) y tramado (dithering) que elimina las bandas del degradado. */
+import './capas.js';
 import {ATU,AEREA} from './atmosfera.js';
 import * as THREE from 'three';
 import {OLU} from './olas.js';
