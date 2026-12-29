@@ -1,6 +1,7 @@
 /* lm-torii.js — adornos del torii sobre el agua: dos islotes de musgo con parejas de faroles de piedra, vallas rojas (tamagaki)
    a los lados de los postes, nenúfares, juncos, un sauce llorón y bruma baja.
    El paso central (|x| < 4.5) queda libre. Marco local g del lugar: x a través del río, z a lo largo. Devuelve los obstáculos nuevos. */
+import {roca,malSoga,shide} from './rocas.js';
 import {veg} from '../pbr.js';
 import * as THREE from 'three';
 import {tex,toonGrad,lumpy} from '../style.js';
@@ -21,8 +22,7 @@ export function toriiAdornos(g,k,hwv,gy){
     const m=new THREE.Mesh(lumpy(new THREE.IcosahedronGeometry(r,2),r*.14,1.6/r,seed,.5),veg(MT(MOSS[seed%MOSS.length]),'musgo'));m.scale.set(1.15,.2,.85);m.position.set(cx,WY+.04,cz);m.rotation.y=seed;g.add(m);
     /* anillo de rocas musgosas en el borde */
     for(let i=0;i<11;i++){const a=i/11*6.283+hash(k,seed+i)*.4,rr=.45+hash(k,seed+i+30)*.35,px=cx+Math.cos(a)*r*1.06,pz=cz+Math.sin(a)*r*.82;
-      const b=new THREE.Mesh(rockGeo(rr,seed+i,1,.7),MT(0x7c7e7c,{map:tex('rock')}));b.position.set(px,WY+rr*.1,pz);b.rotation.y=i;g.add(b);
-      const c=new THREE.Mesh(lumpy(new THREE.IcosahedronGeometry(rr*.8,1),rr*.12,2,seed+i+9,.4),veg(MT(MOSS[(i+seed)%MOSS.length]),'musgo'));c.scale.set(1,.4,1);c.position.set(px,WY+rr*.55,pz);g.add(c)}
+      roca(g,rr*1.1,0x868885,px,WY+rr*.12,pz,seed+i,{tipo:'canto',sy:1.1,agua:-rr*.12,musgo:.55,verde:MOSS[(i+seed)%MOSS.length]})}
     /* pareja de faroles y un escalón de piedra hacia el torii */
     for(const dz of[-1,1])tourou(g,()=>WY+.34,cx,cz+dz*1.15,.95);
     cyl(g,.9,1,.18,0x9a9894,cx-sd*.0,WY+.4,cz,8).scale.z=.7;
@@ -81,12 +81,9 @@ export function toriiDetalle(g,k){
       rg.rotation.x=-Math.PI/2;rg.position.set(x*1.45,.05,0);rg.userData.noMerge=true;g.add(rg);
       lmAnim.push({b:rg,ph:j*.5+sd,fn:t=>{const u=(t*.2+j*.5+(sd>0?.3:0))%1;const s=1.3+u*2.1;rg.scale.set(s,s,1);rg.material.opacity=.3*(1-u)*(1-u)}})}}
   /* shimenawa: cuerda gruesa trenzada con caída suave, nudos en los postes, shide en zigzag y tres borlas */
-  const xr=PX-.3,ry=t=>4.3-.5*(1-t*t),M=14;
-  for(let i=0;i<M;i++){const t0=i/M*2-1,t1=(i+1)/M*2-1,A=[t0*xr,ry(t0)],B=[t1*xr,ry(t1)],L=Math.hypot(B[0]-A[0],B[1]-A[1])+.05;
-    const r=cyl(h,.1,.1,L,i%2?0xd7c58a:0xe9dcae,(A[0]+B[0])/2,(A[1]+B[1])/2,0,6);r.rotation.z=Math.atan2(B[1]-A[1],B[0]-A[0])+Math.PI/2}
+  const xr=PX-.3,ry=t=>4.3-.5*(1-t*t),V=[];for(let i=0;i<=12;i++){const t=i/6-1;V.push(new THREE.Vector3(t*xr,ry(t),0))}malSoga(h,V,.115);
   for(const sd of[-1,1]){cyl(h,.17,.12,.34,0xcdb97a,sd*xr,ry(sd)-.02,0,6).rotation.z=sd*.9}
-  const shide=new THREE.MeshToonMaterial({color:0xffffff,side:THREE.DoubleSide});
-  for(const t of[-.7,-.35,.35,.7]){const y=ry(t)-.1;for(let q=0;q<3;q++){const pl=new THREE.Mesh(new THREE.PlaneGeometry(.2,.17),shide);pl.position.set(t*xr+(q%2?.04:-.04),y-.1-q*.17,0);pl.rotation.z=q%2?.5:-.5;pl.userData.noMerge=false;h.add(pl)}}
+  for(const t of[-.7,-.25,.25,.7])shide(h,t*xr,ry(t)-.08,.04,0,.52);
   for(const t of[-.45,0,.45]){cyl(h,.07,.02,.5,0xd7c58a,t*xr,ry(t)-.34,0,6);const kn=new THREE.Mesh(new THREE.SphereGeometry(.09,6,5),MT(0xd7c58a));kn.position.set(t*xr,ry(t)-.06,0);h.add(kn)}
   /* placa de la cartela con el kanji dorado (神社) */
   for(const [zz,ry2] of[[.25,0],[-.25,Math.PI]]){const pl=new THREE.Mesh(new THREE.PlaneGeometry(.5,.74),new THREE.MeshBasicMaterial({map:kanjiTex('神社','#2a211d','#d9b468',64,128)}));pl.position.set(0,5.33,zz);pl.rotation.y=ry2;h.add(pl)}

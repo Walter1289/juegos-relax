@@ -1,6 +1,7 @@
 /* lm-dojo.js — dojo de entrenamiento del templo: galería de tiro con arco (kyūdō) con blanco sobre montículo, ruedo de paja
    (dohyō), postes de golpeo (makiwara), armero, armadura y estandartes. Está al lado de la pagoda (xg negativo).
    Marco local h del templo; X(xg)=side*xg. Devuelve lo que necesita la visita: rects, holes, boxes y la función shoot(). */
+import {roca} from './rocas.js';
 import {veg} from '../pbr.js';
 import * as THREE from 'three';
 import {tex,toonGrad,lumpy} from '../style.js';
@@ -73,7 +74,7 @@ export function* dojoTemplo(h,k,S,anchor,gh){
   /* ---- faroles, pino y rocas ---- */
   yield;tourou(h,GY,X(-19.2),4.6,.95);hole(-19.2,4.6,.55);tourou(h,GY,X(-36.8),7.6,.95);hole(-36.8,7.6,.55);
   yield;niwaki(h,X(-18.6),LV,-7.1,4,1.1);hole(-18.6,-7.1,.55);niwaki(h,X(-37),LV,6.2,6,1);hole(-37,6.2,.5);
-  yield;for(const [xg,z,r,sd] of[[-33.5,5.4,.55,21],[-22.6,6.3,.5,22],[-14.8,5.4,.45,23]]){const b=new THREE.Mesh(rockGeo(r,sd,1,.85),MT(0x8a8983,TK));b.position.set(X(xg),LV+r*.12,z);b.rotation.y=sd;h.add(b);hole(xg,z,r+.2)}
+  yield;for(const [xg,z,r,sd] of[[-33.5,5.4,.55,21],[-22.6,6.3,.5,22],[-14.8,5.4,.45,23]]){roca(h,r,0x8f8e88,X(xg),LV+r*.12,z,sd,{musgo:.35});hole(xg,z,r+.2)}
 
   /* ---- tiro con flecha: cinco flechas en rotación; la que vuela describe un arco y queda clavada en el blanco ---- */
   yield;const ARR=[],ax=X(-23.7),az=TZ-.15,ay=LV+1.4;

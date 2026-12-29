@@ -2,6 +2,7 @@
    cruza bajo un puente curvo y llega al río. Pasarelas y escalinatas de madera bajan desde el mirador alto, con faroles y musgo.
    Marco local h del lugar (side = 1): x hacia tierra adentro (el río queda en x < -3,6), z lateral, y relativa al suelo del lugar.
    `gh(x,z)` da la altura del terreno en ese marco. Devuelve {views,path,fall} para la visita (kind 6). */
+import {roca,sagrada} from './rocas.js';
 import {veg} from '../pbr.js';
 import {agua} from '../reflejo.js';
 import * as THREE from 'three';
@@ -25,8 +26,7 @@ export function* cascada(h,k,side,gh){
   yield;const post=(x,z,y0,y1,r=.07,col=POST)=>{if(y1-y0<.05)return;cyl(h,r,r*1.1,y1-y0,col,X(x),(y0+y1)/2,z,6)};
   yield;const ground=(x,z)=>Math.max(-.2,gh(X(x),z));
   yield;const moss=(x,y,z,r,seed,sy=.4)=>{const m=new THREE.Mesh(lumpy(new THREE.IcosahedronGeometry(r,1),r*.2,1.7/r,seed,.45),veg(MT(MOSS[seed%MOSS.length]),'musgo'));m.scale.set(1.1,sy,1.1);m.position.set(X(x),y,z);h.add(m)};
-  yield;const rock=(x,y,z,r,seed,sx=1,sy=1,sz=1,mo=true)=>{const m=new THREE.Mesh(rockGeo(r,seed,1,1),MT(ROCK[seed%3],TK));m.scale.set(sx,sy,sz);m.position.set(X(x),y,z);m.rotation.y=seed*1.7;h.add(m);
-    if(mo)moss(x+(hash(k,seed)-.5)*r*.4,y+r*sy*.72,z+(hash(k,seed+3)-.5)*r*.4,r*.52*Math.max(sx,sz),seed+5,.24);return m};
+  yield;const rock=(x,y,z,r,seed,sx=1,sy=1,sz=1,mo=true)=>roca(h,r,ROCK[seed%3],X(x),y,z,seed,{sy:sy*1.1,sx,sz,tipo:r<.5?'canto':'penasco',musgo:mo?.62:.12,verde:MOSS[seed%MOSS.length]});
 
   /* ---------- trazado de la ruta: nodos [x,z,y] de arriba (mirador) a abajo (puente) ---------- */
   yield;const zc=x=>2.4+.15*(6.2-x)+.35*Math.sin(.5*x),zb=zc(1.0),BY=1.5,BA=.85,BL=2.0;
@@ -52,7 +52,7 @@ export function* cascada(h,k,side,gh){
       for(let i=0;i<=n;i+=2){const t=i/n,x=A[0]+dx*t+ox,z=A[1]+dz*t+oz,y=A[2]-rise*t;post(x,z,y,y+1.02,.06)}
       tube(V3(X(A[0]+ox),A[2]+1.0,A[1]+oz),V3(X(B[0]+ox),B[2]+1.0,B[1]+oz),.045,RAIL);tube(V3(X(A[0]+ox),A[2]+.55,A[1]+oz),V3(X(B[0]+ox),B[2]+.55,B[1]+oz),.04,RAIL)}
     for(let i=0;i<=n;i+=3){const t=i/n,x=A[0]+dx*t,z=A[1]+dz*t,y=A[2]-rise*t;for(const sd of[-1,1])post(x+nx*sd*(wd/2-.1),z+nz*sd*(wd/2-.1),ground(x,z)-.3,y-.28,.1)}};
-  yield;const lantern=(x,z,y,sc=.9)=>{tourou(h,()=>y,X(x),z,sc)};
+  yield;const lantern=(x,z,y,sc=.9)=>{tourou(h,()=>y,X(x),z,sc,y<3?'yukimi':0)};
 
   /* mirador alto, cubierta intermedia y escalinatas */
   yield;deck(14.0,-9.2,3.2,3.0,12.4,['w']);deck(4.6,-9.2,5.2,3.0,7.6,['e','s']);rail([3.7,-7.7],[7.2,-7.7],7.6);
@@ -108,9 +108,7 @@ export function* cascada(h,k,side,gh){
   yield;const zr=zc(5.4),saltos=[bruma(h,[[X(13.0),PY+.1,0,1.9,1.5],[X(15.2),7.9,0,1.2,.7],[X(4.9),PY-.75,zr,.6,.18]],15,k),
     salpica(h,[[X(13.0),PY+.04,0,2.0,1.2],[X(15.4),7.75,0,1.4,.9],[X(4.9),PY-.8,zr,.8,.45]],230,k)];
   /* roca sagrada con soga y papeles (shimenawa) en el borde de la poza */
-  yield;{const sx=6.6,sz=-2.9;rock(sx,PY+.7,sz,1.5,160,1,1.15,1,true);
-   const rp=new THREE.Mesh(new THREE.TorusGeometry(1.7,.09,5,16),MT(0xe6d8a0));rp.position.set(X(sx),PY+1.35,sz);rp.rotation.x=Math.PI/2;h.add(rp);
-   for(let i=0;i<6;i++){const sh=new THREE.Mesh(new THREE.PlaneGeometry(.3,.7),new THREE.MeshToonMaterial({gradientMap:toonGrad,color:0xffffff,side:THREE.DoubleSide}));const an=i/6*6.283;sh.position.set(X(sx)+Math.cos(an)*1.7,PY+.95,sz+Math.sin(an)*1.7);h.add(sh)}}
+  yield;{const sx=6.6,sz=-2.9;const m=roca(h,1.5,ROCK[1],X(sx),PY+.7,sz,160,{sy:1.45,tipo:'monolito',musgo:.5,verde:MOSS[1],det:4});sagrada(h,m,.45,.1,6)}
 
   /* ---------- riachuelo: vertedero de piedra, cascada pequeña y cauce meandroso hasta el río ---------- */
   yield;{const pts=[];for(let x=5.1;x>=-4.4;x-=.5)pts.push(x);

@@ -1,4 +1,6 @@
 /* Constructores de los 10 lugares del río (puente, torii, aldea, cerezos, garzas, templo, cascada, casa de té, bambú, lotos). */
+import {roca,sagrada} from './rocas.js';
+import {patina} from './monumentos.js';
 import {talla} from '../escultura.js';
 import {veg} from '../pbr.js';
 import {agua} from '../reflejo.js';
@@ -47,11 +49,11 @@ function* buildLM0(k){
     const deckY=t=>3.4+R*(1-t*t);
     yield;g.userData.visit={kind:0,views:[{ref:g,eye:[0,deckY(0)+1.77,0],look:[0,deckY(0)-3,-70],walk:{rect:[-W2/2+2.5,W2/2-2.5,-1.45,1.45],yf:x=>deckY(x/(W2/2))+1.77}}]};
     // tablero, barandales, pabellón, pilas, estribos y capa estacional: lm-puente.js
-    yield;puente(g,{W2,deckY,R,gy,wood,dark});const py=deckY(0);
+    yield;{const n0=g.children.length;puente(g,{W2,deckY,R,gy,wood,dark});const L=g.children.slice(n0);for(let i=0;i<L.length;i+=12){yield;patina(g,{edad:.55,seed:k,alto:9,quieto:i>0},L.slice(i,i+12))}}const py=deckY(0);
     /* campanillas de viento bajo el alero, a los dos lados */
     yield;g.userData.visit.furin=[[-1.5,-1.8,0x9fd8e6],[0,-1.8,0xf5b8c8],[1.5,-1.8,0xbfe6b0],[-.8,1.8,0xf3e0a0],[.8,1.8,0x9fd8e6]].map(([x,z,c],i)=>{const f=furin(g,x,py+4.2,z,c);f.userData.ph=i*1.3;return f});g.userData.visit.act2='furin';
     yield;const lb=new THREE.Mesh(new SphereGeometry(.4,10,8),new THREE.MeshBasicMaterial({color:0xffcf8a}));lb.position.set(0,py+3.6,0);g.add(lb);gl(g,0xffc77a,6,0,py+3.6,0,.9);}
-  else if(type===1){torii(g,0,-.7,0,1.45,0xc4452f,{w:2.5,water:true});toriiDetalle(g,k);g.userData.obs=[[-3.63,0,.65],[3.63,0,.65],...toriiAdornos(g,k,hwv,gy)];gl(g,0xffc77a,3,0,6,0,.6)}
+  else if(type===1){torii(g,0,-.7,0,1.45,0xc4452f,{w:2.5,water:true,edad:.6});toriiDetalle(g,k);g.userData.obs=[[-3.63,0,.65],[3.63,0,.65],...toriiAdornos(g,k,hwv,gy)];gl(g,0xffc77a,3,0,6,0,.6)}
   else if(type===2){
     /* casas por reglas (casas.js): el solar da el sitio, el oficio da la forma */
     const pone=function*(lx,lz,rot,o){const w=o.nx*KEN/2,d=o.nz*KEN/2,c=Math.cos(rot),q=Math.sin(rot);let a=-9,b=99;for(const [u,v] of[[0,0],[w,d],[w,-d],[-w,d],[-w,-d]]){const e=gy(lx+u*c+v*q,lz-u*q+v*c);a=Math.max(a,e);b=Math.min(b,e)}
@@ -75,10 +77,7 @@ function* buildLM0(k){
     yield;{const pxc=side*(hwv+12.5),pzc=1,yt=Math.max(gy(pxc,pzc),gy(pxc-4,pzc),gy(pxc+4,pzc),gy(pxc,pzc+4),gy(pxc,pzc-4))+.3,pz=new THREE.Group();pz.position.set(pxc,yt,pzc);g.add(pz);
       cyl(pz,5,5.5,5,0x9d9c9a,0,-2.5,0,16,{map:tex('stone')});cyl(pz,3.4,3.4,.08,0xbcb8ae,0,.03,0,16);cyl(pz,5.05,5.05,.12,0x8a8884,0,-.02,0,16);
       for(let i=0;i<4;i++)bx(pz,.9,.3,3.2-i*.15,0xaaa69d,-side*(5.3+i*.8),-.25-i*.42,0);
-      const st=new THREE.Mesh(rockGeo(1.5,k+3,2,1.6),MT(0x8f918c,{map:tex('rock')}));st.scale.set(.85,1,.8);st.position.y=2.05;st.rotation.y=k;st.userData.noMerge=true;pz.add(st);
-      const mo=new THREE.Mesh(lumpy(new THREE.IcosahedronGeometry(.95,1),.22,1.6,k,.5),veg(MT(0x7fb36a),'musgo'));mo.scale.set(1,.34,.9);mo.position.y=4.25;pz.add(mo);
-      const rp=new THREE.Mesh(new THREE.TorusGeometry(1.36,.12,6,20),MT(0xe6d8a0));rp.rotation.x=Math.PI/2;rp.scale.y=.94;rp.position.y=1.75;pz.add(rp);
-      for(let i=0;i<8;i++){const an=i/8*6.283+.3,sh=new THREE.Mesh(new THREE.PlaneGeometry(.26,.62),new THREE.MeshToonMaterial({gradientMap:toonGrad,color:0xffffff,side:THREE.DoubleSide}));sh.position.set(Math.cos(an)*1.42,1.38,Math.sin(an)*1.34);sh.rotation.y=-an+Math.PI/2;pz.add(sh)}
+      const st=roca(pz,1.45,0x94958f,0,1.75,0,k+3,{tipo:'monolito',sy:1.75,det:5,musgo:.42,ry:k,verde:0x7fb36a});yield;sagrada(pz,st,.1,.13,7);
       /* piedra de ofrendas con cuenco de incienso, y dos bancos */
       bx(pz,.7,.5,1.3,0xa8a6a2,-side*2.2,.25,0);cyl(pz,.17,.12,.14,0x5a5048,-side*2.2,.57,0,8);
       for(const sz of[-1,1]){bx(pz,1.8,.12,.5,0xb0876c,-side*2.6,.5,sz*3.95,{map:tex('plank')}).rotation.y=-sz*side*.5;bx(pz,.3,.44,.3,0x7a5a4c,-side*2.6,.22,sz*3.95)}

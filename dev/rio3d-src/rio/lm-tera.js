@@ -3,6 +3,7 @@
    muros blancos, y dos espacios más: el mirador de la pagoda y el techo artesonado del campanario.
    Todo en el marco local h del templo: x a lo largo del río (el jardín queda al lado contrario de la pagoda), z hacia el agua.
    `xg` = distancia hacia el lado del jardín (X(xg) la convierte a x local según la orilla). */
+import {roca} from './rocas.js';
 import {veg} from '../pbr.js';
 import {agua} from '../reflejo.js';
 import {hoja} from '../translucidez.js';
@@ -43,8 +44,7 @@ export function* jardinTemplo(h,k,side,pg,gh){
   yield;const mat=(c,o)=>MT(c,o);
   yield;const plano=[];
   yield;const mound=(xg,z,r,seed,sy=.5)=>{const m=new THREE.Mesh(lumpy(new THREE.IcosahedronGeometry(r,2),r*.2,2.1/r,seed,.4),veg(mat(MOSS[(hash(k,seed)*MOSS.length)|0]),'musgo'));m.scale.set(1+hash(k,seed+3)*.25,sy,1+hash(k,seed+4)*.25);m.position.set(X(xg),LV+r*(sy-.1)*.5,z);h.add(m);return m};
-  yield;const boulder=(xg,z,r,seed,solid=true)=>{const b=new THREE.Mesh(rockGeo(r,seed,1,.85),mat(0x8a8983,TK));b.position.set(X(xg),LV+r*.12,z);b.rotation.y=seed*1.7;h.add(b);
-    const c=new THREE.Mesh(lumpy(new THREE.IcosahedronGeometry(r*.92,2),r*.16,2.2/r,seed+9,.4),veg(mat(MOSS[(hash(k,seed+7)*MOSS.length)|0]),'musgo'));c.scale.set(1,.5,1);c.position.set(X(xg),LV+r*.62,z);h.add(c);if(solid)hole(xg,z,r*.95+.2)};
+  yield;const boulder=(xg,z,r,seed,solid=true)=>{roca(h,r*1.12,0x8f8e88,X(xg),LV+r*.2,z,seed,{musgo:.45+hash(k,seed+7)*.35,verde:MOSS[(hash(k,seed+7)*MOSS.length)|0]});if(solid)hole(xg,z,r*.95+.2)};
   yield;const lantern=(xg,z,sc)=>{tourou(h,GY,X(xg),z,sc);hole(xg,z,.5*sc+.1)};
   yield;const maple=(xg,z,sc,seed)=>{const g=new THREE.Group();g.position.set(X(xg),LV,z);h.add(g);
     g.add(new THREE.Mesh(trunkGeo(.12*sc,.26*sc,3.2*sc,6,5,{bend:.4*sc,seed,branches:[[1.8*sc,1.1*sc,3.3*sc,.5*sc,.08*sc],[2.2*sc,-1*sc,3.6*sc,-.5*sc,.07*sc]]}),mat(0x5a3d33,{map:tex('bark')})));
@@ -111,8 +111,7 @@ export function* jardinTemplo(h,k,side,pg,gh){
   /* ---------- estanque protagonista: agua, rocas de borde con musgo, islote con farol, nenúfares, malecón de observación ---------- */
   yield;{const pw=new THREE.Mesh(new THREE.CircleGeometry(1,36).rotateX(-Math.PI/2),SN?agua(0xd3e6ee,0xb4cfdb,{onda:.5}):agua(0x6aa59c,0x23606a,{onda:.75,red:1.4}));pw.layers.set(1);plano.push(pw);pw.scale.set(PRX,1,PRZ);pw.position.set(X(PCX),LV+.03,PCZ);h.add(pw);
    for(let i=0;i<26;i++){const a=i/26*TAU+hash(k,i+300)*.12,rr=.34+hash(k,i+330)*.34,e=1.04,xg=PCX+Math.cos(a)*PRX*e,z=PCZ+Math.sin(a)*PRZ*e;
-     if(Math.abs(xg-PCX)<2.2&&z>1.9)continue;const b=new THREE.Mesh(rockGeo(rr,i+1,1,.8),mat(0x8a8983,TK));b.position.set(X(xg),LV+rr*.12,z);b.rotation.y=i;h.add(b);
-     if(i%2===0)moss(h,X(xg),LV+rr*.5,z,rr*.8,i+3,MOSS[i%MOSS.length])}
+     if(Math.abs(xg-PCX)<2.2&&z>1.9)continue;roca(h,rr,0x8f8e88,X(xg),LV+rr*.12,z,i+1,{sy:.95,musgo:i%2?.2:.6,verde:MOSS[i%MOSS.length]})}
    boulder(PCX+PRX+.9,-1.4,.9,31);boulder(PCX-PRX-.8,1.3,.75,32);
    /* islote con farol y piedras de paso dentro del agua */
    {const ix=PCX+2.2,iz=-1.1,m=new THREE.Mesh(lumpy(new THREE.IcosahedronGeometry(.95,1),.15,1.8,9,.4),veg(mat(MOSS[0]),'musgo'));m.scale.set(1.1,.42,.9);m.position.set(X(ix),LV+.12,iz);h.add(m);tourou(h,()=>LV+.28,X(ix),iz,.78);hole(ix,iz,.95)}

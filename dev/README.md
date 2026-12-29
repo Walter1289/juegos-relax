@@ -228,3 +228,10 @@ El sendero del bambú ya no termina en un claro: sube por una escalinata de pied
 - Los halos (`spr`) van en una malla instanciada. `?sinlotes` lo apaga todo; en pruebas, `__r3d.lotesOn(false)`: la imagen debe quedar igual.
 - Espejo: sin koi, libélulas ni ranas, y sin lugares a más de 160 m. Plantas con cero copias: `visible=false`.
 - `?medir=4` indica versión y dibujos por escena.
+
+## Rocas y monumentos por reglas (`rio/rocas.js`, `rio/monumentos.js`, v164)
+- `forma(r,seed,{tipo,sy,det,agua})`: estratos → fracturas (tres familias de planos) → desgaste (norma p: `p` alto = arista viva) → `pinta` (capas, juntas, liquen, algas bajo el agua, nieve) → `manto` (musgo recortado por su línea exacta). Tipos: `penasco`, `canto`, `monolito`, `laja`.
+- `roca(padre,r,color,x,y,z,seed,o)` es la vía normal; `rock()` de `lm-parts.js` la usa (verdes y blancas siguen siendo cojines de musgo y nieve). `ROCM`/`MUSM` son compartidos (`userData.fijo`: `fundeLM` no los suelta).
+- `sagrada(padre,roca,y,rad,n)`: soga de tres cabos ceñida al contorno real de la piedra y papeles en zigzag. `malSoga` y `shide` sirven sueltos.
+- `patina(grupo,{edad,seed,alto})`: envejece laca, piedra y madera solo con color por vértice. `tourou(...,'yukimi')`: farol bajo de tejado ancho.
+- `updateOrilla`: peñascos de orilla cada ~84 m, lejos de los lugares; seis conjuntos hechos al arrancar.

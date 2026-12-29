@@ -1,4 +1,5 @@
 /* Escenario lejano y cercano: piedras del río, macizos kársticos con niebla y botes de pescadores. */
+import {roca,ROCM,MUSM} from './rocas.js';
 import {torsoT,cabezaT} from '../persona.js';
 import {conNiebla} from '../niebla.js';
 import {ridge,fbm} from '../noise.js';
@@ -9,7 +10,7 @@ import * as THREE from 'three';
 import {mergeGeometries} from 'three/examples/jsm/utils/BufferGeometryUtils.js';
 import {hash,clamp,vn,sm} from './util.js';
 import {P} from './state.js';
-import {hw,cx,tanAng,castleNear} from './world.js';
+import {H,LMS,lmPos,gardenAt,hw,cx,tanAng,castleNear} from './world.js';
 import {scene,glowTex,MT} from './core.js';
 import {env} from './env.js';
 import {spawnRipple} from './ripples.js';
@@ -21,11 +22,8 @@ import {CylinderGeometry,ConeGeometry,SphereGeometry} from '../smooth.js';
 import {BoxGeometry} from '../smooth.js';
 /* ====== piedras del río ====== */
 export const RCELL=38,rockCells=new Map();
-const rockGeos=[0,1,2].map(v=>{const g=new THREE.IcosahedronGeometry(1,1).toNonIndexed();const p=g.attributes.position,c=new Float32Array(p.count*3);
-  for(let i=0;i<p.count;i++){const x=p.getX(i),y=p.getY(i),z=p.getZ(i),n=1+(hash(Math.round(x*5)+v*9,Math.round(y*5)+Math.round(z*5))-.5)*.35;p.setXYZ(i,x*n*1.15,y*n*.72,z*n);const k=.7+.4*clamp((y+.7)/1.4);c[i*3]=c[i*3+1]=c[i*3+2]=k}
-  g.setAttribute('color',new THREE.BufferAttribute(c,3));const uv=g.attributes.uv;for(let i=0;i<uv.count;i++)uv.setXY(i,uv.getX(i)*2,uv.getY(i)*2);g.computeVertexNormals();return g});
-const rockMat=new THREE.MeshToonMaterial({gradientMap:toonGrad,color:0xb7b3c4,vertexColors:true,map:tex('rock')});
-const mossMat=veg(new THREE.MeshToonMaterial({gradientMap:toonGrad,color:0x86b88a}),'musgo');
+/* seis piedras de río: cuatro cantos rodados y dos peñascos; la línea de agua queda a -.18 radios */
+const rockGeos=[0,1,2,3,4,5].map(v=>{const h=new THREE.Group(),m=roca(h,1,[0x8d8b92,0x84878a,0x96908a][v%3],0,0,0,v*7+2,{tipo:v<4?'canto':'penasco',sy:v<4?1.15:1.05,det:3,agua:-.18,ry:0,musgo:.1+.13*(v%4)});return[m.geometry,m.children[0]&&m.children[0].geometry]});
 /* espuma de las rocas: cojín de agua río arriba, cerco irregular y una cola de encaje que la corriente se lleva */
 const rockFoamU={t:{value:0}};
 const foamRing=new THREE.ShaderMaterial({transparent:true,depthWrite:false,uniforms:{lace:{value:laceTex},t:rockFoamU.t,hor:SU.hor,night:SU.night},
@@ -43,9 +41,9 @@ const foamRing=new THREE.ShaderMaterial({transparent:true,depthWrite:false,unifo
   }`});
 const rockFoamG=new THREE.PlaneGeometry(6.2,6.2).rotateX(-Math.PI/2);
 const _rc=new THREE.Raycaster(),_ro=new THREE.Vector3(),_dn=new THREE.Vector3(0,-1,0);
-export function rockAt(c){const r=hash(c,41);if(c<2||r>.34)return null;const s=c*RCELL+hash(c,42)*RCELL,e=(hash(c,43)*2-1)*hw(s)*.4;return{s,x:cx(s)+e,z:-s,r:.9+hash(c,44)*1.1,v:Math.floor(hash(c,45)*3),a:hash(c,46)*6.28}}
-function mkRock(o){const g=new THREE.Group();const m=new THREE.Mesh(rockGeos[o.v],rockMat);m.scale.setScalar(o.r);m.rotation.y=o.a;m.position.y=o.r*.18;g.add(m);
-  const mo=new THREE.Mesh(rockGeos[(o.v+1)%3],mossMat);mo.scale.set(o.r*.62,o.r*.3,o.r*.6);mo.position.set(o.r*.12,o.r*.62,0);mo.rotation.y=o.a+1;g.add(mo);
+export function rockAt(c){const r=hash(c,41);if(c<2||r>.34)return null;const s=c*RCELL+hash(c,42)*RCELL,e=(hash(c,43)*2-1)*hw(s)*.4;return{s,x:cx(s)+e,z:-s,r:.9+hash(c,44)*1.1,v:Math.floor(hash(c,45)*6),a:hash(c,46)*6.28}}
+function mkRock(o){const g=new THREE.Group();const G=rockGeos[o.v],m=new THREE.Mesh(G[0],ROCM());m.scale.setScalar(o.r);m.rotation.y=o.a;m.position.y=o.r*.18;g.add(m);
+  const mo=new THREE.Mesh(G[1]||G[0],MUSM());mo.visible=!!G[1];mo.scale.copy(m.scale);mo.position.copy(m.position);mo.rotation.copy(m.rotation);g.add(mo);
   const fr=new THREE.Mesh(rockFoamG,foamRing);fr.scale.setScalar(o.r);fr.position.y=.05;fr.rotation.y=-tanAng(o.s);fr.userData.fr=1;fr.layers.set(1);fr.renderOrder=1;g.add(fr);
   g.position.set(o.x,0,o.z);g.userData=o;
   /* una rana en unas pocas rocas, posada sobre la superficie real de la piedra */
@@ -63,6 +61,20 @@ export function updateRocks(dt,ps){
     if(g.userData.frog)updateFrog(g.userData.frog,g.userData,dt)}
   rockFoamU.t.value=P.t;
 }
+
+/* ====== peñascos de orilla ======
+   Afloramientos de dos a cuatro rocas nacidas del mismo estrato: una mayor y las que se le desprendieron. Seis conjuntos hechos de antemano, girados y
+   escalados; lejos de los lugares y con el pie enterrado en la orilla. */
+const OC=84,orilla=new Map();const conj=[];
+const conjunto=v=>{const h=new THREE.Group(),n=2+v%3;roca(h,2.1,0x8c8f8c,0,.35,0,v*5+60,{sy:.95+hash(v,900)*.6,det:5,musgo:.35+hash(v,901)*.35,ry:0});
+  for(let i=1;i<n+1;i++){const a=hash(v,902+i)*6.28,r=.55+hash(v,910+i)*.65;roca(h,r,0x8a8d8a,Math.cos(a)*(1.9+r*.5),r*.1,Math.sin(a)*(1.7+r*.5),v*5+60+i,{musgo:.3+hash(v,920+i)*.4,det:3})}
+  h.updateMatrixWorld(true);const J=[[],[]];h.traverse(m=>{if(m.isMesh){const g=m.geometry.clone().applyMatrix4(m.matrixWorld);J[m.material===MUSM()?1:0].push(g)}});return J.map(l=>l.length?mergeGeometries(l):null)};
+export function updateOrilla(ps){if(conj.length<6){conj.push(conjunto(conj.length));return}   /* los conjuntos se hacen en los primeros fotogramas, bajo el título */
+  const c0=Math.floor((ps-40)/OC),c1=Math.floor((ps+230)/OC);for(const [c,g] of orilla)if((c<c0||c>c1)){if(g)scene.remove(g);orilla.delete(c)}
+  for(let c=Math.max(1,c0);c<=c1;c++){if(orilla.has(c))continue;orilla.set(c,null);if(hash(c,930)>.72)continue;const s=c*OC+hash(c,931)*OC*.6,k=Math.round((s-240)/LMS);let mal=castleNear(s)||gardenAt(s)>.2;for(const q of[k-1,k,k+1])if(q>=0&&Math.abs(lmPos(q)-s)<52)mal=true;if(mal)continue;
+    const G=conj[Math.floor(hash(c,932)*6)],sd=hash(c,933)>.5?1:-1,x=cx(s)+sd*(hw(s)+1.6+hash(c,934)*2.6),e=.75+hash(c,935)*.65,g=new THREE.Group();g.userData.ori=1;
+    const R=new THREE.Mesh(G[0],ROCM());R.receiveShadow=true;g.add(R);if(G[1]){const m=new THREE.Mesh(G[1],MUSM());m.receiveShadow=true;g.add(m)}
+    g.position.set(x,H(x,s)-.25*e,-s);g.rotation.y=hash(c,936)*6.28;g.scale.setScalar(e);scene.add(g);orilla.set(c,g);return}}   /* uno por fotograma */
 
 /* ====== macizos kársticos cercanos con niebla ====== */
 export const MC=230,massifs=new Map();

@@ -51,7 +51,7 @@ import {updateCamera,setCam} from './camera.js';
 import {updateLandmarks} from './landmarks.js';
 import {buildFoam,foamMat,foam} from './shore.js';
 import {updateCritters,updateFish,updateFauna,fish,wbirds} from './fauna.js';
-import {updateRocks,updateFarBoats,updateMassifs,massMistMat,rockAt,RCELL,farBoats} from './scenery.js';
+import {updateOrilla,updateRocks,updateFarBoats,updateMassifs,massMistMat,rockAt,RCELL,farBoats} from './scenery.js';
 import {nuevoCuadro,TZ} from '../traza.js';
 import {iniciaLotes,lotesPaso} from '../lotes.js';
 import {ondasPaso,ondasFin} from '../ondas.js';
@@ -106,7 +106,7 @@ function frame(now,manual){
   const night=env.night;
   rewardTick(dt);calendarioTick();const pk=1+.7*Math.min(1,pulse.t/2);bowLight.intensity=S.glowK*3.2*pk;if(!window.__bd&&proaDorada()){window.__bd=1;bowLight.color.set(0xffd27a)}blGlow.material.opacity=Math.min(1,(.3+.35*S.glowK)*pk);
   bl.material.color.set(0xffe2a8);
-  updateRocks(dt,P.dist||s);updateFarBoats(dt,P.dist||s);updateMassifs(P.dist||s);massMistMat.color.copy(scene.fog.color).multiplyScalar(1.05);updateCritters(dt,P.dist||s);updateFish(dt,P.dist||s);updateFauna(dt,P.dist||s);foamMat.opacity=.55+.15*Math.sin(P.t*.8);foam.position.y=Math.sin(P.t*.9)*.01;
+  updateRocks(dt,P.dist||s);updateOrilla(P.dist||s);updateFarBoats(dt,P.dist||s);updateMassifs(P.dist||s);massMistMat.color.copy(scene.fog.color).multiplyScalar(1.05);updateCritters(dt,P.dist||s);updateFish(dt,P.dist||s);updateFauna(dt,P.dist||s);foamMat.opacity=.55+.15*Math.sin(P.t*.8);foam.position.y=Math.sin(P.t*.9)*.01;
   updateLanterns(P.t,P.dist||s);updateLandmarks(P.dist||s);
   collectLanterns();updateDayLamp(P.t,P.dist||s);
   updateRipples(dt);

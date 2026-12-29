@@ -1,6 +1,7 @@
 /* Castillo de la Garza Blanca (白鷺城, tipo 10): castillo procedural inspirado en Himeji-jō.
    Todo se acumula en 5 «Batch» con color por vértice (yeso, sólido, oro, emisivo, tela) => ~6 llamadas de dibujo en total.
    Marco local del castillo (grupo h): origen en el centro de la meseta, +z hacia el río, x a lo largo de la orilla, y absoluta (agua = 0). */
+import {roca} from './rocas.js';
 import {talla} from '../escultura.js';
 import * as THREE from 'three';
 import {toonGrad} from '../style.js';
@@ -260,7 +261,7 @@ export function* castleJob(g,k,ctx){
   const gg=new THREE.Group();gg.position.set(-10.5,Y0+.06,-10);h.add(gg);
   const sand=new THREE.Mesh(new THREE.PlaneGeometry(9,7).rotateX(-Math.PI/2),new THREE.MeshToonMaterial({gradientMap:toonGrad,map:paintTex('sand',1)}));sand.position.y=.03;sand.userData.noMerge=true;gg.add(sand);
   for(const [w,d,x,z] of[[9.5,.3,0,3.62],[9.5,.3,0,-3.62],[.3,7,4.62,0],[.3,7,-4.62,0]])bx(gg,w,.22,d,0x8f8d88,x,.08,z,{map:tex('stone')});
-  for(const [x,z,r,sy,sd] of[[-2.16,-.7,.8,1.25,3],[1.08,-1.4,.5,.8,5],[1.8,1.26,.9,.7,8]]){const rk=new THREE.Mesh(rockGeo(r,sd,1,sy),MT(0x8a8c88,{map:tex('rock')}));rk.position.set(x,r*sy*.45,z);rk.rotation.y=sd;gg.add(rk);moss(gg,x+.15,.05,z+.1,r*.95,sd,0x5f9a58)}
+  for(const [x,z,r,sy,sd] of[[-2.16,-.7,.8,1.25,3],[1.08,-1.4,.5,.8,5],[1.8,1.26,.9,.7,8]]){roca(gg,r,0x90928e,x,r*sy*.45,z,sd,{sy:sy*1.1,musgo:.15,ry:sd});moss(gg,x+.15,.05,z+.1,r*.95,sd,0x5f9a58)}
   niwaki(gg,5.5,0,-3.7,3,1.1);bx(gg,9.4,.3,1.7,0x6d4a3a,0,.15,4.75,{map:tex('plank')});for(const x of[-4.4,0,4.4])bx(gg,.3,.3,1.5,0x9d9c9a,x,-.05,4.75);zabuton(gg,0,.3,4.6,0x3f4a6b);zabuton(gg,-1.3,.3,4.7,0x7a3b3b);
   mark('jardin');yield;
   /* ---- salón del señor, dentro del segundo piso de la torre (entre sus zócalos de madera): tatami, estrado con biombo de oro, la armadura y sus espadas ---- */

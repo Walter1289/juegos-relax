@@ -4,6 +4,8 @@ import {veg} from '../pbr.js';
 import {proyecta} from '../sombras.js';
 import {aoSuelta} from '../oclusion.js';
 import {natural} from '../noise.js';
+import {formaUV,roca,malSoga,shide} from './rocas.js';
+import {patina,yukimi} from './monumentos.js';
 import {firma,colorAVertice,enBlanco,toonGrad,bake,tex,DENS,lumpy,n3,tierGeo} from '../style.js';
 import * as THREE from 'three';
 import {mergeGeometries} from 'three/examples/jsm/utils/BufferGeometryUtils.js';
@@ -35,10 +37,12 @@ export function nobori(g,gy,x,z,ch,bg){const y=gy(x,z),h=new THREE.Group();h.pos
   const b=new THREE.Mesh(new THREE.PlaneGeometry(1.15,4.4),new THREE.MeshToonMaterial({gradientMap:toonGrad,map:kanjiTex(ch,bg,'#f6efe0'),side:THREE.DoubleSide}));b.userData.noMerge=true;b.position.set(.62,3.75,0);h.add(b);h.userData.sw=1;lmAnim.push({b,ph:x});return h}
 /* piedra labrada para las tallas: picado fino y liquen */
 export const piedra=(c=0xa8a6a2)=>veg(MT(c),'roca',1.2);
-export function tourou(g,gy,x,z,sc=1){const h=new THREE.Group();h.position.set(x,gy(x,z),z);h.scale.setScalar(sc);g.add(h);const st=0xa8a6a2;
+export function tourou(g,gy,x,z,sc=1,tipo){const h=new THREE.Group(),S=Math.round(x*17+z*31),az=i=>hash(S,i+700);h.position.set(x,gy(x,z),z);h.scale.setScalar(sc*(.95+az(1)*.1));g.add(h);const st=0xa8a6a2;
+  if(tipo==='yukimi'){const LZ=new THREE.MeshBasicMaterial({color:0xffd9a0}),[,hl]=yukimi(h,0,0,0,1.25,S,()=>piedra(st),LZ);patina(h,{edad:.45+az(2)*.5,seed:S%97,alto:2});gl(h,0xffc77a,2.2,0,hl*1.25,0,.8);return h}
+  h.rotation.set((az(3)-.5)*.045,Math.floor(az(4)*4)*Math.PI/2,(az(5)-.5)*.045);   /* el suelo cede un poco con los años */
   pon(h,'farol',piedra(st));   /* tallado: esculpido/piezas.mjs */
   bx(h,.34,.34,.5,0xffd9a0,0,2.06,0).material=new THREE.MeshBasicMaterial({color:0xffd9a0});bx(h,.5,.34,.34,0xffd9a0,0,2.06,0).material=new THREE.MeshBasicMaterial({color:0xffd9a0});
-  gl(h,0xffc77a,2.6,0,2.05,0,.8);return h}
+  patina(h,{edad:.3+az(2)*.65,seed:S%97,alto:2.6});gl(h,0xffc77a,2.6,0,2.05,0,.8);return h}
 function shimenawa(g,gy,hwv,z){for(const sd of[-1,1])cyl(g,.22,.3,10,0x6a4a3a,sd*(hwv+1.6),gy(sd*(hwv+1.6),z)+4.6,z,7);
   const L=hwv*2+3.2;const rp=cyl(g,.12,.12,L,0xe6d8a0,0,8.6,z,6);rp.rotation.z=Math.PI/2;
   for(let i=0;i<12;i++){const t=(i+.5)/12,x=-L/2+t*L;const sh=new THREE.Mesh(new THREE.PlaneGeometry(.42,1),new THREE.MeshToonMaterial({gradientMap:toonGrad,color:0xffffff,side:THREE.DoubleSide}));sh.position.set(x,7.9,z);sh.rotation.set(0,0,(i%2?.18:-.18));g.add(sh)}
@@ -69,12 +73,16 @@ export function roof(g,R,hh,y,col,sq=1){return hipRoof(g,R*1.414,R*1.414*sq,hh,y
 /* viga curva (se levanta hacia las puntas) para torii y aleros */
 export function beamGeo(len,h,d,rise,flare=.2){const g=new THREE.BoxGeometry(len,h,d,10,1,1),p=g.attributes.position;
   for(let i=0;i<p.count;i++){const x=p.getX(i),t=2*x/len,y=p.getY(i);p.setXY(i,x+Math.sign(x)*(y+h/2)*flare*Math.abs(t),y+rise*t*t)}g.computeVertexNormals();return g}
-/* roca: bulto irregular con estratos (escalones horizontales) */
-export function rockGeo(r,seed=0,det=1,sy=1){const g=lumpy(new THREE.IcosahedronGeometry(r,det),.26,1.25/r,seed,.9),p=g.attributes.position,st=r*.42;
+/* cojín de musgo o nieve: bulto redondo */
+function bulto(r,seed=0,det=1,sy=1){const g=lumpy(new THREE.IcosahedronGeometry(r,det),.26,1.25/r,seed,.9),p=g.attributes.position,st=r*.42;
   for(let i=0;i<p.count;i++){const y=p.getY(i);p.setY(i,(y*.45+Math.round(y/st)*st*.55)*sy)}g.computeVertexNormals();return g}
-/* las rocas verdes son cojines de musgo */
+/* solo la forma (rocas.js), con UV, para materiales con textura propia */
+export const rockGeo=(r,seed=0,det,sy=1)=>formaUV(r,seed,{sy,tipo:sy<.45?'laja':'penasco'});
+/* las rocas verdes son cojines de musgo; las casi blancas, de nieve */
 const verde=c=>{const q=new THREE.Color(c);return q.g>q.r*1.12&&q.g>q.b*1.12};
-export const rock=(g,r,c,x,y,z,seed=0,sy=1,det=1)=>{const m=new THREE.Mesh(rockGeo(r,seed,det,sy),verde(c)?veg(MT(c),'musgo'):natural(MT(c),{amp:.4,bump:.6,rock:.3}));m.position.set(x,y,z);m.rotation.y=seed*1.7;g.add(m);return m};
+const nevada=c=>(c>>16&255)>232&&(c&255)>232;
+export const rock=(g,r,c,x,y,z,seed=0,sy=1,det=1)=>{if(!verde(c)&&!nevada(c))return roca(g,r,c,x,y,z,seed,{sy,tipo:sy<.45?'laja':'penasco',musgo:sy<.45?0:.25});
+  const m=new THREE.Mesh(bulto(r,seed,det,sy),verde(c)?veg(MT(c),'musgo'):MT(c));m.position.set(x,y,z);m.rotation.y=seed*1.7;g.add(m);return m};
 export function pagoda(g,x,y,z){const h=new THREE.Group();h.position.set(x,y,z);g.add(h);bx(h,6.4,1.2,6.4,0x8f8c88,0,.5,0);let yy=1.1;
   for(let i=0;i<4;i++){const w=4.3-i*.75;bx(h,w,2.3,w,i%2?0xf1e6d3:0xe9ddc8,0,yy+1.15,0);bx(h,w+.12,.18,w+.12,0xb5473a,0,yy+.1,0);for(const [a,b]of[[1,1],[-1,1],[1,-1],[-1,-1]])cyl(h,.1,.1,2.3,0xb5473a,a*w/2,yy+1.15,b*w/2,6);roof(h,(w/2+.95)/.707,1.5,yy+2.9,0x55505e);
     for(const [a,b,ry]of[[1,0,1],[-1,0,1],[0,1,0],[0,-1,0]]){const wn=bx(h,ry?.12:w*.42,1.0,ry?w*.42:.12,0x3a2f2c,a*(w/2+.02),yy+1.3,b*(w/2+.02));bx(h,ry?.16:w*.5,.1,ry?w*.5:.16,0xb5473a,a*(w/2+.03),yy+1.88,b*(w/2+.03))}
@@ -82,16 +90,19 @@ export function pagoda(g,x,y,z){const h=new THREE.Group();h.position.set(x,y,z);
   cyl(h,.1,.18,4.6,0xd9a85a,0,yy+1.3,0,6);for(let i=0;i<6;i++)cyl(h,.55-i*.07,.55-i*.07,.12,0xd9a85a,0,yy+.2+i*.62,0,8);gl(h,0xffc77a,5,0,3,3.4,.7);return h}
 /* torii estilo myōjin: pilares que se inclinan hacia dentro y se afinan arriba, nuki con cuñas, placa central,
    y shimagi + kasagi curvos que se levantan en las puntas. o.w: medio ancho entre pilares; o.water: sin basa (pies en el agua); o.rope: shimenawa */
+/* pilar con éntasis: engorda hacia el pie en curva y conserva las hachuelas de la labra (diez caras, varios anillos para la pátina) */
+const fuste=(h,W,sd,col)=>{const m=cyl(h,.24,.34,6.3,col,sd*(W+.1),3.05,0,10),g=new THREE.CylinderGeometry(1,1,6.3,10,7,true),p=g.attributes.position;for(let i=0;i<p.count;i++){const t=.5-p.getY(i)/6.3,r=.235+.055*Math.sin(t*1.5)+.055*t*t*t;p.setX(i,p.getX(i)*r);p.setZ(i,p.getZ(i)*r)}g.computeVertexNormals();m.geometry.dispose();m.geometry=g;return m};
 export function torii(g,x,y,z,sc,col,o={}){const h=new THREE.Group(),W=o.w||2.2,dk=0x2c2a2e;h.position.set(x,y,z);h.scale.setScalar(sc);g.add(h);
-  [-1,1].forEach(sd=>{const p=cyl(h,.24,.34,6.3,col,sd*(W+.1),3.05,0,10);p.rotation.z=sd*.035;
+  [-1,1].forEach(sd=>{const p=fuste(h,W,sd,col);p.rotation.z=sd*.035;
     if(o.water){cyl(h,.37,.39,1.5,dk,sd*(W+.2),.2,0,10)}else{cyl(h,.5,.58,.34,0xb9b5ad,sd*(W+.2),.17,0,10);cyl(h,.4,.44,.36,0xa6a29a,sd*(W+.2),.5,0,10)}
     for(const q of[-1,1])bx(h,.12,.22,.5,col,sd*W+q*.42,4.75,0)});
   bx(h,W*2+1.7,.34,.34,col,0,4.75,0);bx(h,.46,.82,.3,col,0,5.33,0);bx(h,.74,.96,.07,dk,0,5.33,.19);bx(h,.56,.78,.03,0xd9a85a,0,5.33,.235);
   const sm=new THREE.Mesh(beamGeo(W*2+2.5,.36,.5,.34,.25),MT(col));sm.position.y=5.92;h.add(sm);
   const ks=new THREE.Mesh(beamGeo(W*2+3.3,.3,.74,.46,.4),MT(dk));ks.position.y=6.27;h.add(ks);
   const kc=new THREE.Mesh(beamGeo(W*2+3.5,.07,.86,.5,.4),MT(0x45414a));kc.position.y=6.47;h.add(kc);
-  if(o.rope){const N=9;for(let i=0;i<N;i++){const t0=i/N*2-1,t1=(i+1)/N*2-1,sag=t=>4.2-.45*(1-t*t),A=[t0*W,sag(t0)],B=[t1*W,sag(t1)],r=cyl(h,.07,.07,Math.hypot(B[0]-A[0],B[1]-A[1])+.04,0xe6d8a0,(A[0]+B[0])/2,(A[1]+B[1])/2,0,5);r.rotation.z=Math.atan2(B[1]-A[1],B[0]-A[0])+Math.PI/2}
-    for(const t of[-.6,-.2,.2,.6]){const sh=new THREE.Mesh(new THREE.PlaneGeometry(.26,.6),new THREE.MeshToonMaterial({gradientMap:toonGrad,color:0xffffff,side:THREE.DoubleSide}));sh.position.set(t*W,3.9-.45*(1-t*t)+.02,0);sh.rotation.z=t>0?.15:-.15;h.add(sh)}}
+  patina(h,{edad:o.edad==null?.25+hash(Math.round(x*7+z*13),770)*.6:o.edad,seed:Math.round(x*3+z*5)%89,alto:6.4,suelo:o.water?.6:0});
+  if(o.rope){const V=[];for(let i=0;i<=8;i++){const t=i/8*2-1;V.push(new THREE.Vector3(t*W,4.2-.45*(1-t*t),0))}malSoga(h,V,.085);
+    for(const t of[-.6,-.2,.2,.6])shide(h,t*W,4.12-.45*(1-t*t),.03,0,.5)}
   return h}
 /* garceta de ~1,05 m a escala 1 (antes medía 3 m): patas con rodilla, cuerpo inclinado con alas plegadas y plumas de cola,
    cuello en S, cabeza con pico de daga, ojo y penacho. El cuello y la cabeza van en una sola malla animable (nk). */
@@ -127,7 +138,7 @@ export function* fundeLM(g){
     if(!geo.attributes.normal)geo.computeVertexNormals();if(!geo.attributes.uv)geo.setAttribute('uv',new THREE.BufferAttribute(new Float32Array(geo.attributes.position.count*2),2));
     geo.applyMatrix4(_inv.clone().multiply(o.matrixWorld));if(!nat)colorAVertice(geo,mt);
     let b=buckets.get(key);if(!b){b={mat:nat?mt:enBlanco(mt),geos:[]};buckets.set(key,b)}b.geos.push(geo);gone.push(o);if((nv+=geo.attributes.position.count)>600){nv=0;yield}}
-  for(const o of gone){if(o.parent)o.parent.remove(o);o.geometry.dispose();if(o.material.dispose&&![...buckets.values()].some(b=>b.mat===o.material))o.material.dispose()}
+  for(const o of gone){if(o.parent)o.parent.remove(o);o.geometry.dispose();if(o.material.dispose&&!o.material.userData.fijo&&![...buckets.values()].some(b=>b.mat===o.material))o.material.dispose()}
   for(const b of buckets.values()){yield;const mg=mergeGeometries(b.geos);b.geos.forEach(x=>x.dispose());if(!mg)continue;const me=new THREE.Mesh(mg,b.mat);g.add(me);(g.userData.solido||(g.userData.solido=[])).push(me)}
   if(glows.length){const n=glows.length,q=new THREE.PlaneGeometry(1,1),ig=new THREE.InstancedBufferGeometry();ig.index=q.index;ig.setAttribute('position',q.attributes.position);ig.setAttribute('uv',q.attributes.uv);
     const C=new Float32Array(n*3),S=new Float32Array(n),L=new Float32Array(n*3),B=new Float32Array(n);
