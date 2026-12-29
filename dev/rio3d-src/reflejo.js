@@ -6,6 +6,7 @@
    programas ya compilados y no hay tirones; por eso lo guardado está en sRGB y el agua lo pasa a lineal al leerlo. */
 import {marca} from './traza.js';
 import * as THREE from 'three';
+import {TONO} from './tono.js';
 import {SU,SKYGLSL} from './rio/skyfx.js';
 import {FU} from './fogfx.js';
 import {NVPARS,NVU,NV} from './niebla.js';
@@ -48,14 +49,14 @@ export function espejo(R,scene,cam,dt,y,cada,luz,lejos,grupos){const P=RF.P.valu
   ojo.projectionMatrixInverse.copy(ojo.projectionMatrix).invert();
   /* en el espejo sobran los detalles finos: sin brillo, sin oclusión, sin sombras y sin el tramo cercano de niebla */
   const a=MOJ.value.w,b=AO.P.value.x,c=NV.B.value.w,d=luz&&luz.shadow?luz.shadow.intensity:0,ca=R.getClearAlpha();R.getClearColor(cc);
-  MOJ.value.w=1;AO.P.value.x=0;NV.B.value.w=1;if(luz&&luz.shadow)luz.shadow.intensity=0;
+  const tm=TONO.P.value.x;TONO.P.value.x=0;MOJ.value.w=1;AO.P.value.x=0;NV.B.value.w=1;if(luz&&luz.shadow)luz.shadow.intensity=0;
   const su=R.shadowMap.needsUpdate;R.shadowMap.needsUpdate=false;   /* el mapa de sombras lo rehace el dibujo principal */
   P.x=0;RF.T.value=null;   /* las pilas y arroyos que salgan en el espejo no pueden leer la imagen que se está dibujando */
   const ep=h/s.y;for(const m of PUN)if(m.size!==undefined)m.size*=ep;else m.uniforms.sc.value*=ep;
   /* lo que está más allá del alcance del reflejo no se dibuja en él (las luces no van en estos grupos) */
   OC.length=0;if(lejos&&grupos)for(const g of grupos)if(g&&g.visible&&Math.hypot(g.position.x-cam.position.x,g.position.z-cam.position.z)>lejos+30){g.visible=false;OC.push(g)}
   R.setClearColor(NEG,0);R.setRenderTarget(rt);R.render(scene,ojo);for(const g of OC)g.visible=true;R.setRenderTarget(null);for(const m of PUN)if(m.size!==undefined)m.size/=ep;else m.uniforms.sc.value/=ep;P.x=k;RF.T.value=rt.texture;R.setClearColor(cc,ca);R.shadowMap.needsUpdate=su;
-  MOJ.value.w=a;AO.P.value.x=b;NV.B.value.w=c;if(luz&&luz.shadow)luz.shadow.intensity=d}
+  TONO.P.value.x=tm;MOJ.value.w=a;AO.P.value.x=b;NV.B.value.w=c;if(luz&&luz.shadow)luz.shadow.intensity=d}
 /* ---------- agua de estanques, pilas y arroyos ----------
    Mismo carácter que el río: ondas de ruido, cielo o reflejo planar, orilla más clara y centro hondo. */
 export const AT={value:0};

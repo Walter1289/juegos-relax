@@ -4,6 +4,7 @@ import {veg} from '../pbr.js';
 import {proyecta} from '../sombras.js';
 import {aoSuelta} from '../oclusion.js';
 import {natural} from '../noise.js';
+import {bordes} from '../sdf.js';
 import {formaUV,roca,malSoga,shide} from './rocas.js';
 import {patina,yukimi} from './monumentos.js';
 import {firma,colorAVertice,enBlanco,toonGrad,bake,tex,DENS,lumpy,n3,tierGeo} from '../style.js';
@@ -26,7 +27,7 @@ const matK=(c,k)=>{const m=MT(c,{map:tex(k)});m.color.multiplyScalar(k==='hewn'?
 const grainUV=(g,w,h,d,dens,sh)=>{const uv=g.attributes.uv,D=[[d,h],[d,h],[w,d],[w,d],[w,h],[w,h]];
   for(let f=0;f<6;f++){const[a,b]=D[f],sw=b>a;for(let i=0;i<4;i++){const q=f*4+i,u=uv.getX(q)*a*dens,v=uv.getY(q)*b*dens;uv.setXY(q,(sw?v:u)+sh,(sw?u:v)+sh*1.7)}}};
 const cylUV=(g,r,h,dens,sh)=>{const uv=g.attributes.uv,n=g.parameters.radialSegments+1,cu=Math.max(1,Math.round(6.283*r*dens));for(let i=0;i<n*2;i++)uv.setXY(i,uv.getY(i)*h*dens+sh,uv.getX(i)*cu)};
-export const bx=(g,w,h,d,c,x,y,z,o)=>{const k=o?null:kindOf(c),q=new THREE.BoxGeometry(w,h,d);if(k)grainUV(q,w,h,d,DENS[k],hash(x*1.3+z,y+w));const m=new THREE.Mesh(q,k?matK(c,k):MT(c,o));m.position.set(x,y,z);g.add(m);return m};
+export const bx=(g,w,h,d,c,x,y,z,o)=>{const k=o?null:kindOf(c),q=bordes(new THREE.BoxGeometry(w,h,d).clone(),w,h,d,(!!o&&h>1&&(o.map===tex('rock')||o.map===tex('stone')))||(k==='hewn'&&h>1.1&&Math.max(w,d)>2.4));if(k)grainUV(q,w,h,d,DENS[k],hash(x*1.3+z,y+w));const m=new THREE.Mesh(q,k?matK(c,k):MT(c,o));m.position.set(x,y,z);g.add(m);return m};
 export const cyl=(g,r1,r2,h,c,x,y,z,seg=7,o)=>{const k=o?null:kindOf(c),q=new CylinderGeometry(r1,r2,h,seg);if(k)cylUV(q,Math.max(r1,r2),h,DENS[k],hash(x*1.3+z,y+h));const m=new THREE.Mesh(q,k?matK(c,k):MT(c,o));m.position.set(x,y,z);g.add(m);return m};
 export const gl=(g,col,sz,x,y,z,base=.7)=>{const s=spr(col,sz);s.position.set(x,y,z);s.userData.base=base;g.add(s);lmG.push(s);return s};
 const kTex=new Map();
@@ -125,6 +126,7 @@ export const glowMat=new THREE.ShaderMaterial({transparent:true,depthWrite:false
 }`});
 const _inv=new THREE.Matrix4(),_v=new THREE.Vector3();
 export function optimizeLM(g){const f=fundeLM(g);while(!f.next().done);return g}
+const nat0=m=>!!m.userData.nat;
 export function* fundeLM(g){
   g.updateMatrixWorld(true);_inv.copy(g.matrixWorld).invert();
   const buckets=new Map(),glows=[],gone=[],todos=[];g.traverse(o=>todos.push(o));let nv=0;
@@ -134,12 +136,14 @@ export function* fundeLM(g){
     for(let p=o;p&&p!==g;p=p.parent)if(p.userData.noMerge)continue obj;
     const mt=o.material,key=firma(mt),nat=!!mt.userData.nat;
     let geo=o.geometry;geo=geo.clone();if(!geo.index){const n=geo.attributes.position.count,a=new Uint32Array(n);for(let i=0;i<n;i++)a[i]=i;geo.setIndex(new THREE.BufferAttribute(a,1))}   /* con índice: los vértices compartidos se calculan una vez */
-    for(const n of Object.keys(geo.attributes))if(n!=='position'&&n!=='normal'&&n!=='uv'&&!(n==='color'&&mt.vertexColors)&&!(n==='aRug'&&mt.defines&&'RUG'in mt.defines))geo.deleteAttribute(n);
+    for(const n of Object.keys(geo.attributes))if(n!=='position'&&n!=='normal'&&n!=='uv'&&!(n==='color'&&mt.vertexColors)&&!(n==='aRug'&&mt.defines&&'RUG'in mt.defines)&&n!=='aBor')geo.deleteAttribute(n);
     if(!geo.attributes.normal)geo.computeVertexNormals();if(!geo.attributes.uv)geo.setAttribute('uv',new THREE.BufferAttribute(new Float32Array(geo.attributes.position.count*2),2));
     geo.applyMatrix4(_inv.clone().multiply(o.matrixWorld));if(!nat)colorAVertice(geo,mt);
+    if(geo.attributes.aBor){_v.setFromMatrixScale(o.matrixWorld);const e=Math.cbrt(Math.abs(_v.x*_v.y*_v.z)),a=geo.attributes.aBor.array;if(Math.abs(e-1)>.02)for(let i=0;i<a.length;i++)if(Math.abs(a[i])<98)a[i]*=e}
     let b=buckets.get(key);if(!b){b={mat:nat?mt:enBlanco(mt),geos:[]};buckets.set(key,b)}b.geos.push(geo);gone.push(o);if((nv+=geo.attributes.position.count)>600){nv=0;yield}}
   for(const o of gone){if(o.parent)o.parent.remove(o);o.geometry.dispose();if(o.material.dispose&&!o.material.userData.fijo&&![...buckets.values()].some(b=>b.mat===o.material))o.material.dispose()}
-  for(const b of buckets.values()){yield;const mg=mergeGeometries(b.geos);b.geos.forEach(x=>x.dispose());if(!mg)continue;const me=new THREE.Mesh(mg,b.mat);g.add(me);(g.userData.solido||(g.userData.solido=[])).push(me)}
+  for(const b of buckets.values()){yield;if(b.geos.some(x=>x.attributes.aBor)){if(!nat0(b.mat)&&b.mat.isMeshToonMaterial){b.mat.defines=Object.assign({},b.mat.defines,{SDF:''});for(const x of b.geos)if(!x.attributes.aBor)x.setAttribute('aBor',new THREE.BufferAttribute(new Float32Array(x.attributes.position.count*4).fill(99),4))}else for(const x of b.geos)x.deleteAttribute('aBor')}
+    const mg=mergeGeometries(b.geos);b.geos.forEach(x=>x.dispose());if(!mg)continue;const me=new THREE.Mesh(mg,b.mat);g.add(me);(g.userData.solido||(g.userData.solido=[])).push(me)}
   if(glows.length){const n=glows.length,q=new THREE.PlaneGeometry(1,1),ig=new THREE.InstancedBufferGeometry();ig.index=q.index;ig.setAttribute('position',q.attributes.position);ig.setAttribute('uv',q.attributes.uv);
     const C=new Float32Array(n*3),S=new Float32Array(n),L=new Float32Array(n*3),B=new Float32Array(n);
     glows.forEach((s,i)=>{_v.setFromMatrixPosition(s.matrixWorld).applyMatrix4(_inv);C.set([_v.x,_v.y,_v.z],i*3);S[i]=s.scale.x;L.set([s.material.color.r,s.material.color.g,s.material.color.b],i*3);B[i]=s.userData.base;

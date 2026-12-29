@@ -15,7 +15,7 @@ const clave=o=>firma(o.material)+'|'+(o.castShadow?1:0)+(o.receiveShadow?1:0)+'|
 /* geometría con índice y exactamente los atributos del lote; el color del material va aparte, por pieza, porque puede cambiar */
 const prepara=(o)=>{const m=o.material,s=o.geometry,g=new THREE.BufferGeometry(),n=s.attributes.position.count;g.setAttribute('position',s.attributes.position);if(!s.attributes.normal){const c=s.clone();c.computeVertexNormals();g.setAttribute('normal',c.attributes.normal)}else g.setAttribute('normal',s.attributes.normal);
   const q=(k,t,v)=>{const a=s.attributes[k];g.setAttribute(k,a&&a.itemSize===t&&a.array instanceof Float32Array&&!a.isInterleavedBufferAttribute&&!a.normalized?a:new THREE.BufferAttribute(new Float32Array(n*t).fill(v),t))};
-  if(m.map)q('uv',2,0);if(m.vertexColors)q('color',3,1);else g.setAttribute('color',new THREE.BufferAttribute(new Float32Array(n*3).fill(1),3));if(m.defines&&'RUG'in m.defines)q('aRug',1,.7);
+  if(m.map)q('uv',2,0);if(m.vertexColors)q('color',3,1);else g.setAttribute('color',new THREE.BufferAttribute(new Float32Array(n*3).fill(1),3));if(m.defines&&'RUG'in m.defines)q('aRug',1,.7);if(m.defines&&'SDF'in m.defines)q('aBor',4,99);
   const I=s.index?Uint32Array.from(s.index.array):Uint32Array.from({length:n},(_,i)=>i);g.setIndex(new THREE.BufferAttribute(I,1));return g};
 class Lote{
   constructor(o){const c=o.material.clone();c.defines=Object.assign({},o.material.defines);c.color.set(0xffffff);c.vertexColors=true;if(o.material.normalMap){c.normalMap=o.material.normalMap;c.normalScale.copy(o.material.normalScale)}

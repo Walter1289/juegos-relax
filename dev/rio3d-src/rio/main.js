@@ -54,6 +54,8 @@ import {updateCritters,updateFish,updateFauna,fish,wbirds} from './fauna.js';
 import {updateOrilla,updateRocks,updateFarBoats,updateMassifs,massMistMat,rockAt,RCELL,farBoats} from './scenery.js';
 import {nuevoCuadro,TZ} from '../traza.js';
 import {iniciaLotes,lotesPaso} from '../lotes.js';
+import {olasPaso} from '../olas.js';
+import {tonoPaso} from '../tono.js';
 import {ondasPaso,ondasFin} from '../ondas.js';
 import {updatePetals,updateFW,updateAur} from './moments.js';
 import {installDebug} from './debug.js';
@@ -102,7 +104,7 @@ function frame(now,manual){
   if(S.started&&!X.photo)S.tod=(S.tod+dt/900)%1;
   applyEnv(P.px,P.pz);weather(dt,s);
   ensureTerrain(P.px,P.pz,buildFoam);
-  swayU.value=P.t;windTick(dt,((window.UX&&UX.calm&&UX.calm())?.35:1)*(1+.7*(W.rain||0)));water.position.set(P.px,0,P.pz);water.material.uniforms.t.value=P.t;
+  swayU.value=P.t;windTick(dt,((window.UX&&UX.calm&&UX.calm())?.35:1)*(1+.7*(W.rain||0)));water.position.set(cam.position.x,0,cam.position.z);olasPaso(P.t,-cam.position.z,cx,hw,((window.UX&&UX.calm&&UX.calm())?.45:1)*(W.snow?.7:1+.35*(W.rain||0)));water.material.uniforms.t.value=P.t;
   const night=env.night;
   rewardTick(dt);calendarioTick();const pk=1+.7*Math.min(1,pulse.t/2);bowLight.intensity=S.glowK*3.2*pk;if(!window.__bd&&proaDorada()){window.__bd=1;bowLight.color.set(0xffd27a)}blGlow.material.opacity=Math.min(1,(.3+.35*S.glowK)*pk);
   bl.material.color.set(0xffe2a8);
@@ -130,6 +132,7 @@ function frame(now,manual){
   /* la canoa propia se refleja vista desde fuera (3ª persona o en tierra); en 1ª persona su casco taparía el espejo */
   {const f=Math.hypot(cam.position.x-P.px,cam.position.z-P.pz)>3;if(f!==botF){botF=f;boat.traverse(o=>{if(!o.isLight){if(f)o.layers.enable(0);else o.layers.set(1)}})}}
   /* reflejo planar: el estanque más próximo si se está a su lado; si no, el río. En interiores no hace falta */
+  tonoPaso(dt,{noche:env.night,niebla:W.fog||0,bajo:Math.max(0,1-Math.abs(Math.sin(Math.PI*2*(S.tod-.12)))*2.2)},!/[?&]sintono/.test(location.search)&&!window.__sinTono);
   lotesPaso();
   velo.visible=!X.photo;AT.value=P.t;aguaNiebla(scene.fog);
   causticas(dt,SU.sunI.value>.05?SU.sunDir.value:SU.moonDir.value,SU.sunI.value,SU.moonI.value,Math.min(1,(W.rain||0)+.5*(W.fog||0)),X.fx&&X.fx()<2?0:1,window.UX&&UX.calm&&UX.calm());

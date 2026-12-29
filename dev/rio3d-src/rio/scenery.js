@@ -1,5 +1,6 @@
 /* Escenario lejano y cercano: piedras del río, macizos kársticos con niebla y botes de pescadores. */
 import {roca,ROCM,MUSM} from './rocas.js';
+import {olaY} from '../olas.js';
 import {torsoT,cabezaT} from '../persona.js';
 import {conNiebla} from '../niebla.js';
 import {ridge,fbm} from '../noise.js';
@@ -181,7 +182,7 @@ for(let i=0;i<3;i++)farBoats.push(mkFarBoat(i));
 function placeFarBoat(b,ps){const s=ps+90+Math.random()*160,e=(Math.random()*2-1)*(hw(s)-9);b.position.set(cx(s)+e,0,-s);b.userData.hd=tanAng(s)+Math.PI+(Math.random()-.5)*.8;b.userData.s=s}
 farBoats.forEach(b=>placeFarBoat(b,40+Math.random()*100));
 export function updateFarBoats(dt,ps){for(const b of farBoats){const u=b.userData;if(b.position.z>P.pz+30||-b.position.z>ps+300){placeFarBoat(b,ps);continue}
-  b.visible=Math.abs(b.position.z-P.pz)<scene.fog.far+6;const sp=u.row?.42:.12;b.position.x+=Math.sin(u.hd+Math.PI)*sp*dt;b.position.z-=Math.cos(u.hd+Math.PI)*sp*dt;b.position.y=Math.sin(P.t*.8+u.ph)*.03+Math.sin(P.t*.47+u.ph*2)*.012;b.rotation.set(Math.sin(P.t*.6+u.ph)*.02,-u.hd+Math.PI,Math.sin(P.t*.7+u.ph)*.02+Math.sin(P.t*.31+u.ph)*.012);
+  b.visible=Math.abs(b.position.z-P.pz)<scene.fog.far+6;const sp=u.row?.42:.12;b.position.x+=Math.sin(u.hd+Math.PI)*sp*dt;b.position.z-=Math.cos(u.hd+Math.PI)*sp*dt;b.position.y=Math.sin(P.t*.8+u.ph)*.02+olaY(b.position.x,b.position.z);b.rotation.set(Math.sin(P.t*.6+u.ph)*.02,-u.hd+Math.PI,Math.sin(P.t*.7+u.ph)*.02+Math.sin(P.t*.31+u.ph)*.012);
   /* ceden el paso: si la canoa se acerca, bogan hacia el lado contrario (sin salirse del cauce); si aun así se tocan, se aparta el bote, nunca la canoa */
   {const dxp=b.position.x-P.px,dzp=b.position.z-P.pz,d=Math.hypot(dxp,dzp);let want=0;
     if(d<16){const sb=-b.position.z,eb=b.position.x-cx(sb),ep=P.px-cx(-P.pz),lim=hw(sb)-3.5;let dir=eb>=ep?1:-1;if(dir*eb>lim)dir=Math.abs(eb-ep)<4?-dir:0;want=dir*2.1*clamp(1-(d-4)/12)*clamp(1-(Math.abs(eb-ep)-1)/5);

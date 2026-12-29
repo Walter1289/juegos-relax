@@ -235,3 +235,20 @@ El sendero del bambú ya no termina en un claro: sube por una escalinata de pied
 - `sagrada(padre,roca,y,rad,n)`: soga de tres cabos ceñida al contorno real de la piedra y papeles en zigzag. `malSoga` y `shide` sirven sueltos.
 - `patina(grupo,{edad,seed,alto})`: envejece laca, piedra y madera solo con color por vértice. `tourou(...,'yukimi')`: farol bajo de tejado ancho.
 - `updateOrilla`: peñascos de orilla cada ~84 m, lejos de los lugares; seis conjuntos hechos al arrancar.
+
+## Nacimiento de la cascada (`rio/world.js`, `rio/lm-cascada.js`, v165)
+- `H()` levanta una loma detrás del salto (`LOMA`): meseta en pendiente que se derrama a los lados y se funde con las colinas. `alza.v` guarda los metros que añadió la última llamada a `H`, para decidir color y árboles por la altura de antes.
+- El arroyo (`arroyoZ`) brota de una peña en x=62, baja por la loma y se asoma al borde. En su eje el terreno es liso a propósito: la malla es de 2,6 × 3 m y una zanja no se dibujaría.
+- `arraiga` alarga hacia abajo toda roca grande hasta enterrarla; `cima` coloca una roca por su punto más alto.
+
+## Detalle por campos de distancia (`sdf.js`, v165)
+- `texSDF`: distancia a las fracturas en dos escalas (Voronoi exacto, con zonas intactas). Se lee en la capa «roca» de `pbr.js` (`ROCA_SDF`): corte, canto vencido y hueco oscuro, y se apaga cuando un píxel cubre más de 13 cm.
+- `bordes()` da a cada caja de `bx` el atributo `aBor` (posición en la cara y medias medidas, en metros). Con él: canto gastado y, si la media anchura es negativa, sillería. `fundeLM` lo escala y activa el define `SDF`.
+
+## Olas de Gerstner (`olas.js`, v165)
+- Cuatro trenes; unos 9 cm de valle a cresta en el centro, cero en la orilla. `ola()`/`olaN()` en el sombreador y `olaY()` en JS son la misma cuenta: canoa, linternas, patos, botes y nenúfares (`define OLA`) suben con la ola. El nivel medio baja para que ninguna cresta pase de y=0.
+- `mallaAgua`: anillos alrededor de la cámara; más allá de 62 m, pocos triángulos.
+- «Menos movimiento»: 45 % de la altura.
+
+## Mapeo tonal (`tono.js`, v165)
+- Función `tono()` en espacio de pantalla al final de cada sombreador: sin niebla en `colorspace_fragment`, con niebla al final de `fog_fragment`. Hombro que conserva el color, contraste suave, contención de saturación y tinte de sombras y luces. `espejo()` lo apaga para no aplicarlo dos veces. `?sintono` lo quita. En la cabaña está apagado.

@@ -3,6 +3,9 @@
    resplandor del sol dentro de la niebla (más clara y cálida hacia el sol) y tramado (dithering) que elimina las bandas del degradado. */
 import {ATU,AEREA} from './atmosfera.js';
 import * as THREE from 'three';
+import {OLU} from './olas.js';
+import {TONO} from './tono.js';
+import {SDFT} from './sdf.js';
 import {NU} from './noise.js';
 import {MOJ,SECO,FAROL} from './relieve.js';
 import {VEG} from './pbr.js';
@@ -49,10 +52,13 @@ fogFactor=1.-(1.-fogFactor)*(1.-nvF);
 float scF=pow(max(dot(normalize(vFogWP),fogSunDir),0.),5.)*fogMisc.x*fogFactor;
 gl_FragColor.rgb=mix(gl_FragColor.rgb,mix(min(fogColor*(1.+.055*nvF),vec3(1.)),fogSunCol,clamp(scF,0.,.8)),fogFactor);
 gl_FragColor.rgb+=vec3(1.,.66,.36)*nvFarol(cameraPosition,nvD,nvL);
+#ifdef U_TONO
+gl_FragColor.rgb=tono(gl_FragColor.rgb);
+#endif
 ${DITHER}
 #endif`;
 /* todos los materiales reciben los uniformes de la niebla (también los que ya definen su propio onBeforeCompile) */
-const inject=sh=>{sh.uniforms.fogSunDir=FU.sunDir;sh.uniforms.fogSunCol=FU.sunCol;sh.uniforms.fogMisc=FU.misc;sh.uniforms.noiseTex=NU;sh.uniforms.moj=MOJ;sh.uniforms.seco=SECO;sh.uniforms.farol=FAROL;sh.uniforms.aoV=AO.V;sh.uniforms.aoM=AO.M;sh.uniforms.aoP=AO.P;sh.uniforms.nvA=NV.A;sh.uniforms.nvB=NV.B;sh.uniforms.nvC=NV.C;sh.uniforms.sssL=SSS;sh.uniforms.sssC=SSC;sh.uniforms.vegA=VEG;sh.uniforms.atC=ATU.atC;sh.uniforms.atK=ATU.atK;Object.assign(sh.uniforms,BOU)};
+const inject=sh=>{sh.uniforms.fogSunDir=FU.sunDir;sh.uniforms.fogSunCol=FU.sunCol;sh.uniforms.fogMisc=FU.misc;sh.uniforms.noiseTex=NU;sh.uniforms.moj=MOJ;sh.uniforms.seco=SECO;sh.uniforms.farol=FAROL;sh.uniforms.aoV=AO.V;sh.uniforms.aoM=AO.M;sh.uniforms.aoP=AO.P;sh.uniforms.nvA=NV.A;sh.uniforms.nvB=NV.B;sh.uniforms.nvC=NV.C;sh.uniforms.sssL=SSS;sh.uniforms.sssC=SSC;sh.uniforms.vegA=VEG;sh.uniforms.atC=ATU.atC;sh.uniforms.atK=ATU.atK;Object.assign(sh.uniforms,BOU);Object.assign(sh.uniforms,OLU);sh.uniforms.tmP=TONO.P;sh.uniforms.sdfT=SDFT};
 Object.defineProperty(THREE.Material.prototype,'onBeforeCompile',{configurable:true,
   get(){return this._obc||inject},
   set(f){const w=(sh,r)=>{inject(sh);f(sh,r)};w.toString=()=>f.toString()+'/*fogfx*/';this._obc=w}});

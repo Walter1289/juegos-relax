@@ -1,4 +1,5 @@
 /* Entorno: cielo, sol/luna, estrellas, ciclo del día (setEnv/applyEnv) y agua. */
+import {OLU,OLGLSL,mallaAgua} from '../olas.js';
 import {BOU,BOGLSL} from '../sombrabote.js';
 import {atmosfera,AEREA} from '../atmosfera.js';
 import {ONU,ONGLSL} from '../ondas.js';
@@ -91,11 +92,11 @@ export function applyEnv(px,pz){
   S.glowK=clamp(env.night*1.2+.25,0,1);
 }
 /* ---------- agua: refleja el cielo (degradado, nubes, sol y luna) y se funde con la niebla ---------- */
-export const water=new THREE.Mesh(new THREE.PlaneGeometry(1000,1000),new THREE.ShaderMaterial({
-  uniforms:{...SU,t:{value:0},ruf:{value:0},...NVU,...RFU,...CAU,...ONU,...SHU,...BOU,fwP:{value:[new THREE.Vector3(),new THREE.Vector3()]},fwC:{value:[new THREE.Color(0,0,0),new THREE.Color(0,0,0)]},deep:{value:new THREE.Color('#5a8f9c')},shallow:{value:new THREE.Color('#a3c8c4')},fog:{value:new THREE.Color()},
+export const water=new THREE.Mesh(mallaAgua(),new THREE.ShaderMaterial({
+  uniforms:{...SU,...OLU,t:{value:0},ruf:{value:0},...NVU,...RFU,...CAU,...ONU,...SHU,...BOU,fwP:{value:[new THREE.Vector3(),new THREE.Vector3()]},fwC:{value:[new THREE.Color(0,0,0),new THREE.Color(0,0,0)]},deep:{value:new THREE.Color('#5a8f9c')},shallow:{value:new THREE.Color('#a3c8c4')},fog:{value:new THREE.Color()},
     lDir:{value:new THREE.Vector3(0,1,0)},lCol:{value:new THREE.Color()},fogN:{value:22},fogF:{value:250},fogSunDir:FU.sunDir,fogSunCol:FU.sunCol,fogMisc:FU.misc},
-  vertexShader:'varying vec3 vW;void main(){vec4 w=modelMatrix*vec4(position,1.);vW=w.xyz;gl_Position=projectionMatrix*viewMatrix*w;}',
-  fragmentShader:`varying vec3 vW;uniform float t,fogN,fogF,ruf;uniform vec3 fwP[2],fwC[2];uniform vec3 deep,shallow,fog,lDir,lCol,fogSunDir,fogSunCol,atC;uniform vec4 fogMisc;
+  vertexShader:'varying vec3 vW;'+OLGLSL+'void main(){vec4 w=modelMatrix*vec4(position,1.);w.xyz+=ola(w.xz,distance(w.xyz,cameraPosition));vW=w.xyz;gl_Position=projectionMatrix*viewMatrix*w;}',
+  fragmentShader:`${OLGLSL}varying vec3 vW;uniform float t,fogN,fogF,ruf;uniform vec3 fwP[2],fwC[2];uniform vec3 deep,shallow,fog,lDir,lCol,fogSunDir,fogSunCol,atC;uniform vec4 fogMisc;
   ${SKYGLSL}
   ${NVPARS}${RFGLSL}${CAGLSL}${ONGLSL}${SHGLSL}${BOGLSL}${WNGLSL}
   void main(){
@@ -112,10 +113,12 @@ export const water=new THREE.Mesh(new THREE.PlaneGeometry(1000,1000),new THREE.S
      rz*=.16*(1.+.8*gu)*(1.-smoothstep(12.,90.,dist));dx+=rz.x;dz+=rz.y;}
     /* ondas simuladas: estela, remos, gotas y rebotes */
     vec3 og=dist<40.?ondas(vW.xz):vec3(0.);dx+=og.x*.7;dz+=og.y*.7;
+    /* olas de Gerstner: la pendiente se exagera para que el reflejo del cielo las dibuje, y muere lejos */
+    float olF=1.-smoothstep(35.,120.,dist);vec3 ol=olF>0.?olaN(vW.xz)*olF:vec3(0.);dx+=ol.x*2.6;dz+=ol.y*2.6;
     vec3 n=normalize(vec3(-dx*.6,1.,-dz*.6));
     float fr=pow(1.-max(dot(n,v),0.),3.);
     vec3 base=mix(deep,shallow,.5+.5*sin(p.x*.05+p.y*.04+t*.1));
-    base*=mix(1.,.45,night);
+    base*=mix(1.,.45,night)*(1.+.13*ol.z);
     float lod=1.-smoothstep(8.,70.,dist);   /* detalle fino de superficie: baja amplitud, media cero y desvanecido con la distancia (sin parpadeo) */
     base*=1.-.06*gu;
     base*=1.+(1.+1.6*gu)*(sin(p.x*3.1+p.y*2.3+t*.9)*sin(p.y*2.7-p.x*1.9-t*.7)*.045+sin(p.x*7.3-p.y*5.1+t*.6)*sin(p.y*6.1+p.x*4.7-t*.5)*.02)*lod;
@@ -138,6 +141,7 @@ export const water=new THREE.Mesh(new THREE.PlaneGeometry(1000,1000),new THREE.S
     if(dist<40.){float of=1.-smoothstep(16.,40.,dist);vec2 vd=normalize(v.xz+vec2(1e-4)),ld=normalize(vd+vec2(-vd.y,vd.x)*.8);float ol=dot(og.xy,ld);   /* luz de costado respecto a la mirada: así se dibujan los dos brazos de la estela */
      c=mix(c,mix(hor,vec3(1.),.5)*(1.-night*.55),smoothstep(.035,.36,ol)*.46*of);c*=1.-smoothstep(.035,.36,-ol)*.32*of;}
     float shA=sombraAgua(vW);if(dist<30.)shA=min(shA,sombraCasco(vW));c+=base*vec3(1.05,1.,.86)*clamp(cau*2.8,-.32,1.15)*(1.-clamp(fr*.9+.26,0.,1.))*mix(.25,1.,shA);
+    c=mix(c,mix(hor,vec3(1.),.45)*(1.-night*.6),smoothstep(.35,1.,ol.z)*.1);
     c*=mix(vec3(.66,.7,.8),vec3(1.),shA);
     /* el brillo directo casi no sigue las ondas simuladas: si lo hiciera, la lluvia sobre el camino de luna titilaría (WCAG 2.3.1) */
     vec3 h=normalize(lDir+v),nq=normalize(n+vec3(og.x,0.,og.y)*.32);c+=shA*lCol*pow(max(dot(nq,h),0.),90.)*.6;
@@ -150,4 +154,4 @@ export const water=new THREE.Mesh(new THREE.PlaneGeometry(1000,1000),new THREE.S
 #include <colorspace_fragment>
     ${DITHER}
 }`}));
-water.rotation.x=-Math.PI/2;scene.add(water);
+water.rotation.x=-Math.PI/2;water.renderOrder=1;water.frustumCulled=false;scene.add(water);   /* tras lo opaco: lo que tapan la orilla y los edificios no se calcula */

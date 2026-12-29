@@ -6,6 +6,7 @@
    No usa UV: se proyecta por el eje dominante de la normal, en metros, desde la posición sin viento (las hojas no «nadan» al mecerse la copa).
    El color sigue siendo el del material o la instancia: los mapas solo lo modulan alrededor de su valor. */
 import * as THREE from 'three';
+import {ROCA_SDF} from './sdf.js';
 import {gn,celda} from './noise.js';
 /* fbm que se repite cada p celdas */
 const fbm=(x,y,oct,p)=>{let s=0,a=1,t=0;for(let i=0;i<oct;i++,a*=.5,x*=2,y*=2,p*=2){s+=gn(x+i*p,y,p)*a;t+=a}return s/t};
@@ -73,6 +74,10 @@ SC.begin_vertex+='\n'+ON+` vec3 vgS=vec3(length(modelMatrix[0].xyz),length(model
 #endif
 `;
 SC.color_pars_fragment+='\n'+ON+`uniform mediump sampler2DArray vegA;
+#ifndef U_SDF
+#define U_SDF
+uniform sampler2D sdfT;
+#endif
 #if !(defined(USE_NORMALMAP_TANGENTSPACE)||defined(LACA)||defined(METAL)||defined(ROCA)||defined(CANA))
 uniform vec4 moj;
 #endif
@@ -88,7 +93,7 @@ SC.color_fragment+='\n'+ON+` {vec3 a=abs(vVn),px=dFdx(vVp),py=dFdy(vVp);vec2 u;
  if(vL<.5&&diffuseColor.b>diffuseColor.g*1.05&&diffuseColor.r>diffuseColor.b){vL=6.;u*=1.35;vgX*=1.35;vgY*=1.35;}   /* copa rosada: flores en vez de hojas */
 #endif
  vgT=textureGrad(vegA,vec3(u,vL),vgX,vgY);
- /* rugosidad de cada capa: hoja encerada, aguja, musgo, hierba, arena, roca, pétalo, corteza; varía con el tono de cada pieza y sube en los huecos */
+${ROCA_SDF} /* rugosidad de cada capa: hoja encerada, aguja, musgo, hierba, arena, roca, pétalo, corteza; varía con el tono de cada pieza y sube en los huecos */
  const float RC[8]=float[8](.54,.66,.93,.7,.9,.8,.84,.95);vgR=RC[int(vL+.5)]-(vgT.a-.5)*.45+(1.-vgT.b)*.3;
 #ifdef RUG
  vgR+=(vRug-.6)*.7;

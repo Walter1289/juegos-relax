@@ -4,7 +4,7 @@ import {sombrasSucias} from '../sombras.js';
 import * as THREE from 'three';
 import {vn,hash,sm} from './util.js';
 import {fbm,warp,patch} from '../noise.js';
-import {COLS,ROWS,BACK,DX,DZ,bambooAt,bambooClear,gardenAt,forestAt,H,cx,hw,SE,clearAt,castleClear,castleMask,BLOCK} from './world.js';
+import {alza,COLS,ROWS,BACK,DX,DZ,bambooAt,bambooClear,gardenAt,forestAt,H,cx,hw,SE,clearAt,castleClear,castleMask,BLOCK} from './world.js';
 import {tmp,cBed,cG1,cG2,cSand,cHi,cTop,cBam,cSeasG,cGold,cGold2,cPetal,cGravel,MAXT,V3,Q,UP,S3,M4,crownM,trunkM,BLOS,SBLOS,SBBLOS,BRD,umbM,UMB,pineM,PINE,bushM,BBLOS,BUSH,bambM,BAMB,bleafM,BLEAF,reedM,REED,padM,lotM,tPos,tCol,tSue,tGeo,LEJ} from './props.js';
 let anchor={a:1e9,b:1e9};
 const cSnA=new THREE.Color('#dfe8f2'),cSnB=new THREE.Color('#cfdcec');   // invierno: sombras azuladas de la nieve en lugar de flores doradas
@@ -23,7 +23,7 @@ function* rebuild(ax,as){
   for(let j=0;j<ROWS;j++){if(j%5===0)yield;
     const s=s0+j*DZ,bam=bambooAt(s),ga=gardenAt(s),fo=forestAt(s);
     for(let i=0;i<COLS;i++){
-      const x=x0+i*DX,y=H(x,s),o=(j*COLS+i)*3;
+      const x=x0+i*DX,y=H(x,s),yb=y-alza.v,o=(j*COLS+i)*3;
       tPosS[o]=x;tPosS[o+1]=y;tPosS[o+2]=-s;
       const d=Math.abs(x-cx(s))-hw(s),n=Math.min(1,Math.max(0,.5+warp(x*.028,s*.028)*1.1)),j2=fbm(x*.09,s*.09,2)*.045,bd=d+fbm(x*.13+40,s*.13,2)*2.2*sm(.3,2,d);
       tSueS[o/3]=d<0?1:Math.max(1-sm(.5,3.5,bd),castleMask(x,s)*.9);
@@ -31,14 +31,14 @@ function* rebuild(ax,as){
       else{
         tmp.copy(cG1).lerp(cG2,n);
         tmp.lerp(cSand,1-sm(.5,3.5,bd));
-        tmp.lerp(cHi,sm(6,13,y)*.8);tmp.lerp(cTop,sm(13,24,y));if(bam>0)tmp.lerp(cBam,bam*sm(0,5,d)*.65);if(SE.gk)tmp.lerp(cSeasG,SE.gk*sm(.4,3,d)*(1-bam*.6));
+        tmp.lerp(cHi,sm(6,13,yb)*.8);tmp.lerp(cTop,sm(13,24,yb));if(bam>0)tmp.lerp(cBam,bam*sm(0,5,d)*.65);if(SE.gk)tmp.lerp(cSeasG,SE.gk*sm(.4,3,d)*(1-bam*.6));
         if(ga>.05){const pk=vn(x*.11+3,s*.11+7);if(pk>.5)tmp.lerp(cPetal,ga*sm(.5,.8,pk)*.42*sm(.4,3,d))}
         {const cm=castleMask(x,s);if(cm>0)tmp.lerp(cGravel,cm*.9)}
         {const gn=vn(x*.03+50,s*.03+20);const gk=sm(.5,.72,gn)*sm(.4,2.5,d)*(1-sm(9,26,d));if(gk>0)tmp.lerp(SE.snow?(vn(x*.2,s*.2)>.5?cSnA:cSnB):(vn(x*.2,s*.2)>.5?cGold:cGold2),gk*(SE.snow?.7:.85))}
       }
       tColS[o]=tmp.r+j2;tColS[o+1]=tmp.g+j2;tColS[o+2]=tmp.b+j2;
       // árboles
-      if(d>5&&y<17&&np<MAXT&&!clearAt(s,d)&&!castleClear(x,s)&&!(bam>0&&bambooClear(x,s))){
+      if(d>5&&yb<17&&np<MAXT&&!clearAt(s,d)&&!castleClear(x,s)&&!(bam>0&&bambooClear(x,s))){
         const r=hash(x*3.1,s*1.7);
         const dens=.05*(.5+vn(x*.03+9,s*.03))*(d<34?.75:1)+(d<36?(.05+.09*fo)*(1-d/44):0)*(.6+.8*vn(x*.07,s*.07))+(d<60?ga*.11*(1-d/70):0);
         if(r<dens*(1-bam*.92)){
@@ -64,7 +64,7 @@ function* rebuild(ax,as){
     }
   }
   for(let j=0;j<ROWS;j++){if(j%5===0)yield;const s=s0+j*DZ,ga=gardenAt(s),bam=bambooAt(s);
-    for(let i=0;i<COLS;i+=1){const x=x0+i*DX,d=Math.abs(x-cx(s))-hw(s);if(d<2.2||d>55||nb>=2380||clearAt(s,d)||castleClear(x,s)||(bam>0&&bambooClear(x,s)))continue;const y=H(x,s);if(y>15)continue;
+    for(let i=0;i<COLS;i+=1){const x=x0+i*DX,d=Math.abs(x-cx(s))-hw(s);if(d<2.2||d>55||nb>=2380||clearAt(s,d)||castleClear(x,s)||(bam>0&&bambooClear(x,s)))continue;const y=H(x,s);if(y-alza.v>15)continue;
       const r=hash(x*2.3+1,s*1.3);if(r>(.05+ga*.2)*(1-bam*.8))continue;
       const ox=(hash(x,s+9)-.5)*DX,oz=(hash(s,x+9)-.5)*DZ,sc=.7+hash(x+8,s)*.9+ga*.3;V3.set(x+ox,H(x+ox,s+oz)-.1,-(s+oz));Q.setFromAxisAngle(UP,hash(s,x)*6.28);S3.set(sc*1.2,sc,sc*1.1);M4.compose(V3,Q,S3);
       stM(bushM,nb,M4);stC(bushM,nb,tmp.set(ga>.25&&hash(x,s+5)<.55?SBBLOS[(hash(x,s)*4)|0]:BUSH[(hash(s,x+2)*4)|0]));nb++}}

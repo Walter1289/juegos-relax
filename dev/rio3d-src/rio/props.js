@@ -44,8 +44,9 @@ const lotGeo=(()=>{const gs=[],petal=(a,tilt,r,len,w)=>{const g=new THREE.ConeGe
   for(let i=0;i<5;i++)gs.push(petal(i/5*6.283+.5,.5,.02,.17,.055));
   const ce=new THREE.IcosahedronGeometry(.05,0);ce.translate(0,.07,0);const cc=new Float32Array(ce.attributes.position.count*3);for(let i=0;i<cc.length;i+=3){cc[i]=1.1;cc[i+1]=.86;cc[i+2]=.34}ce.setAttribute('color',new THREE.BufferAttribute(cc,3));ce.deleteAttribute('uv');gs.push(ce);
   const g=mergeGeometries(gs);g.computeVertexNormals();return g})();
-export const padM=new THREE.InstancedMesh(padGeo,new THREE.MeshToonMaterial({gradientMap:toonGrad,color:0xffffff,vertexColors:true}),700);
-export const lotM=new THREE.InstancedMesh(lotGeo,hoja(new THREE.MeshToonMaterial({gradientMap:toonGrad,color:0xffffff,vertexColors:true,side:THREE.DoubleSide}),1),224);
+const OLA=m=>{m.defines=Object.assign({},m.defines,{OLA:''});return m};
+export const padM=new THREE.InstancedMesh(padGeo,OLA(new THREE.MeshToonMaterial({gradientMap:toonGrad,color:0xffffff,vertexColors:true})),700);
+export const lotM=new THREE.InstancedMesh(lotGeo,OLA(hoja(new THREE.MeshToonMaterial({gradientMap:toonGrad,color:0xffffff,vertexColors:true,side:THREE.DoubleSide}),1)),224);
 [pineM,crownM,trunkM,padM,lotM].forEach(m=>{m.frustumCulled=false;scene.add(m)});
 /* versión lejana de las plantas grandes: misma silueta y mismo material, con los vértices soldados (unas cinco veces menos trabajo de vértices) y normales suaves.
    cullInstances reparte cada planta en una u otra según la distancia */

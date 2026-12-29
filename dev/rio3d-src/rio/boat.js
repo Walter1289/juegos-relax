@@ -1,6 +1,7 @@
 /* Canoa y lanchero: casco, remos, personaje (3ª persona) y su animación por fotograma.
    Movimiento: la canoa se mece con muelles (no con senos fijos), el farol cuelga como un péndulo y el lanchero rema con brazos articulados,
    respira, mira alrededor y descansa entre remadas. */
+import {olaY} from '../olas.js';
 import {torsoT,cabezaT,mangaT,antebrazoT,lotoT} from '../persona.js';
 import {toonGrad,tex,gustAt,bake} from '../style.js';
 import * as THREE from 'three';
@@ -139,7 +140,9 @@ export function placeBoat(){
   const tr=-P.steer*.05-yr*.11+BD.sr+(Math.sin(t*.7)*.008+Math.sin(t*1.13+2)*.006)*ck,tp=-Math.abs(yr)*.045+BD.sp+clamp(acc,-2,2)*.012+(Math.sin(t*.8)*.004+Math.sin(t*.47+.6)*.005)*ck;
   BD.rollV+=((tr-BD.roll)*30-BD.rollV*6.6)*dt;BD.roll+=BD.rollV*dt;
   BD.pitchV+=((tp-BD.pitch)*24-BD.pitchV*6)*dt;BD.pitch+=BD.pitchV*dt;
-  boat.position.set(P.px,bob*.6,P.pz);boat.rotation.order='YXZ';boat.rotation.set(BD.pitch,-P.psi,BD.roll);
+  const ol=olaY(P.px,P.pz),of=Math.sin(P.psi),oc=-Math.cos(P.psi);   /* sube con la ola y asoma la proa: promedio de proa y popa */
+  const oa=olaY(P.px+of*2,P.pz+oc*2),ob=olaY(P.px-of*2,P.pz-oc*2);BD.ol=(ol+oa+ob)/3;BD.op=(oa-ob)*.25*.6;
+  boat.position.set(P.px,bob*.6+BD.ol,P.pz);boat.rotation.order='YXZ';boat.rotation.set(BD.pitch+BD.op,-P.psi,BD.roll);
   /* farol: péndulo de 0,3 m que responde a los giros, a los cambios de velocidad y a las rachas */
   {const w2=32,dp=1.5,gu=(gustAt(P.px,P.pz)-.4)*.05*ck;
     BD.lzv+=(-w2*BD.lz-dp*BD.lzv+(yr*Math.max(.6,P.v)*1.4-BD.rollV*2.2+gu*8)*ck)*dt;BD.lz=clamp(BD.lz+BD.lzv*dt,-.5,.5);
