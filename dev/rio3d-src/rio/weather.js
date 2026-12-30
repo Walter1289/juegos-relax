@@ -33,21 +33,21 @@ const snTex=(()=>{const c=document.createElement('canvas');c.width=c.height=32;c
 const snM=new THREE.PointsMaterial({map:snTex,color:0xffffff,size:.27,transparent:true,opacity:0,depthWrite:false,fog:false,sizeAttenuation:true});
 const snL=new THREE.Points(snG,snM);snL.frustumCulled=false;snL.visible=false;snL.layers.set(1);scene.add(snL);
 // montañas kársticas de tinta en el horizonte
-const ridges=[[480,150,.55,3.1],[545,200,.4,7.7],[610,260,.28,12.9]].map(([r,hb,t,seed])=>{
+const ridges=[[480,150,.55,3.1],[545,200,.4,7.7],[610,260,.28,12.9]].map(([r,hb,t,seed],nR)=>{
   const N=220,pos=new Float32Array((N+1)*2*3),idx=[];
   for(let i=0;i<=N;i++){const th=i/N*Math.PI*2,c=Math.cos(th),s=Math.sin(th);
     const n1=vn(c*2.2+seed,s*2.2+seed),n2=vn(c*8+seed*2,s*8+seed),sp=Math.pow(Math.max(0,n2-.5)/.5,1.4);
     const h=hb*(.3+.55*Math.pow(n1,1.5)+.9*sp);
     pos.set([c*r,-40,s*r,c*r,h,s*r],i*6);if(i<N){const a=i*2;idx.push(a,a+1,a+2,a+1,a+3,a+2)}}
   const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.BufferAttribute(pos,3));g.setIndex(idx);
-  const m=new THREE.Mesh(g,new THREE.ShaderMaterial({side:THREE.DoubleSide,fog:false,depthWrite:false,
+  const m=new THREE.Mesh(g,new THREE.ShaderMaterial({side:THREE.DoubleSide,fog:false,
     uniforms:{col:{value:new THREE.Color()},hor:{value:new THREE.Color()},hm:{value:hb*1.3},...NVU},
-    vertexShader:'varying float vY;varying vec3 vNW;void main(){vY=position.y;vNW=(modelMatrix*vec4(position,1.)).xyz;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}',
+    vertexShader:'varying float vY;varying vec3 vNW;void main(){vY=position.y;vNW=(modelMatrix*vec4(position,1.)).xyz;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);gl_Position.z=gl_Position.w*'+(.99998-nR*.00001).toFixed(5)+';}',
     fragmentShader:`varying float vY;varying vec3 vNW;uniform vec3 col,hor;uniform float hm;${NVPARS}void main(){vec3 c=mix(hor,col,smoothstep(hm*.04,hm*.75,vY));c=mix(c,nvC,nieblaVol(cameraPosition,normalize(vNW-cameraPosition),130.));gl_FragColor=vec4(c,1.);
 #include <colorspace_fragment>
 ${DITHER}
 }`}));
-  m.renderOrder=-8;m.frustumCulled=false;m.layers.set(1);m.userData.t=t;scene.add(m);return m});
+  m.renderOrder=2;/* tras lo opaco, pegadas al fondo del volumen: solo se calcula lo que queda a la vista */m.frustumCulled=false;m.layers.set(1);m.userData.t=t;scene.add(m);return m});
 export const _c=new THREE.Color(),_c2=new THREE.Color();
 let nvIni=0;
 /* mirador alto (la torre del castillo): 0 a ras del río … 1 arriba. Desde ahí lo que importa es ver el valle: la bruma se abre hasta unos 150 m y solo

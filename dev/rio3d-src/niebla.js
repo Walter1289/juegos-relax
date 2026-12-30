@@ -27,7 +27,7 @@ float nieblaVol(vec3 ro,vec3 rd,float L){if(nvA.x<.0005)return 0.;
  if(L>12.)s+=nvCapa(ro+rd*min(24.,L),vec2(.0013,-.0007))*clamp((L-12.)/26.,0.,1.)*26.;
  if(L>38.)s+=nvCapa(ro+rd*min(65.,L),vec2(-.0009,.0006))*clamp((L-38.)/60.,0.,1.)*60.;
  return 1.-exp(-s*nvA.x);}
-float nvFarol(vec3 ro,vec3 rd,float L){float r=0.;if(nvB.z>.001)for(int i=0;i<4;i++){if(farol[i].w>.01){vec3 q=ro-farol[i].xyz;float b=dot(rd,q),d2=dot(q,q)-b*b;/* solo rayos que pasan a menos de 8 m del farol */if(d2<64.){float s=inversesqrt(max(d2,.12));r+=farol[i].w*s*(atan((L+b)*s)-atan(b*s))*(1.-d2/64.);}}}return r*nvB.z;}
+float nvFarol(vec3 ro,vec3 rd,float L){float r=0.;if(nvB.z>.001)for(int i=0;i<4;i++){if(farol[i].w>.01){vec3 q=ro-farol[i].xyz;float b=dot(rd,q),d2=dot(q,q)-b*b;/* solo rayos que pasan a menos de 8 m del farol */if(d2<64.){float s=inversesqrt(max(d2,.12));float u=(L+b)*s,w=b*s;r+=farol[i].w*s*atan(u-w,1.+u*w)*(1.-d2/64.);/* resta de dos arcotangentes en una sola */}}}return r*nvB.z;}
 #endif
 `;
 /* para materiales sin niebla propia (macizos): añade solo la capa volumétrica */

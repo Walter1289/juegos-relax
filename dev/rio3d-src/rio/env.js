@@ -22,7 +22,7 @@ export {env,todName};
 export const sky=new THREE.Mesh(new THREE.SphereGeometry(700,24,16),new THREE.ShaderMaterial({
   side:THREE.BackSide,depthWrite:false,fog:false,
   uniforms:{...SU,...NVU},
-  vertexShader:'varying vec3 vP;void main(){vP=position;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}',
+  vertexShader:'varying vec3 vP;void main(){vP=position;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);gl_Position.z=gl_Position.w*.99999;}',
   fragmentShader:`varying vec3 vP;${SKYGLSL}${NVPARS}
   void main(){vec3 d=normalize(vP);
    vec3 c=skyBase(d);
@@ -34,7 +34,7 @@ export const sky=new THREE.Mesh(new THREE.SphereGeometry(700,24,16),new THREE.Sh
 #include <colorspace_fragment>
    ${DITHER}
 }`}));
-sky.renderOrder=-10;scene.add(sky);
+sky.renderOrder=3;/* lo último de lo opaco: así no se pinta el cielo que luego tapan edificios y árboles (weather.js: montañas en 2) */scene.add(sky);
 export const sunS=spr(0xffe2b0,140),moonS=spr(0xdfe6ff,70);scene.add(sunS,moonS);
 /* estrellas: mismas 450 posiciones de siempre; ahora con tamaño, brillo y tinte propios, un parpadeo muy lento y las nubes las tapan */
 const starG=new THREE.BufferGeometry(),sp=new Float32Array(450*3),sab=new Float32Array(450*2),stc=new Float32Array(450*3);
@@ -53,7 +53,7 @@ export const stars=new THREE.Points(starG,new THREE.ShaderMaterial({transparent:
    float occ=1.-cloudL(d,0.,.3).a;
    vA=clamp(night*1.1,0.,1.)*h*occ*(.8+.2*ab.y)*tw*(1.-moonI*pow(max(dot(d,moonDir),0.),30.));
    vC=tc;gl_PointSize=ab.x*pr;
-   gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}`,
+   gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);gl_Position.z=gl_Position.w*.999985;/* detrás de las montañas, delante del cielo */}`,
   fragmentShader:`varying vec3 vC;varying float vA;
   void main(){float r=length(gl_PointCoord-.5)*2.;float a=smoothstep(1.,.15,r)*vA;if(a<.004)discard;gl_FragColor=vec4(vC,a);
 #include <colorspace_fragment>

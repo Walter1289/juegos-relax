@@ -416,3 +416,10 @@ Primera medición en iPad (`?medir=4`, V 0.180, 1180×688, dpr 2, a 1,5×), Aman
 - Pasos largos partidos: normales del terreno por filas (antes 10–14 ms de golpe), `cajaDe` con orden nativo (40 → <1), `parte` cede el paso, `volumen` sin objetos intermedios.
 - Los programas de un lugar ya no se sueltan al dejarlo atrás (`usedTimes++` en `calienta.js`).
 - Ojo al medir en localhost sin KHR_parallel_shader_compile: los `getProgramParameter` de cientos de ms son del navegador de pruebas.
+
+## Templo de noche (V 0.186)
+
+- Cerca del 85 % del costo de esa escena son píxeles; los efectos juntos son un 28 % y el resto es dibujo base. No hay una pieza única que quitar.
+- **Espejo del agua**: solo se dibuja si se ve agua (`hayAgua` en `main.js`, `espejoAlaVista` en `reflejo.js`). De cara al templo: 0 en 60 cuadros (antes 15, a unos 13 ms cada uno en el iPad). Al volver la vista se rehace en ese mismo cuadro.
+- **Cielo y montañas después de lo opaco**, pegados al fondo del volumen de profundidad (`gl_Position.z=w*.9999…`): lo que tapan edificios y árboles no se calcula. Orden de fondo: cielo .99999, estrellas .999985, montañas .99998–.99996.
+- Luz de faroles en la niebla con una arcotangente en vez de dos; sombra tenue (<.45) con 4 lecturas en vez de 9.

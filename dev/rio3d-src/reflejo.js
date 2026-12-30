@@ -32,11 +32,13 @@ const OC=[],PUN=[];export const puntos=m=>{PUN.push(m);return m};
 const tam=new THREE.Vector2(),ojo=new THREE.PerspectiveCamera(),pl=new THREE.Plane(),cp=new THREE.Vector4(),qv=new THREE.Vector4(),v=new THREE.Vector3(),at=new THREE.Vector3(),UP=new THREE.Vector3(0,1,0),NEG=new THREE.Color(0),cc=new THREE.Color();
 let n=0,esp=0,rt=null,yAct=0,k=0;
 /* y: altura del plano pedido o null (sin reflejo) · cada: un dibujo cada tantos fotogramas · luz: direccional cuya sombra se omite en el espejo */
+/* el agua fuera de pantalla no necesita espejo; al volver a verse se rehace en ese mismo cuadro */
+let oculta=false;export const espejoAlaVista=si=>{if(si&&oculta)n=0;oculta=!si};
 export function espejo(R,scene,cam,dt,y,cada,luz,lejos,grupos,plantas){const P=RF.P.value;
   /* cambiar de plano: se funde a cero, se cambia y vuelve */
   const quiere=y!==null&&cam.position.y>y+.15?1:0;if(quiere&&y!==yAct&&k<.02){yAct=y;n=0}
   const meta=quiere&&y===yAct?1:0;k+=(meta-k)*Math.min(1,dt*(meta?2.2:5));if(!meta&&k<.012)k=0;P.x=k;P.y=yAct;
-  if(!meta||(luz&&luz.shadow&&!luz.shadow.map)||(n%cada===0&&n>0&&R.shadowMap.needsUpdate&&esp++<1)||n++%cada)return;   /* si toca rehacer el mapa de sombras, el espejo espera al siguiente: así no caen dos trabajos en el mismo fotograma.
+  if(oculta||!meta||(luz&&luz.shadow&&!luz.shadow.map)||(n%cada===0&&n>0&&R.shadowMap.needsUpdate&&esp++<1)||n++%cada)return;   /* si toca rehacer el mapa de sombras, el espejo espera al siguiente: así no caen dos trabajos en el mismo fotograma.
      Antes del primer mapa de sombras three enlazaría una textura del tipo equivocado */
   esp=0;marca('reflejo');const s=R.getDrawingBufferSize(tam),e=Math.min(.5,Math.sqrt(1.3e5/(s.x*s.y))),w=Math.max(32,Math.floor(s.x*e)),h=Math.max(32,Math.floor(s.y*e));
   if(!rt){rt=new THREE.WebGLRenderTarget(w,h);rt.isXRRenderTarget=true;rt.texture.colorSpace=THREE.SRGBColorSpace;RF.T.value=rt.texture}else if(rt.width!==w||rt.height!==h)rt.setSize(w,h);

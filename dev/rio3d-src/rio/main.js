@@ -19,7 +19,7 @@ import {iniciaSombras,silueta,sombrasPaso,sombrasListas,SHU} from '../sombras.js
 import {reedM,LEJ,LEJ2,sakM,pineM,crownM,trunkM,umbM,bushM,bambM,bleafM,padM,lotM} from './props.js';
 import {causticas,causeRio,causeEstanque} from '../caustica.js';
 import {SU} from './skyfx.js';
-import {espejo,sinEspejo,AT,aguaNiebla} from '../reflejo.js';
+import {espejo,espejoAlaVista,sinEspejo,AT,aguaNiebla} from '../reflejo.js';
 import {dir} from './core.js';
 import {boat} from './boat.js';
 import * as THREE from 'three';
@@ -74,6 +74,14 @@ const tierraEn=(x,z)=>{const s=-z;if(Math.abs(x-cx(s))-hw(s)>-1.3)return true;if
 let last=performance.now();
 /* cada cuántos fotogramas se rehace el espejo: lejos de la orilla el agua ocupa poco y cambia despacio */
 const cadencia=(q,pz)=>{const d=pz?0:Math.abs(cam.position.x-cx(-cam.position.z))-hw(-cam.position.z);return(q===2?3:4)+(det()<.6?1:0)+(d>9?3:d>3?1:0)};
+/* ¿se ve algo de agua? Estanque: su esfera. Río: puntos de la lámina, apretados cerca y espaciados lejos, con un 15 % de margen fuera de pantalla.
+   (Esferas no sirven: parado en la orilla y de espaldas, la más cercana envuelve la cámara) */
+const _vf=new THREE.Frustum(),_vm=new THREE.Matrix4(),_ve=new THREE.Sphere(),LEJ_A=[0,1.5,3,5,8,12,17,24,34,48,66,90,120,140];
+function hayAgua(pz,y){cam.updateMatrixWorld();const e=_vm.multiplyMatrices(cam.projectionMatrix,cam.matrixWorldInverse).elements;
+  if(pz)return _vf.setFromProjectionMatrix(_vm).intersectsSphere(_ve.set(_pv.set(pz[0],y,pz[1]),pz[2]+1));
+  const s0=-cam.position.z;for(const d of LEJ_A)for(let g=-1;g<2;g+=2){const s=s0+d*g,h=hw(s)+.5,c=cx(s);for(let u=-1;u<=1;u+=.125){const x=c+u*h,z=-s,w=e[3]*x+e[11]*z+e[15];if(w<=.1)continue;
+    if(Math.abs(e[0]*x+e[8]*z+e[12])<w*1.15&&Math.abs(e[1]*x+e[9]*z+e[13])<w*1.15)return true}}
+  return false}
 const enEspejo=si=>{plantasEspejo(si);lugaresEspejo(si)};
 function* lejanos(){yield* lmMade.values();for(const b of farBoats.values())yield b&&b.isObject3D?b:null}
 const velo=addVignette(scene);addPaper();siempre(velo);cam.layers.enable(1);const _pv=new THREE.Vector3();let botF=false;
@@ -153,6 +161,7 @@ function frame(now,manual){
   if(medir)medirAntes();
   if(!cr&&(!manual||window.__rfTest)){let y=0,dm=17,pz=null;for(const [,g] of lmMade){const A=g.userData.plano;if(!A||g.userData.job)continue;for(const m of A){m.getWorldPosition(_pv);const d=Math.hypot(_pv.x-cam.position.x,_pv.z-cam.position.z);if(d<dm&&cam.position.y>_pv.y&&cam.position.y-_pv.y<9){dm=d;y=_pv.y;pz=[_pv.x,_pv.z,Math.max(m.scale.x,m.scale.z)]}}}
     if(pz)causeEstanque(pz[0],pz[1],pz[2],y);else causeRio(-cam.position.z,cx,hw,0);
+    espejoAlaVista(hayAgua(pz,y));
     const q=X.fx?X.fx():2;espejo(R,scene,cam,dt,q===0||window.__sinRf||(medir&&sinReflejo())||!SHU.shMap.value?null:y,cadencia(q,pz),dir,det()<.8?95:130,lejanos(),enEspejo)}
   if(!cr&&(!manual||window.__rfTest)&&SHU.shMap.value)sumergido(R,scene,cam,dt,(!X.fx||X.fx()>0)&&!window.__sinRfr,dir);
   if(!manual){X.render();X.valla();sombrasListas();if(medir)medirDespues();if(SONDA)sondaMide(()=>sumergido(R,scene,cam,0,true,dir),()=>espejo(R,scene,cam,0,0,1,dir,130,lejanos(),enEspejo))}

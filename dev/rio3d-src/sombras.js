@@ -11,7 +11,9 @@ const SC=THREE.ShaderChunk;
  const nuevo=`vec2 tx=1./shadowMapSize,uv=shadowCoord.xy*shadowMapSize,bs=floor(uv+.5);float s=uv.x+.5-bs.x,t=uv.y+.5-bs.y;bs=(bs-.5)*tx;
  vec3 uw=vec3(4.-3.*s,7.,1.+3.*s),vw=vec3(4.-3.*t,7.,1.+3.*t),uo=vec3((3.-2.*s)/uw.x-2.,(3.+s)/7.,s/uw.z+2.)*tx.x,vo=vec3((3.-2.*t)/vw.x-2.,(3.+t)/7.,t/vw.z+2.)*tx.y;float z=shadowCoord.z;
 #define SH(i,j) uw[i]*vw[j]*texture(shadowMap,vec3(bs+vec2(uo[i],vo[j]),z))
- shadow=(SH(0,0)+SH(1,0)+SH(2,0)+SH(0,1)+SH(1,1)+SH(2,1)+SH(0,2)+SH(1,2)+SH(2,2))/144.;
+ /* sombra tenue (luna, lluvia): el borde fino de 9 lecturas no se distingue; bastan 4 */
+ if(shadowIntensity<.45){vec2 m=shadowCoord.xy,o=tx*1.1;shadow=(texture(shadowMap,vec3(m-o,z))+texture(shadowMap,vec3(m+o,z))+texture(shadowMap,vec3(m+vec2(o.x,-o.y),z))+texture(shadowMap,vec3(m+vec2(-o.x,o.y),z)))*.25;}
+ else shadow=(SH(0,0)+SH(1,0)+SH(2,0)+SH(0,1)+SH(1,1)+SH(2,1)+SH(0,2)+SH(1,2)+SH(2,2))/144.;
  /* hacia el borde del mapa la sombra se desvanece en vez de cortarse */
  vec2 bd=min(shadowCoord.xy,1.-shadowCoord.xy);shadow=mix(1.,shadow,smoothstep(0.,.09,min(bd.x,bd.y)));`;
  let r=s.slice(0,a)+nuevo+s.slice(e+') * 0.2;'.length);
