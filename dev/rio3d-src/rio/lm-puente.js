@@ -12,6 +12,20 @@ import {hash} from './util.js';
 import {lmAnim} from './lm-data.js';
 import {bx,cyl,gl,rock,tourou,hipRoof,roofGeo,kanjiTex} from './lm-parts.js';
 import {CylinderGeometry,ConeGeometry,SphereGeometry} from '../smooth.js';
+import {Acopio,mats} from './farol.js';
+import {chochin,moss} from './lm-deco.js';
+const listo=(g,A,m)=>{const q=new THREE.Mesh(A.geo(),m);q.userData.sinPatina=true;g.add(q)};
+/* pila de sillería en huso, con tajamares: hiladas de piedras sueltas con junta hundida, verdín a ras de agua y liquen arriba */
+function* pila(S,x,y1,seed){const y0=-1.7,H=9,dh=(y1-y0)/H,PF=[[1.02,1.25],[1.02,-1.25],[0,-2.55],[-1.02,-1.25],[-1.02,1.25],[0,2.55]],c=new THREE.Color(),V=new THREE.Color(SUM?0x55753f:0x5c6a45),W=new THREE.Color(0x4c5048);
+  S.prisma(PF.map(p=>[p[0]*.95,p[1]*.95]),[[y0,1.2],[y1,.98]],0x55524c,{x,tapa:0});
+  for(let j=0;j<H;j++){yield;const a=y0+j*dh,b=a+dh,e=y=>1.24-.24*(y-y0)/(y1-y0),g=.022,z0=e(a),z1=e(b);
+    for(let f=0;f<6;f++){const p=PF[f],q=PF[(f+1)%6],n=2,o=j%2?.12:-.12;for(let i=0;i<n;i++){const s=n*31+f*7+i+j*53+seed,t0=i?.5+o:0,t1=i?1:.5+o,k0=t0+(i?g*.6:0),k1=t1-(i?0:g*.6),sal=.012+.035*hash(s,2),m=(t,k,y)=>{const E=e(y)*(1+k);return[x+(p[0]+(q[0]-p[0])*t)*E,y,(p[1]+(q[1]-p[1])*t)*E]};
+        c.set([0x9d9a92,0x8f8d87,0xa8a398,0x969288][(hash(s,3)*4)|0]);const mj=Math.max(0,1-Math.max(0,a+.1)/.9);c.lerp(a<-.1?W:V,mj*(.55+.3*hash(s,4)));const col=c.getHex(),v=.9+.2*hash(s,5),d=.035;
+        const A=[m(k0+d,sal,a+g+.03),m(k1-d,sal,a+g+.03),m(k1-d,sal,b-g-.03),m(k0+d,sal,b-g-.03)],B=[m(k0,-.01,a+g),m(k1,-.01,a+g),m(k1,-.01,b-g),m(k0,-.01,b-g)];
+        S.cara(A,col,v);for(let r=0;r<4;r++){const r2=(r+1)%4;S.cara([A[r2],A[r],B[r],B[r2]],col,v*[.7,.88,1.12,.88][r])}}}}
+  const ch=(k)=>PF.map(p=>[p[0]*k,p[1]*k]);S.prisma(ch(1.0),[[y1-.02,1.0],[y1+.06,1.10],[y1+.22,1.12],[y1+.27,1.08]],0x86837b,{x})}
+/* hoja caída (arce) o pétalo, con sus puntas dobladas */
+const caida=(()=>{const c={};return(sp,col)=>{const id=sp+col;if(c[id])return c[id].clone();const P=sp?[[0,-.5],[.28,-.18],[.34,.18],[.14,.46],[0,.36],[-.14,.46],[-.34,.18],[-.28,-.18]]:(()=>{const o=[];for(let i=0;i<14;i++){const a=i/14*6.283-1.571,r=i===0?.42:i%2?.20:[0,0,.42,0,.60,0,.56,0,.56,0,.60,0,.42][i]||.5;o.push([Math.cos(a)*r,Math.sin(a)*r])}return o})(),A=new Acopio(),z=(p)=>[p[0]*.24,.05*Math.hypot(p[0],p[1])**2+.004,-p[1]*.24];P.forEach((p,i)=>{const q=P[(i+1)%P.length];A.cara([[0,.004,0],z(p),z(q)],col,1);A.cara([[0,.003,0],z(q),z(p)],col,.8)});return(c[id]=A.geo()).clone()}})();
 
 const NM=SE.name,SN=!!SE.snow,SPR=NM==='Primavera',AUT=NM==='Otoño',SUM=NM==='Verano';
 const SNOW=0xf4f8fb,GOLD=0xd9a85a,LAC=0x9a2f28,LAC2=0x7e241f,WD=0x5a3d32,WDD=0x3f2b25;
@@ -43,16 +57,19 @@ const komainu=(g,x,y,z,face,flip)=>{ /* león guardián sentado sobre pedestal *
   if(flip){const m=new THREE.Mesh(new SphereGeometry(.12,6,5),MT(0x8f8c84));m.position.set(0,1.2,.38);h.add(m)}
   if(SN){const s=new THREE.Mesh(new SphereGeometry(.28,8,5,0,6.28,0,1.1),MT(SNOW));s.position.set(0,1.4,.1);h.add(s)}};
 
-export function* puente(g,o){
+export function* puente(g,o){const k0=0;
   const {W2,deckY,R,gy,wood,dark}=o,N=36,seg=W2/N,stone=0x9d9c9a;
   const sl=t=>Math.atan(-4*R*t/W2);                      // inclinación del arco en t∈[-1,1]
   const P=i=>{const t=i/N*2-1;return {t,x:t*W2/2,y:deckY(t),a:sl(t)}};
   const shades=[wood,0xa27c62,0xbb9378,0x95705a];
-  yield;/* ---- tablero: tablones con tonos de madera envejecida, juntas oscuras y larguero de borde ---- */
-  for(let i=0;i<N;i++){if(i%6===5)yield;const {t,x,y,a}=P(i+.5);const L=seg/Math.cos(a)+.06;
-    const d=bx(g,L,.3,4.15,shades[(i*7+(i>>2))%4],x,y,0,{map:tex('plank')});d.rotation.z=a;
-    const j=bx(g,.06,.32,4.2,WDD,x-seg/2,y,0);j.rotation.z=a;
-    if(i%3===1){const nm=bx(g,.2,.05,.2,0x2c211c,x,y+.17,1.8);nm.rotation.z=a;const nm2=bx(g,.2,.05,.2,0x2c211c,x,y+.17,-1.8);nm2.rotation.z=a}}
+  yield;/* ---- tablero: tabla por tabla, cada una con su tono, su canto y su par de clavos ---- */
+  {const L=new Acopio(),M=N*4,F=u=>{const t=u*2-1;return[t*W2/2,deckY(t)+.15]},TN=[0x9c7a60,0x8f6e56,0xa98a6e,0x85664f,0x96755c];
+    for(let i=0;i<M;i++){if(i%24===23)yield;const [xa,ya]=F(i/M),[xb,yb]=F((i+1)/M),h=hash(i,k0+3),d=.008+.006*hash(i,5),hz=2.06+hash(i,7)*.03,e=(hash(i,9)-.5)*.010,v=.84+.26*hash(i,11),col=TN[(h*5)|0],A=[xa+d,ya+e],B=[xb-d,yb+e],b=.012,q=(p,y,z)=>[p[0],p[1]+y,z];
+      L.cara([q([A[0]+b,A[1]],0,hz),q([B[0]-b,B[1]],0,hz),q([B[0]-b,B[1]],0,-hz),q([A[0]+b,A[1]],0,-hz)],col,v);
+      L.cara([q([B[0]-b,B[1]],0,hz),q(B,-b,hz),q(B,-b,-hz),q([B[0]-b,B[1]],0,-hz)],col,v*.8);L.cara([q([A[0]+b,A[1]],0,-hz),q(A,-b,-hz),q(A,-b,hz),q([A[0]+b,A[1]],0,hz)],col,v*1.12);
+      for(const s of[-1,1])for(const f of[.3,.7]){const x=A[0]+(B[0]-A[0])*f,y=A[1]+(B[1]-A[1])*f+.002,z=s*1.72;L.cara([[x-.011,y,z+.011],[x+.011,y,z+.011],[x+.011,y,z-.011],[x-.011,y,z-.011]],0x2e2622)}}
+    for(let i=0;i<N;i++){const [xa,ya]=F(i/N),[xb,yb]=F((i+1)/N);L.cara([[xa,ya-.03,2.05],[xb,yb-.03,2.05],[xb,yb-.03,-2.05],[xa,ya-.03,-2.05]],0x241b17);L.cara([[xa,ya-.1,-2.05],[xb,yb-.1,-2.05],[xb,yb-.1,2.05],[xa,ya-.1,2.05]],0x86664f,1)}
+    listo(g,L,mats().L)}
   for(const z of[-2.12,2.12])for(let i=0;i<N;i++){if(i%6===5)yield;const {x,y,a}=P(i+.5);const e=bx(g,seg/Math.cos(a)+.06,.42,.2,WD,x,y-.04,z);e.rotation.z=a}
   yield;/* ---- bajo el tablero: costillas del arco, tirantes transversales, pendolones y jabalcones ---- */
   for(const z of[-1.55,1.55])for(let i=0;i<N;i++){if(i%6===5)yield;const {x,y,a}=P(i+.5);const rb=bx(g,seg/Math.cos(a)+.08,.55,.36,0x5d4034,x,y-.62,z);rb.rotation.z=a;
@@ -65,9 +82,9 @@ export function* puente(g,o){
       const tr=bx(g,L,.1,.12,LAC,x,y+.5,z);tr.rotation.z=a;const tr2=bx(g,L,.1,.12,LAC,x,y+1.02,z);tr2.rotation.z=a;
       const kp=bx(g,L,.12,.3,WDD,x,y+1.62,z);kp.rotation.z=a;
       if(SN&&hash(i,z>0?3:5)>.18){const sn=bx(g,L*(.55+hash(i,z>0?7:9)*.45),.1,.26,SNOW,x,y+1.73,z);sn.rotation.z=a}
-      for(const f of[-.3,0,.3]){const bt=bx(g,.05,.9,.05,LAC2,x+f*seg*Math.cos(a),y+.9+f*seg*Math.sin(a)*0,z);bt.rotation.z=a;}}
-    for(let i=0;i<=N;i+=2){const {x,y}=P(i);bx(g,.2,1.7,.2,LAC,x,y+.9,z);finial(g,x,y+1.85,z);
-      if(i%4===0&&Math.abs(x)>3.4)lamp(g,x,y+2.2,z,1)}}
+      for(const f of[-.3,0,.3]){bx(g,.055,.98,.055,LAC2,x+f*seg,y+.80+f*seg*Math.tan(a),z);}}
+    for(let i=0;i<=N;i+=2){const {x,y}=P(i);bx(g,.2,1.7,.2,LAC,x,y+.9,z);finial(g,x,y+1.755,z);
+      if(i%4===0&&Math.abs(x)>3.4)lamp(g,x,y+2.1,z,1)}}
   yield;/* ---- estandartes añil con el mon dorado en mástiles de madera ---- */
   const bm=new THREE.MeshToonMaterial({map:monTex(),side:THREE.DoubleSide});
   for(const [ti,z] of[[.42,-2.0],[.42,2.0],[-.42,-2.0],[-.42,2.0],[.72,-2.0],[.72,2.0],[-.72,-2.0],[-.72,2.0]]){
@@ -92,14 +109,12 @@ export function* puente(g,o){
   for(const zz of[-1.99,1.99]){const pl=new THREE.Mesh(new THREE.PlaneGeometry(1.25,.5),new THREE.MeshBasicMaterial({map:kanjiTex('橋','#2a211d','#d9b468',128,128)}));pl.position.set(0,py+3,zz);pl.scale.x=1.2;if(zz<0)pl.rotation.y=Math.PI;g.add(pl)}
   for(const [x,z] of[[-2.6,-1.8],[2.6,-1.8],[-2.6,1.8],[2.6,1.8]]){
     cyl(g,.012,.012,.35,WDD,x*.82,py+3.95,z*.9,4);
-    const lb=new THREE.Mesh(new SphereGeometry(.26,10,8),new THREE.MeshBasicMaterial({color:0xffb070}));lb.scale.y=1.15;lb.position.set(x*.82,py+3.55,z*.9);g.add(lb);gl(g,0xffa860,4,x*.82,py+3.55,z*.9,.85)}
+    chochin(g,x*.82,py+3.45,z*.9,0xffb884,.95,false);gl(g,0xffa860,4,x*.82,py+3.55,z*.9,.85)}
   yield;/* ---- pilas con tajamar: sillares con hiladas, cubierta, musgo en la línea de agua y anillos de agua ---- */
   for(const [pi,t] of[-.28,.28].entries()){yield;const x=t*W2,y1=deckY(t)-.62;
-    const pr=cyl(g,1.0,1.3,y1+1.6,stone,x,(y1-1.6)/2,0,6,{map:tex('stone')});pr.scale.z=2.1;
-    for(const hh of[.9,2.0]){if(hh>y1-.3)continue;const br=cyl(g,1.2-hh*.07,1.2-hh*.07,.14,0x8d8b88,x,hh,0,6);br.scale.z=2.1}
-    const cp=cyl(g,1.2,1.15,.3,0x7d7b7a,x,y1-.1,0,6);cp.scale.z=2.1;
-    if(SN){const s=cyl(g,1.1,1.1,.14,SNOW,x,y1+.1,0,6);s.scale.z=2.0}
-    else{const m=cyl(g,1.33,1.38,.55,SUM?0x5f9a4a:0x6f8f4e,x,.1,0,6);m.scale.z=2.1}
+{const S=new Acopio();yield* pila(S,x,y1,pi*17);listo(g,S,mats().S)}
+    if(SN){const s=cyl(g,1.1,1.1,.14,SNOW,x,y1+.3,0,6);s.scale.z=2.1}
+    else for(let i=0;i<9;i++){const a=hash(i,pi+90)*6.283,z=Math.sin(a)*2.5,w=1.25*(1-Math.max(0,Math.abs(z)-1.5)/1.55);moss(g,x+Math.sign(Math.cos(a))*w*1.06,.02+hash(i,pi+93)*.25,z*1.1,.16+hash(i,pi+94)*.2,i+pi*9,SUM?0x5f8a45:0x66793f)}
     for(const k of[0,1]){const rg=new THREE.Mesh(new THREE.RingGeometry(.9,1.05,24),new THREE.MeshBasicMaterial({color:0xffffff,transparent:true,opacity:.2,depthWrite:false,side:THREE.DoubleSide}));
       rg.rotation.x=-Math.PI/2;rg.position.set(x,.05,0);rg.userData.noMerge=true;g.add(rg);
       lmAnim.push({b:rg,ph:k*.5+pi,fn:t=>{const u=((t*.22+k*.5+pi*.3)%1);rg.scale.set(1.4+u*1.1,2.8+u*2.2,1);rg.material.opacity=.26*(1-u)*(1-u)}})}}
@@ -120,6 +135,6 @@ export function* puente(g,o){
   yield;/* ---- capa estacional sobre el tablero: pétalos, hojas o nieve a los lados ---- */
   const sc=SPR?[0xf3b9c9,0xf7c6d6,0xeea5bf]:AUT?[0xd9573a,0xe8803a,0xf0b43a,0xb8532f]:null;
   if(sc){for(let i=0;i<46;i++){if(i%8===7)yield;const u=hash(i,70)*2-1,{x,y,a}=P((u*.5+.5)*N);const zz=(hash(i,71)>.5?1:-1)*(1.0+hash(i,72)*.95);
-      const p=new THREE.Mesh(new THREE.PlaneGeometry(.22,.16),MT(sc[i%sc.length],{side:THREE.DoubleSide}));p.rotation.set(-Math.PI/2+(hash(i,73)-.5)*.3,hash(i,74)*6.28,a*0);p.position.set(x,y+.18,zz);g.add(p)}}
+      const p=new THREE.Mesh(caida(SPR?1:0,sc[i%sc.length]),mats().T);p.userData.sinPatina=true;p.rotation.set((hash(i,73)-.5)*.2,hash(i,74)*6.28,a);p.scale.setScalar(SPR?.42:.62+hash(i,75)*.3);p.position.set(x,y+.155,zz);g.add(p)}}
   if(SN)for(let i=0;i<22;i++){if(i%8===7)yield;const u=hash(i,80)*2-1,{x,y,a}=P((u*.5+.5)*N);const zz=(hash(i,81)>.5?1:-1)*(1.7+hash(i,82)*.3);const s=bx(g,.5+hash(i,83)*.6,.05,.28,SNOW,x,y+.17,zz);s.rotation.z=a}
 }

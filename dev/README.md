@@ -357,3 +357,10 @@ El sendero del bambú ya no termina en un claro: sube por una escalinata de pied
 - **Faroles del río** (`lanterns.js`): todos en tres dibujos por instancias (cajas, reflejos, halos). `mkLantern` sigue para la ceremonia, la visita y el farolillo del día. El reflejo ya no sale cortado sobre el agua.
 - Gotas de salpicadura redondas (`gotaTex`, `shore.js`); eran cuadrados.
 - Órdenes, vista de teléfono (V 0.177 → V 0.178): Amanecer 157 → 124, Templo 125 → 91, Aldea 194 → 136. Jardín del templo 200 → 144.
+
+## Versión para lejos, puente y embarcadero (V 0.179)
+
+- **`aligera(g)`** (`lm-parts.js`): al terminar de fundir un lugar, cada malla de más de 1500 triángulos recibe un segundo índice detrás del completo, con los vértices agrupados por celda (22 cm; 75 cm si es `VEG`) y sentido de la cara. `landmarks.js` cambia de tramo con `setDrawRange` a 100 m (vuelve a 94). Mismos vértices, mismas órdenes. `m.userData.lod={n,l,lejos}`: quien recorra el índice debe usar `lod.n` (así lo hace `oclusion.js`). `window.__lod=1` lo fuerza para compararlo.
+- Dojo con la cascada vecina a la vista: 413 → 332 mil triángulos.
+- **`rio/lm-muelle.js`**: `muelle()` (embarcadero tabla por tabla, pilotes con línea de agua, amarras, peldaños) y `barca()` (sampán de tablas, también en `lm-edo.js`). El piso se ajusta al terreno: la altura queda en `dk.userData.DY` y la de los ojos en `dk.userData.ojo`. El fondo interior de la barca va por encima del agua. `muelleAt` (world.js) quita juncos y nenúfares.
+- **Puente** (`lm-puente.js`): tablero de 144 tablas, balaustres a plomo, pilas de sillería (`pila`), chōchin en el pabellón y hojas de arce o pétalos (`caida`). Las piezas de `Acopio` llevan `userData.sinPatina`.

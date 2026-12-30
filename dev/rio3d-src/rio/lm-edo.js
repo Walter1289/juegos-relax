@@ -9,6 +9,7 @@ import * as THREE from 'three';
 import {tex,lumpy} from '../style.js';
 import {MT,spr} from './core.js';
 import {SE} from './world.js';
+import {barca} from './lm-muelle.js';
 import {hash} from './util.js';
 import {lmAnim} from './lm-data.js';
 import {bx,cyl,gl,rock,rockGeo,tourou,piedra,hipRoof,roofGeo,kanjiTex,torii} from './lm-parts.js';
@@ -80,8 +81,7 @@ export function* canaveralEdo(g,o){
     yield;for(let i=0;i<8;i++)bx(d,.9,.12,1.9,0x8f6c52,-sd*(i*.92),0,0,{map:tex('plank')});
     yield;for(const q of[0,3,6])for(const z of[-.9,.9])cyl(d,.08,.1,1.6,WD,-sd*(q*.92+.4),-.1,z,5);
     yield;chochin(d,-sd*7.1,1.05,.9,0xd9453a,.9);cyl(d,.04,.05,1.0,WDD,-sd*7.1,.55,.9,5);gl(d,0xffc77a,3.2,-sd*7.1,1.05,.9,.8);
-    yield;const bt=new THREE.Mesh(new SphereGeometry(1,10,6),MT(0x6a4a3a));bt.scale.set(.65,.28,2.1);bt.position.set(-sd*4.4,-.2,2.2);d.add(bt);
-    yield;const rim=new THREE.Mesh(new THREE.TorusGeometry(1,.04,4,14),MT(0x3f2b25));rim.rotation.x=Math.PI/2;rim.scale.set(.65,2.1,1);rim.position.set(-sd*4.4,-.07,2.2);d.add(rim);
+    yield;barca(d,-sd*4.4,-.35,2.2,Math.PI/2);
     yield;bx(d,.5,.3,.5,0x8f6c52,-sd*4.4,.0,2.8);cyl(d,.01,.01,1.4,0x3f2b25,-sd*4.4,.7,1.2,4)}
   /* estacas de bambú en el agua con cormoranes (ukai) */
   yield;{const bz=[-6,-3.5,-1,2,5,8];for(let i=0;i<bz.length;i++){const x=-sd*(hwv-4.2-hash(k,i+300)*1.2),z=bz[i]+hash(k,i+310),hh=1.4+hash(k,i+320)*.9;

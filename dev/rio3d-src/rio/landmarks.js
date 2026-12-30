@@ -100,6 +100,8 @@ export function updateLandmarks(ps){
   for(const [,g] of lmMade){if(g.userData.job){const r=avanza(g.userData.job,'lugar');if(r.done){g.userData.job=null;const t0=performance.now();optimizeLM(g);marca('fundir lugar',performance.now()-t0)}}else if(g.userData.cas)castleStep(g,env.night,.016)}
   /* un lugar entero detrás de la niebla ya es del color de la niebla: se omiten sus mallas (los halos de los faroles siguen) */
   for(const [,g] of lmMade){const L=g.userData.solido;if(!L)continue;const v=Math.abs(g.position.z-P.pz)-62<scene.fog.far+6;if(v!==g.userData.cerca){g.userData.cerca=v;for(const m of L)m.visible=v}}
+  /* a más de 100 m se dibuja el tramo aligerado del índice (aligera, en lm-parts.js) */
+  for(const [,g] of lmMade){const L=g.userData.lods;if(L)for(const m of L){const o=m.userData.lod,e=m.geometry.boundingSphere,q=m.localToWorld(_fv.copy(e.center)).distanceTo(cam.position)-e.radius,l=q>(o.lejos?94:100)||!!window.__lod;if(l!==o.lejos){o.lejos=l;l?m.geometry.setDrawRange(o.n,o.l):m.geometry.setDrawRange(0,o.n)}}}
   /* detalle menudo de cada casa: solo a menos de 46 m (se quita a 50 para que no oscile) */
   for(const [,g] of lmMade){const L=g.userData.finos;if(L)for(const f of L){_fv.set(f.x,0,f.z);g.localToWorld(_fv);const q=Math.hypot(_fv.x-cam.position.x,_fv.z-cam.position.z),v=q<(f.r||46)+(f.m.visible?4:0);if(v!==f.m.visible)f.m.visible=v}}
   for(const s of lmG){s.material.opacity=s.userData.base*(.3+.7*S.glowK)}glowMat.uniforms.k.value=S.glowK;

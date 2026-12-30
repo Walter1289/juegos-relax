@@ -19,7 +19,7 @@ export function* volumen(root,box,cel,usar){
   const nx=Math.ceil((box.max.x-box.min.x)/cel),ny=Math.ceil((box.max.y-box.min.y)/cel),nz=Math.ceil((box.max.z-box.min.z)/cel),V=new Float32Array(nx*ny*nz);
   const inv=new THREE.Matrix4(),m=new THREE.Matrix4(),a=new THREE.Vector3(),b=new THREE.Vector3(),c=new THREE.Vector3(),u=new THREE.Vector3(),v=new THREE.Vector3();
   root.updateWorldMatrix(true,true);inv.copy(root.matrixWorld).invert();const L=[];root.traverse(o=>{if(usar(o))L.push(o)});let cnt=0;yield;
-  for(const o of L){m.multiplyMatrices(inv,o.matrixWorld);const p=o.geometry.attributes.position,ix=o.geometry.index,n=ix?ix.count:p.count;
+  for(const o of L){m.multiplyMatrices(inv,o.matrixWorld);const p=o.geometry.attributes.position,ix=o.geometry.index,n=o.userData.lod?o.userData.lod.n:ix?ix.count:p.count;
     for(let i=0;i<n;i+=3){const i0=ix?ix.getX(i):i,i1=ix?ix.getX(i+1):i+1,i2=ix?ix.getX(i+2):i+2;
       a.fromBufferAttribute(p,i0).applyMatrix4(m);b.fromBufferAttribute(p,i1).applyMatrix4(m);c.fromBufferAttribute(p,i2).applyMatrix4(m);
       if(Math.max(a.x,b.x,c.x)<box.min.x||Math.min(a.x,b.x,c.x)>box.max.x||Math.max(a.y,b.y,c.y)<box.min.y||Math.min(a.y,b.y,c.y)>box.max.y||Math.max(a.z,b.z,c.z)<box.min.z||Math.min(a.z,b.z,c.z)>box.max.z)continue;
