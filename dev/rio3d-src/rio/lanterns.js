@@ -14,6 +14,7 @@ import {camino,UMBRAL,iman,acto,ofrendas,PALABRAS} from '../lightmsg.js';
 import {lang} from '../i18n.js';
 import {reward} from './rewards.js';
 import {glowEvento} from './calendario.js';
+import {glowMat} from './lm-parts.js';
 /* ---------- linternas flotantes ---------- */
 const LSP=38;const lanterns=new Map(),pool=[];let collected=new Set();try{JSON.parse(localStorage.getItem('rio3d-coll')||'[]').forEach(i=>collected.add(i))}catch(e){}try{S.count=+localStorage.getItem('rio3d-lant')||0}catch(e){}
 /* Las linternas dibujan un camino suave de lado a lado (una S larga, ~360 m por onda): seguirlas es dejarse llevar por la mejor línea del río,
@@ -31,32 +32,42 @@ export function mkLantern(){
   refl.layers.set(1);refl.scale.set(5,1,5);refl.position.y=.04;
   g.add(body,cap,base,glow,refl);g.userData={glow,refl,body,cap};return g;
 }
+/* ---- los del río, por instancias ---- */
+const NF=20,_m=new THREE.Matrix4(),_q=new THREE.Quaternion(),_v=new THREE.Vector3(),_s=new THREE.Vector3(),_z=new THREE.Vector3(0,0,1),_c=new THREE.Color();
+const {cajas,charcos,halos,HC,HS,HL,HB}=(()=>{const L=mkLantern().userData,tin=(m,hex)=>{const g=(m.geometry.index?m.geometry.toNonIndexed():m.geometry.clone()).translate(m.position.x,m.position.y,m.position.z),c=new THREE.Color(hex),n=g.attributes.position.count,a=new Float32Array(n*3);for(let i=0;i<n;i++)a.set([c.r,c.g,c.b],i*3);g.setAttribute('color',new THREE.BufferAttribute(a,3));return g};
+  const cajas=new THREE.InstancedMesh(mergeGeometries([tin(L.body,0xffd9a0),tin(L.cap,0x8a5a48)]),new THREE.MeshBasicMaterial({vertexColors:true}),NF);
+  const rm=L.refl.material;rm.color.set(0xffffff);rm.opacity=1;const charcos=new THREE.InstancedMesh(L.refl.geometry,rm,NF);charcos.layers.set(1);charcos.setColorAt(0,_c);
+  const q=new THREE.PlaneGeometry(1,1),g=new THREE.InstancedBufferGeometry(),A=(n,s)=>{const a=new THREE.InstancedBufferAttribute(new Float32Array(NF*s),s).setUsage(THREE.DynamicDrawUsage);g.setAttribute(n,a);return a};g.index=q.index;g.setAttribute('position',q.attributes.position);g.setAttribute('uv',q.attributes.uv);
+  const HC=A('iC',3),HS=A('iS',1),HL=A('iCol',3),HB=A('iB',1),hm=glowMat.clone();hm.uniforms={map:{value:glowTex},k:{value:1}};hm.depthTest=false;const halos=new THREE.Mesh(g,hm);halos.renderOrder=5;
+  for(const o of[cajas,charcos,halos]){o.frustumCulled=false;o.visible=false;scene.add(o)}return{cajas,charcos,halos,HC,HS,HL,HB}})();
 let hint0=false;
 export function updateLanterns(t,ps){
   if(!hint0&&S.started&&S.count===0&&t>40){hint0=true;toast(({es:'Pasa cerca de una linterna del agua para recogerla: cada una guarda un poco de luz',en:'Pass close to a lantern on the water to collect it: each one holds a little light',ja:'水面のランタンに近づくと集められます。ひとつひとつが小さな灯を宿しています'}[lang()])||'')}
   const k0=Math.max(0,Math.floor((ps-120)/LSP)),k1=Math.floor((ps+320)/LSP);
-  for(const [k,o] of lanterns)if(k<k0||k>k1){scene.remove(o);pool.push(o);lanterns.delete(k)}
+  for(const [k,o] of lanterns)if(k<k0||k>k1){pool.push(o);lanterns.delete(k)}
   for(let k=k0;k<=k1;k++){
     if(collected.has(k)||lanterns.has(k))continue;
-    const o=pool.pop()||mkLantern();o.userData.fade=1;o.scale.setScalar(1);scene.add(o);lanterns.set(k,o);
+    const o=pool.pop()||{p:new THREE.Vector3()};o.fade=1;o.e=1;o.coge=false;lanterns.set(k,o);
   }
   /* primer minuto: quien aún no ha recogido ninguna ve la más cercana más grande y dorada, para entender sin texto qué hacer */
   let gk=-1;if(collected.size===0&&S.count===0){for(const [k] of lanterns)if(lanternPos(k)[1]<-ps+4&&(gk<0||k<gk))gk=k}
+  /* todos los faroles del río en tres dibujos: cajas, reflejos y halos */
+  let nc=0,ng=0;
   for(const [k,o] of lanterns){
-    const [x,z]=lanternPos(k);{const u=o.userData,v=Math.abs(z-P.pz)<scene.fog.far;u.body.visible=u.cap.visible=u.refl.visible=v}   /* tras la niebla solo queda su luz */
-    o.position.set(x,Math.sin(t*1.1+k)*.025+olaY(x,z)+.03,z);o.rotation.z=Math.sin(t*.8+k*2)*.08;
-    {const g=o.userData.glow,on=k===gk;if(g.userData.gd!==on){g.userData.gd=on;g.scale.set(on?6:3.2*glowEvento,on?6:3.2*glowEvento,1);g.material.color.set(on?0xffd27a:0xffc77a)}}
-    o.userData.glow.material.opacity=(.5+.25*S.glowK)*(.8+.2*Math.sin(t*3+k));o.userData.refl.material.opacity=(.25+.3*S.glowK)*(.85+.15*Math.sin(t*2+k));
-    if(o.userData.collecting){o.userData.fade-=.016;o.scale.setScalar(1+(1-o.userData.fade)*.6);o.userData.glow.material.opacity*=Math.max(0,o.userData.fade);o.userData.refl.material.opacity*=Math.max(0,o.userData.fade);
-      if(o.userData.fade<=0){scene.remove(o);lanterns.delete(k);pool.push(o);o.userData.collecting=false}}
-  }
-}
+    const [x,z]=lanternPos(k),cerca=Math.abs(z-P.pz)<scene.fog.far;   /* tras la niebla solo queda su luz */
+    if(o.coge){o.fade-=.016;o.e=1+(1-o.fade)*.6;if(o.fade<=0){lanterns.delete(k);pool.push(o);continue}}
+    const f=o.coge?Math.max(0,o.fade):1,on=k===gk,op=(.5+.25*S.glowK)*(.8+.2*Math.sin(t*3+k))*f,re=(.25+.3*S.glowK)*(.85+.15*Math.sin(t*2+k))*f;
+    o.p.set(x,Math.sin(t*1.1+k)*.025+olaY(x,z)+.03,z);if(ng>=NF)continue;
+    if(cerca){_q.setFromAxisAngle(_z,Math.sin(t*.8+k*2)*.08);_m.compose(o.p,_q,_s.setScalar(o.e));cajas.setMatrixAt(nc,_m);_q.identity();_m.compose(_v.set(x,o.p.y+.04*o.e,z),_q,_s.set(5*o.e,o.e,5*o.e));charcos.setMatrixAt(nc,_m);charcos.setColorAt(nc,_c.set(0xffc77a).multiplyScalar(re*.72));nc++}
+    HC.setXYZ(ng,x,o.p.y+.45*o.e,z);HS.setX(ng,(on?6:3.2*glowEvento)*o.e);_c.set(on?0xffd27a:0xffc77a);HL.setXYZ(ng,_c.r,_c.g,_c.b);HB.setX(ng,op);ng++}
+  cajas.count=charcos.count=nc;cajas.visible=charcos.visible=nc>0;cajas.instanceMatrix.needsUpdate=charcos.instanceMatrix.needsUpdate=true;if(charcos.instanceColor)charcos.instanceColor.needsUpdate=true;
+  HC.needsUpdate=HS.needsUpdate=HL.needsUpdate=HB.needsUpdate=true;halos.geometry.instanceCount=ng;halos.visible=ng>0}
 
 /* recoge las linternas cercanas (antes dentro del bucle de fotogramas) */
 const reenc=v=>{try{if(v){localStorage.setItem('rio3d-reenc','1');return 1}return localStorage.getItem('rio3d-reenc')==='1'}catch(e){return false}};
 export function collectLanterns(){
-  for(const [k,o] of lanterns){if(o.userData.collecting)continue;const [x,z]=lanternPos(k);const dx=x-P.px,dz=z-P.pz;
-    if(dx*dx+dz*dz<iman()){collected.add(k);S.count++;try{localStorage.setItem('rio3d-lant',String(S.count));localStorage.setItem('rio3d-coll',JSON.stringify([...collected]))}catch(e){}o.userData.collecting=true;
+  for(const [k,o] of lanterns){if(o.coge)continue;const [x,z]=lanternPos(k);const dx=x-P.px,dz=z-P.pz;
+    if(dx*dx+dz*dz<iman()){collected.add(k);S.count++;try{localStorage.setItem('rio3d-lant',String(S.count));localStorage.setItem('rio3d-coll',JSON.stringify([...collected]))}catch(e){}o.coge=true;
       const ang=Math.atan2(dx,-dz)-P.psi;A.lantern(Math.sin(ang));spawnRipple(x,z);el('n').textContent=S.count;
       if(S.count===5&&acto()===3&&!reenc()){reenc(1);const w=(ofrendas().find(x=>x[0]===1)||[])[1],W=w&&PALABRAS[w];
         reward({pulse:6,audio:true,n:3,msg:W?{es:'Reconoces esta luz: es la de «'+W.es+'», la que dejaste al salir',en:'You know this light: the one of “'+W.en+'” you left when you set out',ja:'この灯に見覚えがあります。歩き出すときに置いた「'+W.ja+'」の灯です'}:{es:'Reconoces esta luz: es de las primeras que soltaste',en:'You know this light: one of the first you let go',ja:'この灯に見覚えがあります。最初のころに流した灯です'}})}

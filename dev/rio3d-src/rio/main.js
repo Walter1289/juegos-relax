@@ -26,7 +26,8 @@ import * as THREE from 'three';
 import {mergeGeometries} from 'three/examples/jsm/utils/BufferGeometryUtils.js';
 import {sm} from './util.js';
 import {updateFireflies} from './fireflies.js';
-import {placeBoat,updatePaddles,updateCharacter,bowLight,blGlow,bl,lanchero} from './boat.js';
+import {placeBoat,updatePaddles,updateCharacter,bowLight,blGlow,bl,lanchero,uneCanoa} from './boat.js';
+import {ticArticula} from './articula.js';
 import {updateRipples,spawnRipple} from './ripples.js';
 import './input.js';
 import {pollPad} from './ctlui.js';
@@ -88,7 +89,7 @@ iniciaSombras(R,dir);
  silueta(scene,new THREE.OctahedronGeometry(.95).translate(0,.3,0),500,de(bushM),45);
  silueta(scene,cil(.17,.17,1),900,de(bambM),45);
  silueta(scene,new THREE.OctahedronGeometry(.8).scale(1,.6,1),900,de(bleafM),45)}
-marcaBote(lanchero,2);{const q=lanchero.parent;q.remove(lanchero);marcaBote(q,1);q.add(lanchero)}
+marcaBote(lanchero,2);{const q=lanchero.parent;q.remove(lanchero);marcaBote(q,1);q.add(lanchero)}uneCanoa();
 /* lo que flota cerca también recibe la sombra de los árboles */
 for(const o of [...farBoats,...fish,...wbirds])o.traverse(m=>{if(m.isMesh&&m.material.isMeshToonMaterial&&!m.material.transparent)m.receiveShadow=true});
 if(medir)window.__medCam=(e,l)=>{cam.position.copy(e);cam.lookAt(l);cam.updateMatrixWorld()};
@@ -99,7 +100,7 @@ function frame(now,manual){
   if(!manual)requestAnimationFrame(frame);
   if(PZ.on&&!manual){last=now;return}
   if(!manual&&X.salta(now-last))return;
-  nuevoCuadro();if(medir)medirInicio();if(SONDA&&!manual)sondaPaso(Math.max(0,(now-last)/1000));
+  nuevoCuadro();ticArticula();if(medir)medirInicio();if(SONDA&&!manual)sondaPaso(Math.max(0,(now-last)/1000));
   const dt=Math.max(0,Math.min(.05,(now-last)/1000));X.tick(Math.max(0,(now-last)/1000));if(medir&&!manual)medirStep(Math.max(0,(now-last)/1000));last=now;P.t+=dt;pollPad(dt);
   const s=-P.pz;
   stepPlayer(dt,s);

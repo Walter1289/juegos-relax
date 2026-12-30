@@ -53,10 +53,11 @@ const wakeMesh=new THREE.Mesh(wG,wakeMat);wakeMesh.frustumCulled=false;wakeMesh.
 let wkI=0,wkT=0,bowT=0;
 export function spawnWake(x,z,vx,vz,sc,life=3.2,mx=.38,rot=Math.random()*6.28,str=1){const i=wkI++%WK,u=wk[i];u.age=0;u.vx=vx;u.vz=vz;u.sc=sc||1;u.life=life*(.85+Math.random()*.3);u.mx=mx;
   wA[i*4]=x;wA[i*4+1]=z;wA[i*4+2]=rot;wA[i*4+3]=Math.random();wB[i*4+3]=str}
-// gotas
+// gotas: redondas, con el borde suave
+const gotaTex=(()=>{const n=16,d=new Uint8Array(n*n*4);for(let i=0;i<n*n;i++){const r=Math.hypot(i%n-7.5,(i/n|0)-7.5)/7.5;d.set([255,255,255,255*Math.max(0,Math.min(1,(1-r)*2.6))],i*4)}const t=new THREE.DataTexture(d,n,n);t.magFilter=THREE.LinearFilter;t.needsUpdate=true;return t})();
 const DN=60,dropG=new THREE.BufferGeometry(),dropP=new Float32Array(DN*3),drops=[];for(let i=0;i<DN;i++){drops.push({l:0,x:0,y:-9,z:0,vx:0,vy:0,vz:0})}
 dropG.setAttribute('position',new THREE.BufferAttribute(dropP,3));
-const dropM=new THREE.PointsMaterial({color:0xeaf6ff,size:.16,transparent:true,opacity:.9,depthWrite:false});
+const dropM=new THREE.PointsMaterial({map:gotaTex,color:0xeaf6ff,size:.13,transparent:true,opacity:.9,depthWrite:false});
 const dropPts=new THREE.Points(dropG,dropM);dropPts.frustumCulled=false;sinEspejo(dropPts);scene.add(dropPts);let dI=0;
 export function splash(x,y,z,n){for(let i=0;i<n;i++){const d=drops[dI++%DN];d.l=1;d.x=x;d.y=y;d.z=z;const a=Math.random()*6.28,v=.8+Math.random()*1.4;d.vx=Math.cos(a)*v;d.vz=Math.sin(a)*v;d.vy=2+Math.random()*2.2}spawnRipple(x,z,.5+n*.07,3.2,.9)}
 /* gotas y estela por fotograma (cola de updateFish) */

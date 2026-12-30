@@ -14,6 +14,7 @@ import {MT,scene,spr,R,cam} from './core.js';
 import {CylinderGeometry,ConeGeometry,SphereGeometry} from '../smooth.js';
 import {BoxGeometry} from '../smooth.js';
 import {lancha} from './lancha.js';
+import {articula} from './articula.js';
 import {kanjiTex} from './lm-parts.js';
 const MTc=MT;
 /* ---------- canoa en primera persona ---------- */
@@ -203,3 +204,5 @@ export function updateCharacter(dt){
   AN.blink-=dt;{const k=AN.blink<.12?.15:1;eyes[0].scale.y=eyes[1].scale.y=.85*k;if(AN.blink<=0)AN.blink=2.5+Math.random()*4.5}
 }
 export {me as lanchero};
+/* después de marcaBote (main.js): el casco y sus enseres por un lado, el lanchero por otro. Los remos siguen aparte, se dibujan también bajo el agua */
+export const uneCanoa=()=>{articula(me);articula(boat,{fuera:[me,cPad,bl,...paddles]})};

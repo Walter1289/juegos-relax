@@ -3,6 +3,7 @@ import {roca,ROCM,MUSM} from './rocas.js';
 import {olaY} from '../olas.js';
 import {sumerge,emerge} from '../sumergido.js';
 import {torsoT,cabezaT} from '../persona.js';
+import {articula} from './articula.js';
 import {conNiebla} from '../niebla.js';
 import {ridge,fbm} from '../noise.js';
 import {veg} from '../pbr.js';
@@ -157,7 +158,7 @@ function mkFarBoat(i){const g=new THREE.Group(),row=i%2===1,cl=FCLOTH[i%3],M=c=>
     flt=new THREE.Group();g.add(flt);add(flt,new SphereGeometry(.05,7,5),0xd8523c,0,.02,0);add(flt,new CylinderGeometry(.008,.008,.14,4),0xf2efe6,0,.1,0);bake(flt,{vc:true,mat:FBM})}
   bake(tool,{vc:true,mat:FBM});
   const glow=new THREE.Sprite(new THREE.SpriteMaterial({map:glowTex,color:0xffc77a,blending:THREE.AdditiveBlending,depthWrite:false,transparent:true,opacity:0}));glow.scale.set(2.6,2.6,1);glow.position.set(0,1.3,-2.7);g.add(glow);
-  g.userData={ph:Math.random()*6,row,f,ub,arms,tool,line,flt,glow,tug:6+Math.random()*8,tk:0};scene.add(g);return g}
+  articula(g,{une:true,radio:6});g.userData={ph:Math.random()*6,row,f,ub,arms,tool,line,flt,glow,tug:6+Math.random()*8,tk:0};scene.add(g);return g}
 /* brazo como cilindro unidad que se estira del hombro a la mano (en coordenadas del torso) */
 function aimArm(a,ub,f,T){_fb.copy(T).sub(f.position).applyQuaternion(_fq.copy(f.quaternion).invert()).sub(ub.position).applyQuaternion(_fq.copy(ub.quaternion).invert()).sub(a.s);
   const L=Math.min(.62,_fb.length());a.m.position.copy(a.s);a.m.scale.y=L;a.m.quaternion.setFromUnitVectors(_fy,_fb.normalize())}
@@ -178,7 +179,7 @@ function animFarBoat(b,dt){const u=b.userData,t=P.t+u.ph*3,br=Math.sin(t*1.2),ub
     u.flt.position.set(tx+.25-k*.5,Math.sin(t*1.7)*.012-(u.tk>1.2?.06:0)+k*.05,tz+Math.sin(t*.4)*.12);
     _fb.copy(u.flt.position).sub(_fa);u.line.position.copy(_fa);u.line.scale.y=_fb.length();u.line.quaternion.setFromUnitVectors(_fy,_fb.normalize());
     _fa.set(0,0,0).applyEuler(tool.rotation).add(tool.position);aimArm(u.arms[1],ub,u.f,_fa);_fa.set(0,.26,0).applyEuler(tool.rotation).add(tool.position);aimArm(u.arms[0],ub,u.f,_fa)}
-  const n=clamp((env.night-.25)*2.2);u.glow.material.opacity=n*.85}
+  const n=clamp((env.night-.25)*2.2);u.glow.material.opacity=n*.85;u.glow.visible=n>.01}
 for(let i=0;i<3;i++)farBoats.push(mkFarBoat(i));
 function placeFarBoat(b,ps){const s=ps+90+Math.random()*160,e=(Math.random()*2-1)*(hw(s)-9);b.position.set(cx(s)+e,0,-s);b.userData.hd=tanAng(s)+Math.PI+(Math.random()-.5)*.8;b.userData.s=s}
 farBoats.forEach(b=>placeFarBoat(b,40+Math.random()*100));

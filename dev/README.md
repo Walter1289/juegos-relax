@@ -346,3 +346,14 @@ El sendero del bambú ya no termina en un claro: sube por una escalinata de pied
 - **Detalle por cercanía**: `detalle`/`aDetalle` separan lo menudo del dojo y del jardín; van en `userData.finos` con su radio `r` (landmarks.js). No salen en el espejo ni dan sombra.
 - `bajoTecho` aclara el color en vez de usar otro material: el templo pasa de 104 mallas fundidas con `DENTRO` a compartirlas.
 - Desde el río: 109 órdenes y 224 mil triángulos (V 0.175: 118 y 223 mil). Los conteos anteriores a esta versión sumaban el mapa de sombras, que no se rehace en cada cuadro.
+
+## Animales, botes y faroles unidos (`rio/articula.js`, V 0.178)
+
+- **`articula(g,{une,fuera,radio})`** funde las piezas de un animal o bote sin perder sus articulaciones. Cada pieza sigue en la jerarquía y se anima igual (`neck.rotation`, `arms[i].m.scale`…), pero ya no es malla: sus vértices van a una `SkinnedMesh` que lee la matriz de su pieza en una textura común de 32×32 (256 piezas como máximo; `huesos()` dice cuántas hay).
+- Las matrices son relativas al grupo, un hueso por vértice. Se rehacen una vez por cuadro: `ticArticula()` en el bucle de `main.js`.
+- Una pieza con `visible=false` desaparece (matriz cero). Cambiar el material de una pieza ya fundida no hace nada: lo que cambie de color o brillo debe quedar en `fuera`.
+- `une` lleva todo lo opaco sin textura a un solo acabado mate. Llamarla después de `bake`, de `sinEspejo` y de `marcaBote`, y antes de `sumerge`.
+- La canoa se une en `uneCanoa()`; los remos y el papel del farol quedan aparte.
+- **Faroles del río** (`lanterns.js`): todos en tres dibujos por instancias (cajas, reflejos, halos). `mkLantern` sigue para la ceremonia, la visita y el farolillo del día. El reflejo ya no sale cortado sobre el agua.
+- Gotas de salpicadura redondas (`gotaTex`, `shore.js`); eran cuadrados.
+- Órdenes, vista de teléfono (V 0.177 → V 0.178): Amanecer 157 → 124, Templo 125 → 91, Aldea 194 → 136. Jardín del templo 200 → 144.
