@@ -391,3 +391,11 @@ Primera medición en iPad (`?medir=4`, V 0.180, 1180×688, dpr 2, a 1,5×), Aman
 - **Espejo del agua**: `lugaresEspejo` dibuja siempre los lugares aligerados; con detalle bajo se refresca un cuadro más tarde.
 - Vértices por cuadro (detalle 1 antes → ahora → detalle .5): Amanecer 287 → 231 → 177 mil; Templo 329 → 243 → 239; Aldea 415 → 334 → 292.
 - La sonda mide también «Detalle medio» y «Detalle bajo» y dice en qué peldaño queda el equipo al jugar.
+
+## Ritmo parejo y transparencia intocable (V 0.183)
+
+- **Escalera** (`extras.js`): el último efecto que se cede es 1 (sin brillo fino ni niebla cercana). El 0 —sin sombras, reflejo ni transparencia del agua— ya no lo usa ni el automático ni «Baja»; queda para pruebas (`window.__fxM=0`). Tras subir un peldaño se esperan 20 s.
+- «Alta» se limita a unos 1,9 millones de píxeles (1,5× en un iPad; 2× en un teléfono). La cadencia fija de 30 vale también con la calidad puesta a mano.
+- Con detalle menor de .8 el espejo alcanza 95 m en vez de 130.
+- iPad, V 0.182, calidad «Alta»: ritmo 28 / 41 / 33 ms, dibujo 37 / 42 / 29. No es comparable con la V 0.180: todas las piezas salieron más caras, también las que no cambiaron (posible bajada de velocidad por calor). El efecto 1 ahorra 9 ms en el templo; el detalle por distancia, 0–3.
+- **`yashH`** (`world.js`): terraza bajo la casa del samurái. Antes la cerca, el musgo y los escalones iban a la altura del piso y colgaban ladera abajo.

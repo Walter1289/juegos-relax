@@ -153,7 +153,7 @@ function frame(now,manual){
   if(medir)medirAntes();
   if(!cr&&(!manual||window.__rfTest)){let y=0,dm=17,pz=null;for(const [,g] of lmMade){const A=g.userData.plano;if(!A||g.userData.job)continue;for(const m of A){m.getWorldPosition(_pv);const d=Math.hypot(_pv.x-cam.position.x,_pv.z-cam.position.z);if(d<dm&&cam.position.y>_pv.y&&cam.position.y-_pv.y<9){dm=d;y=_pv.y;pz=[_pv.x,_pv.z,Math.max(m.scale.x,m.scale.z)]}}}
     if(pz)causeEstanque(pz[0],pz[1],pz[2],y);else causeRio(-cam.position.z,cx,hw,0);
-    const q=X.fx?X.fx():2;espejo(R,scene,cam,dt,q===0||window.__sinRf||(medir&&sinReflejo())||!SHU.shMap.value?null:y,cadencia(q,pz),dir,130,lejanos(),enEspejo)}
+    const q=X.fx?X.fx():2;espejo(R,scene,cam,dt,q===0||window.__sinRf||(medir&&sinReflejo())||!SHU.shMap.value?null:y,cadencia(q,pz),dir,det()<.8?95:130,lejanos(),enEspejo)}
   if(!cr&&(!manual||window.__rfTest)&&SHU.shMap.value)sumergido(R,scene,cam,dt,(!X.fx||X.fx()>0)&&!window.__sinRfr,dir);
   if(!manual){X.render();X.valla();sombrasListas();if(medir)medirDespues();if(SONDA)sondaMide(()=>sumergido(R,scene,cam,0,true,dir),()=>espejo(R,scene,cam,0,0,1,dir,130,lejanos(),enEspejo))}
 }

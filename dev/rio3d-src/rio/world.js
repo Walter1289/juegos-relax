@@ -31,11 +31,17 @@ const dojC=new Map();
 function dojoH(k,x,s,h){const I=casInfo(k),wx=x-I.x0,wz=I.s0-s,z=I.hw0+19-I.side*(wx*I.ca+wz*I.sa),xg=-wx*I.sa+wz*I.ca;if(xg<-50||xg>50||z<-20||z>14)return h;
   let y=dojC.get(k);if(y===undefined){const l=I.side*(I.hw0+19);y=H0(I.x0+l*I.ca,I.s0-l*I.sa)+.94;dojC.set(k,y)}
   if(h<=y)return h;const d=Math.hypot(Math.min(Math.max(-38.6-xg,xg+17,0),Math.max(9-xg,xg-38.2,0)),Math.max(-8.6-z,z-11,0));return h+(y-h)*(1-sm(3,9,d))}
+/* casa del samurái (tipo 3): terraza a nivel bajo la casa, la cerca y los pinos; se corta la ladera por detrás y se rellena por delante.
+   Marco de la casa: xa a lo largo de la orilla, zr hacia el río (la casa está a 30 m del agua) */
+const yaC=new Map();
+function yashH(k,x,s,h){const I=casInfo(k),wx=x-I.x0,wz=I.s0-s,zr=I.hw0+30-I.side*(wx*I.ca+wz*I.sa),xa=Math.abs(-wx*I.sa+wz*I.ca);if(xa>21||zr<-17||zr>24)return h;
+  let y=yaC.get(k);if(y===undefined){const e=(l,z)=>H0(I.x0+l*I.ca-z*I.sa,I.s0-l*I.sa-z*I.ca),c=I.side*(I.hw0+30);y=(e(c,0)+e(c-I.side*7,0)+e(c-I.side*4,5)+e(c-I.side*4,-5))/4+.15;yaC.set(k,y)}
+  const d=Math.hypot(Math.max(0,xa-11),Math.max(-6.5-zr,zr-10.5,0)),f=1-sm(0,9.5,d);if(f<=0)return h;alza.v=(y-h)*f;return h+alza.v}
 /* bosque de bambú (tipo 8): la ladera se corta a ras de la escalinata y de la terraza del santuario; detrás vuelve a subir */
 function bambuH(k,x,s,h){const I=bambooPath(k),u=x-I.x0,v=I.s0-s,L=I.lay,uu=I.sd*(u*I.ca+v*I.sa)-I.w,dz=Math.abs(-u*I.sa+v*I.ca-L.zA);if(uu<L.U0-3||uu>L.uP0+L.TD+16||dz>20)return h;
   const T=(uu<L.uL0?L.yb+Math.max(0,uu-L.U0)/L.T1*L.rise:uu<L.uL1?L.yL:uu<L.uP0?L.yL+(uu-L.uL1)/L.T2*L.rise:L.PY)-.35;if(h<=T)return h;
   const an=4.4+4.6*sm(L.uP0-3.5,L.uP0-.5,uu),d=Math.hypot(Math.max(0,uu-(L.uP0+L.TD+3)),Math.max(0,dz-an));const y=h+(T-h)*(1-sm(0,9,d))*sm(L.U0-3,L.U0,uu);alza.v=y-h;return y}
-export function H(x,s){alza.v=0;const h=H0(x,s),k=Math.round((s-240)/260);if(lmType(k)===8)return Math.abs(s-lmPos(k))>46?h:bambuH(k,x,s,h);if(lmType(k)===5)return Math.abs(s-lmPos(k))>56?h:dojoH(k,x,s,h);if(lmType(k)!==6||Math.abs(s-lmPos(k))>78)return h;
+export function H(x,s){alza.v=0;const h=H0(x,s),k=Math.round((s-240)/260);if(lmType(k)===3)return Math.abs(s-lmPos(k))>30?h:yashH(k,x,s,h);if(lmType(k)===8)return Math.abs(s-lmPos(k))>46?h:bambuH(k,x,s,h);if(lmType(k)===5)return Math.abs(s-lmPos(k))>56?h:dojoH(k,x,s,h);if(lmType(k)!==6||Math.abs(s-lmPos(k))>78)return h;
   const I=casInfo(k),wx=x-I.x0,wz=I.s0-s,l=I.hw0+3.6,lx=wx*I.ca+wz*I.sa-l,lz=-wx*I.sa+wz*I.ca;if(lx<2||lx>150)return h;
   let y=pozC.get(k);if(y===undefined){y=H0(I.x0+l*I.ca,I.s0-l*I.sa)+.85;pozC.set(k,y)}
   const ex=(lx-10.4)/6,ez=lz/4.7,e=ex*ex+ez*ez;if(e<=1.6)return h>y?h+(y-h)*(1-sm(.75,1.5,e)):h;

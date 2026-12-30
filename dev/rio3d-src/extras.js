@@ -47,35 +47,36 @@ export function initExtras(C){
   /* ---------- 1. calidad adaptativa ---------- */
   const dpr=Math.min(devicePixelRatio||1,2),LV=[.85,1,1.25,1.5,1.75,2];
   /* Meta: 30 cuadros parejos con el paisaje completo, no 60 a costa de quitar sombras y reflejos.
-     Escalera de mejor a peor: primero cede solo nitidez, hasta 1×; luego el brillo fino y la niebla cercana (1), y al final sombras, reflejo,
-     refracción y oclusión (0). Nada que se note de golpe —como la transparencia del agua— se va mientras quede nitidez que ceder. */
+     Escalera de mejor a peor: primero cede solo nitidez, hasta 1×; luego el brillo fino y la niebla cercana (1). Sombras, reflejo, refracción y transparencia del agua no se quitan nunca:
+     el efecto 0 queda solo para pruebas. */
   /* cada peldaño: [nitidez, efectos, detalle por distancia (nivel.js)]. Entre 1,5× y 1,25× se acercan las versiones ligeras: ahorra geometría, que en una
      tableta es la mitad del tiempo, y se nota menos que perder píxeles */
-  const ESCA=[];for(const [r,k] of[[2,1],[1.75,1],[1.5,1],[1.5,.7],[1.25,.7],[1.25,.5]])if(r<=dpr+.001)ESCA.push([r,2,k]);if(!ESCA.length)ESCA.push([Math.min(1.1,dpr),2,1],[Math.min(1.1,dpr),2,.6]);else ESCA.push([1.1,2,.5]);ESCA.push([1,2,.5],[1,1,.5],[1,0,.5],[.85,0,.5]);
+  const ESCA=[];for(const [r,k] of[[2,1],[1.75,1],[1.5,1],[1.5,.7],[1.25,.7]])if(r<=dpr+.001)ESCA.push([r,2,k]);if(!ESCA.length)ESCA.push([Math.min(1.1,dpr),2,1],[Math.min(1.1,dpr),2,.6]);else ESCA.push([1.25,1,.6],[1.1,1,.5]);ESCA.push([1,1,.5],[.85,1,.5],[.72,1,.5]);
   let qmode=ls.get('rio3d-q','auto'),paso=0,techo=0,ema=1/60,tAcc=0,cool=5,good=0,bad=0,subio=-1e9,curRatio=0,quieto=0;
   /* punto de partida: una tableta tiene unas tres veces los píxeles de un teléfono, así que se empieza por cantidad de píxeles y no por densidad.
      Lo que cada equipo aguantó la última vez se recuerda (por tamaño de pantalla) para no empezar siempre lento */
   const pant=[innerWidth,innerHeight].sort((a,b)=>a-b).join('x');
   while(paso<ESCA.length-1&&ESCA[paso+1][1]===2&&(ESCA[paso][0]>1.75||innerWidth*innerHeight*ESCA[paso][0]**2>1.5e6))paso++;
-  try{const g=JSON.parse(ls.get('rio3d-auto32','null'));if(g&&g.p===pant&&g.i>=0&&g.i<ESCA.length)paso=g.i}catch(e){}
-  const recuerda=()=>{ls.set('rio3d-auto32',JSON.stringify({p:pant,i:paso}))};
-  const FIX={hi:2,mid:1.25,lo:.85},FXF={hi:2,mid:1,lo:0};
+  try{const g=JSON.parse(ls.get('rio3d-auto33','null'));if(g&&g.p===pant&&g.i>=0&&g.i<ESCA.length)paso=g.i}catch(e){}
+  const recuerda=()=>{ls.set('rio3d-auto33',JSON.stringify({p:pant,i:paso}))};
+  const FIX={hi:2,mid:1.25,lo:.85},FXF={hi:2,mid:1,lo:1};
   X.fx=()=>X.photo?2:window.__fxM!=null?window.__fxM:qmode==='auto'?ESCA[paso][1]:FXF[qmode]!=null?FXF[qmode]:2;
   X.low=()=>X.fx()===0;
-  const ratioFor=()=>X.photo?Math.min(dpr,1.75):qmode==='auto'?ESCA[paso][0]:Math.min(FIX[qmode]||1,dpr);
+  const ratioFor=()=>X.photo?Math.min(dpr,1.75):qmode==='auto'?ESCA[paso][0]:Math.min(FIX[qmode]||1,dpr,Math.max(1,Math.sqrt(1.9e6/(innerWidth*innerHeight))));
   const DETF={hi:1,mid:.7,lo:.5};X.det=()=>X.photo?1:qmode==='auto'?ESCA[paso][2]:DETF[qmode]||1;X.peldano=()=>qmode==='auto'?paso+1+' de '+ESCA.length+' ('+ESCA[paso][0]+'×, detalle '+ESCA[paso][2]+')':'fijo '+qmode;
   function applyRatio(){DET.k=X.det();const r=ratioFor();if(Math.abs(r-curRatio)>.01){curRatio=r;R.setPixelRatio(r);R.setSize(innerWidth,innerHeight,false);rtSize()}}
   /* Ritmo: un equipo que tarda entre 17 y 33 ms alterna cuadros de 16 y de 33 y se siente a tirones; se fija en uno de cada dos.
      En ese modo, la vuelta que se salta sirve para mirar si la GPU ya había terminado: si casi siempre es así, sobra tiempo. */
   let cu=0,la=0,espera=10,solto=-1e9,fijo=false,cerca=null,nV=0,nL=0;const gl2=R.getContext(),medible=!/[?&]medir=/.test(location.search);
-  X.salta=ms=>{if(!fijo||qmode!=='auto'||X.photo||ms>=28)return false;if(cerca){nV++;const st=gl2.getSyncParameter(cerca,gl2.SYNC_STATUS);if(st===gl2.SIGNALED)nL++;gl2.deleteSync(cerca);cerca=null}return true};
+  X.salta=ms=>{if(!fijo||X.photo||ms>=28)return false;if(cerca){nV++;const st=gl2.getSyncParameter(cerca,gl2.SYNC_STATUS);if(st===gl2.SIGNALED)nL++;gl2.deleteSync(cerca);cerca=null}return true};
   X.valla=()=>{if(!fijo||!gl2.fenceSync)return;if(cerca)gl2.deleteSync(cerca);cerca=gl2.fenceSync(gl2.SYNC_GPU_COMMANDS_COMPLETE,0);gl2.flush()};
   const mueve=n=>{const v=Math.max(techo,Math.min(ESCA.length-1,paso+n));if(v===paso)return false;paso=v;quieto=bad=good=0;nV=nL=0;applyRatio();return true};
   let tTecho=0;
   X.tick=function(d){if(/[?&]medir=4/.test(location.search))return;
     if(document.hidden||!C.started()||X.photo)return;
     d=Math.min(d,.1);ema+=(d-ema)*.05;tAcc+=d;cu++;if(d>.024)la++;if(tAcc<1)return;const tr=la/cu;la=cu=0;const t=tAcc;tAcc=0;
-    if(qmode!=='auto'){applyRatio();return}
+    /* con la calidad fijada a mano la nitidez no se toca, pero el ritmo parejo de 30 sí: es lo que quita los tirones */
+    if(qmode!=='auto'){applyRatio();if(cool>0){cool--;return}if(!fijo){if(medible&&(ema>.0195||tr>.08)){fijo=true;good=0;nV=nL=0;espera=performance.now()-solto<90000?Math.min(240,espera*4):30}}else{good=nV>=20&&nL/nV>.93?good+1:0;nV=nL=0;if(good>=espera){fijo=false;good=0;solto=performance.now()}}return}
     if(cool>0){cool--;if(!curRatio)applyRatio();return}
     if(techo&&(tTecho-=t)<=0)techo=0;
     const holg=fijo?nV>=20&&nL/nV>.93:ema<.0185;nV=nL=0;
@@ -85,7 +86,7 @@ export function initExtras(C){
     if(!bad&&++quieto===20)recuerda();
     /* mezclar cuadros de 16 y de 33 se siente peor que 30 parejos: con uno de cada doce largos ya se fija */
     if(!fijo&&medible&&(ema>.0195||tr>.08)&&ema<.0355){fijo=true;good=0;espera=performance.now()-solto<90000?Math.min(240,espera*4):15;return}
-    if(good>=(fijo&&paso<=techo?espera:10)){good=0;subio=performance.now();cool=4;if(!mueve(-1)&&fijo){fijo=false;solto=subio}}
+    if(good>=(fijo&&paso<=techo?espera:10)){good=0;subio=performance.now();cool=20;if(!mueve(-1)&&fijo){fijo=false;solto=subio}}
   };
   const qLabel=()=>qmode==='auto'?'Auto (ahora '+ESCA[paso][0].toFixed(2)+'×)':'Fija';
 

@@ -110,10 +110,10 @@ function* buildLM0(k){
       if(i%3===0)gl(h,0xffb6cb,7,0,4.6*sc,0,.22)}
     yield;cerezos(g,CZ);petalosSuelo(g,CZ.map(q=>[q[0],q[1],q[2],q[3]]),gy,k,170);   /* pétalos caídos */
     /* casa del samurái (buke-yashiki) tras los cerezos: sala de tatami abierta al jardín, con la armadura, las espadas y el arco */
-    yield;{const lx=side*(hwv+30),h=new THREE.Group(),pw=0x3a2a24,em={emissive:0x4a3a26};h.position.set(lx,Math.max(gy(lx,0),gy(lx-side*4,0),gy(lx,4),gy(lx,-4))-.1,0);h.rotation.y=-side*Math.PI/2;g.add(h);
+    yield;{const lx=side*(hwv+30),h=new THREE.Group(),pw=0x3a2a24,em={emissive:0x4a3a26};h.position.set(lx,gy(lx,0),0);h.rotation.y=-side*Math.PI/2;g.add(h);
       yield;const fr=yield* casaBuke(h,k);   /* lm-buke.js */
       yield;/* jardín delantero: pino podado en nubes, pila tsukubai, musgo, cerca de bambú y estandarte */
-      yield;{const y0=.02,gf=()=>y0;niwaki(h,-6.2,y0,6.2,k,1.05);yield;niwaki(h,6.6,y0,3.2,k+4,.8);yield;tsukubai(h,4.6,y0,6.4,k);
+      yield;{const y0=.02,gf=(x,z)=>gy(lx-side*z,side*x)-h.position.y;niwaki(h,-6.2,y0,6.2,k,1.05);yield;niwaki(h,6.6,y0,3.2,k+4,.8);yield;tsukubai(h,4.6,y0,6.4,k);
         for(let i=0;i<6;i++)moss(h,(hash(k,i+500)-.5)*14,y0+.05,5.6+hash(k,i+510)*3,.5+hash(k,i+520)*.5,k+i,i%2?0x7fb36a:0x6aa35e);
         takegaki(h,-9,8.6,-4.4,8.6,gf);yield;takegaki(h,4.4,8.6,9,8.6,gf);takegaki(h,-9,8.6,-9,2,gf);takegaki(h,9,8.6,9,2,gf);
         }
