@@ -19,7 +19,7 @@ import {campanario,ariete} from './lm-kane.js';
 import {casaBuke} from './lm-buke.js';
 import {jardinYashiki,gladeCut} from './lm-yashiki.js';
 import {jardinTemplo} from './lm-tera.js';
-import {toriiAdornos,toriiDetalle} from './lm-torii.js';
+import {toriiAdornos,granTorii} from './lm-torii.js';
 import {puente} from './lm-puente.js';
 import {muelle} from './lm-muelle.js';
 import {casa,REPARTO,PLANTA,K as KEN} from './casas.js';
@@ -61,7 +61,7 @@ function* buildLM0(k){
     /* campanillas de viento bajo el alero, a los dos lados */
     yield;g.userData.visit.furin=[[-1.5,-1.8,0x9fd8e6],[0,-1.8,0xf5b8c8],[1.5,-1.8,0xbfe6b0],[-.8,1.8,0xf3e0a0],[.8,1.8,0x9fd8e6]].map(([x,z,c],i)=>{const f=furin(g,x,py+4.2,z,c);f.userData.ph=i*1.3;return f});g.userData.visit.act2='furin';
     yield;chochin(g,0,py+3.42,0,0xffd59a,1.35,false);gl(g,0xffc77a,6,0,py+3.6,0,.9);}
-  else if(type===1){torii(g,0,-.7,0,1.45,0xc4452f,{w:2.5,water:true,edad:.6});yield;toriiDetalle(g,k);yield;g.userData.obs=[[-3.63,0,.65],[3.63,0,.65],...toriiAdornos(g,k,hwv,gy)];gl(g,0xffc77a,3,0,6,0,.6)}
+  else if(type===1){yield;const O=yield* granTorii(g,k);yield;g.userData.obs=[...O,...yield* toriiAdornos(g,k,hwv,gy)]}
   else if(type===2){
     /* casas por reglas (casas.js): el solar da el sitio, el oficio da la forma */
     const pone=function*(lx,lz,rot,o){const w=o.nx*KEN/2,d=o.nz*KEN/2,c=Math.cos(rot),q=Math.sin(rot);let a=-9,b=99;for(const [u,v] of[[0,0],[w,d],[w,-d],[-w,d],[-w,-d]]){const e=gy(lx+u*c+v*q,lz-u*q+v*c);a=Math.max(a,e);b=Math.min(b,e)}

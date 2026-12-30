@@ -441,3 +441,10 @@ Primera medición en iPad (`?medir=4`, V 0.180, 1180×688, dpr 2, a 1,5×), Aman
 - iPad, V 0.186: ritmo 27 / 34 / 23, dibujo 25 / 26 / 19.
 - Laptop con Radeon integrada (0x1636), 1920×911, dpr 1, V 0.186: dibujo 44 / 62 / 50 a 1,5×; a 1× (lo que usa al jugar) unos 28 / 39 / 40. Márgenes de medida altos.
 - En el dibujado por procesador, templo 1185 → 1134 y aldea 735 → 688 antes de contar el orden.
+
+## Torii sobre el agua (V 0.188)
+
+- `lm-torii.js` rehecho. `granTorii`: torii ryōbu con dos troncos labrados, cuatro pilares de manga con travesaños y tejadillo, doble viga curva, techo de corteza en capas, cartela por las dos caras, faroles de bronce colgados (sustituyen a un halo sin lámpara) y shimenawa con borlas. `edad` gasta el bermellón por vértice: marea, escurrimiento, verdín y sol.
+- `toriiAdornos`: valla de tablillas, islotes con lajas de paso, bruma con 4 sprites en vez de 6.
+- Reutilizables para garzas y lotos: `juncos`, `sauce`, `nenufares`.
+- Costo: 23 órdenes (antes 24), 44 mil triángulos (antes 26 mil). Paso de construcción más largo: 14 ms en pruebas.
