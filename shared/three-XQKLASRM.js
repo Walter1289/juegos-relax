@@ -4567,7 +4567,10 @@ uniform mat4 boM;uniform vec4 boL,boR;   /* L: hacia la luz y fuerza \xB7 R: asi
 `;pl.lights_toon_pars_fragment=id+`uniform sampler3D aoV;uniform mat4 aoM;uniform vec4 aoP;
 #endif
 `+pl.lights_toon_pars_fragment;pl.lights_fragment_end+=`
-`+id+`#ifdef DENTRO
+`+id+`#ifdef CUARTO
+reflectedLight.directDiffuse=reflectedLight.indirectDiffuse=vec3(0.);   /* cuarto cerrado con su luz horneada en los v\xE9rtices: ni sol ni cielo */
+#endif
+#ifdef DENTRO
 reflectedLight.indirectDiffuse+=diffuseColor.rgb*vec3(1.,.80,.56)*DENTRO;   /* luz de una habitaci\xF3n: papel de las ventanas, fuego y l\xE1mparas rebotando */
 #endif
 #ifndef SIN_AO

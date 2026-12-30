@@ -68,7 +68,10 @@ const SC=THREE.ShaderChunk,ON='#if defined(TOON)&&defined(USE_FOG)\n';
 SC.lights_toon_pars_fragment=ON+`uniform sampler3D aoV;uniform mat4 aoM;uniform vec4 aoP;
 #endif
 `+SC.lights_toon_pars_fragment;
-SC.lights_fragment_end+='\n'+ON+`#ifdef DENTRO
+SC.lights_fragment_end+='\n'+ON+`#ifdef CUARTO
+reflectedLight.directDiffuse=reflectedLight.indirectDiffuse=vec3(0.);   /* cuarto cerrado con su luz horneada en los vértices: ni sol ni cielo */
+#endif
+#ifdef DENTRO
 reflectedLight.indirectDiffuse+=diffuseColor.rgb*vec3(1.,.80,.56)*DENTRO;   /* luz de una habitación: papel de las ventanas, fuego y lámparas rebotando */
 #endif
 #ifndef SIN_AO

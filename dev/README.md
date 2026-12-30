@@ -318,3 +318,10 @@ El sendero del bambú ya no termina en un claro: sube por una escalinata de pied
 - **`LEJ2`** (`rio/props.js`): tercera versión de cerezos, pinos y arbustos a más de 80 m.
 - **`compacta(g,quedan)`** (`rio/lm-parts.js`): funde los grupos que se mueven enteros (campanillas, koi, ranas, flechas) y los deja sin sombra (`sinSombra`). El taller se funde aparte con `fundeLM`.
 - Prueba: `dev/tests/cerrado.js <sitio> [carpeta]` compara cada cuarto con y sin recorte en ocho direcciones.
+
+## Taller de faroles nuevo (`rio/lm-taller.js`, V 0.175)
+
+- Primer espacio de la fase 4. Zaguán de losas (−0,22 m) por donde se camina y tarima donde trabaja el maestro (piezas de `persona.js` con canas y ropa de trabajo; respira y mueve la cabeza en `tick`).
+- **Luz horneada**: `horneaLuz()` suma en el color de cada vértice lo que llega de las lámparas de `LUZ` y las manchas de `SOMBRA`. El define `CUARTO` (`oclusion.js`) anula sol y cielo, así que el cuarto se ve igual a cualquier hora y no cuesta nada por píxel. Suelo, techo y muros van en malla fina para que haya vértices donde guardar la luz. Si se mueve una lámpara, mover también su entrada en `LUZ`.
+- El farol de trabajo usa la misma curva (`perf`) en el molde, los aros, el papel y la tinta.
+- Costo: hasta 32 órdenes y 77 mil triángulos por vista. Solo existe en pantalla al entrar.

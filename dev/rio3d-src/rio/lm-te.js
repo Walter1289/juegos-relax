@@ -12,7 +12,7 @@ import {SphereGeometry} from '../smooth.js';
 const F=1.47,TE=3.82,TAU=6.2832,MAD=0x1c120a,CLA=0x3a2c1c,PAP=0x5a4730;
 /* papel de shoji a contraluz: fibras, sombra de la retícula y, si toca, bambú o arce detrás. Se guarda por dibujo */
 const PS=new Map();
-function papel(kind,sd=1){const key=kind+sd;if(PS.has(key))return PS.get(key);const W=256,H=320,c=document.createElement('canvas');c.width=W;c.height=H;const x=c.getContext('2d');let r=sd*131+7;const rn=()=>{r=(r*16807)%2147483647;return r/2147483647};
+export function papel(kind,sd=1){const key=kind+sd;if(PS.has(key))return PS.get(key);const W=256,H=320,c=document.createElement('canvas');c.width=W;c.height=H;const x=c.getContext('2d');let r=sd*131+7;const rn=()=>{r=(r*16807)%2147483647;return r/2147483647};
   const g=x.createLinearGradient(0,0,0,H);g.addColorStop(0,'#ecd9ae');g.addColorStop(.55,'#fff1cf');g.addColorStop(1,'#e9cf9c');x.fillStyle=g;x.fillRect(0,0,W,H);
   /* sombras desenfocadas: varias copias corridas y muy tenues */
   const suave=f=>{for(let i=0;i<9;i++){x.save();x.translate((i%3-1)*2.4,((i/3|0)-1)*2.4);f();x.restore()}};x.lineCap='round';

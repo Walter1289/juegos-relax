@@ -89,9 +89,9 @@ function* buildLM0(k){
       g.userData.visit={kind:2,lamps,stone:st,views:[{ref:pz,eye:[-side*4.4,1.55,1.2],look:[0,2.1,-.1],walk:{r:4.45,holes:[[0,0,2.15],[-side*2.2,0,1],[-side*2.6,3.95,.85],[-side*2.6,-3.95,.85],...lamps.map(l=>[l.b.position.x,l.b.position.z,.38])]}}]}}
     /* visita: la plaza (vista 0), el taller de faroles (vista 1, interior) y el muelle donde se suelta el farol (vista 2) */
     yield;{const V=g.userData.visit,dk=g.userData.dockRef,sd=side;
-      if(V&&dk){const T=tallerInterior(g,{side,hwv});V.wl=T;yield* fundeLM(T.ref);T.ref.visible=false;
+      if(V&&dk){const T=yield* tallerInterior(g,{side,hwv});V.wl=T;
         V.views[0].label={es:'Entrar al taller de faroles',en:'Step into the lantern workshop',ja:'灯籠工房に入る'};
-        V.views.push({label:{es:'Ir al muelle',en:'Go to the dock',ja:'船着き場へ'},act:'taller',ref:T.ref,solo:'ref',eye:[0,1.0,2.4],look:[0,.65,-.4],indoor:1,walk:{rect:[-3.4,3.4,.9,3.0],up:.6,holes:[[0,-.4,1.5]]},
+        V.views.push({label:{es:'Ir al muelle',en:'Go to the dock',ja:'船着き場へ'},act:'taller',ref:T.ref,solo:'ref',eye:[0,.78,2.4],look:[.05,.62,-.6],indoor:1,walk:{rect:[-3.4,3.4,.9,3.0],up:.6,holes:[[0,-.4,1.5]]},
             intro:{es:'Huele a bambú húmedo y a engrudo de arroz. El maestro no habla: te alcanza el primer aro. Un farol se hace sin prisa, y se hace para soltarlo.',en:'It smells of damp bamboo and rice paste. The master does not speak: he hands you the first ring. A lantern is made without hurry, and made to be let go.',ja:'濡れた竹と米のりの匂い。親方は黙って最初の輪を渡してくれる。灯籠は急がずに作り、手放すために作る。'}},
           {label:{es:'Volver a la plaza',en:'Back to the square',ja:'広場に戻る'},act:'muelle',ref:dk,eye:[sd*1.3,1.55,0],look:[-sd*9,.4,-1.2],
             intro:{es:'El agua pasa y no se detiene a mirar. Si traes un farol, este es el lugar de soltarlo.',en:'The water passes and does not stop to look. If you carry a lantern, this is where you let it go.',ja:'水は立ち止まらずに流れていく。灯籠があるなら、ここで手放しましょう。'}})}}
