@@ -17,20 +17,28 @@ export const aoOpc={on:true};
 /* voxeliza las mallas de root dentro de la caja (marco local de root) y difumina. Generador: cede el paso cada pocos miles de muestras */
 export function* volumen(root,box,cel,usar){
   const nx=Math.ceil((box.max.x-box.min.x)/cel),ny=Math.ceil((box.max.y-box.min.y)/cel),nz=Math.ceil((box.max.z-box.min.z)/cel),V=new Float32Array(nx*ny*nz);
-  const inv=new THREE.Matrix4(),m=new THREE.Matrix4(),a=new THREE.Vector3(),b=new THREE.Vector3(),c=new THREE.Vector3(),u=new THREE.Vector3(),v=new THREE.Vector3();
+  const inv=new THREE.Matrix4(),m=new THREE.Matrix4(),x0=box.min.x,y0=box.min.y,z0=box.min.z,x1=box.max.x,y1=box.max.y,z1=box.max.z,ic=1/cel;
   root.updateWorldMatrix(true,true);inv.copy(root.matrixWorld).invert();const L=[];root.traverse(o=>{if(usar(o))L.push(o)});let cnt=0;yield;
-  for(const o of L){m.multiplyMatrices(inv,o.matrixWorld);const p=o.geometry.attributes.position,ix=o.geometry.index,n=o.userData.lod?o.userData.lod.n:ix?ix.count:p.count;
-    for(let i=0;i<n;i+=3){const i0=ix?ix.getX(i):i,i1=ix?ix.getX(i+1):i+1,i2=ix?ix.getX(i+2):i+2;
-      a.fromBufferAttribute(p,i0).applyMatrix4(m);b.fromBufferAttribute(p,i1).applyMatrix4(m);c.fromBufferAttribute(p,i2).applyMatrix4(m);
-      if(Math.max(a.x,b.x,c.x)<box.min.x||Math.min(a.x,b.x,c.x)>box.max.x||Math.max(a.y,b.y,c.y)<box.min.y||Math.min(a.y,b.y,c.y)>box.max.y||Math.max(a.z,b.z,c.z)<box.min.z||Math.min(a.z,b.z,c.z)>box.max.z)continue;
-      u.subVectors(b,a);v.subVectors(c,a);const k=Math.min(160,Math.ceil(Math.max(u.length(),v.length(),b.distanceTo(c))/(cel*.8)));
-      for(let s=0;s<=k;s++)for(let t=0;t<=k-s;t++){const x=Math.floor((a.x+(u.x*s+v.x*t)/k-box.min.x)/cel),y=Math.floor((a.y+(u.y*s+v.y*t)/k-box.min.y)/cel),z=Math.floor((a.z+(u.z*s+v.z*t)/k-box.min.z)/cel);
+  /* Todo en números sueltos: con Vector3 y fromBufferAttribute el castillo se llevaba varios segundos de trabajo, a 4 ms por cuadro durante todo su tramo.
+     Los vértices se pasan una sola vez al marco del volumen (cada uno lo usan unos seis triángulos) */
+  for(const o of L){m.multiplyMatrices(inv,o.matrixWorld);const p=o.geometry.attributes.position,ix=o.geometry.index,n=o.userData.lod?o.userData.lod.n:ix?ix.count:p.count,I=ix&&ix.array,e=m.elements,N=p.count,Q=new Float32Array(N*3);
+    const A=p.isInterleavedBufferAttribute||p.normalized?null:p.array,q=p.itemSize;
+    for(let i=0;i<N;i++){const x=A?A[i*q]:p.getX(i),y=A?A[i*q+1]:p.getY(i),z=A?A[i*q+2]:p.getZ(i),j=i*3;
+      Q[j]=e[0]*x+e[4]*y+e[8]*z+e[12];Q[j+1]=e[1]*x+e[5]*y+e[9]*z+e[13];Q[j+2]=e[2]*x+e[6]*y+e[10]*z+e[14];if((i&16383)===16383)yield}
+    cnt+=N/4;
+    for(let i=0;i<n;i+=3){const a=(I?I[i]:i)*3,b=(I?I[i+1]:i+1)*3,c=(I?I[i+2]:i+2)*3,ax=Q[a],ay=Q[a+1],az=Q[a+2],bx=Q[b],by=Q[b+1],bz=Q[b+2],dx=Q[c],dy=Q[c+1],dz=Q[c+2];
+      if(ax<x0&&bx<x0&&dx<x0||ax>x1&&bx>x1&&dx>x1||ay<y0&&by<y0&&dy<y0||ay>y1&&by>y1&&dy>y1||az<z0&&bz<z0&&dz<z0||az>z1&&bz>z1&&dz>z1){cnt++;if(cnt>16000){cnt=0;yield}continue}
+      const ux=bx-ax,uy=by-ay,uz=bz-az,vx=dx-ax,vy=dy-ay,vz=dz-az,wx=vx-ux,wy=vy-uy,wz=vz-uz,
+        k=Math.min(160,Math.ceil(Math.sqrt(Math.max(ux*ux+uy*uy+uz*uz,vx*vx+vy*vy+vz*vz,wx*wx+wy*wy+wz*wz))/(cel*.8)));
+      if(!(k>0))continue;const ik=1/k;
+      for(let s=0;s<=k;s++)for(let t=0;t<=k-s;t++){const x=Math.floor((ax+(ux*s+vx*t)*ik-x0)*ic),y=Math.floor((ay+(uy*s+vy*t)*ik-y0)*ic),z=Math.floor((az+(uz*s+vz*t)*ik-z0)*ic);
         if(x>=0&&y>=0&&z>=0&&x<nx&&y<ny&&z<nz)V[(z*ny+y)*nx+x]=1}
-      cnt+=k*k/2+4;if(cnt>1800){cnt=0;yield}}}
+      cnt+=k*k+4;if(cnt>16000){cnt=0;yield}}}
   /* difuminado separable 1-2-1 */
   const W=new Float32Array(V.length);let src=V,dst=W;
   for(const [st,len] of[[1,nx],[nx,ny],[nx*ny,nz]]){
-    for(let i=0;i<src.length;i++){const q=Math.floor(i/st)%len,l=q?src[i-st]:src[i],r=q<len-1?src[i+st]:src[i];dst[i]=(l+src[i]*2+r)*.25;if((i&16383)===16383)yield}
+    const pl=st*len;for(let o=0;o<src.length;o+=pl){for(let q=0;q<len;q++){const j=o+q*st,l=q?-st:0,r=q<len-1?st:0;for(let i=j;i<j+st;i++)dst[i]=(src[i+l]+src[i]*2+src[i+r])*.25}
+      if((cnt+=pl)>60000){cnt=0;yield}}
     [src,dst]=[dst,src]}
   yield;const d=new Uint8Array(src.length);for(let i=0;i<d.length;i++)d[i]=Math.min(255,src[i]*255);
   const M=new THREE.Matrix4().makeScale(1/(nx*cel),1/(ny*cel),1/(nz*cel)).multiply(new THREE.Matrix4().makeTranslation(-box.min.x,-box.min.y,-box.min.z)).multiply(inv);
@@ -39,17 +47,18 @@ export function* volumen(root,box,cel,usar){
 /* caja de un lugar: centrada en donde hay más superficie construida, no en su punto de origen */
 function* cajaDe(g,usar,R,H){const xs=[],ys=[],zs=[],m=new THREE.Matrix4(),inv=new THREE.Matrix4(),p=new THREE.Vector3();g.updateWorldMatrix(true,true);inv.copy(g.matrixWorld).invert();
   const L=[];g.traverse(o=>{if(usar(o))L.push(o)});for(const o of L){yield;m.multiplyMatrices(inv,o.matrixWorld);const q=o.geometry.attributes.position,st=Math.max(3,Math.floor(q.count/1500));for(let i=0;i<q.count;i+=st){p.fromBufferAttribute(q,i).applyMatrix4(m);xs.push(p.x);ys.push(p.y);zs.push(p.z)}}
+  yield;const X=Float32Array.from(xs).sort();yield;const Yo=Float32Array.from(ys).sort();yield;const Z=Float32Array.from(zs).sort();   /* ordenadas una vez, con orden numérico nativo: antes cada percentil volvía a ordenar (40 ms) */
   yield;
-  if(xs.length<20)return null;const q=(a,k)=>a.sort((x,y)=>x-y)[Math.floor((a.length-1)*k)];
+  if(xs.length<20)return null;const q=(a,k)=>a[Math.floor((a.length-1)*k)];
   const eje=a=>{const lo=q(a,.02),hi=q(a,.98);if(hi-lo<2*R-3)return[(lo+hi)/2-Math.min(R,(hi-lo)/2+1.5),(lo+hi)/2+Math.min(R,(hi-lo)/2+1.5)];const c=q(a,.5);return[c-R,c+R]};
-  const[x0,x1]=eje(xs),[z0,z1]=eje(zs),y0=q(ys,.03)-1;return new THREE.Box3(new THREE.Vector3(x0,y0,z0),new THREE.Vector3(x1,Math.min(y0+H,q(ys,.99)+1),z1))}
+  const[x0,x1]=eje(X),[z0,z1]=eje(Z),y0=q(Yo,.03)-1;return new THREE.Box3(new THREE.Vector3(x0,y0,z0),new THREE.Vector3(x1,Math.min(y0+H,q(Yo,.99)+1),z1))}
 
 const fija=o=>{if(!o.isMesh||o.isInstancedMesh||o.userData.noMerge||!o.geometry.attributes.position)return false;const m=o.material;return m.isMeshToonMaterial&&!m.transparent};
 let act=null,job=null,jobG=null;
 /* Río: elige el lugar más cercano a la cámara, prepara su volumen y lo funde */
 export function aoRio(dt,lugares,cam){
   let g=null,dm=95;for(const q of lugares){if(q.userData.job||q.userData.cas)continue;const d=Math.abs(q.position.z-cam.position.z);if(d<dm){dm=d;g=q}}
-  if(job){const r=avanza(job,'oclusión');if(r.done){if(jobG.parent)jobG.userData.ao=r.value||0;else if(r.value)r.value.t.dispose();job=jobG=null}}
+  if(job){const r=avanza(job,'oclusión',2);if(r.done){if(jobG.parent)jobG.userData.ao=r.value||0;else if(r.value)r.value.t.dispose();job=jobG=null}}
   else if(g&&g.userData.ao===undefined){jobG=g;job=(function*(){const b=yield* cajaDe(g,fija,28,16);yield;return b?yield* volumen(g,b,.5,fija):0})()}
   const P=AO.P.value,q=g&&g.userData.ao?g:null;
   if(act&&!act.userData.ao)act=null;

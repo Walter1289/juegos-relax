@@ -37,7 +37,7 @@ import {calendarioTick} from './calendario.js';
 import {updateHud,toast,savePos} from './hud.js';
 import {proaDorada} from '../lightmsg.js';
 import {updateLanterns,collectLanterns,mkLantern,updateDayLamp} from './lanterns.js';
-import {weather,W} from './weather.js';
+import {weather,W,ALTO} from './weather.js';
 import {stepPlayer} from './player.js';
 import {initPad,addPadTexts} from '../steerpad.js';
 import {skipCine} from './state.js';
@@ -102,7 +102,7 @@ function frame(now,manual){
   if(!manual)requestAnimationFrame(frame);
   if(PZ.on&&!manual){last=now;return}
   if(!manual&&X.salta(now-last))return;
-  nuevoCuadro();ticArticula(cam.position);if(medir)medirInicio();if(SONDA&&!manual)sondaPaso(Math.max(0,(now-last)/1000));
+  nuevoCuadro(S.started&&!S.visit?2.5:4);ticArticula(cam.position);if(medir)medirInicio();if(SONDA&&!manual)sondaPaso(Math.max(0,(now-last)/1000));
   const dt=Math.max(0,Math.min(.05,(now-last)/1000));X.tick(Math.max(0,(now-last)/1000));if(medir&&!manual)medirStep(Math.max(0,(now-last)/1000));last=now;P.t+=dt;pollPad(dt);
   const s=-P.pz;
   stepPlayer(dt,s);
@@ -117,7 +117,7 @@ function frame(now,manual){
   // mundo
   if(S.started&&!X.photo)S.tod=(S.tod+dt/900)%1;
   applyEnv(P.px,P.pz);weather(dt,s);
-  ensureTerrain(P.px,P.pz,buildFoam);
+  ensureTerrain(P.px,P.pz+(ALTO.k>.5?84:0),buildFoam);
   swayU.value=P.t;windTick(dt,((window.UX&&UX.calm&&UX.calm())?.35:1)*(1+.7*(W.rain||0)));water.position.set(cam.position.x,0,cam.position.z);olasPaso(P.t,-cam.position.z,cx,hw,((window.UX&&UX.calm&&UX.calm())?.45:1)*(W.snow?.7:1+.35*(W.rain||0)));water.material.uniforms.t.value=P.t;
   const night=env.night;
   rewardTick(dt);calendarioTick();const pk=1+.7*Math.min(1,pulse.t/2);bowLight.intensity=S.glowK*3.2*pk;if(!window.__bd&&proaDorada()){window.__bd=1;bowLight.color.set(0xffd27a)}blGlow.material.opacity=Math.min(1,(.3+.35*S.glowK)*pk);

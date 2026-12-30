@@ -6,4 +6,4 @@ let queda=4;
 export const nuevoCuadro=(ms=4)=>{queda=ms;TZ.n++};
 /* avanza un generador mientras quede tiempo; devuelve {done,value} como next().
    Si la obra dice 'espera' (la GPU está compilando) se deja para el fotograma siguiente: insistir solo quemaría el presupuesto. */
-export function avanza(gen,k){const t0=performance.now();if(queda<=.3)return{done:false};let r;let a=t0;do{r=gen.next();const b=performance.now();if(TZ.paso&&b-a>3)TZ.paso(k,b-a,gen);a=b}while(!r.done&&r.value!=='espera'&&a-t0<queda-.3);const d=performance.now()-t0;queda-=d;marca(k,d);return r}
+export function avanza(gen,k,max=99){const t0=performance.now(),tope=Math.min(max,queda-.3);if(queda<=.3)return{done:false};let r;let a=t0;do{r=gen.next();const b=performance.now();if(TZ.paso&&b-a>3)TZ.paso(k,b-a,gen);a=b}while(!r.done&&r.value!=='espera'&&a-t0<tope);const d=performance.now()-t0;queda-=d;marca(k,d);return r}

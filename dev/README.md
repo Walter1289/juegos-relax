@@ -408,3 +408,11 @@ Primera medición en iPad (`?medir=4`, V 0.180, 1180×688, dpr 2, a 1,5×), Aman
 - La imagen no cambia (diferencia igual a la de repetir la misma foto). En el dibujado por procesador ahorra un 3 %; en una GPU real hay que medirlo.
 - **«Alta»**: el tope de píxeles es solo para pantallas táctiles. Ahí, además, puede ceder dos pasos (nitidez ×.83, luego brillo fino) tras 4 s por debajo de 30; la transparencia no se toca.
 - El JavaScript del templo es tan barato como el del resto (0,8 ms de simulación en pruebas): los 10 ms del iPad son probablemente espera a la GPU.
+
+## Vista desde la torre y tramo castillo → puente (V 0.185)
+
+- **`ALTO.k`** (`weather.js`): 1 cuando se visita un lugar a más de ~26 m de altura. La niebla empieza a 125 m y cierra a 240 (antes 19–217, y 164 con bruma), la volumétrica baja un 92 % y la aérea un 55 %. Con lluvia se abre algo menos. `ensureTerrain` centra su ventana. `PIE` (`niebla.js`) funde el pie de los macizos en la bruma.
+- **Tirones**: a unos 70 m del puente empieza a armarse la aldea con su taller, el lugar más caro (≈0,8 s de JavaScript repartido). Presupuesto por cuadro en el río: 2,5 ms (antes 4).
+- Pasos largos partidos: normales del terreno por filas (antes 10–14 ms de golpe), `cajaDe` con orden nativo (40 → <1), `parte` cede el paso, `volumen` sin objetos intermedios.
+- Los programas de un lugar ya no se sueltan al dejarlo atrás (`usedTimes++` en `calienta.js`).
+- Ojo al medir en localhost sin KHR_parallel_shader_compile: los `getProgramParameter` de cientos de ms son del navegador de pruebas.

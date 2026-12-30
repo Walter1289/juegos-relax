@@ -9,9 +9,9 @@ import {vn,hash,sm} from './util.js';
 import {fbm,warp,patch} from '../noise.js';
 import {alza,COLS,ROWS,BACK,DX,DZ,bambooAt,bambooClear,bambuHondo,muelleAt,gardenAt,forestAt,H,cx,hw,SE,clearAt,castleClear,castleMask,BLOCK} from './world.js';
 import {tmp,cBed,cG1,cG2,cSand,cHi,cTop,cBam,cSeasG,cGold,cGold2,cPetal,cGravel,MAXT,V3,Q,UP,S3,M4,crownM,trunkM,BLOS,SBLOS,SBBLOS,BRD,umbM,UMB,pineM,PINE,bushM,BBLOS,BUSH,bambM,BAMB,bleafM,BLEAF,reedM,REED,padM,lotM,tPos,tCol,tSue,tGeo,LEJ,LEJ2,sakM} from './props.js';
-let anchor={a:1e9,b:1e9};
+let anchor={a:1e9,b:1e9};if(!tGeo.attributes.normal)tGeo.setAttribute('normal',new THREE.BufferAttribute(new Float32Array(COLS*ROWS*3),3));
 const cSnA=new THREE.Color('#dfe8f2'),cSnB=new THREE.Color('#cfdcec');   // invierno: sombras azuladas de la nieve en lugar de flores doradas
-const tPosS=new Float32Array(COLS*ROWS*3),tColS=new Float32Array(COLS*ROWS*3),tSueS=new Float32Array(COLS*ROWS),STG=new Map();
+const tPosS=new Float32Array(COLS*ROWS*3),tColS=new Float32Array(COLS*ROWS*3),tSueS=new Float32Array(COLS*ROWS),tNorS=new Float32Array(COLS*ROWS*3),STG=new Map();
 const FULL=new Map();let cullDirty=true;
 function stg(mesh){let s=STG.get(mesh);if(!s){const n=mesh.instanceMatrix.array.length;s={m:new Float32Array(n),c:new Float32Array(n/16*3)};STG.set(mesh,s)}return s}
 /* matrices completas ya publicadas (para las siluetas de sombra) */
@@ -23,7 +23,7 @@ function* rebuild(ax,as){
   const cm=[];
   const x0=ax-(COLS/2)*DX,s0=as-BACK;
   const nsk=[0,0];let p=0,np=0,nc=0,nt=0,nu=0,nr=0,nb=0,nk=0;
-  for(let j=0;j<ROWS;j++){if(j%5===0)yield;
+  for(let j=0;j<ROWS;j++){if(j%2===0)yield;
     const s=s0+j*DZ,bam=bambooAt(s),ga=gardenAt(s),fo=forestAt(s);
     for(let i=0;i<COLS;i++){
       const x=x0+i*DX,y=H(x,s),yb=y-alza.v,o=(j*COLS+i)*3;
@@ -66,12 +66,12 @@ function* rebuild(ax,as){
       }
     }
   }
-  for(let j=0;j<ROWS;j++){if(j%5===0)yield;const s=s0+j*DZ,ga=gardenAt(s),bam=bambooAt(s);
+  for(let j=0;j<ROWS;j++){if(j%2===0)yield;const s=s0+j*DZ,ga=gardenAt(s),bam=bambooAt(s);
     for(let i=0;i<COLS;i+=1){const x=x0+i*DX,d=Math.abs(x-cx(s))-hw(s);if(d<2.2||d>55||nb>=2380||clearAt(s,d)||castleClear(x,s)||(bam>0&&bambooClear(x,s)))continue;const y=H(x,s);if(y-alza.v>15)continue;
       const r=hash(x*2.3+1,s*1.3);if(r>(.05+ga*.2)*(1-bam*.8))continue;
       const ox=(hash(x,s+9)-.5)*DX,oz=(hash(s,x+9)-.5)*DZ,sc=.7+hash(x+8,s)*.9+ga*.3;V3.set(x+ox,H(x+ox,s+oz)-.1,-(s+oz));Q.setFromAxisAngle(UP,hash(s,x)*6.28);S3.set(sc*1.2,sc,sc*1.1);M4.compose(V3,Q,S3);
       stM(bushM,nb,M4);stC(bushM,nb,tmp.set(ga>.25&&hash(x,s+5)<.55?SBBLOS[(hash(x,s)*4)|0]:BUSH[(hash(s,x+2)*4)|0]));nb++}}
-  for(let j=0;j<ROWS;j++){if(j%5===0)yield;const s=s0+j*DZ,bam=bambooAt(s);if(bam<.02)continue;
+  for(let j=0;j<ROWS;j++){if(j%2===0)yield;const s=s0+j*DZ,bam=bambooAt(s);if(bam<.02)continue;
     for(let i=0;i<COLS;i++){const x=x0+i*DX,c0=cx(s),d=Math.abs(x-c0)-hw(s);if(d<.3||d>62||nk>=2790||d>26&&!bambuHondo(x,s))continue;
       for(let q=0;q<2;q++){if(hash(x*3.7+q*5,s*2.9+q)>bam*(d>26?.42:1.05-d*.012))continue;
         const ox=(hash(x+q,s+3)-.5)*DX,oz=(hash(s+q,x+3)-.5)*DZ,xx=x+ox,zz=s+oz,hh=11+hash(xx,zz)*12,sc=.8+hash(zz,xx)*.6,tl=.05+hash(xx*2,zz)*.14,sg=xx>c0?1:-1,y0=H(xx,zz)-.3;if(bambooClear(xx,zz))continue;
@@ -79,7 +79,7 @@ function* rebuild(ax,as){
         const tx=xx-sg*Math.sin(tl)*hh,ty=y0+Math.cos(tl)*hh;V3.set(tx,ty,-zz);Q.identity();const ls=1.5+hash(zz,xx+4)*1.6;S3.set(ls,ls,ls);M4.compose(V3,Q,S3);stM(bleafM,nk,M4);stC(bleafM,nk,tmp.set(BLEAF[(hash(xx+2,zz)*4)|0]));nk++}}}
   cm.push([bambM,nk],[bleafM,nk]);
   cm.push([bushM,nb]);
-  for(let j=0;j<ROWS;j++){if(j%5===0)yield;const s=s0+j*DZ;
+  for(let j=0;j<ROWS;j++){if(j%2===0)yield;const s=s0+j*DZ;
     for(let k=0;k<4;k++){const sd=k%2?1:-1;if(hash(s*.53,k+3)>.62||nr>=1960)continue;
       const inw=k>1&&hash(s,k+9)>.6;const e=hw(s)+sd*0+(inw?-(1.5+hash(s,k+1)*4):(-.3+hash(s,k+2)*3.4));
       const x=cx(s)+sd*e,z=-(s+(hash(s,k)-.5)*DZ);if(inw&&Math.abs(x-cx(s))>hw(s)-1.5)continue;if(bambooClear(x,s)||muelleAt(x,s))continue;
@@ -91,7 +91,7 @@ function* rebuild(ax,as){
 
   // nenúfares en el agua
   let pn=0,ln=0;
-  for(let j=0;j<ROWS;j++){if(j%5===0)yield;const s=s0+j*DZ;
+  for(let j=0;j<ROWS;j++){if(j%2===0)yield;const s=s0+j*DZ;
     for(let k=0;k<3;k++){
       if(hash(s*.37,k+7)>.5||pn>=700)continue;
       const e=(hash(s+k,5)*2-1)*(hw(s)-2.2),x=cx(s)+e;if(muelleAt(x,s))continue;
@@ -101,7 +101,11 @@ function* rebuild(ax,as){
     }}
   cm.push([padM,pn],[lotM,ln]);
 
-  for(const [mm,n] of cm)commitInst(mm,n);tPos.set(tPosS);tCol.set(tColS);tSue.set(tSueS);tGeo.attributes.aSue.needsUpdate=true;tGeo.attributes.position.needsUpdate=true;tGeo.attributes.color.needsUpdate=true;tGeo.computeVertexNormals();
+  /* normales de la rejilla por filas: computeVertexNormals sobre la malla entera eran 10 ms de golpe en cada tramo */
+  for(let j=0;j<ROWS;j++){if(j%16===0)yield;const a=(j>0?j-1:j)*COLS,b=(j<ROWS-1?j+1:j)*COLS,kz=1/(DZ*((j>0)+(j<ROWS-1)));
+    for(let i=0;i<COLS;i++){const l=i>0?i-1:i,r=i<COLS-1?i+1:i,o=(j*COLS+i)*3,nx=-(tPosS[(j*COLS+r)*3+1]-tPosS[(j*COLS+l)*3+1])/(DX*(r-l)),nz=(tPosS[(b+i)*3+1]-tPosS[(a+i)*3+1])*kz,q=1/Math.sqrt(nx*nx+1+nz*nz);tNorS[o]=nx*q;tNorS[o+1]=q;tNorS[o+2]=nz*q}}
+  yield;
+  for(const [mm,n] of cm)commitInst(mm,n);tPos.set(tPosS);tCol.set(tColS);tSue.set(tSueS);tGeo.attributes.aSue.needsUpdate=true;tGeo.attributes.position.needsUpdate=true;tGeo.attributes.color.needsUpdate=true;tGeo.attributes.normal.array.set(tNorS);tGeo.attributes.normal.needsUpdate=true;
 }
 
 /* Recorte por vista: las instancias (árboles, arbustos, bambú…) que quedan detrás de la cámara, fuera de pantalla o más allá de la niebla no se dibujan.

@@ -31,7 +31,9 @@ float nvFarol(vec3 ro,vec3 rd,float L){float r=0.;if(nvB.z>.001)for(int i=0;i<4;
 #endif
 `;
 /* para materiales sin niebla propia (macizos): añade solo la capa volumétrica */
-export function conNiebla(m){m.onBeforeCompile=sh=>{Object.assign(sh.uniforms,NVU);
+/* PIE: desde un mirador alto, el pie de los macizos se pierde en un mar de bruma; si no, la loma del fondo (ya del color de la niebla) los corta con un borde duro */
+export const PIE={value:0};
+export function conNiebla(m){m.onBeforeCompile=sh=>{Object.assign(sh.uniforms,NVU,{nvPie:PIE});
   sh.vertexShader='varying vec3 vNW;\n'+sh.vertexShader.replace('#include <project_vertex>','#include <project_vertex>\nvNW=(modelMatrix*vec4(transformed,1.)).xyz;');
-  sh.fragmentShader='varying vec3 vNW;\n'+NVPARS+sh.fragmentShader.replace('#include <opaque_fragment>','{vec3 nd=vNW-cameraPosition;float nl=length(nd);outgoingLight=mix(outgoingLight,nvC,nieblaVol(cameraPosition,nd/nl,nl));}\n#include <opaque_fragment>')};
+  sh.fragmentShader='varying vec3 vNW;uniform float nvPie;\n'+NVPARS+sh.fragmentShader.replace('#include <opaque_fragment>','{vec3 nd=vNW-cameraPosition;float nl=length(nd);outgoingLight=mix(outgoingLight,nvC,nieblaVol(cameraPosition,nd/nl,nl));outgoingLight=mix(outgoingLight,nvC/1.12,nvPie*(1.-smoothstep(34.,92.,vNW.y)));}\n#include <opaque_fragment>')};
   m.customProgramCacheKey=()=>'niebla';return m}

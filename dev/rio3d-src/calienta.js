@@ -17,4 +17,4 @@ export function* calienta(g,op){if(op.prisa)return;const mats=new Map(),geos=new
   const t0=performance.now();while(!op.prisa&&faltan>0&&performance.now()-t0<4000)yield 'espera';
   /* el primer uso de un programa le pregunta al controlador por cada uniforme, y en Safari cada pregunta cruza a otro proceso. Si se deja para cuando
      el lugar asoma, caen veinte programas en el mismo fotograma: aquí va uno por paso */
-  for(const m of new Set([...mats.values()].map(o=>o.material))){const P=R.properties.get(m).programs;if(P)for(const p of P.values()){if(op.prisa)return;if(listos.has(p)||p.isReady&&!p.isReady())continue;listos.add(p);p.getUniforms();p.getAttributes();yield}}}
+  for(const m of new Set([...mats.values()].map(o=>o.material))){const P=R.properties.get(m).programs;if(P)for(const p of P.values()){if(op.prisa)return;if(listos.has(p)||p.isReady&&!p.isReady())continue;listos.add(p);p.usedTimes++;/* no se suelta al dejar atrás el lugar: si no, cada vuelta volvía a compilar todo */p.getUniforms();p.getAttributes();yield}}}
