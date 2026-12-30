@@ -101,7 +101,7 @@ export function updateLandmarks(ps){
   /* un lugar entero detrás de la niebla ya es del color de la niebla: se omiten sus mallas (los halos de los faroles siguen) */
   for(const [,g] of lmMade){const L=g.userData.solido;if(!L)continue;const v=Math.abs(g.position.z-P.pz)-62<scene.fog.far+6;if(v!==g.userData.cerca){g.userData.cerca=v;for(const m of L)m.visible=v}}
   /* detalle menudo de cada casa: solo a menos de 46 m (se quita a 50 para que no oscile) */
-  for(const [,g] of lmMade){const L=g.userData.finos;if(L)for(const f of L){_fv.set(f.x,0,f.z);g.localToWorld(_fv);const q=Math.hypot(_fv.x-cam.position.x,_fv.z-cam.position.z),v=q<(f.m.visible?50:46);if(v!==f.m.visible)f.m.visible=v}}
+  for(const [,g] of lmMade){const L=g.userData.finos;if(L)for(const f of L){_fv.set(f.x,0,f.z);g.localToWorld(_fv);const q=Math.hypot(_fv.x-cam.position.x,_fv.z-cam.position.z),v=q<(f.r||46)+(f.m.visible?4:0);if(v!==f.m.visible)f.m.visible=v}}
   for(const s of lmG){s.material.opacity=s.userData.base*(.3+.7*S.glowK)}glowMat.uniforms.k.value=S.glowK;
   dragonU.value=P.t;{const d=Math.min(.1,Math.max(0,P.t-tSal));tSal=P.t;saltoPaso(d,lmMade,cam,scene.fog.color,env.night,env.hor,S.X&&S.X.fx?S.X.fx():2,!!(window.UX&&UX.calm&&UX.calm()))}
   /* la cascada bate el agua: ondas que nacen al pie de la caída */

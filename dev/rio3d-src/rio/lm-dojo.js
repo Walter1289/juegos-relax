@@ -13,12 +13,15 @@ import {S as ST,P} from './state.js';
 import {hash,sm} from './util.js';
 import {bx,cyl,gl,rock,rockGeo,tourou,hipRoof,roofGeo,grainUV,kanjiTex,compacta} from './lm-parts.js';
 import {niwaki,takegaki,chochin,yoroi,zabuton} from './lm-deco.js';
-import {interior} from './lm-te.js';
 import {lmAnim} from './lm-data.js';
 
 const SN=!!SE.snow;
-/* rebote de luz en lo que queda bajo techo desde el hijo n: sin él, la oclusión y la sombra juntas lo dejan casi negro */
-const bajoTecho=(h,n,k)=>{for(let i=n;i<h.children.length;i++)interior(h.children[i],o=>!o.material.defines||!('VEG'in o.material.defines),k)};
+/* lo que queda bajo techo desde el hijo n se aclara en su propio color: la oclusión y la sombra juntas lo dejaban casi negro.
+   Antes era otro material (DENTRO) y duplicaba una docena de órdenes de dibujo */
+export const bajoTecho=(h,n,k)=>{for(let i=n;i<h.children.length;i++)h.children[i].traverse(o=>{const m=o.material;if(!m||!m.isMeshToonMaterial||m.emissiveMap||m.defines&&'VEG'in m.defines)return;if(m.userData.fijo){o.material=m.clone();o.material.userData={}}if(!o.material.__cl){o.material.__cl=1;o.material.color.multiplyScalar(k)}})};
+/* pasa a d (detalle que solo se dibuja de cerca) lo que se añadió a h desde el hijo n. Los halos y lo que se anima se quedan donde están */
+export const aDetalle=(d,h,n)=>{for(const o of h.children.slice(n))if(!o.isSprite&&!o.userData.noMerge&&o!==d)d.add(o)};
+export const detalle=h=>{const d=new THREE.Group();d.userData.noMerge=d.userData.sinSombra=true;h.add(d);return d};
 const poli8=r=>Array.from({length:8},(_,i)=>{const a=-i/8*Math.PI*2;return[Math.cos(a)*r,Math.sin(a)*r]});
 const lz=(w,h,f)=>{const c=document.createElement('canvas');c.width=w;c.height=h;f(c.getContext('2d'),w,h);const t=new THREE.CanvasTexture(c);t.colorSpace=THREE.SRGBColorSpace;t.anisotropy=4;return t},memo=f=>{let t=null;return()=>t||(t=f())};
 /* 一射一心: un disparo, un corazón. Se lee de derecha a izquierda, a la antigua */
@@ -28,6 +31,11 @@ const cortina=memo(()=>lz(1024,128,(x,w,h)=>{x.fillStyle='#f3eee0';x.fillRect(0,
 /* grava clara con surcos rectos de rastrillo a lo largo del carril; se repite sin costura */
 const grava=memo(()=>{const t=lz(256,256,(x,w,h)=>{x.fillStyle='#ddd3bd';x.fillRect(0,0,w,h);let r=91;const rn=()=>(r=(r*16807)%2147483647)/2147483647;for(let i=0;i<5200;i++){const v=rn();x.fillStyle=v<.5?'rgba(120,108,86,.20)':'rgba(255,252,240,.28)';x.fillRect(rn()*w,rn()*h,1.6,1.6)}for(let j=0;j<16;j++){const y=j*16;x.fillStyle='rgba(118,104,80,.42)';x.fillRect(0,y,w,4);x.fillStyle='rgba(255,252,242,.50)';x.fillRect(0,y+4,w,4)}});t.wrapS=t.wrapT=THREE.RepeatWrapping;return t});
 
+/* muro de cal con albardilla de teja (tsuijibei): zócalo de piedra, tres líneas y postes. ry=1: corre a lo largo de z */
+export function* muroTeja(h,X,LV,len,xg,z,ry){const D1=0x4a3226,T=(w,a,d,c,map,dens,xg,y,z)=>{const m=bx(h,w,a,d,c,X(xg),LV+y,z,{map:tex(map)});grainUV(m.geometry,w,a,d,dens,hash(xg*3+z,y));return m},g=(w,a,d,c,map,dens,u,y)=>ry?T(d,a,w,c,map,dens,xg,y,z+u):T(w,a,d,c,map,dens,xg+u,y,z);
+  bx(h,ry?.62:len,.55,ry?len:.62,0x9a978e,X(xg),LV+.24,z,{map:tex('stone')});yield;g(len,1.5,.36,0xede5d2,'cal',.5,0,1.25);for(let i=0;i<3;i++)g(len,.045,.372,0xbfb49a,'cal',.5,0,1.0+i*.26);yield;
+  const n=Math.round(len/2.7);for(let i=0;i<=n;i++){const u=-len/2+.12+(len-.24)*i/n;g(.16,1.55,.42,D1,'wood',1.1,u,1.25)}g(len+.1,.12,.5,D1,'wood',1.1,0,2.02);
+  yield;hipRoof(h,ry?1.15:len+.7,ry?len+.7:1.15,.42,LV+2.1,0x4c4a5a,{x:X(xg),z,lift:.05,ridge:1})}
 export function* dojoTemplo(h,k,S,anchor,gh){
   yield;const X=x=>S*x,LV=1.0,GY=()=>LV,stone=0x9a9894,TK={map:tex('rock')};
   yield;const B=(a,b,z0,z1)=>{const p=X(a),q=X(b);return[Math.min(p,q),Math.max(p,q),z0,z1]};
@@ -51,11 +59,7 @@ export function* dojoTemplo(h,k,S,anchor,gh){
   yield;for(let i=0;i<11;i++){const x=-9.5-i*1.28+(hash(i,k+2)-.5)*.2,z=5.6-Math.max(0,i-5)*.52+(hash(i,k+3)-.5)*.5,g=rockGeo(.5+hash(i,k)*.14,i+40,2,.16),m=new THREE.Mesh(g,MT(0xb9b5aa,{map:tex('rock')}));m.position.set(X(x),LV+.035,z);m.rotation.y=hash(i,7)*6;h.add(m)}
 
   /* ---- muros: zócalo de piedra, cal con cinco líneas, postes y albardilla de teja ---- */
-  yield;const wall=function*(len,xg,z,ry){const g=(w,a,d,c,map,dens,u,y)=>{const m=ry?T(d,a,w,c,map,dens,xg,y,z+u):T(w,a,d,c,map,dens,xg+u,y,z);return m};
-    bx(h,ry?.62:len,.55,ry?len:.62,0x9a978e,X(xg),LV+.24,z,{map:tex('stone')});yield;g(len,1.5,.36,CR,'cal',.5,0,1.25);for(let i=0;i<3;i++)g(len,.045,.372,0xbfb49a,'cal',.5,0,1.0+i*.26);yield;
-    const n=Math.round(len/2.7);for(let i=0;i<=n;i++){const u=-len/2+.12+(len-.24)*i/n;g(.16,1.55,.42,D1,'wood',1.1,u,1.25)}g(len+.1,.12,.5,D1,'wood',1.1,0,2.02);
-    yield;hipRoof(h,ry?1.15:len+.7,ry?len+.7:1.15,.42,LV+2.1,TJ,{x:X(xg),z,lift:.05,ridge:1})};
-  yield* wall(W-.5,XC,-8.6,0);yield* wall(18.4,X0+.2,.8,1);
+  yield* muroTeja(h,X,LV,W-.5,XC,-8.6,0);yield* muroTeja(h,X,LV,18.4,X0+.2,.8,1);
   yield;takegaki(h,X(X0+.5),10.3,X(-17.2),10.3,GY,.9);takegaki(h,X(-8.3),3.4,X(-17.2),3.4,GY,.9);
 
   /* ---- galería de tiro (shajō): tarima alta, pilares, pared con altar, arcos, tablillas de nombres y tambor ---- */
@@ -71,6 +75,7 @@ export function* dojoTemplo(h,k,S,anchor,gh){
   yield;hipRoof(h,8.8,10.4,2.2,LV+3.2,TJ,{x:X(HX),z:HC});
   /* pared del fondo: zócalo de tablas, cal y larguero */
   yield;const BX=HX0-.13;T(.12,2.62,7.7,CR,'cal',.5,HX0+.02,PS+1.3,HC);for(let i=0;i<14;i++)T(.05,.95,.551,[0x6b4932,0x74503a,0x63432e][i%3],'cedro',.6,BX+.04,PS+.48,HC-3.6+i*.554);viga(BX,HZ0,BX,HZ1,PS+.98,.07,.08);
+  const det=detalle(h),nA=h.children.length;
   /* altarcito (kamidana) con soga y rollo del lema */
   yield;{const y=PS+2.02;T(.34,.05,1.5,D2,'cedro',.6,BX-.14,y,HC);for(const q of[-.55,.55])viga(BX+.05,HC+q,BX-.28,HC+q,y-.09,.09,.05);T(.2,.26,.42,0xb08a5a,'cedro',.8,BX-.14,y+.16,HC);hipRoof(h,.44,.7,.16,LV+y+.29,0x7a5a3c,{x:X(BX-.14),z:HC,ridge:.6});
     for(const q of[-.42,.42]){const v=cyl(h,.03,.022,.1,0xf0ebdf,X(BX-.17),LV+y+.075,HC+q,12,{});void v;const b=new THREE.Mesh(tuftGeo(6,.2,.05,3+q),MT(0x4f8a4a,{side:THREE.DoubleSide}));b.position.set(X(BX-.17),LV+y+.12,HC+q);h.add(b)}
@@ -86,8 +91,8 @@ export function* dojoTemplo(h,k,S,anchor,gh){
   yield;{const xg=-19.3,z=.55,y=PS+.92,R=.42;const cu=new THREE.Mesh(new THREE.LatheGeometry([[R*.9,-.42],[R*1.06,-.24],[R*1.12,0],[R*1.06,.24],[R*.9,.42]].map(p=>new THREE.Vector2(...p)),26).rotateZ(Math.PI/2),MT(0x7a2f22,{map:tex('wood')}));cu.position.set(X(xg),LV+y,z);h.add(cu);
     for(const s of[-1,1]){const p=new THREE.Mesh(new THREE.CircleGeometry(R*.93,26),MT(0xe9dfc6));p.rotation.y=s*Math.PI/2;p.position.set(X(xg)+s*.425,LV+y,z);h.add(p);const g=[];for(let i=0;i<22;i++){const a=i/22*6.283;g.push(new THREE.IcosahedronGeometry(.02,0).translate(s*.385,Math.sin(a)*R*.95,Math.cos(a)*R*.95))}const c=new THREE.Mesh(mergeGeometries(g),MT(0x24262a));c.position.copy(cu.position);h.add(c);
       for(const q of[-1,1]){L.liston([X(xg)+s*.28,LV+PS,z+q*.5],[X(xg)+s*.28,LV+y-.12,z+q*.34],.07,.07,[1,0,0],D1)}viga(xg+s*.28*S,z-.52,xg+s*.28*S,z+.52,PS+.3,.08,.07)}for(const q of[-1,1])viga(xg-.36,z+q*.45,xg+.36,z+q*.45,PS+.14,.07,.06);for(const q of[-.05,.05]){const b=cyl(h,.016,.016,.42,0xd9bd8a,X(xg),LV+y+R*1.12+.015,z+q,8,{});b.rotation.z=Math.PI/2;b.rotation.y=q}hole(xg,z,.75)}
-  bajoTecho(h,n0,'.32');
-  yield;zabuton(h,X(-22.9),LV+PS,.4,0x3f4a6b);zabuton(h,X(-22.9),LV+PS,-5.0,0x7a3b3b);zabuton(h,X(-21.7),LV+PS,-5.0,0x3f4a6b);
+  bajoTecho(h,n0,1.6);
+  yield;zabuton(h,X(-22.9),LV+PS,.4,0x3f4a6b);zabuton(h,X(-22.9),LV+PS,-5.0,0x7a3b3b);zabuton(h,X(-21.7),LV+PS,-5.0,0x3f4a6b);aDetalle(det,h,nA);
   yield;chochin(h,X(HX1+.35),LV+2.42,HZ0+.9,0xfbf1e0,.95,true);chochin(h,X(HX1+.35),LV+2.42,HZ1-.9,0xfbf1e0,.95,true);chochin(h,X(HX),LV+2.42,HZ1-.6,0xd9453a,.9,true);
   yield;gl(h,0xffd9a0,6,X(HX),LV+2,HC,.3);
 
@@ -114,6 +119,7 @@ export function* dojoTemplo(h,k,S,anchor,gh){
   {const m=new THREE.Mesh(new THREE.TorusGeometry(.505,.022,6,34),MT(0x5b3d2c));m.position.copy(mato.position);m.quaternion.copy(mato.quaternion);h.add(m)}
   yield;hole(-36.3,TZ,1.6);
 
+  const nD=h.children.length;
   /* ---- ruedo (dohyō): estrado de arcilla en talud, balas de paja una a una, cubo de agua y sal ---- */
   yield;{const cxg=-28.6,cz=5.35,r=1.95,y=.34,cl=SN?0xf4f8fb:0xc9a878;const q=new Acopio();q.prisma(rect(2.75,2.75,.12),[[LV-.02,1.06],[LV+y-.03,1],[LV+y,.985]],cl,{x:X(cxg),z:cz});h.add(new THREE.Mesh(q.geo(),MT(0xffffff,{vertexColors:true,map:tex('cal')})));
     const g=[],bala=(x,z,ry,l,gr=.085)=>g.push(new THREE.CapsuleGeometry(gr,l,3,9).rotateZ(Math.PI/2).scale(1,.8,1).rotateY(ry).translate(X(cxg)+x,LV+y+.035,cz+z));for(let i=0;i<20;i++){const a=(i+.5)/20*6.283,o=i%5===2?.13:0;bala(Math.cos(a)*(r+o),Math.sin(a)*(r+o),-a+Math.PI/2,.455)}for(const s of[-1,1])for(let i=0;i<8;i++){const u=-2.35+(i+.5)*.5875;bala(u,s*2.45,0,.44,.07);bala(s*2.45,u,Math.PI/2,.44,.07)}
@@ -125,16 +131,18 @@ export function* dojoTemplo(h,k,S,anchor,gh){
   yield;for(const [xg,z] of[[-33.0,8.4],[-34.5,8.4],[-36.0,8.4]]){yield;L.prisma(rect(.085,.035,.01),[[LV-.1,1.25],[LV+.5,1.1],[LV+1.45,.8]],D3,{x:X(xg),z});PI2.prisma(rect(.24,.2,.05),[[LV-.05,1.05],[LV+.16,.88]],0x9d998f,{x:X(xg),z});
     const g=[new THREE.CapsuleGeometry(.075,.24,3,10).scale(1.15,1,.75).translate(0,1.22,-.05)];for(const y of[1.1,1.17,1.24,1.31,1.38])g.push(new THREE.TorusGeometry(.082,.013,5,14).rotateX(Math.PI/2).scale(1.15,1,1).translate(0,y,-.02));const m=new THREE.Mesh(mergeGeometries(g),MT(PJ,{map:tex('straw')}));m.position.set(X(xg),LV,z);h.add(m);hole(xg,z,.4)}
 
+  aDetalle(det,h,nD);
   /* ---- armería: cobertizo contra el muro norte con lanzas, espadas de madera y la armadura ---- */
   const n1=h.children.length;yield;{const a=-33.4,b=-25.8,z0=-8.25,z1=-6.75,c=(a+b)/2;for(const x of[a,c,b]){poste(x,z1,.0,2.35,.17);hole(x,z1,.3)}viga(a-.4,z1,b+.4,z1,2.3,.18,.14);for(const x of[a,c,b])viga(x,z0-.1,x,z1+.35,2.42,.13,.11);
     /* tejadillo de una agua */
     {const g=roofGeo(b-a+1.2,3.4,.62,{lift:.03,ridge:1}),p=g.attributes.position;for(let i=0;i<p.count;i++)if(p.getZ(i)<0)p.setXYZ(i,p.getX(i),.62,Math.max(-.12,p.getZ(i)));g.computeVertexNormals();const m=new THREE.Mesh(g,MT(TJ,{side:THREE.DoubleSide,map:tex('kawara')}));m.position.set(X(c),LV+2.48,z0+.0);h.add(m)}
     yield;T(b-a,.14,1.35,0x8a6340,'cedro',.55,c,.07,(z0+z1)/2-.05);for(let i=0;i<14;i++){const w=(b-a)/14;T(w-.014,2.2,.05,[0x6b4932,0x74503a,0x63432e][(hash(i,k+8)*3)|0],'cedro',.55,a+w*(i+.5),1.25,z0+.02)}
+    const nL=h.children.length;
     /* lanzas y naginatas de pie */
     yield;for(const y of[.62,1.62])viga(a+.35,z0+.22,a+2.6,z0+.22,y,.08,.07,D2);for(let i=0;i<7;i++){const x=X(a+.5+i*.33),z=z0+.27,l=2.05+.1*(i%2);cyl(h,.017,.019,l,i%3?0x6a2a22:0x2a2226,x,LV+.14+l/2,z,8,{});const na=i%2;if(na){const s=new THREE.Shape();s.moveTo(-.018,0);s.quadraticCurveTo(-.02,.2,.035,.38);s.quadraticCurveTo(.03,.18,.018,0);const m=new THREE.Mesh(new THREE.ExtrudeGeometry(s,{depth:.007,bevelEnabled:false,curveSegments:6}),MT(0xb9c0c6));m.position.set(x,LV+.14+l,z);h.add(m)}else{const m=new THREE.Mesh(new THREE.ConeGeometry(.024,.24,4),MT(0xb9c0c6));m.scale.z=.45;m.position.set(x,LV+.26+l,z);h.add(m)}cyl(h,.024,.024,.05,0xb99a50,x,LV+.14+l-.03,z,8,{})}
     /* espadas de madera en su escalera */
     yield;{const x0=b-2.65,x1=b-.45;for(const x of[x0,x1])T(.07,1.5,.09,D2,'cedro',.6,x,.9,z0+.2);for(let i=0;i<5;i++){const y=.45+i*.26,g=new THREE.TubeGeometry(new THREE.CatmullRomCurve3([-1.05,-.5,0,.55,1.1].map(q=>new THREE.Vector3(q*.92,.05*(1-q*q),0))),12,.019,7,false),m=new THREE.Mesh(g,MT([0x8a5a34,0x5a3424,0xa87a4a][i%3]));m.position.set(X((x0+x1)/2),LV+y+.05,z0+.30);h.add(m);cyl(h,.034,.034,.012,0x3a2a20,X((x0+x1)/2)-S*.5,LV+y+.085,z0+.30,10,{}).rotation.z=Math.PI/2;for(const x of[x0,x1])T(.05,.035,.16,D2,'cedro',.8,x,y+.01,z0+.30)}}
-    yield;yoroi(h,X(c),LV+.14,z0+.5,0x8d2a23);chochin(h,X(a+3.0),LV+1.95,z1-.1,0xfbf1e0,.7,true);chochin(h,X(b-3.0),LV+1.95,z1-.1,0xfbf1e0,.7,true)}bajoTecho(h,n1,'.32');
+    yield;yoroi(h,X(c),LV+.14,z0+.5,0x8d2a23);bajoTecho(h,nL,1.5);aDetalle(det,h,nL);chochin(h,X(a+3.0),LV+1.95,z1-.1,0xfbf1e0,.7,true);chochin(h,X(b-3.0),LV+1.95,z1-.1,0xfbf1e0,.7,true)}bajoTecho(h,n1,1.5);
 
   /* ---- faroles, pino y rocas ---- */
   yield;tourou(h,GY,X(-19.2),4.9,.95);hole(-19.2,4.9,.55);tourou(h,GY,X(-37.0),3.4,.95);hole(-37.0,3.4,.55);
@@ -160,7 +168,7 @@ export function* dojoTemplo(h,k,S,anchor,gh){
     const r=Math.pow(Math.random(),.8)*.34,ang=Math.random()*6.283;
     a.from.set(ax,ay,az);a.to.set(X(TXg+.02),TY+Math.sin(ang)*r,TZ+Math.cos(ang)*r);return r<.12?2:r<.24?1:0};
 
-  return{
+  return{det,
     rects:[B(-38.2,-8,6.6,10.2),B(-38.2,-16.8,-7.4,6.8)],
     holes,shoot,
     /* pared del fondo de la galería y armería */

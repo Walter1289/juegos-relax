@@ -24,7 +24,7 @@ export class Acopio{constructor(){this.P=[];this.N=[];this.U=[];this.C=[];this.I
     const p=(Q,i,j)=>[0,1,2].map(m=>Q[m]+o[m]*i*b/2+s[m]*j*a/2),R=[[1,-1],[1,1],[-1,1],[-1,-1]];
     for(let i=0;i<4;i++){if(fino&&i===2)continue;const e=R[i],f=R[(i+1)%4];this.cara([p(A,...e),p(B,...e),p(B,...f),p(A,...f)].reverse(),col,v)}
     if(fino)return;this.cara(R.map(e=>p(B,...e)),col,v);this.cara(R.map(e=>p(A,...e)).reverse(),col,v)}
-  torno(per,col,n=16){for(let j=0;j<per.length-1;j++){const [r0,y0]=per[j],[r1,y1]=per[j+1],m=Math.hypot(y1-y0,r0-r1)||1,nr=(y1-y0)/m,ny=(r0-r1)/m;for(let i=0;i<n;i++){const a=i/n*TAU,b=(i+1)/n*TAU,q=(r,y,g)=>[Math.cos(g)*r,y,Math.sin(g)*r],N=g=>[Math.cos(g)*nr,ny,Math.sin(g)*nr];this.cara([q(r0,y0,b),q(r0,y0,a),q(r1,y1,a),q(r1,y1,b)],col,1,[N(b),N(a),N(a),N(b)])}}}
+  torno(per,col,n=16,x0=0,z0=0){for(let j=0;j<per.length-1;j++){const [r0,y0]=per[j],[r1,y1]=per[j+1],m=Math.hypot(y1-y0,r0-r1)||1,nr=(y1-y0)/m,ny=(r0-r1)/m;for(let i=0;i<n;i++){const a=i/n*TAU,b=(i+1)/n*TAU,q=(r,y,g)=>[x0+Math.cos(g)*r,y,z0+Math.sin(g)*r],N=g=>[Math.cos(g)*nr,ny,Math.sin(g)*nr];this.cara([q(r0,y0,b),q(r0,y0,a),q(r1,y1,a),q(r1,y1,b)],col,1,[N(b),N(a),N(a),N(b)])}}}
   geo(){const g=new THREE.BufferGeometry(),f=(a,s)=>new THREE.Float32BufferAttribute(a,s);g.setAttribute('position',f(this.P,3));g.setAttribute('normal',f(this.N,3));g.setAttribute('uv',f(this.U,2));g.setAttribute('color',f(this.C,3));g.setIndex(this.I);return g}}
 const poli=(n,r,g=0)=>Array.from({length:n},(_,i)=>{const a=g-i/n*TAU;return[Math.cos(a)*r,Math.sin(a)*r]});
 /* cuadrado con las aristas achaflanadas */

@@ -26,11 +26,11 @@ const pozC=new Map();
    alza.v: metros que añadió la última llamada, para que color y árboles se decidan por la altura de la colina de antes. */
 export const LOMA={y:13,x0:20,m:.2,fin:62},alza={v:0};
 export const arroyoZ=lx=>3.4*Math.sin((lx-23)*.105)*sm(23,34,lx);
-/* terraza del dojo del templo (tipo 5): la ladera se corta a ras del patio y vuelve a subir detrás de los muros. xg a lo largo de la orilla y z hacia el río, como en lm-dojo.js */
+/* terrazas del dojo y del jardín del templo (tipo 5): la ladera se corta a ras de los patios y vuelve a subir detrás de los muros. xg a lo largo de la orilla y z hacia el río, como en lm-dojo.js */
 const dojC=new Map();
-function dojoH(k,x,s,h){const I=casInfo(k),wx=x-I.x0,wz=I.s0-s,z=I.hw0+19-I.side*(wx*I.ca+wz*I.sa),xg=-wx*I.sa+wz*I.ca;if(xg<-50||xg>-6||z<-20||z>14)return h;
+function dojoH(k,x,s,h){const I=casInfo(k),wx=x-I.x0,wz=I.s0-s,z=I.hw0+19-I.side*(wx*I.ca+wz*I.sa),xg=-wx*I.sa+wz*I.ca;if(xg<-50||xg>50||z<-20||z>14)return h;
   let y=dojC.get(k);if(y===undefined){const l=I.side*(I.hw0+19);y=H0(I.x0+l*I.ca,I.s0-l*I.sa)+.94;dojC.set(k,y)}
-  if(h<=y)return h;const d=Math.hypot(Math.max(-38.6-xg,xg+17,0),Math.max(-8.6-z,z-11,0));return h+(y-h)*(1-sm(3,9,d))}
+  if(h<=y)return h;const d=Math.hypot(Math.min(Math.max(-38.6-xg,xg+17,0),Math.max(9-xg,xg-38.2,0)),Math.max(-8.6-z,z-11,0));return h+(y-h)*(1-sm(3,9,d))}
 export function H(x,s){alza.v=0;const h=H0(x,s),k=Math.round((s-240)/260);if(lmType(k)===5)return Math.abs(s-lmPos(k))>56?h:dojoH(k,x,s,h);if(lmType(k)!==6||Math.abs(s-lmPos(k))>78)return h;
   const I=casInfo(k),wx=x-I.x0,wz=I.s0-s,l=I.hw0+3.6,lx=wx*I.ca+wz*I.sa-l,lz=-wx*I.sa+wz*I.ca;if(lx<2||lx>150)return h;
   let y=pozC.get(k);if(y===undefined){y=H0(I.x0+l*I.ca,I.s0-l*I.sa)+.85;pozC.set(k,y)}

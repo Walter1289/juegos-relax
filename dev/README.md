@@ -337,3 +337,12 @@ El sendero del bambú ya no termina en un claro: sube por una escalinata de pied
 
 - Amanecer / Templo / Aldea: ritmo 33 / 17 / 17 ms; dibujo 12 / 9 / 10; JS 6 / 5 / 3; espejo 5 / 4 / 5; órdenes 218 / 61 / 76.
 - Casi sin píxeles aún quedan 5–8 ms de dibujo: la mitad es fija (órdenes y vértices), al revés que en el iPad. Bajar de 1,5× a 1× solo ahorra 2 ms.
+
+## Pagoda, jardín del templo y recortes (V 0.177)
+
+- **`rio/pagoda.js`**: pagoda de cuatro pisos (ménsulas, cabios, celosías, barandales, campanitas, aguja). La visita sube al balcón de arriba (`userData.mirador`), con el cuenco a un lado.
+- **Jardín**: `dojoH` (world.js) también aterraza el jardín. Azaleas con hojas, hojas caídas una por una, losas irregulares (`laja`), baranda del malecón, lotos, galería de tablas y montantes calados. `muroTeja` (lm-dojo.js) es el muro común.
+- **`bancoKoi`**: siete peces en una malla; el lomo se dobla en CPU cada cuadro, solo con la cámara a menos de 40 m.
+- **Detalle por cercanía**: `detalle`/`aDetalle` separan lo menudo del dojo y del jardín; van en `userData.finos` con su radio `r` (landmarks.js). No salen en el espejo ni dan sombra.
+- `bajoTecho` aclara el color en vez de usar otro material: el templo pasa de 104 mallas fundidas con `DENTRO` a compartirlas.
+- Desde el río: 109 órdenes y 224 mil triángulos (V 0.175: 118 y 223 mil). Los conteos anteriores a esta versión sumaban el mapa de sombras, que no se rehace en cada cuadro.

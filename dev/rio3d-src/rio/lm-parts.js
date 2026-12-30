@@ -84,11 +84,6 @@ const verde=c=>{const q=new THREE.Color(c);return q.g>q.r*1.12&&q.g>q.b*1.12};
 const nevada=c=>(c>>16&255)>232&&(c&255)>232;
 export const rock=(g,r,c,x,y,z,seed=0,sy=1,det=1)=>{if(!verde(c)&&!nevada(c))return roca(g,r,c,x,y,z,seed,{sy,tipo:sy<.45?'laja':'penasco',musgo:sy<.45?0:.25});
   const m=new THREE.Mesh(bulto(r,seed,det,sy),verde(c)?veg(MT(c),'musgo'):MT(c));m.position.set(x,y,z);m.rotation.y=seed*1.7;g.add(m);return m};
-export function pagoda(g,x,y,z){const h=new THREE.Group();h.position.set(x,y,z);g.add(h);bx(h,6.4,1.2,6.4,0x8f8c88,0,.5,0);let yy=1.1;
-  for(let i=0;i<4;i++){const w=4.3-i*.75;bx(h,w,2.3,w,i%2?0xf1e6d3:0xe9ddc8,0,yy+1.15,0);bx(h,w+.12,.18,w+.12,0xb5473a,0,yy+.1,0);for(const [a,b]of[[1,1],[-1,1],[1,-1],[-1,-1]])cyl(h,.1,.1,2.3,0xb5473a,a*w/2,yy+1.15,b*w/2,6);roof(h,(w/2+.95)/.707,1.5,yy+2.9,0x55505e);
-    for(const [a,b,ry]of[[1,0,1],[-1,0,1],[0,1,0],[0,-1,0]]){const wn=bx(h,ry?.12:w*.42,1.0,ry?w*.42:.12,0x3a2f2c,a*(w/2+.02),yy+1.3,b*(w/2+.02));bx(h,ry?.16:w*.5,.1,ry?w*.5:.16,0xb5473a,a*(w/2+.03),yy+1.88,b*(w/2+.03))}
-    bx(h,w+.9,.1,w+.9,0xb5473a,0,yy+.32,0);for(const sd of[-1,1]){bx(h,w+.9,.07,.07,0xd9a85a,0,yy+.75,sd*(w+.9)/2);bx(h,.07,.07,w+.9,0xd9a85a,sd*(w+.9)/2,yy+.75,0)}yy+=3.1}
-  cyl(h,.1,.18,4.6,0xd9a85a,0,yy+1.3,0,6);for(let i=0;i<6;i++)cyl(h,.55-i*.07,.55-i*.07,.12,0xd9a85a,0,yy+.2+i*.62,0,8);gl(h,0xffc77a,5,0,3,3.4,.7);return h}
 /* torii estilo myōjin: pilares que se inclinan hacia dentro y se afinan arriba, nuki con cuñas, placa central,
    y shimagi + kasagi curvos que se levantan en las puntas. o.w: medio ancho entre pilares; o.water: sin basa (pies en el agua); o.rope: shimenawa */
 /* pilar con éntasis: engorda hacia el pie en curva y conserva las hachuelas de la labra (diez caras, varios anillos para la pátina) */
