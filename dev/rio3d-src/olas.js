@@ -1,10 +1,10 @@
-/* olas.js — olas de Gerstner del río. Cuatro trenes que bajan con la corriente en abanico: cada punto gira en un pequeño círculo, por eso la cresta
+/* olas.js — olas de Gerstner del río. Cuatro trenes que bajan con la corriente en abanico: cada punto gira en un pequeño círculo (a .72 de la velocidad real: con la mitad se sentían en cámara lenta), por eso la cresta
    se afila y el valle se tiende. Son sutiles a propósito (unos 9 cm entre valle y cresta en el centro) y mueren en la orilla y a lo lejos.
    La misma cuenta está en el sombreador y en JS: la canoa, las linternas, los patos y los nenúfares suben con la ola que se ve.
    El nivel medio baja lo justo para que ninguna cresta pase de y=0: nada de lo que flota queda bajo el agua. */
 import * as THREE from 'three';
 /* rumbo (respecto a la corriente, rad) · longitud (m) · amplitud (m) */
-const T=[[.12,9.5,.021],[-.42,6.1,.014],[.55,3.9,.009],[-.16,2.7,.005]].map(([a,L,A])=>{const k=6.2832/L;return{dx:Math.sin(a),dz:-Math.cos(a),k,A,w:Math.sqrt(9.8*k)*.5,L}}),SUM=T.reduce((s,o)=>s+o.A,0);
+const T=[[.12,9.5,.021],[-.42,6.1,.014],[.55,3.9,.009],[-.16,2.7,.005]].map(([a,L,A])=>{const k=6.2832/L;return{dx:Math.sin(a),dz:-Math.cos(a),k,A,w:Math.sqrt(9.8*k)*.72,L}}),SUM=T.reduce((s,o)=>s+o.A,0);
 export const OL={P:{value:new THREE.Vector4(0,0,0,0)},R:{value:new THREE.Vector4()},S:{value:new THREE.Vector3()}};
 export const OLU={olP:OL.P,olR:OL.R,olS:OL.S};
 const f=v=>{const s=v.toFixed(5);return s.includes('.')?s:s+'.'};

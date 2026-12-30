@@ -423,3 +423,10 @@ Primera medición en iPad (`?medir=4`, V 0.180, 1180×688, dpr 2, a 1,5×), Aman
 - **Espejo del agua**: solo se dibuja si se ve agua (`hayAgua` en `main.js`, `espejoAlaVista` en `reflejo.js`). De cara al templo: 0 en 60 cuadros (antes 15, a unos 13 ms cada uno en el iPad). Al volver la vista se rehace en ese mismo cuadro.
 - **Cielo y montañas después de lo opaco**, pegados al fondo del volumen de profundidad (`gl_Position.z=w*.9999…`): lo que tapan edificios y árboles no se calcula. Orden de fondo: cielo .99999, estrellas .999985, montañas .99998–.99996.
 - Luz de faroles en la niebla con una arcotangente en vez de dos; sombra tenue (<.45) con 4 lecturas en vez de 9.
+
+### Ritmo del agua (misma V 0.186)
+
+- **Ondas** (`ondas.js`): la pantalla muestra el estado intermedio entre los dos últimos pasos de la simulación (60 fijos), así la estela no avanza a saltos. Al correr la rejilla solo se preguntan las celdas nuevas: antes 6 ms de golpe cada 2 m.
+- **Reflejo**: se busca a 18 m por el rayo que rebota y no en el punto del agua; entre un espejo y otro (3 o 4 cuadros) la imagen vieja encaja con la cámara nueva.
+- **Corriente**: todas las capas de la superficie bajan hacia −z a ~0,5 m/s (antes unas subían). Olas de Gerstner a .72 de su velocidad física (antes .5), rizado ×1,45, cáusticas ×1,5.
+- Medido cuadro a cuadro sobre el agua: quieto con cuadros irregulares, la variación baja de 22 % a 9 %; navegando a 30, desaparece el escalón de cada tercer cuadro.

@@ -102,15 +102,16 @@ export const water=new THREE.Mesh(mallaAgua(),new THREE.ShaderMaterial({
   ${NVPARS}${RFGLSL}${CAGLSL}${ONGLSL}${SHGLSL}${BOGLSL}${WNGLSL}${SGGLSL}
   void main(){
     /* deformación de dominio con el ruido de las nubes: rompe la regularidad de las ondas y hace serpentear las vetas de corriente */
-    vec3 wz=texture2D(cloudTex,vW.xz*.011+vec2(t*.0035,-t*.006)).rgb;
+    /* toda la superficie baja con la corriente (hacia −z, como las olas y la canoa) a cerca de medio metro por segundo; antes unas capas subían y otras bajaban */
+    vec3 wz=texture2D(cloudTex,vW.xz*.011+vec2(t*.0015,t*.006)).rgb;float tw=t*1.45;
     vec2 p=vW.xz+(wz.rg-.5)*5.;
     /* rachas: parches que el viento riza y oscurece mientras cruzan el río (la lluvia riza todo) */
     float gu=clamp(smoothstep(.5,.78,texture2D(cloudTex,vW.xz*.0045+vec2(t*.007,t*.011)).b)*.85+ruf*.7,0.,1.2);
-    float dx=cos(p.x*.35+t*.8)*.05+cos(p.x*.9+p.y*.6-t*1.3)*.03+cos(p.y*.25+t*.5)*.03+cos(p.x*2.1+p.y*1.3+t*1.9)*.012;
-    float dz=cos(p.y*.4+t*.7)*.05+cos(p.y*.8-p.x*.5+t*1.1)*.03+cos(p.x*.3-t*.6)*.03+cos(p.y*2.3-p.x*1.1+t*1.7)*.012;
+    float dx=cos(p.x*.35+p.y*.12+tw*.8)*.05+cos(p.y*.6-p.x*.9+tw*1.3)*.03+cos(p.y*.25+tw*.5)*.03+cos(p.x*2.1+p.y*1.3+tw*1.9)*.012;
+    float dz=cos(p.y*.4+tw*.7)*.05+cos(p.y*.8-p.x*.5+tw*1.1)*.03+cos(p.y*.14-p.x*.3+tw*.6)*.03+cos(p.y*2.3-p.x*1.1+tw*1.7)*.012;
     vec3 v=normalize(cameraPosition-vW);float dist=length(cameraPosition-vW);
     /* dos capas de ruido que se cruzan: rompen el compás de los cosenos; se apagan lejos para que nada titile */
-    {vec2 rz=(texture2D(noiseTex,p*.021+vec2(t*.006,-t*.009)).ba-.5)+(texture2D(noiseTex,p.yx*.037+vec2(-t*.008,t*.005)).ab-.5)*.6;
+    {vec2 rz=(texture2D(noiseTex,p*.021+vec2(t*.003,t*.0125)).ba-.5)+(texture2D(noiseTex,p.yx*.037+vec2(t*.017,-t*.004)).ab-.5)*.6;
      rz*=.16*(1.+.8*gu)*(1.-smoothstep(12.,90.,dist));dx+=rz.x;dz+=rz.y;}
     /* ondas simuladas: estela, remos, gotas y rebotes */
     vec3 og=dist<40.?ondas(vW.xz):vec3(0.);dx+=og.x*.7;dz+=og.y*.7;
@@ -122,11 +123,11 @@ export const water=new THREE.Mesh(mallaAgua(),new THREE.ShaderMaterial({
     base*=mix(1.,.45,night)*(1.+.13*ol.z);
     float lod=1.-smoothstep(8.,70.,dist);   /* detalle fino de superficie: baja amplitud, media cero y desvanecido con la distancia (sin parpadeo) */
     base*=1.-.06*gu;
-    base*=1.+(1.+1.6*gu)*(sin(p.x*3.1+p.y*2.3+t*.9)*sin(p.y*2.7-p.x*1.9-t*.7)*.045+sin(p.x*7.3-p.y*5.1+t*.6)*sin(p.y*6.1+p.x*4.7-t*.5)*.02)*lod;
+    base*=1.+(1.+1.6*gu)*(sin(p.x*3.1+p.y*2.3+t*.9)*sin(p.y*2.7-p.x*1.9+t*1.2)*.045+sin(p.x*7.3-p.y*5.1-t*1.8)*sin(p.y*6.1+p.x*4.7+t*2.1)*.02)*lod;
     vec3 refl=conReflejo(reflect(-v,normalize(vec3(n.x*.3,1.,n.z*.3))),vW,n.xz,dist);   /* espejo de lago calmo: el reflejo del cielo sigue solo una fracción de las ondas (evita parpadeo al avanzar) */
-    float st=wv(vec2(p.x*.07+t*.02,p.y*1.5+t*.25)),st2=wv(vec2(p.x*.16-t*.03,p.y*3.1-t*.4));
+    float st=wv(vec2(p.x*.07+t*.02,p.y*1.5+t*.7)),st2=wv(vec2(p.x*.16-t*.03,p.y*3.1+t*1.2));
     float streak=smoothstep(.62,.9,st)*.55+smoothstep(.66,.92,st2)*.4;
-    float dk=smoothstep(.55,.2,wv(vec2(p.x*.05,p.y*.9+t*.15)));
+    float dk=smoothstep(.55,.2,wv(vec2(p.x*.05,p.y*.9+t*.5)));
     base=mix(base,base*.78,dk*.6);
     /* fondo: cerca de la orilla el agua es clara, deja ver la arena y la red de cáusticas; hacia el centro se hunde y se apaga */
     float cau=0.;if(dist<70.){float od=orilla(vW),hf=1.5-1.7*smoothstep(-5.5,0.,od),cla=1.-smoothstep(.1,1.5,hf);
@@ -143,7 +144,7 @@ export const water=new THREE.Mesh(mallaAgua(),new THREE.ShaderMaterial({
      if(suP.x>.01&&dist<30.){vec2 uv=gl_FragCoord.xy*suP.yz+n.xz*vec2(.16,.2)/(1.+dist*.12);vec4 su=texture2D(suT,uv);if(su.a>.01){vec3 sc=pow(su.rgb/su.a,vec3(2.2));base=mix(base,mix(hondo,sc,.68),su.a*suP.x*(1.-smoothstep(18.,30.,dist)));claro=max(claro,su.a*.6);piso=mix(piso,.1,su.a*suP.x);}}}
     vec3 c=mix(base,refl,clamp(fr*.9+piso-.09*gu*(1.-claro),0.,1.));
     c=mix(c,mix(hor,vec3(1.),.55),streak*(1.-night*.7)*.38*(1.-.72*claro));
-    float sp=dist<60.?smoothstep(.9,1.,wv(p*2.6+vec2(t*.5,-t*.3))):0.;if(sp>0.)sp*=smoothstep(.45,.75,wv(p*7.3-vec2(t*.4,t*.2)));c+=lCol*sp*.38;   /* destellos del agua suaves a propósito (WCAG 2.3.1) */
+    float sp=dist<60.?smoothstep(.9,1.,wv(p*2.6+vec2(t*.3,t*.9))):0.;if(sp>0.)sp*=smoothstep(.45,.75,wv(p*7.3+vec2(-t*.4,t*1.6)));c+=lCol*sp*.38;   /* destellos del agua suaves a propósito (WCAG 2.3.1) */
     /* fuegos artificiales: cada estallido deja un reguero de su color sobre el agua, roto por las ondas */
     {vec3 rf=reflect(-v,normalize(vec3(n.x*2.2,1.,n.z*.9)));for(int i=0;i<2;i++){vec3 fd=normalize(fwP[i]-vW);c+=fwC[i]*(pow(max(dot(rf,fd),0.),220.)*.9+pow(max(dot(rf,fd),0.),30.)*.12);}}
     /* la cara de la onda que mira a la luz se aclara y la otra se hunde: línea limpia, como de pincel */

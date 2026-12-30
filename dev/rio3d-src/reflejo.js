@@ -20,7 +20,9 @@ export const RFGLSL=`uniform sampler2D rfT;uniform mat4 rfM;uniform vec4 rfP;uni
  /* dir: rayo reflejado hacia el cielo, que se ve donde no hay nada encima · w: punto del agua · d: inclinación de la onda · L: distancia */
  vec3 conReflejo(vec3 dir,vec3 w,vec2 d,float L){float k=rfP.x*(1.-smoothstep(.1,.35,abs(w.y-rfP.y)))*(1.-smoothstep(rfD*.55,rfD,L));   /* de lejos el agua solo devuelve cielo */
   if(k<.01)return skyRefl(dir)*.86;
-  vec4 q=rfM*vec4(w.x,rfP.y,w.z,1.);vec2 uv=q.xy/q.w+d*vec2(.3,.5)/(1.+L*.025);
+  /* el espejo se rehace cada 3 o 4 cuadros. Buscar en él el punto del agua dejaba la imagen pegada al agua y luego saltaba; lo reflejado está más allá:
+     se busca el punto a unos 18 m por el rayo que rebota, que es lo que de verdad se ve, y la imagen vieja encaja con la cámara nueva */
+  vec3 ry=normalize(vec3(w.x,rfP.y,w.z)-cameraPosition);vec4 q=rfM*vec4(vec3(w.x,rfP.y,w.z)+vec3(ry.x,-ry.y,ry.z)*18.,1.);vec2 uv=q.xy/q.w+d*vec2(.3,.5)/(1.+L*.025);
   vec4 s=texture2D(rfT,uv+vec2(.0015,.005))*.5+texture2D(rfT,uv-vec2(.0015,.006))*.5;
   if(k>.99&&s.a>.99)return pow(s.rgb,vec3(2.2))*.93;   /* tapado del todo: no hace falta calcular el cielo ni sus nubes */
   vec3 cielo=skyRefl(dir)*.86;return mix(cielo,pow(s.rgb,vec3(2.2))*.93+cielo*(1.-s.a),k);}`;

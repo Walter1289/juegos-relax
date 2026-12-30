@@ -35,7 +35,7 @@ uniform sampler2D caT;uniform vec4 caK,caR,caS,caP;uniform vec3 caL;
 `;
 const suav=(a,b,x)=>{x=Math.max(0,Math.min(1,(x-a)/(b-a)));return x*x*(3-2*x)};
 /* luz: hacia el sol o la luna · sol/luna: 0..1 · nubes: 0..1 · calma: movimiento reducido */
-export function causticas(dt,luz,sol,luna,nubes,obj,calma){const K=CA.K.value,y=Math.max(luz.y,0);K.x=(sol*suav(.02,.3,y)+luna*.25*suav(.05,.4,y))*(1-.75*nubes);K.y+=dt*(calma?.35:1);K.w+=(obj-K.w)*Math.min(1,dt*1.5);if(K.w<.004)K.w=0;
+export function causticas(dt,luz,sol,luna,nubes,obj,calma){const K=CA.K.value,y=Math.max(luz.y,0);K.x=(sol*suav(.02,.3,y)+luna*.25*suav(.05,.4,y))*(1-.75*nubes);K.y+=dt*(calma?.35:1.5);K.w+=(obj-K.w)*Math.min(1,dt*1.5);if(K.w<.004)K.w=0;
   CA.L.value.copy(luz).normalize()}
 /* río: cúbica por cuatro puntos del cauce alrededor de la cámara */
 export function causeRio(s,cx,hw,y){const h=20,a=cx(s-3*h),b=cx(s-h),c=cx(s+h),d=cx(s+3*h),R=CA.R.value;

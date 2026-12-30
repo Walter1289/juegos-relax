@@ -31,7 +31,7 @@ export const laceTex=(()=>{const n=128,K=30,pts=[];let sd=77;const rnd=()=>{sd=(
 export const foamU={t:{value:0}};
 foamMat.onBeforeCompile=sh=>{sh.uniforms.lace={value:laceTex};sh.uniforms.ft=foamU.t;
   sh.vertexShader='varying vec2 vFw;\n'+sh.vertexShader.replace('#include <begin_vertex>','#include <begin_vertex>\nvFw=(modelMatrix*vec4(position,1.)).xz;');
-  sh.fragmentShader='uniform sampler2D lace;uniform float ft;varying vec2 vFw;\n'+sh.fragmentShader.replace('#include <color_fragment>','#include <color_fragment>\n{float l1=texture2D(lace,vFw*.16+vec2(0.,ft*.012)).r,l2=texture2D(lace,vFw*.07+vec2(.3,-ft*.006)).r;diffuseColor.a*=clamp(.3+1.25*l1+.5*l2,0.,1.4);}')};
+  sh.fragmentShader='uniform sampler2D lace;uniform float ft;varying vec2 vFw;\n'+sh.fragmentShader.replace('#include <color_fragment>','#include <color_fragment>\n{float l1=texture2D(lace,vFw*.16+vec2(0.,ft*.05)).r,l2=texture2D(lace,vFw*.07+vec2(.3,ft*.018)).r;diffuseColor.a*=clamp(.3+1.25*l1+.5*l2,0.,1.4);}')};
 foamMat.customProgramCacheKey=()=>'foamLace';
 // estela: parches de espuma que se abren detrás de la canoa y se deshacen en encaje (una sola llamada de dibujo)
 const WK=96,wA=new Float32Array(WK*4),wB=new Float32Array(WK*4),wk=[];for(let i=0;i<WK;i++)wk.push({age:9,life:3.2,vx:0,vz:0,sc:1,mx:.38});
