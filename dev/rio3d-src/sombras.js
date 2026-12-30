@@ -60,4 +60,4 @@ export function sombrasPaso(R,cam,k){const sh=luz.shadow;kS+=(k-kS)*.06;if(Math.
 /* tras dibujar: el agua usa el mismo mapa y la matriz con que se hizo */
 export function sombrasListas(){const sh=luz.shadow;if(sh.map){SHU.shMap.value=sh.map.depthTexture;SHU.shMat.value.copy(sh.matrix)}else SHU.shK.value=0}
 /* piezas de un lugar ya fundido */
-export const proyecta=g=>g.traverse(o=>{if(!o.isMesh||o.isInstancedMesh)return;const m=o.material;if(!m.isMeshToonMaterial||m.transparent)return;o.castShadow=true;o.receiveShadow=true});
+export const proyecta=(g,si=true)=>{si=si&&!g.userData.sinSombra;if(g.isMesh&&!g.isInstancedMesh){const m=g.material;if(m.isMeshToonMaterial&&!m.transparent){g.castShadow=si;g.receiveShadow=true}}for(const c of g.children)proyecta(c,si)};

@@ -278,7 +278,7 @@ export function* castleJob(g,k,ctx){
   const garden={sand,n:1};
   g.userData.visit={kind:10,range:95,garden,views:[{label:{es:'Bajar al jardín de piedras',en:'Go down to the rock garden',ja:'石庭に下りる'},ref:h,eye:[KX,VY+1.62,KZ+9.8/2+.85],look:[KX-6,VY-9,KZ+130],walk:{rect:[KX-VW+.5,KX+VW-.5,KZ-VD+.5,KZ+VD-.5],boxes:[[KX-7.15,KX+7.15,KZ-5.45,KZ+5.45]]}},
     {label:{es:'Entrar al salón del señor',en:'Enter the lord’s hall',ja:'殿の広間に入る'},act:'rake',ref:gg,eye:[0,1.25,4.7],look:[-.3,.2,-1],walk:{rect:[-4.3,4.3,4.2,5.3],up:.6}},
-    {label:{es:'Subir a la torre',en:'Climb the tower',ja:'天守に登る'},act:'lord',ref:hg,eye:[0,.92,2.6],look:[0,1.5,-4.5],indoor:1,walk:{rect:[-6.7,6.7,-1.9,4.7],up:.68,holes:[[-3.6,-.6,.75],[3.6,-.6,.75],[-3.6,2.6,.75],[3.6,2.6,.75],[-6.4,0,.5],[6.4,0,.5],[-6.4,3.6,.5],[6.4,3.6,.5]]}}]};
+    {label:{es:'Subir a la torre',en:'Climb the tower',ja:'天守に登る'},act:'lord',ref:hg,eye:[0,.92,2.6],look:[0,1.5,-4.5],indoor:1,solo:'g',walk:{rect:[-6.7,6.7,-1.9,4.7],up:.68,holes:[[-3.6,-.6,.75],[3.6,-.6,.75],[-3.6,2.6,.75],[3.6,2.6,.75],[-6.4,0,.5],[6.4,0,.5],[-6.4,3.6,.5],[6.4,3.6,.5]]}}]};
   g.userData.cas.ms=performance.now()-t0;return g}
 /* puente arqueado rojo sobre el foso, embarcadero con linternas y losas de piedra */
 function bridge(X){

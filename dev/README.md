@@ -310,3 +310,11 @@ El sendero del bambú ya no termina en un claro: sube por una escalinata de pied
 - **Plaza** (`farolPlaza` + `papelPlaza`): seis caras, basa de piedra, ménsulas, celosía y tejado de tejuela. El papel sale de dos lienzos (`map` de día, `emissiveMap` al trasluz). El ideograma corresponde a la sombra que aleja ese farol y sigue el orden de `SOMBRAS` en `visit.js`: si cambia uno, cambiar `KJ`.
 - **Calle** (`farolCalle`): cuatro caras, versión ligera. `globo`/`globoMat`: farol plegable con gajos, usado por `chochin` y las casas. `altar` y `banco`: ofrendas y bancos de la plaza.
 - **`glowMat`** desvanece los halos que quedan a menos de medio tamaño de la cámara: el de 46 m de la aldea se cortaba en línea recta contra el suelo de la plaza.
+
+## Fase 1 de rendimiento: no dibujar lo invisible (V 0.174)
+
+- **Plan en cuatro fases**: 1) quitar lo invisible (hecho); 2) abaratar cada píxel; 3) niveles por equipo; 4) emparejar la calidad de las bajadas (taller, dojo y pagoda primero). Tope por vista: unas 150 órdenes y 300 mil triángulos.
+- **`rio/cerrado.js`**: cuartos sin vista afuera. La vista lleva `solo:'ref'` (solo su grupo) o `solo:'g'` (todo el lugar). La cámara pasa a la capa 4 y `main.js` salta espejo, refracción, cáusticas, ondas, recorte de plantas y mapa de sombras. Si un cuarto gana una ventana abierta, quitarle `solo`.
+- **`LEJ2`** (`rio/props.js`): tercera versión de cerezos, pinos y arbustos a más de 80 m.
+- **`compacta(g,quedan)`** (`rio/lm-parts.js`): funde los grupos que se mueven enteros (campanillas, koi, ranas, flechas) y los deja sin sombra (`sinSombra`). El taller se funde aparte con `fundeLM`.
+- Prueba: `dev/tests/cerrado.js <sitio> [carpeta]` compara cada cuarto con y sin recorte en ocho direcciones.

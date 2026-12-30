@@ -138,6 +138,11 @@ function* une(G){const K=Object.keys(G[0].attributes);if(G.some(x=>!x.index||Obj
   let o=0,q=0,c=0;for(const x of G){const v=x.attributes.position.count,ix=x.index.array;for(const [k,d,s] of D){const a=x.attributes[k];if(a.normalized||!(a.array instanceof Float32Array)){for(let i=0;i<v;i++)for(let j=0;j<s;j++)d[(o+i)*s+j]=a.getComponent(i,j)}else d.set(a.array.length===v*s?a.array:a.array.subarray(0,v*s),o*s)}
     for(let i=0;i<ix.length;i++)I[q+i]=ix[i]+o;o+=v;q+=ix.length;if((c+=v)>5000){c=0;yield}}
   for(const [k,d,s] of D)r.setAttribute(k,new THREE.BufferAttribute(d,s));r.setIndex(new THREE.BufferAttribute(I,1));return r}
+/* grupo pequeño que se mueve entero (campanilla, pez, rana, flecha): sus piezas opacas pasan a una malla por acabado. quedan: las que se animan aparte.
+   Tampoco dan sombra: son demasiado pequeñas para el mapa y cada una costaba otra orden de dibujo */
+export function compacta(g,quedan=[]){const B=new Map();for(const o of [...g.children]){if(!o.isMesh||quedan.includes(o)||!o.material.isMeshToonMaterial||o.material.transparent)continue;o.updateMatrix();let q=o.geometry.index?o.geometry.toNonIndexed():o.geometry.clone();for(const k of Object.keys(q.attributes))if(k!=='position'&&k!=='normal'&&!(k==='color'&&o.material.vertexColors))q.deleteAttribute(k);if(o.material.map)continue;
+    q.applyMatrix4(o.matrix);colorAVertice(q,o.material);const k=firma(o.material);let b=B.get(k);if(!b)B.set(k,b={m:enBlanco(o.material),G:[]});b.G.push(q);g.remove(o);o.geometry.dispose();o.material.dispose()}
+  for(const {m,G} of B.values()){const w=new THREE.Mesh(mergeGeometries(G),m);w.userData.noMerge=true;g.add(w);G.forEach(q=>q.dispose())}g.userData.sinSombra=true;return g}
 export function* fundeLM(g){
   g.updateMatrixWorld(true);_inv.copy(g.matrixWorld).invert();
   const buckets=new Map(),glows=[],gone=[],todos=[];g.traverse(o=>todos.push(o));let nv=0;

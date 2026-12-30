@@ -16,7 +16,7 @@ import {applyEnv,water,env,todName,sky,sunS,moonS,stars} from './env.js';
 import {swayU} from './props.js';
 import {plantasEspejo,ensureTerrain,cullInstances,completa} from './terrain.js';
 import {iniciaSombras,silueta,sombrasPaso,sombrasListas,SHU} from '../sombras.js';
-import {reedM,LEJ,sakM,pineM,crownM,trunkM,umbM,bushM,bambM,bleafM,padM,lotM} from './props.js';
+import {reedM,LEJ,LEJ2,sakM,pineM,crownM,trunkM,umbM,bushM,bambM,bleafM,padM,lotM} from './props.js';
 import {causticas,causeRio,causeEstanque} from '../caustica.js';
 import {SU} from './skyfx.js';
 import {espejo,sinEspejo,AT,aguaNiebla} from '../reflejo.js';
@@ -63,7 +63,8 @@ import {ondasPaso,ondasFin} from '../ondas.js';
 import {updatePetals,updateFW,updateAur} from './moments.js';
 import {installDebug} from './debug.js';
 import {walkStep} from './walk.js';
-import {visitStep} from './visit.js';
+import {visitStep,enCuarto} from './visit.js';
+import {CERR,cerradoPaso,siempre} from './cerrado.js';
 import {ceremonyStep} from './ceremony.js';
 const _pr=[];let _prS=1e9;
 const tierraEn=(x,z)=>{const s=-z;if(Math.abs(x-cx(s))-hw(s)>-1.3)return true;if(Math.abs(s-_prS)>12){_prS=s;_pr.length=0;const c=Math.round(s/RCELL);for(let k=c-2;k<=c+2;k++){const o=rockAt(k);if(o)_pr.push([o.x,o.z,(o.r*.95)**2])}}
@@ -72,7 +73,7 @@ let last=performance.now();
 /* cada cuántos fotogramas se rehace el espejo: lejos de la orilla el agua ocupa poco y cambia despacio */
 const cadencia=(q,pz)=>{const d=pz?0:Math.abs(cam.position.x-cx(-cam.position.z))-hw(-cam.position.z);return(q===2?3:4)+(d>9?3:d>3?1:0)};
 function* lejanos(){yield* lmMade.values();for(const b of farBoats.values())yield b&&b.isObject3D?b:null}
-const velo=addVignette(scene);addPaper();cam.layers.enable(1);const _pv=new THREE.Vector3();let botF=false;
+const velo=addVignette(scene);addPaper();siempre(velo);cam.layers.enable(1);const _pv=new THREE.Vector3();let botF=false;
 /* lo que no va en el espejo del agua */
 [sky,sunS,moonS,stars,water,boat,padM,lotM,foam].forEach(sinEspejo);
 /* siluetas para el mapa de sombras: mismas proporciones que cada árbol, con muy pocos triángulos */
@@ -92,7 +93,7 @@ marcaBote(lanchero,2);{const q=lanchero.parent;q.remove(lanchero);marcaBote(q,1)
 for(const o of [...farBoats,...fish,...wbirds])o.traverse(m=>{if(m.isMesh&&m.material.isMeshToonMaterial&&!m.material.transparent)m.receiveShadow=true});
 if(medir)window.__medCam=(e,l)=>{cam.position.copy(e);cam.lookAt(l);cam.updateMatrixWorld()};
 /* plantas que no se ven al empezar (el bambú, el follaje lejano): sus programas y mallas se preparan en los primeros segundos y no cuando asoman */
-let previa=(function*(){const L=[bambM,bleafM,reedM,umbM,bushM,pineM,crownM,trunkM,...sakM,...LEJ.values()];for(const m of L)if(!m.instanceColor&&(m===bambM||m===bleafM))m.setColorAt(0,new THREE.Color(1,1,1));yield* calienta({updateMatrixWorld(){},traverse:f=>L.forEach(f)},{})})();
+let previa=(function*(){const L=[bambM,bleafM,reedM,umbM,bushM,pineM,crownM,trunkM,...sakM,...LEJ.values(),...LEJ2.values()];for(const m of L)if(!m.instanceColor&&(m===bambM||m===bleafM))m.setColorAt(0,new THREE.Color(1,1,1));yield* calienta({updateMatrixWorld(){},traverse:f=>L.forEach(f)},{})})();
 /* ---------- bucle ---------- */
 function frame(now,manual){
   if(!manual)requestAnimationFrame(frame);
@@ -109,6 +110,7 @@ function frame(now,manual){
   updateCharacter(dt);
   updateCamera(dt,bob);
   cineStep(dt);walkStep(dt);visitStep(dt);ceremonyStep(dt);if(window.__fc)window.__fc();
+  cerradoPaso(window.__sinCerr||X.photo?null:window.__cuarto||enCuarto());const cr=CERR.on;   /* cuarto sin vista afuera: nada del paisaje se dibuja ni se prepara */
   // mundo
   if(S.started&&!X.photo)S.tod=(S.tod+dt/900)%1;
   applyEnv(P.px,P.pz);weather(dt,s);
@@ -123,7 +125,7 @@ function frame(now,manual){
   collectLanterns();updateDayLamp(P.t,P.dist||s);
   updateRipples(dt);
   /* ondas: la rejilla va delante de la canoa, o donde esté la cámara al bajar a tierra; las orillas y las piedras las devuelven */
-  if((X.fx&&X.fx()===0)||(cam.position.y>16))ondasFin();
+  if(cr);else if((X.fx&&X.fx()===0)||(cam.position.y>16))ondasFin();
   else{const lejos=Math.hypot(cam.position.x-P.px,cam.position.z-P.pz)>14,fx=lejos?cam.position.x:P.px,fz=lejos?cam.position.z:P.pz,yaw=lejos?0:P.psi,hx=fx+Math.sin(yaw)*2.5,hz=fz-Math.cos(yaw)*2.5;
     if(!medir||!quita('ondas3'))ondasPaso(dt,hx,hz,lejos||!S.started?null:{x:P.px,z:P.pz,psi:P.psi,v:P.v},(window.UX&&UX.calm&&UX.calm())?.35:.78,tierraEn)}
   updateFW(dt,night);updateAur(night);
@@ -134,9 +136,9 @@ function frame(now,manual){
   aoRio(dt,lmMade.values(),cam);
   farolesCerca(dt,lmMade.values(),cam,Math.max(S.indoor?.8:0,(S.glowK-.3)*1.4));   /* bajo techo, el fuego y las lámparas alumbran también de día */
   X.camAdjust();X.update(dt,P.dist||s);
-  cam.updateMatrixWorld();cullInstances(cam,scene.fog.far);
+  cam.updateMatrixWorld();if(!cr)cullInstances(cam,scene.fog.far);
   /* fuerza de la sombra: nace y se apaga con la altura del sol o la luna; llovizna y bruma la diluyen; en calidad baja se quita */
-  {const e=Math.abs(Math.sin(Math.PI*2*(S.tod-.12)));sombrasPaso(R,cam,X.low&&X.low()?0:.92*sm(.07,.24,e)*(1-.7*(W.rain||0))*(1-.3*(W.fog||0)))}
+  if(!cr){const e=Math.abs(Math.sin(Math.PI*2*(S.tod-.12)));sombrasPaso(R,cam,X.low&&X.low()?0:.92*sm(.07,.24,e)*(1-.7*(W.rain||0))*(1-.3*(W.fog||0)))}
   boteSombra(boat,SU.sunI.value>.05?SU.sunDir.value:SU.moonDir.value,Math.min(1,SHU.shK.value*1.25),lanchero.visible);
   water.visible=!!SHU.shMap.value||!!manual;
   /* la canoa propia se refleja vista desde fuera (3ª persona o en tierra); en 1ª persona su casco taparía el espejo */
@@ -144,12 +146,12 @@ function frame(now,manual){
   /* reflejo planar: el estanque más próximo si se está a su lado; si no, el río. En interiores no hace falta */
   tonoPaso(dt,{noche:env.night,niebla:W.fog||0,bajo:Math.max(0,1-Math.abs(Math.sin(Math.PI*2*(S.tod-.12)))*2.2)},!/[?&]sintono/.test(location.search)&&!window.__sinTono);
   velo.visible=!X.photo;AT.value=P.t;aguaNiebla(scene.fog);
-  causticas(dt,SU.sunI.value>.05?SU.sunDir.value:SU.moonDir.value,SU.sunI.value,SU.moonI.value,Math.min(1,(W.rain||0)+.5*(W.fog||0)),X.fx&&X.fx()<1?0:1,window.UX&&UX.calm&&UX.calm());
+  if(!cr)causticas(dt,SU.sunI.value>.05?SU.sunDir.value:SU.moonDir.value,SU.sunI.value,SU.moonI.value,Math.min(1,(W.rain||0)+.5*(W.fog||0)),X.fx&&X.fx()<1?0:1,window.UX&&UX.calm&&UX.calm());
   if(medir)medirAntes();
-  if(!manual||window.__rfTest){let y=0,dm=17,pz=null;for(const [,g] of lmMade){const A=g.userData.plano;if(!A||g.userData.job)continue;for(const m of A){m.getWorldPosition(_pv);const d=Math.hypot(_pv.x-cam.position.x,_pv.z-cam.position.z);if(d<dm&&cam.position.y>_pv.y&&cam.position.y-_pv.y<9){dm=d;y=_pv.y;pz=[_pv.x,_pv.z,Math.max(m.scale.x,m.scale.z)]}}}
+  if(!cr&&(!manual||window.__rfTest)){let y=0,dm=17,pz=null;for(const [,g] of lmMade){const A=g.userData.plano;if(!A||g.userData.job)continue;for(const m of A){m.getWorldPosition(_pv);const d=Math.hypot(_pv.x-cam.position.x,_pv.z-cam.position.z);if(d<dm&&cam.position.y>_pv.y&&cam.position.y-_pv.y<9){dm=d;y=_pv.y;pz=[_pv.x,_pv.z,Math.max(m.scale.x,m.scale.z)]}}}
     if(pz)causeEstanque(pz[0],pz[1],pz[2],y);else causeRio(-cam.position.z,cx,hw,0);
     const q=X.fx?X.fx():2;espejo(R,scene,cam,dt,q===0||window.__sinRf||(medir&&sinReflejo())||!SHU.shMap.value?null:y,cadencia(q,pz),dir,130,lejanos(),plantasEspejo)}
-  if((!manual||window.__rfTest)&&SHU.shMap.value)sumergido(R,scene,cam,dt,(!X.fx||X.fx()>0)&&!window.__sinRfr,dir);
+  if(!cr&&(!manual||window.__rfTest)&&SHU.shMap.value)sumergido(R,scene,cam,dt,(!X.fx||X.fx()>0)&&!window.__sinRfr,dir);
   if(!manual){X.render();X.valla();sombrasListas();if(medir)medirDespues();if(SONDA)sondaMide(()=>sumergido(R,scene,cam,0,true,dir),()=>espejo(R,scene,cam,0,0,1,dir,130,lejanos(),plantasEspejo))}
 }
 /* ---------- enlace con los extras (calidad, modo foto, diario con fotos, ajustes) ---------- */

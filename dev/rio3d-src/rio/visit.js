@@ -185,6 +185,8 @@ function enter(g){if(!g||V||busy)return;const d=g.userData.visit;
   through(()=>{V={g,d,vi:0,t:0,next:0,li:0,lit:0,bell:0,w:null,hd:0,vel:0,bob:0};S.visit=true;wasStill=STILL.on;STILL.on=true;LOOK.yaw=LOOK.pitch=0;document.body.classList.add('visiting');box.classList.add('in');
     if(d.lamps)for(const l of d.lamps){l.on=0;l.k=0}
     try{A.zen(d.kind===5||d.kind===10?1:d.kind===7||d.kind===3?3:2)}catch(e){}cap.textContent='';say(INTRO[d.kind],12)})}
+/* cuarto sin vista al exterior: {g,v}, o null (cerrado.js) */
+const _q={g:null,v:null};export function enCuarto(){const v=V&&V.d.views[V.vi];if(!v||!v.solo)return null;_q.g=V.g;_q.v=v;return _q}
 function leave(){if(!V||busy)return;through(()=>{V=null;S.visit=false;S.indoor=false;STILL.on=wasStill;LOOK.yaw=LOOK.pitch=0;document.body.classList.remove('visiting');box.classList.remove('in');cap.style.opacity=0;cap.textContent='';try{A.zen(0)}catch(e){}})}
 /* subir a la cabaña de la colina: fundido y, al volver a la cabaña, ella recibe la práctica de hoy */
 function toCabin(){if(!V||busy||V.d.kind!==5||!camino())return;through(()=>{avisarSubida();location.href='../cabana3d/'})}

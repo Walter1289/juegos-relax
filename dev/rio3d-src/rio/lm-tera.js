@@ -14,7 +14,7 @@ import {A} from '../audio-rio.js';
 import {MT,spr} from './core.js';
 import {SE} from './world.js';
 import {hash} from './util.js';
-import {bx,cyl,gl,rock,rockGeo,tourou,hipRoof} from './lm-parts.js';
+import {bx,cyl,gl,rock,rockGeo,tourou,hipRoof,compacta} from './lm-parts.js';
 import {dojoTemplo} from './lm-dojo.js';
 import {lmAnim} from './lm-data.js';
 import {S as ST,P} from './state.js';
@@ -147,7 +147,7 @@ export function* jardinTemplo(h,k,side,pg,gh){
     yield;for(let i=0;i<7;i++){const g=new THREE.Group();g.userData.noMerge=true;
       const b=new THREE.Mesh(new THREE.SphereGeometry(1,8,6),MT(cols[i]));b.scale.set(.34,.07,.11);b.userData.noMerge=true;g.add(b);
       const tl=new THREE.Mesh(new THREE.ConeGeometry(.1,.26,4).rotateZ(Math.PI/2),MT(cols[i]));tl.position.x=-.4;tl.scale.y=.3;tl.userData.noMerge=true;g.add(tl);g.userData.tl=tl;
-      if(i%2===0){const sp=new THREE.Mesh(new THREE.SphereGeometry(1,6,4),MT(i===1?0xe8793a:0xf4efe0));sp.scale.set(.12,.075,.07);sp.position.x=.05;sp.userData.noMerge=true;g.add(sp)}
+      if(i%2===0){const sp=new THREE.Mesh(new THREE.SphereGeometry(1,6,4),MT(i===1?0xe8793a:0xf4efe0));sp.scale.set(.12,.075,.07);sp.position.x=.05;sp.userData.noMerge=true;g.add(sp)}compacta(g,[tl]);
       g.position.set(X(PCX),LV+.06,PCZ);h.add(g);koi.push(g);
       const ph=i*1.1,sp2=.17+i*.025,dir=i%2?1:-1,rx=1.6+(i%3)*.7,rz=.9+(i%3)*.5,cx0=(i-3)*.25,off=[Math.cos(i*2.4)*.55,Math.sin(i*2.4)*.35];
       const at=t=>{const a=ph+t*sp2*dir,e=t-FEED.t;let w=0;if(e>0&&e<13)w=Math.min(1,e*.7)*(1-Math.min(1,Math.max(0,(e-10)/3)));
@@ -158,7 +158,7 @@ export function* jardinTemplo(h,k,side,pg,gh){
     yield;const mk=(i)=>{const g=new THREE.Group();g.userData.noMerge=true;const c=i%2?0x6aa84a:0x5a9a3f;
       const bd=new THREE.Mesh(new THREE.SphereGeometry(1,8,6),MT(c));bd.scale.set(.13,.085,.17);bd.position.y=.09;bd.userData.noMerge=true;g.add(bd);
       for(const sd of[-1,1]){const ey=new THREE.Mesh(new THREE.SphereGeometry(.035,6,5),MT(0xe8e2a0));ey.position.set(sd*.06,.19,.1);ey.userData.noMerge=true;g.add(ey);
-        const lg=new THREE.Mesh(new THREE.SphereGeometry(1,6,4),MT(c-0x101008));lg.scale.set(.05,.04,.11);lg.position.set(sd*.11,.05,-.07);lg.userData.noMerge=true;g.add(lg)}return g};
+        const lg=new THREE.Mesh(new THREE.SphereGeometry(1,6,4),MT(c-0x101008));lg.scale.set(.05,.04,.11);lg.position.set(sd*.11,.05,-.07);lg.userData.noMerge=true;g.add(lg)}return compacta(g)};
     yield;for(let i=0;i<5;i++){const g=mk(i),a=spots[i],b=spots[(i+3)%spots.length],fr={cur:a,nxt:b,t0:P.t+2+i*1.7,u:-1};g.position.set(X(a[0]),LV+.11,a[1]);g.rotation.y=hash(k,i+950)*TAU;h.add(g);
       lmAnim.push({b:g,ph:i,fn:t=>{if(fr.u<0){if(t>fr.t0){fr.u=0;fr.from=[g.position.x,g.position.z];const sp=hash(k,Math.floor(t*3)+i);const pick=spots[(Math.floor(sp*spots.length)+i)%spots.length];fr.to=[X(pick[0]),pick[1]];g.rotation.y=Math.atan2(fr.to[0]-fr.from[0],fr.to[1]-fr.from[1])}return}
         fr.u+=.016/.55;const u=Math.min(1,fr.u);g.position.x=fr.from[0]+(fr.to[0]-fr.from[0])*u;g.position.z=fr.from[1]+(fr.to[1]-fr.from[1])*u;g.position.y=LV+.11+Math.sin(u*Math.PI)*.32;

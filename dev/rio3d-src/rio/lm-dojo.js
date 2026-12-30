@@ -9,7 +9,7 @@ import {MT} from './core.js';
 import {SE} from './world.js';
 import {S as ST,P} from './state.js';
 import {hash} from './util.js';
-import {bx,cyl,gl,rock,rockGeo,tourou,hipRoof,kanjiTex} from './lm-parts.js';
+import {bx,cyl,gl,rock,rockGeo,tourou,hipRoof,kanjiTex,compacta} from './lm-parts.js';
 import {niwaki,takegaki,chochin,katanaKake,yoroi} from './lm-deco.js';
 import {lmAnim} from './lm-data.js';
 
@@ -82,7 +82,7 @@ export function* dojoTemplo(h,k,S,anchor,gh){
   yield;for(let i=0;i<5;i++){const g=new THREE.Group();g.visible=false;g.userData.noMerge=true;
     yield;const sh=new THREE.Mesh(arrowGeo,MT(0xd9c28a));sh.userData.noMerge=true;g.add(sh);
     yield;const fe=new THREE.Mesh(new THREE.BoxGeometry(.02,.07,.2),MT(0xb3322b));fe.position.z=-.48;fe.userData.noMerge=true;g.add(fe);
-    yield;const hd=new THREE.Mesh(new THREE.ConeGeometry(.02,.07,5).rotateX(Math.PI/2),MT(0x8a8a90));hd.position.z=.58;hd.userData.noMerge=true;g.add(hd);
+    yield;const hd=new THREE.Mesh(new THREE.ConeGeometry(.02,.07,5).rotateX(Math.PI/2),MT(0x8a8a90));hd.position.z=.58;hd.userData.noMerge=true;g.add(hd);compacta(g);
     yield;h.add(g);ARR.push({g,t:-1,from:new THREE.Vector3(),to:new THREE.Vector3(),stuck:false})}
   yield;let ni=0;const _d=new THREE.Vector3(),_z=new THREE.Vector3(0,0,1),_p=new THREE.Vector3();
   yield;const FL=.85;

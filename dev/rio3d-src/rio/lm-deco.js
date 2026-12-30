@@ -9,7 +9,7 @@ import {globo,globoMat} from './farol.js';
 import {BRASA,llama,vela,vapor} from './fuego.js';
 import {tex,toonGrad,lumpy,trunkGeo,tuftGeo} from '../style.js';
 import {MT,spr} from './core.js';
-import {bx,cyl,gl,rockGeo} from './lm-parts.js';
+import {bx,cyl,gl,rockGeo,compacta} from './lm-parts.js';
 import {hash} from './util.js';
 import {CylinderGeometry,ConeGeometry,SphereGeometry} from '../smooth.js';
 const TAU=6.2832,DS={side:THREE.DoubleSide};
@@ -104,7 +104,7 @@ export function furin(h,x,y,z,col=0x9fd8e6){const g=new THREE.Group();g.position
   const d=m(new THREE.Mesh(new SphereGeometry(.11,10,7,0,TAU,0,1.75),new THREE.MeshToonMaterial({gradientMap:toonGrad,color:col,transparent:true,opacity:.72,side:THREE.DoubleSide})));d.position.y=-.3;g.add(d);
   const s=m(new THREE.Mesh(new CylinderGeometry(.004,.004,.62,3),MT(0x2a2018)));s.position.y=-.45;g.add(s);const k=m(new THREE.Mesh(new SphereGeometry(.018,5,4),MT(0xd9a85a)));k.position.y=-.4;g.add(k);
   const p=m(new THREE.Mesh(new THREE.PlaneGeometry(.07,.3),new THREE.MeshToonMaterial({gradientMap:toonGrad,color:0xfbf6ea,side:THREE.DoubleSide})));p.position.y=-.9;g.add(p);
-  const c=m(new THREE.Mesh(new CylinderGeometry(.004,.004,.3,3),MT(0x2a2018)));c.position.y=-.15;g.add(c);return g}
+  const c=m(new THREE.Mesh(new CylinderGeometry(.004,.004,.3,3),MT(0x2a2018)));c.position.y=-.15;g.add(c);return compacta(g)}
 /* ---------- cojín cuadrado con costura y borlas ---------- */
 export function zabuton(h,x,y,z,c,em,ry=(hash(Math.round(x*7),Math.round(z*9))-.5)*.5){const F=y;const g=new THREE.PlaneGeometry(.62,.62,14,14).rotateX(-Math.PI/2),p=g.attributes.position,u=g.attributes.uv;for(let i=0;i<p.count;i++){const a=p.getX(i)/.31,b=p.getZ(i)/.31,d=Math.max(0,(1-Math.pow(Math.abs(a),2.6))*(1-Math.pow(Math.abs(b),2.6))),r=Math.hypot(a,b);p.setXYZ(i,p.getX(i)*(1-.07*(1-b*b)),.012+.125*Math.pow(d,.5)-.034*Math.exp(-r*r*26)+.004*Math.sin(a*9+b*4)*d,p.getZ(i)*(1-.07*(1-a*a)));u.setXY(i,u.getX(i)*.8,u.getY(i)*.8)}g.computeVertexNormals();
       const G=new THREE.Group();G.position.set(x,F,z);G.rotation.y=ry;h.add(G);G.add(new THREE.Mesh(g,MT(c,{map:tex('cloth'),emissive:em||0})));for(let i=0;i<4;i++){const s=i%2?1:-1,t=i>1?1:-1,b=cyl(G,.006,.013,.06,0xd8c08a,s*.315,.014,t*.315,7,{emissive:0x2a200f});b.rotation.set(t*1.35,0,-s*1.35*.4)}for(let i=0;i<3;i++){const b=cyl(G,.0035,.0035,.05,0xe8d8b0,0,.078,0,4,{emissive:0x2a200f});b.rotation.set(Math.PI/2,0,i*1.05)}}

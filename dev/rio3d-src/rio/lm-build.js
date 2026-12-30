@@ -89,9 +89,9 @@ function* buildLM0(k){
       g.userData.visit={kind:2,lamps,stone:st,views:[{ref:pz,eye:[-side*4.4,1.55,1.2],look:[0,2.1,-.1],walk:{r:4.45,holes:[[0,0,2.15],[-side*2.2,0,1],[-side*2.6,3.95,.85],[-side*2.6,-3.95,.85],...lamps.map(l=>[l.b.position.x,l.b.position.z,.38])]}}]}}
     /* visita: la plaza (vista 0), el taller de faroles (vista 1, interior) y el muelle donde se suelta el farol (vista 2) */
     yield;{const V=g.userData.visit,dk=g.userData.dockRef,sd=side;
-      if(V&&dk){const T=tallerInterior(g,{side,hwv});V.wl=T;
+      if(V&&dk){const T=tallerInterior(g,{side,hwv});V.wl=T;yield* fundeLM(T.ref);T.ref.visible=false;
         V.views[0].label={es:'Entrar al taller de faroles',en:'Step into the lantern workshop',ja:'灯籠工房に入る'};
-        V.views.push({label:{es:'Ir al muelle',en:'Go to the dock',ja:'船着き場へ'},act:'taller',ref:T.ref,eye:[0,1.0,2.4],look:[0,.65,-.4],indoor:1,walk:{rect:[-3.4,3.4,.9,3.0],up:.6,holes:[[0,-.4,1.5]]},
+        V.views.push({label:{es:'Ir al muelle',en:'Go to the dock',ja:'船着き場へ'},act:'taller',ref:T.ref,solo:'ref',eye:[0,1.0,2.4],look:[0,.65,-.4],indoor:1,walk:{rect:[-3.4,3.4,.9,3.0],up:.6,holes:[[0,-.4,1.5]]},
             intro:{es:'Huele a bambú húmedo y a engrudo de arroz. El maestro no habla: te alcanza el primer aro. Un farol se hace sin prisa, y se hace para soltarlo.',en:'It smells of damp bamboo and rice paste. The master does not speak: he hands you the first ring. A lantern is made without hurry, and made to be let go.',ja:'濡れた竹と米のりの匂い。親方は黙って最初の輪を渡してくれる。灯籠は急がずに作り、手放すために作る。'}},
           {label:{es:'Volver a la plaza',en:'Back to the square',ja:'広場に戻る'},act:'muelle',ref:dk,eye:[sd*1.3,1.55,0],look:[-sd*9,.4,-1.2],
             intro:{es:'El agua pasa y no se detiene a mirar. Si traes un farol, este es el lugar de soltarlo.',en:'The water passes and does not stop to look. If you carry a lantern, this is where you let it go.',ja:'水は立ち止まらずに流れていく。灯籠があるなら、ここで手放しましょう。'}})}}
@@ -232,7 +232,7 @@ function* buildLM0(k){
        for(let i=0;i<5;i++){const x=gx+side*(4.6+hash(k,i+600)*3.5),z=-3+hash(k,i+610)*8;moss(g,x,gy(x,z)+.05,z,.45+hash(k,i+620)*.4,k+i)}
        for(let i=0;i<4;i++){const x=gx+side*(4.4+i*1.25),z=.6+(i%2?.35:-.3);yield;rock(g,.48,0xaaa69d,x,gy(x,z)+.03,z,i+k,.2)}
        yield;takegaki(g,gx+side*4.2,6.2,gx+side*9.6,6.2,gf,.9)}
-     g.userData.visit={kind:7,steam,furin:[fr],views:[{ref:h,eye:[.95,2.32,.75],look:[-.6,1.95,-1.8],name:0,indoor:1,walk:{rect:[-1.95,1.95,-1.75,1.15],up:.6,holes:[[.35,-.35,.72],[-1.3,-2.05,.75],[.9,-2.1,.6],[2.05,-1.75,.45],[-1.25,-.55,.82],[2.1,.95,.6],[-1.75,1.4,.62]]}},{ref:h,eye:[-side*3.02,2.28,.9],look:[-side*30,1.2,-24],name:1,walk:{rect:[-3.2,3.2,-2.3,2.8],up:.5,boxes:[[-2.95,2.95,-9,2.45]],holes:[[-side*3.05,-.15,.3]]}}]};
+     g.userData.visit={kind:7,steam,furin:[fr],views:[{ref:h,eye:[.95,2.32,.75],look:[-.6,1.95,-1.8],name:0,indoor:1,solo:'g',walk:{rect:[-1.95,1.95,-1.75,1.15],up:.6,holes:[[.35,-.35,.72],[-1.3,-2.05,.75],[.9,-2.1,.6],[2.05,-1.75,.45],[-1.25,-.55,.82],[2.1,.95,.6],[-1.75,1.4,.62]]}},{ref:h,eye:[-side*3.02,2.28,.9],look:[-side*30,1.2,-24],name:1,walk:{rect:[-3.2,3.2,-2.3,2.8],up:.5,boxes:[[-2.95,2.95,-9,2.45]],holes:[[-side*3.05,-.15,.3]]}}]};
      yield;/* té en la galería que da al río */
      yield;teaSet(h,-side*3.05,1.29,-.15,steam);bx(h,.7,.09,.7,0x3f4a6b,-side*3.02,1.33,.9);
      yield;for(let i=0;i<3;i++)cyl(h,.5,.55,.14,0xaaa69d,side*(5+i*1.15),.1,-.4,7);

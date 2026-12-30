@@ -16,7 +16,7 @@ import {W} from './weather.js';
 import {MOJ} from '../relieve.js';
 import {scene} from './core.js';
 import {water,sky} from './env.js';
-import {sakM,pineM,crownM,trunkM,umbM,bushM,bambM,bleafM,reedM,padM,lotM,terrain,LEJ} from './props.js';
+import {sakM,pineM,crownM,trunkM,umbM,bushM,bambM,bleafM,reedM,padM,lotM,terrain,LEJ,LEJ2} from './props.js';
 import {NV} from '../niebla.js';
 import {SHU} from '../sombras.js';
 import {dir} from './core.js';
@@ -63,7 +63,7 @@ export function medirStep(real){if(!medir||fin||!S.started)return;if(!caja){ui()
 
 /* antes de dibujar: aplica lo que se quita en esta vuelta. Devuelve true si hay que restaurar después */
 let fueR=null;
-const HOJ=[pineM,crownM,trunkM,umbM,bushM,bambM,bleafM,reedM,padM,lotM,...sakM,...LEJ.values()];let ocultos=[];
+const HOJ=[pineM,crownM,trunkM,umbM,bushM,bambM,bleafM,reedM,padM,lotM,...sakM,...LEJ.values(),...LEJ2.values()];let ocultos=[];
 export const sinReflejo=()=>(DIAG||TIR)&&!fin&&i>=0&&ESC[i].q==='reflejo';
 export const quita=q=>TIR&&!fin&&i>=0&&ESC[i].q===q;
 export function medirAntes(){TZ.sinSombras=quita('sombras3');if(TIR&&!fin&&i>=0&&R.getPixelRatio()!==ESC[i].r){R.setPixelRatio(ESC[i].r);R.setSize(innerWidth,innerHeight,false)}
