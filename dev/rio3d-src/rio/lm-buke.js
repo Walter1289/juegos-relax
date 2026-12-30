@@ -39,6 +39,14 @@ export function* pintura(kind){if(PI.has(kind))return PI.get(kind);const W=1024,
     gr(430,262,1.15,1,1);yield;gr(625,300,1.0,-1,0);gr(180,322,.72,1,0);gr(890,250,.85,-1,1)}
   const t=new THREE.CanvasTexture(c);t.colorSpace=THREE.SRGBColorSpace;t.anisotropy=8;PI.set(kind,t);return t}
 
+/* un tatami con su ribete de tela; T es la caja con textura de quien llama, y la cara de arriba */
+const TATA=[0xc9bf86,0xc0b67a,0xd0c590,0xbab27a];
+export const tatami=(T,w,d,x,y,z,i)=>{T(w-.014,.03,d-.014,TATA[(hash(i,8)*4)|0],'straw',2.1,x,y-.015,z);for(const s of[-1,1])T(w-.014,.032,.05,0x39463a,'cloth',3,x,y-.0145,z+s*(d/2-.032))};
+/* n puertas correderas de ancho ww centradas en x,z y giradas ry, con la pintura t repartida entre ellas. o: {h,L,D,y0 (canto de abajo),A (alto)}; de: [primera hoja, total] si solo toca una parte del cuadro */
+export function* puertas(o,t,n,ww,x,z,ry,de=[0,n]){const {h,L,D,y0,A}=o,c=Math.cos(ry),s=Math.sin(ry),y=y0+A/2,hoja=new THREE.MeshToonMaterial({gradientMap:toonGrad,map:t,emissive:0xffffff,emissiveMap:t,emissiveIntensity:.34});for(let i=0;i<n;i++){const u=(i-(n-1)/2)*ww,d=.03+(i%2)*.02,P=(a,b,e)=>[x+(u+a)*c+(d+e)*s,b,z-(u+a)*s+(d+e)*c],m=new THREE.Mesh(new THREE.PlaneGeometry(ww-.05,A-.05),hoja),v=m.geometry.attributes.uv;for(let q=0;q<4;q++)v.setX(q,(de[0]+i+v.getX(q))/de[1]);m.position.set(...P(0,y,0));m.rotation.y=ry;h.add(m);
+  const f=[s,0,c];for(const e of[-1,1]){L.liston(P(e*(ww/2-.012),y-A/2,.006),P(e*(ww/2-.012),y+A/2,.006),.026,.03,f,LC);L.liston(P(-ww/2,y+e*(A/2-.012),.006),P(ww/2,y+e*(A/2-.012),.006),.03,.03,f,LC)}
+  const a=(i%2?-1:1)*(ww/2-.11),an=new THREE.Mesh(new THREE.TorusGeometry(.034,.007,6,18),MT(0xb08a4a));an.position.set(...P(a,y-.05,.012));an.rotation.y=ry;h.add(D(an));const p=new THREE.Mesh(new THREE.CircleGeometry(.032,18),MT(0x1e1814));p.position.set(...P(a,y-.05,.006));p.rotation.y=ry;h.add(D(p));yield}}
+
 export function* casaBuke(h,k){const L=new Acopio(),S=new Acopio(),dentro=new Set(),D=o=>{dentro.add(o);return o};
   const T=(w,a,d,c,map,dens,x,y,z)=>{const m=bx(h,w,a,d,c,x,y,z,{map:tex(map)});grainUV(m.geometry,w,a,d,dens,hash(x*3+z,y));return m},lam=(w,a,mat,x,y,z,ry=0)=>{const m=new THREE.Mesh(new THREE.PlaneGeometry(w,a),mat);m.position.set(x,y,z);m.rotation.y=ry;h.add(m);return D(m)};
   const post=(x,z,y0,y1,w=.17,c=DK)=>L.prisma(chaf(w),[[y0,1],[y1,1]],c,{x,z,tapa:0}),vx=(x0,x1,y,z,a,b,c=DK,f=1)=>L.liston([x0,y,z],[x1,y,z],a,b,[0,0,f],c),vz=(z0,z1,y,x,a,b,c=DK,f=1)=>L.liston([x,y,z0],[x,y,z1],a,b,[f,0,0],c);
@@ -57,7 +65,7 @@ export function* casaBuke(h,k){const L=new Acopio(),S=new Acopio(),dentro=new Se
   L.cara([[-5.2,3.49,3.2],[5.2,3.49,3.2],[5.2,3.32,5.6],[-5.2,3.32,5.6]],CL,.8);
   hipRoof(h,12.4,11,2.5,3.5,0x4d4a55,{lift:.65,z:.6});
   /* ---- suelo: tatamis a rompejunta, cada uno con su tono, y ribete de tela ---- */
-  yield;D(T(8.45,.03,6.4,0x453a26,'straw',1.4,0,F-.045,-.03));{const TA=[0xc9bf86,0xc0b67a,0xd0c590,0xbab27a],N=6,d=6.36/N,q=(w,x,z,i)=>{D(T(w-.014,.03,d-.014,TA[(hash(i,k+8)*4)|0],'straw',2.1,x,F-.015,z));for(const s of[-1,1])D(T(w-.014,.032,.05,0x39463a,'cloth',3,x,F-.0145,z+s*(d/2-.032)))};let i=0;
+  yield;D(T(8.45,.03,6.4,0x453a26,'straw',1.4,0,F-.045,-.03));{const N=6,d=6.36/N,q=(w,x,z,i)=>tatami((...a)=>D(T(...a)),w,d,x,F,z,i+k);let i=0;
     for(let f=0;f<N;f++){yield;const z=-3.21+d*(f+.5);if(f%2){q(1.055,-3.69,z,i++);for(const x of[-2.11,0,2.11])q(2.11,x,z,i++);q(1.055,3.69,z,i++)}else for(const x of[-3.165,-1.055,1.055,3.165])q(2.11,x,z,i++)}}
   /* ---- muros: cal con veta, zócalo, larguero corrido y paño alto ---- */
   yield;{const cal=()=>MT(0xe6d6b6,{map:tex('cal')}),mu=(w,a,x,y,z,ry)=>{const m=lam(w,a,cal(),x,y,z,ry),u=m.geometry.attributes.uv;for(let i=0;i<4;i++)u.setXY(i,u.getX(i)*w*.5+x*.3,u.getY(i)*a*.5)};mu(8.5,TE-F,0,(F+TE)/2,-3.19,0);for(const s of[-1,1])mu(6.4,TE-F,s*4.19,(F+TE)/2,0,-s*Math.PI/2);
@@ -71,10 +79,7 @@ export function* casaBuke(h,k){const L=new Acopio(),S=new Acopio(),dentro=new Se
     for(const e of[-1,1])L.liston([cx+e*(w/2-.03),F,z],[cx+e*(w/2-.03),2.80,z],.055,.045,[0,0,1],WD);for(const y of[F+.03,1.19,2.76])L.liston([cx-w/2+.05,y,z],[cx+w/2-.05,y,z],.06,.045,[0,0,1],WD);for(let i=1;i<5;i++)L.liston([cx-w/2+w*i/5,1.22,z],[cx-w/2+w*i/5,2.74,z],.014,.026,[0,0,1],WD);for(let i=1;i<7;i++)L.liston([cx-w/2+.05,1.22+i*.218,z],[cx+w/2-.05,1.22+i*.218,z],.014,.026,[0,0,1],WD);for(let i=0;i<3;i++)L.liston([cx-w/2+.05,.87+i*.125,z],[cx+w/2-.05,.87+i*.125,z],.122,.02,[0,0,1],CL,.9)}
   vx(-4.2,4.2,2.86,3.14,.13,.16,DK);vx(-4.2,4.2,F-.02,3.14,.07,.2,WD);ranma(h,3.5,0,3.10,3.17);for(const s of[-1,1])ranma(h,2.36,s*3.02,3.10,3.17);
   /* ---- puertas correderas pintadas: cuatro hojas al fondo y cuatro en cada lado ---- */
-  const puertas=function*(t,n,ww,x,z,ry){const c=Math.cos(ry),s=Math.sin(ry),A=1.78,y=F+.05+A/2,hoja=new THREE.MeshToonMaterial({gradientMap:toonGrad,map:t,emissive:0xffffff,emissiveMap:t,emissiveIntensity:.34});hoja.userData.nat=0;for(let i=0;i<n;i++){const u=(i-(n-1)/2)*ww,d=.03+(i%2)*.02,P=(a,b,e)=>[x+(u+a)*c+(d+e)*s,b,z-(u+a)*s+(d+e)*c],m=new THREE.Mesh(new THREE.PlaneGeometry(ww-.05,A-.05),hoja),v=m.geometry.attributes.uv;for(let q=0;q<4;q++)v.setX(q,(i+v.getX(q))/n);m.position.set(...P(0,y,0));m.rotation.y=ry;h.add(m);
-      const f=[s,0,c];for(const e of[-1,1]){L.liston(P(e*(ww/2-.012),y-A/2,.006),P(e*(ww/2-.012),y+A/2,.006),.026,.03,f,LC);L.liston(P(-ww/2,y+e*(A/2-.012),.006),P(ww/2,y+e*(A/2-.012),.006),.03,.03,f,LC)}
-      const o=new THREE.Mesh(new THREE.TorusGeometry(.034,.007,6,18),MT(0xb08a4a));o.position.set(...P((i%2?-1:1)*(ww/2-.11),y-.05,.012));o.rotation.y=ry;h.add(o);D(o);const p=new THREE.Mesh(new THREE.CircleGeometry(.032,18),MT(0x1e1814));p.position.set(...P((i%2?-1:1)*(ww/2-.11),y-.05,.006));p.rotation.y=ry;h.add(p);D(p)}};
-  const pn=yield* pintura('pino');yield;const gu=yield* pintura('grullas');yield;yield* puertas(pn,3,.93,2.80,-3.16,0);yield* puertas(gu,4,.98,-4.16,.05,Math.PI/2);yield* puertas(pn,4,.98,4.16,-.95,-Math.PI/2);
+  const op={h,L,D,y0:F+.05,A:1.78},pn=yield* pintura('pino');yield;const gu=yield* pintura('grullas');yield;yield* puertas(op,pn,3,.93,2.80,-3.16,0);yield* puertas(op,gu,4,.98,-4.16,.05,Math.PI/2);yield* puertas(op,pn,4,.98,4.16,-.95,-Math.PI/2);
   /* ---- tokonoma: tarima lacada, poste de tronco, dintel y paño alto ---- */
   yield;{const X0=-4.18,X1=-.62,Z1=-2.28;D(T(X1-X0,.14,.92,0x7a5640,'plank',.7,(X0+X1)/2,F+.07,-2.74));const m=D(bx(h,X1-X0,.10,.06,LC,(X0+X1)/2,F+.09,Z1));m.material.defines=Object.assign({},m.material.defines,{LACA:''});
     const po=new THREE.Mesh(trunkGeo(.075,.10,TE-F,12,9,{bend:.08,seed:k+3}),MT(0x9a7656,{map:tex('bark')}));po.position.set(X1,F,Z1);h.add(D(po));vx(X0,X1,3.00,Z1,.13,.12,WD);const w=lam(X1-X0,TE-3.06,MT(0xe0cfae,{map:tex('cal')}),(X0+X1)/2,(TE+3.06)/2,Z1+.02);void w;const w2=lam(X1-X0,TE-3.06,MT(0xe0cfae,{map:tex('cal')}),(X0+X1)/2,(TE+3.06)/2,Z1-.02,Math.PI);void w2;

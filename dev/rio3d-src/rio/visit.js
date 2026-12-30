@@ -186,7 +186,12 @@ function enter(g){if(!g||V||busy)return;const d=g.userData.visit;
     if(d.lamps)for(const l of d.lamps){l.on=0;l.k=0}
     try{A.zen(d.kind===5||d.kind===10?1:d.kind===7||d.kind===3?3:2)}catch(e){}cap.textContent='';say(INTRO[d.kind],12)})}
 /* cuarto sin vista al exterior: {g,v}, o null (cerrado.js) */
-const _q={g:null,v:null};export function enCuarto(){const v=V&&V.d.views[V.vi];if(!v||!v.solo)return null;_q.g=V.g;_q.v=v;return _q}
+const _q={g:null,v:null};export function enCuarto(){const v=V&&V.d.views[V.vi];if(!v||!v.solo&&!(V.d.abre&&deEspaldas(V.d.abre)))return null;_q.g=V.g;_q.v=v;return _q}
+/* sala con un solo vano (casa del samurái): mientras el vano no entre en pantalla, lo de afuera está detrás de una pared y cuenta como cuarto cerrado.
+   abre: {ref, sala:[x0,x1,z0,z1], vano:[x0,y0,z0,x1,y1,z1]} en el marco de ref; el vano se ensancha para que el giro no lo alcance a medio dibujar */
+const _fr=new THREE.Frustum(),_pm=new THREE.Matrix4(),_bx=new THREE.Box3(),_ce=new THREE.Vector3();
+function deEspaldas(a){cam.updateMatrixWorld();a.ref.updateWorldMatrix(true,false);_ce.copy(cam.position);a.ref.worldToLocal(_ce);const s=a.sala,b=a.vano;if(_ce.x<s[0]||_ce.x>s[1]||_ce.z<s[2]||_ce.z>s[3])return false;
+  _bx.min.set(b[0],b[1],b[2]);_bx.max.set(b[3],b[4],b[5]);_bx.applyMatrix4(a.ref.matrixWorld).expandByScalar(.25);return !_fr.setFromProjectionMatrix(_pm.multiplyMatrices(cam.projectionMatrix,cam.matrixWorldInverse)).intersectsBox(_bx)}
 function leave(){if(!V||busy)return;through(()=>{V=null;S.visit=false;S.indoor=false;STILL.on=wasStill;LOOK.yaw=LOOK.pitch=0;document.body.classList.remove('visiting');box.classList.remove('in');cap.style.opacity=0;cap.textContent='';try{A.zen(0)}catch(e){}})}
 /* subir a la cabaña de la colina: fundido y, al volver a la cabaña, ella recibe la práctica de hoy */
 function toCabin(){if(!V||busy||V.d.kind!==5||!camino())return;through(()=>{avisarSubida();location.href='../cabana3d/'})}

@@ -10,12 +10,15 @@ import {hash,sm} from './util.js';
 import {CAS,H,cx,hw} from './world.js';
 import {Batch,rgb,tint} from './batch.js';
 import {gl,bx,cyl,optimizeLM,rockGeo} from './lm-parts.js';
-import {paintTex,pic,byobu,ranma,yoroi,ikebana,niwaki,zabuton,moss,shokudai,katanaKake} from './lm-deco.js';
+import {paintTex,niwaki,zabuton,moss} from './lm-deco.js';
 import {tex} from '../style.js';
 import {MT} from './core.js';
 import {SAKURA} from '../season.js';
 import {buildFestival} from './festival.js';
 import {castleEdo} from './castle-edo.js';
+import {salonSenor} from './lm-salon.js';
+import {petalosSuelo} from './lm-deco.js';
+import {Acopio,mats} from './farol.js';
 import {scene} from './core.js';
 import {env} from './env.js';
 import {P as PL,S} from './state.js';
@@ -170,8 +173,7 @@ function innerGate(X,x,z,y){
   hipRoof(Pl,x,y+4.45,z,4+1.5,3.2+1.5,2.8,2.2,1.8,{});const rg=irimoya(Pl,x,y+4.45+3,z,2.8+1.6,2.2+1.6,2.4,1.9,1.5,2.2,{});void rg;
   for(const sx of[-1,1])E.box(.7,1.0,.7,C.red,x+sx*3.0,y+3.2,z+3.6);}
 /* ---------- cerezo (siempre en flor) ---------- */
-function cherry(X,x,y,z,sc,rnd){(X.cz||(X.cz=[])).push([x,y,z,sc*1.12,rnd()*6.28,[C.pink,C.pink2,C.pink3][(rnd()*3)|0]]);
-  X.S.cyl(2.5*sc,2.5*sc,.04,9,C.pink3,x+(rnd()-.5)*1.4,y+.06,z+(rnd()-.5)*1.4,true)}
+function cherry(X,x,y,z,sc,rnd){(X.cz||(X.cz=[])).push([x,y,z,sc*1.12,rnd()*6.28,[C.pink,C.pink2,C.pink3][(rnd()*3)|0]]);rnd();rnd()}
 /* linterna de piedra con luz */
 export function tourouB(X,x,y,z,sc=1){const S=X.S,st=C.stone;
   S.at(x,y,z,0,b=>b.malla(talla('farol'),sc,.42));X.E.box(.34*sc,.34*sc,.5*sc,C.win,x,y+2.06*sc,z).box(.5*sc,.34*sc,.34*sc,C.win,x,y+2.06*sc,z);
@@ -188,7 +190,6 @@ export function seg(bt,a,b,t,col,t2){const dx=b[0]-a[0],dy=b[1]-a[1],dz=b[2]-a[2
   bt.save().T((a[0]+b[0])/2,(a[1]+b[1])/2,(a[2]+b[2])/2,Math.atan2(dx,dz),-Math.atan2(dy,Math.hypot(dx,dz)),0).box(t,t2||t,L,col).restore()}
 /* ======================= CONSTRUCCIÓN ======================= */
 /* construcción incremental (generador): se reparte en varios fotogramas para no producir tirones */
-let _mon=null;function kanjiMon(){if(_mon)return _mon;const c=document.createElement('canvas');c.width=64;c.height=240;const x=c.getContext('2d');x.fillStyle='#2f3f7a';x.fillRect(0,0,64,240);x.fillStyle='#fbf6ea';x.beginPath();x.arc(32,60,20,0,6.3);x.fill();x.fillStyle='#2f3f7a';x.beginPath();x.moveTo(18,66);x.quadraticCurveTo(30,44,46,54);x.quadraticCurveTo(34,58,30,72);x.fill();x.fillStyle='#fbf6ea';x.font='bold 40px serif';x.textAlign='center';x.fillText('鷺',32,150);_mon=new THREE.CanvasTexture(c);_mon.colorSpace=THREE.SRGBColorSpace;return _mon}
 export function* castleJob(g,k,ctx){
   const t0=performance.now(),{side,hwv}=ctx,rnd=mulb(k*7919+11),h=new THREE.Group();h.position.set(side*(hwv+CAS.PO),0,0);h.rotation.y=-side*Math.PI/2;g.add(h);
   /* embarcadero: entra 5 m en el río (coordenadas del grupo del lugar) */g.userData.obs=[side>0?[hwv-5.5,hwv+2,-12,-8]:[-hwv-2,-(hwv-5.5),8,12]];
@@ -247,7 +248,9 @@ export function* castleJob(g,k,ctx){
   for(let i=0;i<12;i++){const tx=-61+i*10.4+rnd()*2;if(Math.abs(tx-SX)<10)continue;tourouB(X,tx,PH+.05,36,.9)}
   mark('arboles');yield;yield* buildFestival(X);mark('festival');yield;yield* castleEdo(X);mark('edo');yield;
   /* mallas finales */
-  cerezos(h,X.cz);yield;
+  cerezos(h,X.cz);yield;petalosSuelo(h,X.cz.map(q=>[q[0],q[1],q[2],q[3]]),null,k,90);yield;
+  /* piso del mirador, tabla por tabla (el batch solo pone el color liso) */
+  {const L=new Acopio();for(let i=0;i<Math.round(VW*2/.24);i++){const x=KX-VW+.12+i*.24,c=[0x8a6448,0x7c583e,0x966e50][(hash(i,k)*3)|0],v=.88+.24*hash(i,k+1);for(const s of[-1,1])L.liston([x,VY+.035,KZ+s*4.9],[x,VY+.035,KZ+s*(VD-.05)],.232,.03,[0,1,0],c,v,1)}for(let i=0;i<41;i++){const z=KZ-4.9+i*.24;for(const s of[-1,1])L.liston([KX+s*6.6,VY+.035,z],[KX+s*(VW-.05),VY+.035,z],.232,.03,[0,1,0],[0x8a6448,0x7c583e,0x966e50][(hash(i,k+s)*3)|0],.88+.24*hash(i,k+2),1)}h.add(new THREE.Mesh(L.geo(),mats().L));yield}
   const M=makeMats();h.add(Pl.mesh(M.plaster));mark('m-pl');yield;h.add(S.mesh(M.solid));mark('m-s');yield;h.add(G.mesh(M.gold),E.mesh(M.emis),CL.mesh(M.cloth));mark('m-rest');yield;
   /* focos dorados que bañan los muros (aditivos; casi invisibles de día) */
   for(const [wx,wy,wz,sz] of[[KX-13.5,Y0+4,KZ+11.5,26],[KX+13.5,Y0+5,KZ+11.5,24],[KX,Y0+13,KZ+11,26],[KX,Y0+21,KZ+8,22],[KX,Y0+28,KZ+6,18],[KX,Y0+34,KZ+5,14],[-22,Y0+4,-21,14],[24,Y0+5,8,14],[-24,Y0+5,9,14],[-10,PH+5,CAS.ZF+3,18]])gl(h,0xffd592,sz,wx,wy,wz,.2);
@@ -262,18 +265,7 @@ export function* castleJob(g,k,ctx){
   mark('jardin');yield;
   /* ---- salón del señor, dentro del segundo piso de la torre (entre sus zócalos de madera): tatami, estrado con biombo de oro, la armadura y sus espadas ---- */
   const hg=new THREE.Group();hg.position.set(KX,Y0+9.2,KZ);h.add(hg);
-  {const em={emissive:0x5a452c},R=new THREE.Mesh(new THREE.BoxGeometry(15,3.45,11),MT(0xe3cf9a,{side:THREE.BackSide,emissive:0x5a4a26}));R.position.y=1.72;hg.add(R);
-    bx(hg,14.96,.04,10.96,0xcdc490,0,.02,0,{map:tex('straw'),emissive:0x4a3c20});for(const x of[-5,-2.5,0,2.5,5])bx(hg,.06,.045,10.9,0x4f6a4a,x,.024,0);for(const z of[-1.8,1.8])bx(hg,14.9,.045,.06,0x4f6a4a,0,.024,z);
-    bx(hg,14.96,.28,3,0x6a4a3a,0,.14,-4,{emissive:0x22160e});bx(hg,14.96,.04,2.96,0xcdc490,0,.3,-4,{map:tex('straw'),emissive:0x4a3c20});bx(hg,14.96,.3,.08,0x1e2028,0,.15,-2.48);
-    pic(hg,9.5,2.7,paintTex('pine'),0,1.75,-5.47);pic(hg,2.4,2.7,paintTex('crane'),-6.2,1.75,-5.46);pic(hg,2.4,2.7,paintTex('crane',2),6.2,1.75,-5.46);
-    pic(hg,6.5,2.3,paintTex('sakura'),-7.47,1.5,1.2,Math.PI/2);pic(hg,6.5,2.3,paintTex('sakura',2),7.47,1.5,1.2,-Math.PI/2);ranma(hg,14.8,0,3.05,-2.5);
-    yoroi(hg,0,.32,-4.3,0x2f3f7a);katanaKake(hg,2.2,.32,-4.2);ikebana(hg,-2.4,.32,-4.3,7,0xfbf6ea);byobu(hg,-5.2,.32,-3.6,.5,4,'crane',1.6,.62);byobu(hg,5.2,.32,-3.6,-.5,4,'pine',1.6,.62);
-    for(const x of[-1.1,1.1])shokudai(hg,x,.32,-3.3);for(const x of[-6.4,6.4])for(const z of[0,3.6])shokudai(hg,x,.04,z);
-    for(const x of[-3.6,3.6])for(const z of[-.6,2.6]){cyl(hg,.2,.2,3.4,0x8d2a23,x,1.7,z,10,{emissive:0x220a08});cyl(hg,.26,.26,.2,0xd9a85a,x,.1,z,10);cyl(hg,.26,.26,.2,0xd9a85a,x,3.25,z,10)}
-    for(const x of[-5.4,5.4])for(const z of[-.8,.9,2.6])zabuton(hg,x,.04,z,x<0?0x7a3b3b:0x3f4a6b,0x1a1414);zabuton(hg,0,.04,2.6,0x5a3a6b,0x1a1420);
-    bx(hg,14.9,.1,10.9,0x3a2a24,0,3.4,0);for(let i=-3;i<=3;i++)bx(hg,.14,.14,10.9,0x241a16,i*2.1,3.3,0);for(let i=-2;i<=2;i++)bx(hg,14.9,.14,.14,0x241a16,0,3.3,i*2.2);
-    /* estandartes con el mon de la garza */
-    for(const x of[-3,3])pic(hg,.55,2.0,kanjiMon(),x,2.2,-5.2)}
+  yield* salonSenor(hg);   /* lm-salon.js */
   mark('salon');yield;
   const garden={sand,n:1};
   g.userData.visit={kind:10,range:95,garden,views:[{label:{es:'Bajar al jardín de piedras',en:'Go down to the rock garden',ja:'石庭に下りる'},ref:h,eye:[KX,VY+1.62,KZ+9.8/2+.85],look:[KX-6,VY-9,KZ+130],walk:{rect:[KX-VW+.5,KX+VW-.5,KZ-VD+.5,KZ+VD-.5],boxes:[[KX-7.15,KX+7.15,KZ-5.45,KZ+5.45]]}},

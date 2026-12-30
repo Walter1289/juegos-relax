@@ -15,6 +15,7 @@ import {MT,spr,glowTex} from './core.js';
 import {bladeGeo,reedM,V3,Q,UP,S3,M4,tmp,REED,padM,lotM} from './props.js';
 import {camino} from '../lightmsg.js';
 import {buildNara} from './lm-nara.js';
+import {campanario,ariete} from './lm-kane.js';
 import {casaBuke} from './lm-buke.js';
 import {jardinYashiki,gladeCut} from './lm-yashiki.js';
 import {jardinTemplo} from './lm-tera.js';
@@ -25,7 +26,7 @@ import {casa,REPARTO,PLANTA,K as KEN} from './casas.js';
 import {aldeaEdo,canaveralEdo,lotosEdo,canalClaro} from './lm-edo.js';
 import {tallerFuera,tallerInterior} from './lm-taller.js';
 import {cascada} from './lm-cascada.js';
-import {niwaki,tsukubai,takegaki,chochin,furin,moss} from './lm-deco.js';
+import {petalosSuelo,niwaki,tsukubai,takegaki,chochin,furin,moss} from './lm-deco.js';
 import {salaDeTe} from './lm-te.js';
 import {calienta} from '../calienta.js';
 import {planta,cerezos} from './terrain.js';
@@ -47,7 +48,6 @@ export function* obraLM(k,op){const g=yield* buildLM0(k);
   if(op&&g.userData.job){let r={done:false};while(!op.prisa&&!(r=g.userData.job.next()).done)yield;if(r.done)g.userData.job=null}
   if(!g.userData.job){yield* fundeLM(g);yield* aligeraTodo(g);if(op)yield* calienta(g,op)}return g}
 export function buildLM(k){const o=obraLM(k);let r;do r=o.next();while(!r.done);return r.value}
-const PETA=MT(0xffffff,{vertexColors:true,side:THREE.DoubleSide});PETA.userData.fijo=PETA.userData.comp=true;
 function* buildLM0(k){
   const s=lmPos(k),a=tanAng(s),type=lmType(k),g=new THREE.Group(),hwv=hw(s),side=type===6?1:(hash(k,9)>.5?1:-1);
   g.position.set(cx(s),0,-s);g.rotation.y=-a;
@@ -107,10 +107,8 @@ function* buildLM0(k){
       const cr=new THREE.Mesh(new THREE.PlaneGeometry(.4,1.5),new THREE.MeshToonMaterial({gradientMap:toonGrad,map:kanjiTex('桜の庭','#9a9892','#3a3632',64,256)}));cr.position.set(0,1.28,.155);sk.add(cr);moss(sk,0,.32,.1,.45,k+sd,0x6aa35e)}
     yield;const CZ=[];for(let i=0;i<14;i++){if(gladeCut(k,i,side,hwv))continue;const lx=side*(hwv+4.5+hash(k,i)*15),lz=(i-6.5)*4.1+hash(k,i+20)*2.4,y=gy(lx,lz),h=new THREE.Group(),sc=.9+hash(k,i+60)*.5;h.position.set(lx,y,lz);g.add(h);
       h.rotation.y=hash(k,i+33)*6.28;CZ.push([lx,y,lz,sc*1.05,h.rotation.y,[pink,SAKURA.c2,0xf8c9d6][(hash(k,i+77)*3)|0]]);
-      {/* pétalos caídos, uno por uno y más juntos al pie del tronco; siguen el suelo */const P=[],C=[],I=[],n=170,cc=new THREE.Color();for(let v=0;v<n;v++){const a=hash(k+i,v+2000)*6.283,d=.35+Math.pow(hash(k+i,v+2300),.8)*3.0*sc,px=lx+Math.cos(a)*d*1.15,pz=lz+Math.sin(a)*d,r=.075+hash(v,i)*.06,b=hash(v,i+7)*6.283,py=gy(px,pz)+.03+hash(v,i+9)*.02,c=Math.cos(b),q=Math.sin(b),o=P.length/3;for(const [u,w,e] of[[-1,0,.012],[-.1,.62,0],[1,0,.02],[-.1,-.62,.004]])P.push(px+(u*c-w*q)*r,py+e,pz+(u*q+w*c)*r);cc.setHex([0xf6c9d8,0xf3b6ca,0xfbdde6][v%3]);for(let e=0;e<4;e++)C.push(cc.r,cc.g,cc.b);I.push(o,o+1,o+2,o,o+2,o+3)}
-        const q=new THREE.BufferGeometry();q.setAttribute('position',new THREE.Float32BufferAttribute(P,3));q.setAttribute('color',new THREE.Float32BufferAttribute(C,3));q.setAttribute('normal',new THREE.Float32BufferAttribute(P.map((_,i)=>i%3===1?1:0),3));q.setIndex(I);g.add(new THREE.Mesh(q,PETA))}
       if(i%3===0)gl(h,0xffb6cb,7,0,4.6*sc,0,.22)}
-    yield;cerezos(g,CZ);
+    yield;cerezos(g,CZ);petalosSuelo(g,CZ.map(q=>[q[0],q[1],q[2],q[3]]),gy,k,170);   /* pétalos caídos */
     /* casa del samurái (buke-yashiki) tras los cerezos: sala de tatami abierta al jardín, con la armadura, las espadas y el arco */
     yield;{const lx=side*(hwv+30),h=new THREE.Group(),pw=0x3a2a24,em={emissive:0x4a3a26};h.position.set(lx,Math.max(gy(lx,0),gy(lx-side*4,0),gy(lx,4),gy(lx,-4))-.1,0);h.rotation.y=-side*Math.PI/2;g.add(h);
       yield;const fr=yield* casaBuke(h,k);   /* lm-buke.js */
@@ -121,7 +119,7 @@ function* buildLM0(k){
         }
       const JW=yield* jardinYashiki(h,(x,z)=>gy(lx-side*z,side*x)-h.position.y,k,side,lx,hwv);
       for(const sz of[-1,1])tourou(g,gy,lx-side*6.4,sz*2.6,.9);
-      g.userData.visit={kind:3,range:55,furin:[fr],views:[{ref:h,eye:[JW.start[0],1.6,JW.start[1]],look:[0,1.55,0],walk:{rects:JW.rects,boxes:[...JW.boxes,[-3.6,-.2,-9,-1.75]],holes:[...JW.holes,[1.7,-2.6,.95],[2.9,1,.85],[-3.6,1.6,.5],[1.0,-.4,.95],[-3.2,2.2,.9],[-2.2,.6,.4]],yf:JW.yf,indoorAt:JW.indoorAt}},{ref:h,eye:[0,1.6,.9],look:[-1.5,1.75,-2.65],indoor:1,walk:{rect:[-3.65,3.65,-2.65,2.6],up:.7,boxes:[[-3.6,-.2,-9,-1.75]],holes:[[1.7,-2.6,.95],[2.9,1,.85],[-3.6,1.6,.5],[1.0,-.4,.95],[-3.2,2.2,.9],[-2.2,.6,.4]]}},{ref:h,eye:[0,1.62,4.1],look:[0,1.3,40],walk:{rect:[-4,4,3.85,4.4],up:.65}}]}}
+      g.userData.visit={kind:3,range:55,furin:[fr],abre:{ref:h,sala:[-4.2,4.2,-3.2,3.0],vano:[-1.9,.6,3.1,1.9,3.45,3.3]},views:[{ref:h,eye:[JW.start[0],1.6,JW.start[1]],look:[0,1.55,0],walk:{rects:JW.rects,boxes:[...JW.boxes,[-3.6,-.2,-9,-1.75]],holes:[...JW.holes,[1.7,-2.6,.95],[2.9,1,.85],[-3.6,1.6,.5],[1.0,-.4,.95],[-3.2,2.2,.9],[-2.2,.6,.4]],yf:JW.yf,indoorAt:JW.indoorAt}},{ref:h,eye:[0,1.6,.9],look:[-1.5,1.75,-2.65],indoor:1,walk:{rect:[-3.65,3.65,-2.65,2.6],up:.7,boxes:[[-3.6,-.2,-9,-1.75]],holes:[[1.7,-2.6,.95],[2.9,1,.85],[-3.6,1.6,.5],[1.0,-.4,.95],[-3.2,2.2,.9],[-2.2,.6,.4]]}},{ref:h,eye:[0,1.62,4.1],look:[0,1.3,40],walk:{rect:[-4,4,3.85,4.4],up:.65}}]}}
     yield;for(const sd2 of[-1,1]){const t=tourou(g,gy,side*(hwv+3.4),sd2*10+2,1.1);t.position.y=gy(side*(hwv+3.4),sd2*10+2)}
     /* en lugar del banco rojo: peñascos de jardín con musgo, como en un jardín de la era Edo */
     yield;{const bx0=side*(hwv+7.5),by=gy(bx0,-3);rock(g,1.05,0x8d8a86,bx0,by+.3,-3,7,.75);rock(g,.7,0x9a9791,bx0+side*.9,by+.15,-2.1,8,.7);rock(g,.5,0x7f8079,bx0-side*.4,by+.1,-4.1,9,.7);moss(g,bx0,by+.85,-3,.7,k+3,0x6aa35e);moss(g,bx0+side*.9,by+.45,-2.1,.45,k+5,0x7fb36a)}}
@@ -140,17 +138,15 @@ function* buildLM0(k){
     yield;const lx=side*(hwv+19),y=gy(lx,0),h=new THREE.Group();h.position.set(lx,y,0);h.rotation.y=-side*Math.PI/2;g.add(h);const stn=0x9a9894;
     yield;bx(h,17,3,15,stn,0,-.5,0);bx(h,17,3,3,stn,0,-.5,9);bx(h,15,.5,13,0xb4b1ac,0,1.25,0);bx(h,13,.5,11,0xc2bfb8,0,1.75,0);
     yield;for(let i=0;i<7;i++){const t=.86-i*.14;bx(h,6,3,1.1,stn,0,t-1.5,11+i*.95)}
-    yield;for(const [x,z]of[[-4,-3.2],[4,-3.2],[-4,3.2],[4,3.2],[-4,0],[4,0]])cyl(h,.34,.38,5,0xc23f33,x,4.6,z,8);
-    yield;bx(h,9.4,.5,.7,0xc23f33,0,7.3,3.4);bx(h,9.4,.5,.7,0xc23f33,0,7.3,-3.4);bx(h,.7,.5,7.2,0xc23f33,-4.2,7.3,0);bx(h,.7,.5,7.2,0xc23f33,4.2,7.3,0);bx(h,9,.35,.6,0xd9a85a,0,6.7,3.4);
-    yield;bx(h,9,.2,7,0x7a5a4c,0,2.15,0);roof(h,9.6,2.7,9.1,0x4c4a5a);bx(h,5.2,1.5,5.2,0xefe3cd,0,8.7,0);bx(h,5.5,.2,5.5,0xc23f33,0,7.9,0);roof(h,5.3,2,11.2,0x3f3d4d);
+    yield;yield* campanario(h);roof(h,9.6,2.7,9.1,0x4c4a5a);bx(h,5.2,1.5,5.2,0xefe3cd,0,8.7,0);bx(h,5.5,.2,5.5,0xc23f33,0,7.9,0);roof(h,5.3,2,11.2,0x3f3d4d);
     yield;cyl(h,.1,.1,1.6,0xd9a85a,0,13,0,6);const orb=new THREE.Mesh(new SphereGeometry(.34,8,6),MT(0xd9a85a,{emissive:0x5a3a10}));orb.position.y=12.3;h.add(orb);
-    yield;bx(h,.5,.5,5,0x4a3a32,0,6.8,0);cyl(h,.05,.05,1.1,0x3a2a22,0,6.1,0,4);const bell=cyl(h,.75,1.15,2,0xb4893f,0,4.9,0,12,{emissive:0x4a3410});bell.userData.noMerge=true;bell.geometry.dispose();bell.geometry=talla('campana').clone();bell.material.vertexColors=true;Object.assign(bell.material.defines,{RUG:'',PATINA:''});gl(h,0xffc77a,5,0,4.6,0,.6);
-    yield;const lg=cyl(h,.2,.2,4,0x6a4a3a,0,3.3,2.6,6);lg.rotation.x=Math.PI/2;lg.position.set(0,3.5,2.6);lg.userData.noMerge=true;
+    yield;const bell=cyl(h,.75,1.15,2,0xb4893f,0,4.9,0,12,{emissive:0x4a3410});bell.userData.noMerge=true;bell.geometry.dispose();bell.geometry=talla('campana').clone();bell.material.vertexColors=true;Object.assign(bell.material.defines,{RUG:'',PATINA:''});gl(h,0xffc77a,5,0,4.6,0,.6);
+    yield;const lg=ariete(h);
     /* sitio de meditación junto a la campana: cojines e incienso */
     yield;{const st=[];bx(h,.95,.12,.95,0x7a3b3b,3.15,2.31,-2.55);bx(h,.95,.12,.95,0x3f4a6b,-2.6,2.31,-1.7);cyl(h,.18,.13,.16,0x5a5048,1.3,2.33,1.1,8);cyl(h,.012,.012,.3,0x7a4a3a,1.3,2.52,1.1,4);
       const s=spr(0xffffff,.5);s.material.blending=THREE.NormalBlending;s.material.opacity=0;s.position.set(1.3,2.9,1.1);s.userData.y0=2.75;s.userData.ph=1;h.add(s);st.push(s);
-      g.userData.visit={kind:5,bell,log:lg,steam:st,views:[{ref:h,eye:[3.15,3.3,-2.55],look:[-1.7,4.05,5],walk:{rect:[-3.55,3.55,-2.85,2.85],up:.55,holes:[[0,0,1.5],[0,1.5,.6],[0,2.4,.6],[0,3.2,.6],[1.3,1.1,.4],[-2.6,-1.7,.5],[4,-3.2,.8],[-4,-3.2,.8],[4,0,.8],[-4,0,.8],[4,3.2,.8],[-4,3.2,.8]]}}]}}cyl(h,.025,.025,1.6,0xe6d8a0,0,4.6,2.2,4);
-    yield;for(const x of[-4,4])for(const z of[3.4,-3.4]){const ln=new THREE.Mesh(new SphereGeometry(.34,8,6),MT(0xd9604a,{emissive:0x8a2a1a}));ln.scale.y=1.3;ln.position.set(x*1.12,6.2,z*1.05);h.add(ln);gl(h,0xff9a6a,3,x*1.12,6.2,z*1.05,.85)}
+      g.userData.visit={kind:5,bell,log:lg,steam:st,views:[{ref:h,eye:[3.15,3.3,-2.55],look:[-1.7,4.05,5],walk:{rect:[-3.55,3.55,-2.85,2.85],up:.55,holes:[[0,0,1.5],[0,1.5,.6],[0,2.4,.6],[0,3.2,.6],[1.3,1.1,.4],[-2.6,-1.7,.5],[4,-3.2,.8],[-4,-3.2,.8],[4,0,.8],[-4,0,.8],[4,3.2,.8],[-4,3.2,.8]]}}]}}
+    yield;for(const x of[-3.1,3.1])for(const z of[3.55,-3.55]){chochin(h,x,5.75,z,0xd9453a,1.25,false);gl(h,0xff9a6a,3,x,5.75,z,.85)}
     yield;for(const x of[-4.6,4.6])tourou(h,()=>1,x,9.3,1.15);for(const x of[-3.7,3.7]){bx(h,1.2,2,1.2,stn,x,-1,15.2);tourou(h,()=>0,x,15.2,1);}
     yield;for(let i=3;i<5;i++)bx(h,2.6,.12,1.6,stn,0,-.3,10+i*2.1);torii(h,0,-.4,17.5,1.1,0xc23f33);
     yield;const pg=yield* pagoda(h,0,1.5,-3.5);pg.position.set(side>0?-11.5:11.5,1.5,-2.5);pg.scale.setScalar(1.1);

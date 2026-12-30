@@ -372,3 +372,10 @@ El sendero del bambú ya no termina en un claro: sube por una escalinata de pied
 - **Cañas** (`props.js`): redondas y con nudos en textura; a más de 28 m, prisma de cuatro caras.
 - **`rio/lm-buke.js`**: casa del samurái completa (tatamis sueltos, `pintura()` para las puertas, tokonoma, repisas, cielo de varillas, shoji). `papel()` sale de `lm-te.js`.
 - **`aligeraTodo`** (`lm-parts.js`): el castillo también tiene versión para lejos (`obraLM` y `landmarks.js`). La distancia se mide a la caja de cada malla.
+
+## Salón del castillo, campanario y paredes que tapan (V 0.181)
+
+- **`visit.abre`** (`visit.js: deEspaldas`): sala con un solo vano `{ref, sala:[x0,x1,z0,z1], vano:[x0,y0,z0,x1,y1,z1]}`. Mientras el vano no entra en el recorte de la cámara, el paisaje no se dibuja (mismo mecanismo que `cerrado.js`). Casa del samurái: de ~180 a ~40 órdenes. `dev/tests/cerrado.js` lo comprueba (k 9).
+- **`rio/lm-salon.js`**: salón del señor. Usa `puertas`, `tatami` y `pintura` de `lm-buke.js`; `puertas(...,[primera,total])` reparte un cuadro entre tramos separados.
+- **`rio/lm-kane.js`**: `campanario` (postes, ménsulas, cabios, barandal, piso) y `ariete` (tronco colgado; `visit.js` mueve su `position.z`, reposo 2,6).
+- **`petalosSuelo`** (`lm-deco.js`): pétalos sueltos bajo los cerezos del jardín y del castillo.
