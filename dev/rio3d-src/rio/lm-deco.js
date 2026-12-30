@@ -5,6 +5,7 @@ import {veg} from '../pbr.js';
 import {agua} from '../reflejo.js';
 import * as THREE from 'three';
 import {mergeGeometries} from 'three/examples/jsm/utils/BufferGeometryUtils.js';
+import {globo,globoMat} from './farol.js';
 import {BRASA,llama,vela,vapor} from './fuego.js';
 import {tex,toonGrad,lumpy,trunkGeo,tuftGeo} from '../style.js';
 import {MT,spr} from './core.js';
@@ -94,8 +95,8 @@ export function takegaki(h,x0,z0,x1,z1,gyf,ht=1){const L=Math.hypot(x1-x0,z1-z0)
   for(let i=0;i<=n;i++){const t=i/n,x=x0+(x1-x0)*t,z=z0+(z1-z0)*t,post=i%4===0;cyl(h,post?.045:.022,post?.05:.022,post?ht+.15:ht-.1,post?0x7a8a4a:0xb9b06a,x,gyf(x,z)+(post?ht+.15:ht-.1)/2,z,5)}
   for(const q of[.3,.62,.9]){const r=cyl(h,.02,.02,L,0xa9a35e,(x0+x1)/2,(gyf(x0,z0)+gyf(x1,z1))/2+ht*q,(z0+z1)/2,5);r.rotation.z=Math.PI/2;r.rotation.y=ry}}
 /* ---------- farol de papel colgante (chōchin) ---------- */
-export function chochin(h,x,y,z,col=0xd9453a,sc=1,glow=true){const b=new THREE.Mesh(new SphereGeometry(.26*sc,10,8),new THREE.MeshBasicMaterial({color:col}));b.scale.y=1.25;b.position.set(x,y,z);h.add(b);
-  for(const q of[-1,1])cyl(h,.12*sc,.12*sc,.06*sc,0x1e2028,x,y+q*.33*sc,z,8);for(const q of[-.14,0,.14])cyl(h,.262*sc*Math.sqrt(1-(q/.33)**2),.262*sc*Math.sqrt(1-(q/.33)**2),.012,0x8a2a22,x,y+q*sc,z,10);
+export function chochin(h,x,y,z,col=0xd9453a,sc=1,glow=true){const b=new THREE.Mesh(globo(.26*sc,.65*sc),globoMat(col));b.position.set(x,y,z);h.add(b);
+  for(const q of[-1,1])cyl(h,.155*sc,.165*sc,.055*sc,0x1e2028,x,y+q*.335*sc,z,12);cyl(h,.012*sc,.004*sc,.16*sc,0x8a2a22,x,y-.44*sc,z,6);
   cyl(h,.008,.008,.3*sc,0x2a2018,x,y+.5*sc,z,3);if(glow)gl(h,0xffb080,2.4*sc,x,y,z,.45)}
 /* ---------- campanilla de viento (fūrin): cúpula de vidrio, badajo y tira de papel; devuelve el grupo para mecerlo ---------- */
 export function furin(h,x,y,z,col=0x9fd8e6){const g=new THREE.Group();g.position.set(x,y,z);g.userData.noMerge=true;g.userData.ph=x*3+z;h.add(g);

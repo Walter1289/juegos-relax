@@ -166,7 +166,7 @@ let box=null,bEnter,bAct,bAct2,bView,bUp,bBack,cap,fade,near=null,V=null,wasStil
    (medido con rayos hacia abajo mientras se camina: dev/tests/altura.js) */
 const PIE={0:[.1],2:[.21,.17,.28],3:[.15,.18,.16],5:[.1,.13,0,.14,.13],6:[.1,.1,.1],7:[.3,.26],8:[.07],10:[.12,.19,.16]},pie=()=>{const a=PIE[V.d.kind];return a&&a[V.vi]||0};
 const _a=new THREE.Vector3(),_b=new THREE.Vector3(),_c=new THREE.Color();
-const C0=new THREE.Color(0x6b645c),C1=new THREE.Color(0xffd9a0);
+const C1=new THREE.Color(0xffd9a0);
 function init(){
   try{UX.add([['Cuencos y campanas zen','Zen bowls and bells','おりんと鐘の音'],['Caña de agua','Water cane knock','鹿おどしの音'],['Campanillas de viento','Wind chimes','風鈴の音']])}catch(e){}
   const st=document.createElement('style');st.textContent='#visitBox{position:fixed;z-index:58;left:50%;transform:translateX(-50%);display:flex;flex-direction:column;align-items:center;gap:8px;bottom:max(204px,calc(env(safe-area-inset-bottom) + 196px))}#visitBox.in{bottom:max(26px,calc(env(safe-area-inset-bottom) + 18px))}#visitBox button{min-height:44px;padding:8px 18px;border-radius:99px;border:1px solid #a8926a;background:rgba(230,218,191,.92);color:#2a231c;font:600 .88rem system-ui,sans-serif;display:none;cursor:pointer;white-space:nowrap}#visitBox button.soft{background:rgba(230,218,191,.82);border-color:#a8926a}#visitCap{position:fixed;z-index:57;left:50%;transform:translateX(-50%);top:max(74px,calc(env(safe-area-inset-top) + 64px));width:min(86vw,560px);text-align:center;color:#2a231c;font:500 1.06rem/1.5 Georgia,"Hiragino Mincho ProN",serif;background:rgba(230,218,191,.86);border:1px solid rgba(168,146,106,.6);border-radius:16px;padding:10px 16px;opacity:0;transition:opacity 1.4s;pointer-events:none}#visitFade{position:fixed;inset:0;z-index:56;background:#0e1024;opacity:0;transition:opacity .6s;pointer-events:none}body.visiting #abox,body.visiting #joy,body.visiting #stillBtn,body.visiting #lantB,body.visiting #places-row,body.visiting #hint,body.visiting #next,body.visiting #taskBox{display:none!important}';
@@ -229,7 +229,7 @@ export function visitStep(dt){
   /* faroles, campana y vapor siguen animándose aunque ya no estés dentro (se apagan solos al salir) */
   for(const [,g] of lmMade){const d=g.userData.visit;if(!d)continue;const here=V&&V.d===d;
     if(d.wl){d.wl.ref.visible=!!(here&&d.views[V.vi].act==='taller');if(d.wl.tick)d.wl.tick(P.t)}
-    if(d.lamps)for(const l of d.lamps){const tg=here?l.on:0;if(Math.abs(tg-l.k)>.002||l.k>0){l.k+=(tg-l.k)*Math.min(1,dt*1.6);l.b.material.color.copy(_c.copy(C0).lerp(C1,l.k));l.s.material.opacity=l.k*(.62+.08*Math.sin(P.t*5.3+l.d))}}
+    if(d.lamps)for(const l of d.lamps){const tg=here?l.on:0;if(Math.abs(tg-l.k)>.002||l.k>0){l.k+=(tg-l.k)*Math.min(1,dt*1.6);const q=l.k*(.96+.04*Math.sin(P.t*2.1+l.d*3)*Math.sin(P.t*.83+l.d));l.b.material.emissive.copy(C1).multiplyScalar(q);l.b.material.color.setScalar(1-.55*l.k);l.s.material.opacity=q*.5;l.c.visible=q>.004;l.c.material.opacity=q*(.16+.34*env.night)}}
     if(d.stone){let n=0;for(const l of d.lamps)n+=l.k;d.stone.material.emissive.setRGB(.085*n/8,.055*n/8,.025*n/8)}
     if(d.steam)for(const s of d.steam){const u=(P.t*.22+s.userData.ph)%1;s.position.y=s.userData.y0+u*.5;s.material.opacity=here?.3*Math.sin(u*Math.PI):0;s.scale.setScalar((d.kind===5?.3:.14)+u*(d.kind===5?.5:.2))}
     if(d.arm){/* shishi-odoshi: se llena despacio, cae, golpea y vuelve */const u=(P.t%9)/9,a=u<.86?-.3+u/.86*.55:u<.9?.25-(u-.86)/.04*.8:-.55+(u-.9)/.1*.25;d.arm.rotation.z=a;

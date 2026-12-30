@@ -303,3 +303,10 @@ El sendero del bambú ya no termina en un claro: sube por una escalinata de pied
 - **Obras más finas**: cascada, casa de té, bambú, templo, puente y casa del jardín ceden el paso más a menudo; `fundeLM` une las mallas por partes (`une`); los mapas de corriente y la oclusión se calculan por filas.
 - **Ritmo**: con más de un cuadro largo de cada doce se fija en 30, y espera más antes de volver a probar 60.
 - Pruebas: `dev/tests/pasos.js <sitio> "[6]"` (pasos largos al armar un lugar) y `dev/tests/tramo.js <sitio>` (recorrido con las llamadas a la GPU que más tardan).
+
+## Faroles de la plaza y de la calle (V 0.173)
+
+- **`rio/farol.js`**: `Acopio` junta caras planas con UV en metros y color por vértice (prismas, listones, tornos). Cada farol se arma una vez y se repite; las piezas se funden en cuatro materiales (piedra, madera, tejuela, bronce).
+- **Plaza** (`farolPlaza` + `papelPlaza`): seis caras, basa de piedra, ménsulas, celosía y tejado de tejuela. El papel sale de dos lienzos (`map` de día, `emissiveMap` al trasluz). El ideograma corresponde a la sombra que aleja ese farol y sigue el orden de `SOMBRAS` en `visit.js`: si cambia uno, cambiar `KJ`.
+- **Calle** (`farolCalle`): cuatro caras, versión ligera. `globo`/`globoMat`: farol plegable con gajos, usado por `chochin` y las casas. `altar` y `banco`: ofrendas y bancos de la plaza.
+- **`glowMat`** desvanece los halos que quedan a menos de medio tamaño de la cámara: el de 46 m de la aldea se cortaba en línea recta contra el suelo de la plaza.

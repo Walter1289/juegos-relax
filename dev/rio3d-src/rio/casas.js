@@ -8,6 +8,7 @@
      6. vida       → noren, rótulo, faroles, barriles, leña, caquis… lo que pide el oficio y la estación
    Detalle por distancia: lo que define la silueta se funde con el lugar; lo menudo (canes, celosías, remates de teja, enseres)
    va en una malla por casa que solo se dibuja de cerca (g.userData.finos, ver landmarks.js). */
+import {globo,globoMat} from './farol.js';
 import * as THREE from 'three';
 import {tex,toonGrad} from '../style.js';
 import {MT,spr} from './core.js';
@@ -159,8 +160,8 @@ export function* casa(g,o){const s=o.seed,r=n=>hash(s,n+.5),T=o.tipo,of=OFICIO[T
     if(r(13)>.35){const sm=spr(0xffffff,2.6);sm.material.blending=THREE.NormalBlending;sm.material.opacity=.24;sm.position.set(0,Tj.y+1.5,zT);h.add(sm)}}
   yield;
   /* 6 · oficio: rótulo, farol y enseres */
-  const lf=(x,y,z,col=0xd9453a,sc=1)=>{const m=new THREE.Mesh(new THREE.CylinderGeometry(.2*sc,.2*sc,.5*sc,9,3),new THREE.MeshBasicMaterial({color:col})),p=m.geometry.attributes.position;for(let i=0;i<p.count;i++){const e=1-Math.pow(Math.abs(p.getY(i))/(.25*sc),2)*.32;p.setX(i,p.getX(i)*e);p.setZ(i,p.getZ(i)*e)}m.position.set(x,y,z);h.add(m);
-    for(const q of[-1,1])D.cyl(.1*sc,.1*sc,.05,8,0x1e2028,x,y+q*.25*sc-.025,z);for(const q of[-.14,-.05,.05,.14])D.cyl(.2*sc,.2*sc,.012,9,0x8a2a22,x,y+q*sc,z);D.box(.015,.3,.015,0x2a2018,x,y+.42*sc,z);gl(h,0xffb27a,2.6*sc,x,y,z,.55)};
+  const lf=(x,y,z,col=0xd9453a,sc=1)=>{const m=new THREE.Mesh(globo(.2*sc,.5*sc,7,.62),globoMat(col));m.position.set(x,y,z);h.add(m);
+    for(const q of[-1,1])D.cyl(.13*sc,.13*sc,.05,10,0x1e2028,x,y+q*.25*sc-.025,z);D.box(.015,.3,.015,0x2a2018,x,y+.42*sc,z);gl(h,0xffb27a,2.6*sc,x,y,z,.55)};
   const pxu=(pu-(nx-1)/2)*K;
   if(T==='tienda'||T==='posada'){lf(pxu-.8,2.02,d/2+.78);if(T==='posada')lf(pxu+.8,2.02,d/2+.78,0xf0c050);if(ROT[T]){const ch=ROT[T][r(14)*ROT[T].length|0],m=new THREE.Mesh(new THREE.PlaneGeometry(.5,1.25),new THREE.MeshToonMaterial({gradientMap:toonGrad,map:kanjiTex(ch,'#5a3f33','#f1e2bd',96,240),side:THREE.DoubleSide})),sx=pu?-1:1;m.position.set(sx*(w/2+.16),2.1,d/2+.62);h.add(m);D.box(.06,.06,.7,WDD,sx*(w/2+.02),2.76,d/2+.4)}}
   else if(te)lf(pxu+.85,1.95,d/2+.6,0xf6e6c0,.9);else if(!kura)lf(pxu-.75,1.98,d/2+.5,0xf0d8a0,.85);

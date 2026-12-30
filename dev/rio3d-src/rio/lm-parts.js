@@ -120,7 +120,7 @@ export function mkHeron(sc,ph){const h=new THREE.Group(),w=0xf6f3ee,w2=0xe2ddd2,
 export function fallGeo(w,h,bulge=.5,spread=.18){const g=new THREE.PlaneGeometry(w,h,8,10),p=g.attributes.position;
   for(let i=0;i<p.count;i++){const x=p.getX(i),y=p.getY(i),f=.5-y/h,u=2*x/w;p.setXYZ(i,x*(1+spread*f),y,bulge*(1-u*u)*(.35+.65*f)+f*f*bulge*.8)}g.computeVertexNormals();return g}
 export const glowMat=new THREE.ShaderMaterial({transparent:true,depthWrite:false,blending:THREE.AdditiveBlending,uniforms:{map:{value:glowTex},k:{value:1}},
-  vertexShader:'attribute vec3 iC;attribute float iS;attribute vec3 iCol;attribute float iB;uniform float k;varying vec2 vU;varying vec3 vCol;varying float vA;void main(){vU=uv;vCol=iCol;vA=iB*(.3+.7*k);vec4 mv=modelViewMatrix*vec4(iC,1.);mv.xy+=position.xy*iS;gl_Position=projectionMatrix*mv;}',
+  vertexShader:'attribute vec3 iC;attribute float iS;attribute vec3 iCol;attribute float iB;uniform float k;varying vec2 vU;varying vec3 vCol;varying float vA;void main(){vU=uv;vCol=iCol;vA=iB*(.3+.7*k);vec4 mv=modelViewMatrix*vec4(iC,1.);vA*=smoothstep(.12,.55,-mv.z/iS);/* un halo que casi toca la cámara se cortaría en línea recta contra el suelo */mv.xy+=position.xy*iS;gl_Position=projectionMatrix*mv;}',
   fragmentShader:`uniform sampler2D map;varying vec2 vU;varying vec3 vCol;varying float vA;void main(){vec4 t=texture2D(map,vU);gl_FragColor=vec4(vCol*t.rgb,t.a*vA);
 #include <colorspace_fragment>
 }`});
