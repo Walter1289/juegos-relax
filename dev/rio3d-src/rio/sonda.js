@@ -27,7 +27,7 @@ import {obrasPend,ligeros} from './landmarks.js';
 import {cullInstances} from './terrain.js';
 import {ticArticula} from './articula.js';
 export const SONDA=/[?&]medir=4/.test(location.search);
-const ES=[{n:'Amanecer',k:3,t:.16,rio:1},{n:'Templo',k:4,t:.95,w:1},{n:'Aldea',k:2,t:.42}],RB=1.5,NP=5;
+const ES=[{n:'Amanecer',k:3,t:.16,rio:1},{n:'Templo',k:4,t:.95,w:1},{n:'Aldea',k:2,t:.42}],RB=Math.min(1.5,devicePixelRatio||1),NP=5;   /* 1,5×, o la nitidez propia de la pantalla si es menor (monitor de densidad normal) */
 /* cada pieza: quita algo y devuelve cómo ponerlo de nuevo */
 const pon1=(o,c,v)=>{const a=o[c];o[c]=v;return()=>{o[c]=a}},junta=(...f)=>()=>{const r=f.map(q=>q());return()=>{for(let i=r.length-1;i>=0;i--)r[i]()}},ocul=l=>()=>{const h=[];for(const o of l())if(o&&o.visible){o.visible=false;h.push(o)}return()=>{for(const o of h)o.visible=true}};
 const razon=r=>()=>{R.setPixelRatio(r);R.setSize(innerWidth,innerHeight,false);return()=>{R.setPixelRatio(RB);R.setSize(innerWidth,innerHeight,false)}};
@@ -52,7 +52,7 @@ const PZ=[
  ['Brillo y faroles',()=>capa(scene,['brillo'])],['Cantos y grietas (SDF)',()=>capa(scene,['sdf'])],['Solo la oclusión',()=>capa(scene,['oclusion'])],['Esas tres juntas',()=>capa(scene,['brillo','sdf','oclusion'])],
  ['Detalle medio (.7)',nivel(.7)],['Detalle bajo (.5)',nivel(.5)],
  ['Todo oculto',ocul(()=>scene.children.filter(o=>!o.isLight))],
- ['De 1.5× a 1.25×',razon(1.25)],['De 1.5× a 1×',razon(1)],['Casi sin píxeles (0.12×)',razon(.12)]];
+ [`De ${+RB.toFixed(2)}× a ${+(RB/1.2).toFixed(2)}×`,razon(RB/1.2)],[`De ${+RB.toFixed(2)}× a ${+(RB/1.5).toFixed(2)}×`,razon(RB/1.5)],['Casi sin píxeles (0.12×)',razon(.12)]];
 let caja=null,e=-1,t=0,pz=0,vuelta=0,fin=false,listo=0,rit=[],js=[],js0=0;const res=ES.map(()=>({base:[],d:PZ.map(()=>[]),esp:[],sum:[],som:[]}));
 const gl=()=>R.getContext(),px=new Uint8Array(4),med=a=>{const s=[...a].sort((x,y)=>x-y);return s.length?s[s.length>>1]:0},F=x=>x.toFixed(1);
 const vacia=()=>{const g=gl();g.bindFramebuffer(g.FRAMEBUFFER,null);g.readPixels(0,0,1,1,g.RGBA,g.UNSIGNED_BYTE,px)};

@@ -101,7 +101,7 @@ SC.normal_fragment_maps=ON+'vec3 rG=normal;\n#endif\n'+must(SC.normal_fragment_m
  {float pt=smoothstep(.5,.85,vRug);diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.13,.27,.21),pt*.75);gR=mix(gR,.92,pt);}
 #endif
 #endif
- {vec3 gw=cameraPosition+vFogWP;float up=max(dot(rG,normalize((viewMatrix*vec4(0.,1.,0.,0.)).xyz)),0.);
+ {vec3 gw=cameraPosition+vFogWP;float up=max(dot(rG,viewMatrix[1].xyz),0.);
   float bajo=step(seco.x,gw.x)*step(gw.x,seco.y)*step(seco.z,gw.z)*step(gw.z,seco.w)*step(gw.y,moj.z);
   gM=max(moj.x*(.4+.6*up)*(1.-bajo),.8*(1.-smoothstep(moj.y+.04,moj.y+.34,gw.y)));}
 #endif
@@ -135,7 +135,7 @@ void brillo(vec3 N,vec3 L,vec3 col,vec3 V){gS+=col*(smoothstep(0.,.25,dot(N,L))*
 SC.lights_fragment_end+='\n'+REP+`#if NUM_DIR_LIGHTS>0
  reflectedLight.directDiffuse*=clamp(1.+1.15*dot(rD,directionalLights[0].direction),.35,1.6);
 #endif
- reflectedLight.indirectDiffuse*=clamp(1.+.55*dot(rD,normalize((viewMatrix*vec4(0.,1.,0.,0.)).xyz)),.55,1.4);
+ reflectedLight.indirectDiffuse*=clamp(1.+.55*dot(rD,viewMatrix[1].xyz),.55,1.4);
  {float cv=mix(1.,gC,.75);reflectedLight.indirectDiffuse*=cv;reflectedLight.directDiffuse*=mix(1.,cv,.6);gS*=gC;}
 #endif
 `+ON+`#ifdef USE_FOG

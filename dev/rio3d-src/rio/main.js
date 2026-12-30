@@ -65,6 +65,7 @@ import {ondasPaso,ondasFin} from '../ondas.js';
 import {updatePetals,updateFW,updateAur} from './moments.js';
 import {installDebug} from './debug.js';
 import {walkStep} from './walk.js';
+import {ordena} from './orden.js';
 import {visitStep,enCuarto} from './visit.js';
 import {CERR,cerradoPaso,siempre} from './cerrado.js';
 import {ceremonyStep} from './ceremony.js';
@@ -147,6 +148,7 @@ function frame(now,manual){
   aoRio(dt,lmMade.values(),cam);
   farolesCerca(dt,lmMade.values(),cam,Math.max(S.indoor?.8:0,(S.glowK-.3)*1.4));   /* bajo techo, el fuego y las lámparas alumbran también de día */
   X.camAdjust();X.update(dt,P.dist||s);
+  ordena();
   cam.updateMatrixWorld();if(!cr)cullInstances(cam,scene.fog.far);
   /* fuerza de la sombra: nace y se apaga con la altura del sol o la luna; llovizna y bruma la diluyen; en calidad baja se quita */
   if(!cr){const e=Math.abs(Math.sin(Math.PI*2*(S.tod-.12)));sombrasPaso(R,cam,X.low&&X.low()?0:.92*sm(.07,.24,e)*(1-.7*(W.rain||0))*(1-.3*(W.fog||0)))}

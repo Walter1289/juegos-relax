@@ -132,6 +132,6 @@ SC.lights_fragment_end+='\n'+ON+`#if NUM_DIR_LIGHTS>0
 #endif
  reflectedLight.directDiffuse+=min(vs*vgT.b*RECIPROCAL_PI*vf,vec3(.4));}}
 #endif
- reflectedLight.indirectDiffuse*=clamp(1.+.5*dot(vgD,normalize((viewMatrix*vec4(0.,1.,0.,0.)).xyz)),.6,1.35);
+ reflectedLight.indirectDiffuse*=clamp(1.+.5*dot(vgD,viewMatrix[1].xyz),.6,1.35);
 #endif
 `;

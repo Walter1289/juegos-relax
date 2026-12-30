@@ -14,7 +14,8 @@ import {camino,UMBRAL,iman,acto,ofrendas,PALABRAS} from '../lightmsg.js';
 import {lang} from '../i18n.js';
 import {reward} from './rewards.js';
 import {glowEvento} from './calendario.js';
-import {glowMat} from './lm-parts.js';
+import {glowMat,haloGeo} from './lm-parts.js';
+import {TONO} from '../tono.js';
 /* ---------- linternas flotantes ---------- */
 const LSP=38;const lanterns=new Map(),pool=[];let collected=new Set();try{JSON.parse(localStorage.getItem('rio3d-coll')||'[]').forEach(i=>collected.add(i))}catch(e){}try{S.count=+localStorage.getItem('rio3d-lant')||0}catch(e){}
 /* Las linternas dibujan un camino suave de lado a lado (una S larga, ~360 m por onda): seguirlas es dejarse llevar por la mejor línea del río,
@@ -37,8 +38,8 @@ const NF=20,_m=new THREE.Matrix4(),_q=new THREE.Quaternion(),_v=new THREE.Vector
 const {cajas,charcos,halos,HC,HS,HL,HB}=(()=>{const L=mkLantern().userData,tin=(m,hex)=>{const g=(m.geometry.index?m.geometry.toNonIndexed():m.geometry.clone()).translate(m.position.x,m.position.y,m.position.z),c=new THREE.Color(hex),n=g.attributes.position.count,a=new Float32Array(n*3);for(let i=0;i<n;i++)a.set([c.r,c.g,c.b],i*3);g.setAttribute('color',new THREE.BufferAttribute(a,3));return g};
   const cajas=new THREE.InstancedMesh(mergeGeometries([tin(L.body,0xffd9a0),tin(L.cap,0x8a5a48)]),new THREE.MeshBasicMaterial({vertexColors:true}),NF);
   const rm=L.refl.material;rm.color.set(0xffffff);rm.opacity=1;const charcos=new THREE.InstancedMesh(L.refl.geometry,rm,NF);charcos.layers.set(1);charcos.setColorAt(0,_c);
-  const q=new THREE.PlaneGeometry(1,1),g=new THREE.InstancedBufferGeometry(),A=(n,s)=>{const a=new THREE.InstancedBufferAttribute(new Float32Array(NF*s),s).setUsage(THREE.DynamicDrawUsage);g.setAttribute(n,a);return a};g.index=q.index;g.setAttribute('position',q.attributes.position);g.setAttribute('uv',q.attributes.uv);
-  const HC=A('iC',3),HS=A('iS',1),HL=A('iCol',3),HB=A('iB',1),hm=glowMat.clone();hm.uniforms={map:{value:glowTex},k:{value:1}};hm.depthTest=false;const halos=new THREE.Mesh(g,hm);halos.renderOrder=5;
+  const q=haloGeo(),g=new THREE.InstancedBufferGeometry(),A=(n,s)=>{const a=new THREE.InstancedBufferAttribute(new Float32Array(NF*s),s).setUsage(THREE.DynamicDrawUsage);g.setAttribute(n,a);return a};g.index=q.index;g.setAttribute('position',q.attributes.position);g.setAttribute('uv',q.attributes.uv);
+  const HC=A('iC',3),HS=A('iS',1),HL=A('iCol',3),HB=A('iB',1),hm=glowMat.clone();hm.uniforms={map:{value:glowTex},k:{value:1},tmP:TONO.P};hm.depthTest=false;const halos=new THREE.Mesh(g,hm);halos.renderOrder=5;
   for(const o of[cajas,charcos,halos]){o.frustumCulled=false;o.visible=false;scene.add(o)}return{cajas,charcos,halos,HC,HS,HL,HB}})();
 let hint0=false;
 export function updateLanterns(t,ps){

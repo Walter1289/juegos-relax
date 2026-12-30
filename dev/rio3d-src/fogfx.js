@@ -50,7 +50,7 @@ float nvF=nieblaVol(cameraPosition,nvD,nvL);
 #endif
 fogFactor=1.-(1.-fogFactor)*(1.-nvF);
 {float aeL=nvL;${AEREA.split('COL').join('gl_FragColor.rgb')}}
-float scF=pow(max(dot(normalize(vFogWP),fogSunDir),0.),5.)*fogMisc.x*fogFactor;
+float scB=max(dot(nvD,fogSunDir),0.),scF=scB*scB*scB*scB*scB*fogMisc.x*fogFactor;
 gl_FragColor.rgb=mix(gl_FragColor.rgb,mix(min(fogColor*(1.+.055*nvF),vec3(1.)),fogSunCol,clamp(scF,0.,.8)),fogFactor);
 gl_FragColor.rgb+=vec3(1.,.66,.36)*nvFarol(cameraPosition,nvD,nvL);
 #ifdef U_TONO

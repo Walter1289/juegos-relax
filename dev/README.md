@@ -430,3 +430,14 @@ Primera medición en iPad (`?medir=4`, V 0.180, 1180×688, dpr 2, a 1,5×), Aman
 - **Reflejo**: se busca a 18 m por el rayo que rebota y no en el punto del agua; entre un espejo y otro (3 o 4 cuadros) la imagen vieja encaja con la cámara nueva.
 - **Corriente**: todas las capas de la superficie bajan hacia −z a ~0,5 m/s (antes unas subían). Olas de Gerstner a .72 de su velocidad física (antes .5), rizado ×1,45, cáusticas ×1,5.
 - Medido cuadro a cuadro sobre el agua: quieto con cuadros irregulares, la variación baja de 22 % a 9 %; navegando a 30, desaparece el escalón de cada tercer cuadro.
+
+## Piedra de cerca, halos y computadoras (V 0.187)
+
+- En el templo, el 71 % de la pantalla está a menos de 20 m: simplificar los materiales lejanos no serviría. Se abarata lo que paga cada píxel.
+- **Halos** (`glowMat`, `haloGeo`): octógonos, y el color (conversión y mapeo tonal) se resuelve por vértice; los apagados no se dibujan.
+- **Todos los toon** (`tono.js`): las seis bandas de luz son una cuenta, no una textura; la luz puntual de la canoa se salta fuera de sus 22 m.
+- **`rio/orden.js`**: en pantallas no táctiles lo opaco va de cerca a lejos (3–5 % en el dibujado por procesador). En iPad y teléfono no se toca: su GPU ya descarta lo tapado.
+- **Sonda**: mide a 1,5× o a la nitidez de la pantalla si es menor.
+- iPad, V 0.186: ritmo 27 / 34 / 23, dibujo 25 / 26 / 19.
+- Laptop con Radeon integrada (0x1636), 1920×911, dpr 1, V 0.186: dibujo 44 / 62 / 50 a 1,5×; a 1× (lo que usa al jugar) unos 28 / 39 / 40. Márgenes de medida altos.
+- En el dibujado por procesador, templo 1185 → 1134 y aldea 735 → 688 antes de contar el orden.

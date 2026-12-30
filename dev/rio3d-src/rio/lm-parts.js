@@ -1,4 +1,5 @@
 /* Piezas de los lugares: cajas/cilindros/brillos, objetos japoneses tradicionales, garza, materiales y fusión de mallas (optimizeLM/disposeLM). */
+import {TONO,TONOGLSL} from '../tono.js';
 import {pon,tinta,serMat} from '../escultura.js';
 import {veg} from '../pbr.js';
 import {proyecta} from '../sombras.js';
@@ -114,11 +115,13 @@ export function mkHeron(sc,ph){const h=new THREE.Group(),w=0xf6f3ee,w2=0xe2ddd2,
 /* cortina de la cascada: lámina que se abomba hacia fuera y se ensancha al caer */
 export function fallGeo(w,h,bulge=.5,spread=.18){const g=new THREE.PlaneGeometry(w,h,8,10),p=g.attributes.position;
   for(let i=0;i<p.count;i++){const x=p.getX(i),y=p.getY(i),f=.5-y/h,u=2*x/w;p.setXYZ(i,x*(1+spread*f),y,bulge*(1-u*u)*(.35+.65*f)+f*f*bulge*.8)}g.computeVertexNormals();return g}
-export const glowMat=new THREE.ShaderMaterial({transparent:true,depthWrite:false,blending:THREE.AdditiveBlending,uniforms:{map:{value:glowTex},k:{value:1}},
-  vertexShader:'attribute vec3 iC;attribute float iS;attribute vec3 iCol;attribute float iB;uniform float k;varying vec2 vU;varying vec3 vCol;varying float vA;void main(){vU=uv;vCol=iCol;vA=iB*(.3+.7*k);vec4 mv=modelViewMatrix*vec4(iC,1.);vA*=smoothstep(.12,.55,-mv.z/iS);/* un halo que casi toca la cámara se cortaría en línea recta contra el suelo */mv.xy+=position.xy*iS;gl_Position=projectionMatrix*mv;}',
-  fragmentShader:`uniform sampler2D map;varying vec2 vU;varying vec3 vCol;varying float vA;void main(){vec4 t=texture2D(map,vU);gl_FragColor=vec4(vCol*t.rgb,t.a*vA);
-#include <colorspace_fragment>
-}`});
+/* halos: el color de cada uno es parejo (la textura solo aporta la transparencia), así que su conversión y su mapeo tonal se hacen por vértice y no por píxel.
+   Y son octógonos: las esquinas del cuadrado eran un 17 % de píxeles transparentes */
+export const haloGeo=()=>{const P=[],U=[],I=[];for(let i=0;i<8;i++){const a=(i+.5)*Math.PI/4,x=Math.cos(a)*.541196,y=Math.sin(a)*.541196;P.push(x,y,0);U.push(x+.5,y+.5);if(i>1)I.push(0,i-1,i)}
+  const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.Float32BufferAttribute(P,3));g.setAttribute('uv',new THREE.Float32BufferAttribute(U,2));g.setIndex(I);return g};
+export const glowMat=new THREE.ShaderMaterial({transparent:true,depthWrite:false,blending:THREE.AdditiveBlending,uniforms:{map:{value:glowTex},k:{value:1},tmP:TONO.P},
+  vertexShader:'attribute vec3 iC;attribute float iS;attribute vec3 iCol;attribute float iB;uniform float k;varying vec2 vU;varying vec3 vCol;varying float vA;'+TONOGLSL+'void main(){vU=uv;vCol=tono(mix(pow(iCol,vec3(.41666))*1.055-.055,iCol*12.92,vec3(lessThanEqual(iCol,vec3(.0031308)))));vA=iB*(.3+.7*k);vec4 mv=modelViewMatrix*vec4(iC,1.);vA*=smoothstep(.12,.55,-mv.z/iS);/* un halo que casi toca la cámara se cortaría en línea recta contra el suelo */mv.xy+=position.xy*iS;gl_Position=projectionMatrix*mv;if(vA<.004)gl_Position=vec4(2.,2.,2.,1.);}',
+  fragmentShader:'uniform sampler2D map;varying vec2 vU;varying vec3 vCol;varying float vA;void main(){gl_FragColor=vec4(vCol,texture2D(map,vU).a*vA);}'});
 const _inv=new THREE.Matrix4(),_v=new THREE.Vector3();
 export function optimizeLM(g){const f=fundeLM(g);while(!f.next().done);return g}
 const nat0=m=>!!m.userData.nat;
@@ -155,7 +158,7 @@ export function* fundeLM(g){
   for(const o of gone){if(o.parent)o.parent.remove(o);o.geometry.dispose();if(o.material.dispose&&!o.material.userData.fijo&&![...buckets.values()].some(b=>b.mat===o.material))o.material.dispose()}
   for(const b of buckets.values()){yield;if(b.geos.some(x=>x.attributes.aBor)){if(!nat0(b.mat)&&b.mat.isMeshToonMaterial){b.mat.defines=Object.assign({},b.mat.defines,{SDF:''});for(const x of b.geos)if(!x.attributes.aBor)x.setAttribute('aBor',new THREE.BufferAttribute(new Float32Array(x.attributes.position.count*4).fill(99),4))}else for(const x of b.geos)x.deleteAttribute('aBor')}
     const mg=yield* une(b.geos);b.geos.forEach(x=>x.dispose());if(!mg)continue;const me=new THREE.Mesh(mg,b.mat);g.add(me);(g.userData.solido||(g.userData.solido=[])).push(me)}
-  if(glows.length){const n=glows.length,q=new THREE.PlaneGeometry(1,1),ig=new THREE.InstancedBufferGeometry();ig.index=q.index;ig.setAttribute('position',q.attributes.position);ig.setAttribute('uv',q.attributes.uv);
+  if(glows.length){const n=glows.length,q=haloGeo(),ig=new THREE.InstancedBufferGeometry();ig.index=q.index;ig.setAttribute('position',q.attributes.position);ig.setAttribute('uv',q.attributes.uv);
     const C=new Float32Array(n*3),S=new Float32Array(n),L=new Float32Array(n*3),B=new Float32Array(n);
     glows.forEach((s,i)=>{_v.setFromMatrixPosition(s.matrixWorld).applyMatrix4(_inv);C.set([_v.x,_v.y,_v.z],i*3);S[i]=s.scale.x;L.set([s.material.color.r,s.material.color.g,s.material.color.b],i*3);B[i]=s.userData.base;
       if(s.parent)s.parent.remove(s);s.material.dispose()});
