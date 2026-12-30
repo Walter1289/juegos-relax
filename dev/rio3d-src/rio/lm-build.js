@@ -23,7 +23,8 @@ import {toriiAdornos,granTorii} from './lm-torii.js';
 import {puente} from './lm-puente.js';
 import {muelle} from './lm-muelle.js';
 import {casa,REPARTO,PLANTA,K as KEN} from './casas.js';
-import {aldeaEdo,canaveralEdo,lotosEdo,canalClaro} from './lm-edo.js';
+import {aldeaEdo,canalClaro} from './lm-edo.js';
+import {canaveral,lotos} from './lm-ribera.js';
 import {tallerFuera,tallerInterior} from './lm-taller.js';
 import {cascada} from './lm-cascada.js';
 import {petalosSuelo,niwaki,tsukubai,takegaki,chochin,furin,moss} from './lm-deco.js';
@@ -125,7 +126,7 @@ function* buildLM0(k){
     yield;{const bx0=side*(hwv+7.5),by=gy(bx0,-3);rock(g,1.05,0x8d8a86,bx0,by+.3,-3,7,.75);rock(g,.7,0x9a9791,bx0+side*.9,by+.15,-2.1,8,.7);rock(g,.5,0x7f8079,bx0-side*.4,by+.1,-4.1,9,.7);moss(g,bx0,by+.85,-3,.7,k+3,0x6aa35e);moss(g,bx0+side*.9,by+.45,-2.1,.45,k+5,0x7fb36a)}}
   else if(type===4){
     yield;signs(g,gy,hwv,'鷺',false,'#5f8aa8');
-    yield;const NR=900,rm=new THREE.InstancedMesh(bladeGeo,reedM.material,NR);rm.frustumCulled=false;let nr2=0;
+    yield;const NR=600,rm=new THREE.InstancedMesh(bladeGeo,reedM.material,NR);rm.frustumCulled=false;let nr2=0;
     yield;for(let i=0;i<NR;i++){const sd=i%2?1:-1,lx=sd*(hwv-5.5+hash(k,i)*13),lz=(hash(k,i+50)-.5)*84;if(Math.abs(lx)<hwv-5.8||canalClaro(k,hwv,lx,lz))continue;
       const sc=.7+hash(k,i+70)*.6,y=Math.max(-.25,gy(lx,lz)-.15);V3.set(lx,y,lz);Q.setFromAxisAngle(UP,hash(k,i+90)*6.28);S3.set(sc,sc*(1+hash(k,i+30)*.5),sc);/* cañas de 1,5 a 4 m: antes llegaban a 10 m y tapaban a las garzas */M4.compose(V3,Q,S3);rm.setMatrixAt(nr2,M4);rm.setColorAt(nr2,tmp.set(REED[(hash(k,i+4)*4)|0]));nr2++}
     yield;rm.count=nr2;rm.userData.keep=true;g.add(rm);planta(rm,nr2,5,reedM);
@@ -133,7 +134,7 @@ function* buildLM0(k){
     yield;for(let i=0;i<20;i++){if(i%3===2)yield;const sd=i%2?1:-1,wade=i%3!==0,lx=sd*(hwv-(wade?2.2+hash(k,i)*3.5:-1.5+hash(k,i)*2)),lz=(hash(k,i+10)-.5)*70,sc=.95+hash(k,i+5)*.5,ry=hash(k,i+3)*6.28,py=wade?-.12:gy(lx,lz)-.1;
       if(i>=12){g.userData.hp.push([lx,py,lz,ry,sc,{gone:0}]);continue}if(wade)(g.userData.obs=g.userData.obs||[]).push([lx,lz,.4]);
       const he=mkHeron(sc,hash(k,i)*6.28);he.position.set(lx,py,lz);he.rotation.y=ry;g.add(he)}
-    yield;const mist=spr(0xffffff,10);mist.material.blending=THREE.NormalBlending;mist.material.opacity=.25;mist.position.set(0,1.2,0);g.add(mist);yield* canaveralEdo(g,{k,hwv,gy})}
+    yield;const mist=spr(0xffffff,10);mist.material.blending=THREE.NormalBlending;mist.material.opacity=.25;mist.position.set(0,1.2,0);g.add(mist);yield* canaveral(g,{k,hwv,gy})}
   else if(type===5){signs(g,gy,hwv,'鐘',true,'#9a3a30');
     yield;const lx=side*(hwv+19),y=gy(lx,0),h=new THREE.Group();h.position.set(lx,y,0);h.rotation.y=-side*Math.PI/2;g.add(h);const stn=0x9a9894;
     yield;bx(h,17,3,15,stn,0,-.5,0);bx(h,17,3,3,stn,0,-.5,9);bx(h,15,.5,13,0xb4b1ac,0,1.25,0);bx(h,13,.5,11,0xc2bfb8,0,1.75,0);
@@ -242,9 +243,9 @@ function* buildLM0(k){
   else{/* estanque de lotos: las mismas hojas con muesca y flores de pétalos del resto del río, en dos mallas instanciadas */
     yield;const NP=54,pm=new THREE.InstancedMesh(padM.geometry,padM.material,NP),fm=new THREE.InstancedMesh(lotM.geometry,lotM.material,16);pm.frustumCulled=fm.frustumCulled=false;pm.userData.keep=fm.userData.keep=true;let nf=0;
     yield;const PC=['#8fcf9a','#7fbf8a','#9ad6a0','#74b486'],FC=['#f5a4bd','#f9c2d2','#fff1f4','#f08fb0'];
-    yield;for(let i=0;i<NP;i++){const lx=(hash(k,i)-.5)*hwv*1.5,lz=(hash(k,i+40)-.5)*36,sc=1.2+hash(k,i+7)*1.5;
+    yield;for(let i=0;i<NP;i++){const lx=(hash(k,i)-.5)*hwv*1.5,lz=(hash(k,i+40)-.5)*36,sc=.8+hash(k,i+7)*.9;
       V3.set(lx,.05,lz);Q.setFromAxisAngle(UP,hash(k,i+11)*6.28);S3.set(sc,1,sc);M4.compose(V3,Q,S3);pm.setMatrixAt(i,M4);pm.setColorAt(i,tmp.set(PC[i%4]));
-      if(i%4===0&&nf<16){const fs=1.5+hash(k,i+17)*.9;V3.set(lx+.2,.06,lz+.1);S3.set(fs,fs,fs);M4.compose(V3,Q,S3);fm.setMatrixAt(nf,M4);fm.setColorAt(nf,tmp.set(FC[nf%4]));nf++;gl(g,0xff9fc0,1.8,lx,.5,lz,.35)}}
-    yield;fm.count=nf;g.add(pm,fm);g.userData.obs=yield* lotosEdo(g,{k,hwv,gy})}
+      if(i%4===0&&nf<16){const fs=1.5+hash(k,i+17)*.9;V3.set(lx+.2,.06,lz+.1);S3.set(fs,fs,fs);M4.compose(V3,Q,S3);fm.setMatrixAt(nf,M4);fm.setColorAt(nf,tmp.set(FC[nf%4]));nf++}}
+    yield;fm.count=nf;g.add(pm,fm);g.userData.obs=yield* lotos(g,{k,hwv,gy})}
   return g;
 }

@@ -62,83 +62,11 @@ export function* aldeaEdo(g,o){
     yield;if(SN)bx(g,.8,.1,2.6,SNOW,x,y+1.2,z)}
 }
 
-/* ---- cañaveral: cabaña de pescador, muelle, barca, cormoranes, cañizo y capilla ---- */
-export function* canaveralEdo(g,o){
-  yield;const {k,hwv,gy}=o,sd=hash(k,19)>.5?1:-1;
-  /* cabaña de pescador con techo de paja, redes colgadas y farol */
-  yield;{const x=sd*(hwv+3.4),z=-17,y=gy(x,z),h=new THREE.Group();h.position.set(x,y-.15,z);h.rotation.y=sd>0?-Math.PI/2:Math.PI/2;g.add(h);
-    yield;for(const [a,b] of[[-1,-1],[1,-1],[-1,1],[1,1]])cyl(h,.12,.14,.7,WD,a*1.9,.3,b*1.5,6);
-    yield;bx(h,4.4,.18,3.5,0x7a5a46,0,.7,0,{map:tex('plank')});bx(h,4,2.2,3.1,0x6a5646,0,1.9,0,{map:tex('plank')});bx(h,.95,1.55,.12,0x2a211d,-.8,1.65,1.58);
-    yield;for(const [a,b] of[[-1,-1],[1,-1],[-1,1],[1,1]])bx(h,.16,2.3,.16,WDD,a*2,1.9,b*1.55);
-    yield;hipRoof(h,5.8,4.9,2.3,3.0,0xb59a6a,{lift:.5,kind:'straw',ridgeCol:0x6f5a40});snowRoof(h,5.8,4.9,2.3,3.0,{lift:.5});
-    yield;chochin(h,1.2,1.9,1.9,0xd9453a,1.1);gl(h,0xffc77a,3,1.2,1.9,1.9,.7);
-    /* red colgada y pescado secándose */
-    yield;const net=new THREE.Mesh(new THREE.PlaneGeometry(2.2,1.3,7,4),new THREE.MeshBasicMaterial({color:0x6f7676,wireframe:true,side:THREE.DoubleSide}));net.position.set(-2.12,1.6,.2);net.rotation.y=Math.PI/2;h.add(net);
-    yield;for(let i=0;i<6;i++){const f=new THREE.Mesh(new SphereGeometry(.14,6,4),MT(0xc9ccd0));f.scale.set(.5,.35,1.4);f.position.set(1.0+i*.14*0,2.4-.05,-1.6+i*.0);f.position.set(-1.6+i*.55,2.55,1.7);h.add(f)}
-    yield;bx(h,3.6,.06,.06,WDD,0,2.62,1.7)}
-  /* muelle de tablas hacia el agua con una barca amarrada */
-  yield;{const x0=sd*(hwv+.6),d=new THREE.Group();d.position.set(x0,.35,-17);g.add(d);
-    yield;for(let i=0;i<8;i++)bx(d,.9,.12,1.9,0x8f6c52,-sd*(i*.92),0,0,{map:tex('plank')});
-    yield;for(const q of[0,3,6])for(const z of[-.9,.9])cyl(d,.08,.1,1.6,WD,-sd*(q*.92+.4),-.1,z,5);
-    yield;chochin(d,-sd*7.1,1.05,.9,0xd9453a,.9);cyl(d,.04,.05,1.0,WDD,-sd*7.1,.55,.9,5);gl(d,0xffc77a,3.2,-sd*7.1,1.05,.9,.8);
-    yield;barca(d,-sd*4.4,-.35,2.2,Math.PI/2);
-    yield;bx(d,.5,.3,.5,0x8f6c52,-sd*4.4,.0,2.8);cyl(d,.01,.01,1.4,0x3f2b25,-sd*4.4,.7,1.2,4)}
-  /* estacas de bambú en el agua con cormoranes (ukai) */
-  yield;{const bz=[-6,-3.5,-1,2,5,8];for(let i=0;i<bz.length;i++){const x=-sd*(hwv-4.2-hash(k,i+300)*1.2),z=bz[i]+hash(k,i+310),hh=1.4+hash(k,i+320)*.9;
-      cyl(g,.05,.07,hh,0x9aa86a,x,hh/2-.2,z,5);
-      if(i%2===0){const b=new THREE.Group();b.position.set(x,hh-.2,z);b.rotation.y=hash(k,i+330)*6;g.add(b);
-        const bo=new THREE.Mesh(new SphereGeometry(.17,7,6),MT(0x23252b));bo.scale.set(.8,.8,1.6);bo.position.y=.18;b.add(bo);const nk=cyl(b,.045,.06,.3,0x23252b,0,.4,.2,5);nk.rotation.x=.4;
-        const hd=new THREE.Mesh(new SphereGeometry(.08,6,5),MT(0x23252b));hd.position.set(0,.58,.27);b.add(hd);const bk=cyl(b,.012,.03,.14,0xd9b46a,0,.57,.38,4);bk.rotation.x=Math.PI/2+.3}}}
-  /* cañizo (yoshizu): paneles de cañas atadas junto a la orilla */
-  yield;for(let i=0;i<5;i++){const x=-sd*(hwv+2.2),z=12+i*1.45,y=gy(x,z);bx(g,.16,2.1,1.3,0xb7a35a,x,y+1.05,z,{map:tex('straw')});for(const hh of[.5,1.6])bx(g,.2,.06,1.34,WDD,x,y+hh,z)}
-  /* capillita (hokora) con farol de piedra entre las cañas */
-  yield;{const x=-sd*(hwv+4.5),z=-3,y=gy(x,z),h=new THREE.Group();h.position.set(x,y,z);h.rotation.y=sd>0?Math.PI/2:-Math.PI/2;g.add(h);
-    yield;bx(h,1.5,.4,1.4,0x8d8b88,0,.2,0,{map:tex('stone')});bx(h,.9,.9,.8,0xa04030,0,.85,0);hipRoof(h,1.5,1.3,.6,1.3,0x4a4952,{lift:.2,ridgeCol:0x2d2a30});snowRoof(h,1.5,1.3,.6,1.3,{lift:.2});
-    yield;bx(h,.4,.6,.06,0x2a211d,0,.8,.42);
-    yield;torii(h,0,0,2.2,.42,0xc4452f);tourou(g,gy,x-sd*1.9*0,z+1.9,.8);tourou(g,gy,x,z-1.9,.8)}
-}
-
-/* ---- estanque de lotos: islote de Benzaiten, puente curvo, pabellón y lotos erguidos o secos ---- */
-export function* lotosEdo(g,o){
-  yield;const {k,hwv,gy}=o,sd=hash(k,23)>.5?1:-1,obs=[];
-  /* islote con capilla, torii pequeño, pinos y dos faroles; puente curvo de madera desde la orilla */
-  yield;{const cx=sd*(hwv-6.2),cz=-5,r=3.6,y0=0;
-    yield;const isl=new THREE.Mesh(lumpy(new THREE.IcosahedronGeometry(r,2),r*.1,1.6/r,5,.5),veg(MT(SN?0xe6edf2:0x6a9a4a),'musgo'));isl.scale.set(1,.28,.82);isl.position.set(cx,y0,cz);g.add(isl);
-    yield;for(let i=0;i<14;i++){const a=i/14*6.283,rr=.5+hash(k,i+400)*.4;rock(g,rr,0x7c7e7c,cx+Math.cos(a)*r*1.02,y0+rr*.05,cz+Math.sin(a)*r*.82,i+400,.7);
-      if(SN)rock(g,rr*.8,SNOW,cx+Math.cos(a)*r*1.02,y0+rr*.38,cz+Math.sin(a)*r*.82,i+400,.3);else moss(g,cx+Math.cos(a)*r*1.02,y0+rr*.38,cz+Math.sin(a)*r*.82,rr*.8,i+400,0x6f9f4e)}
-    yield;const h=new THREE.Group();h.position.set(cx,.45,cz-.4);h.rotation.y=sd>0?Math.PI/2+.2:-Math.PI/2-.2;g.add(h);
-    yield;bx(h,2.2,.5,1.9,0x8d8b88,0,.25,0,{map:tex('stone')});bx(h,1.5,1.3,1.2,0xa04030,0,1.15,0);for(const s of[-1,1])bx(h,.14,1.4,.14,0x7a2a22,s*.78,1.2,.62);
-    yield;hipRoof(h,2.6,2.3,1.0,1.85,0x4a4952,{lift:.35,ridgeCol:0x2d2a30});snowRoof(h,2.6,2.3,1.0,1.85,{lift:.35});bx(h,.5,.8,.06,0x2a211d,0,1.1,.62);
-    yield;chochin(h,0,1.62,.8,0xd9453a,.9);gl(h,0xffc77a,3,0,1.62,.8,.7);torii(h,0,.05,2.1,.5,0xc4452f);
-    yield;tourou(g,()=>.35,cx+Math.cos(1.9)*2.3,cz+Math.sin(1.9)*1.8,.9);tourou(g,()=>.35,cx+Math.cos(1.2)*2.6,cz-2,.9);
-    yield;const pn=niwaki(g,cx-sd*1.6,.3,cz+1.1,k+4,1.5);void pn;
-    /* puente curvo de madera: tablones sobre un arco bajo, con pasamanos rojo */
-    {const xa=sd*(hwv+.4),xb=cx+sd*(r*.95),L=Math.abs(xb-xa),N=10,ar=1.0;
-      for(let i=0;i<N;i++){const t=(i+.5)/N,x=xa+(xb-xa)*t,y=.55+ar*Math.sin(t*Math.PI),a=Math.atan(ar*Math.PI*Math.cos(t*Math.PI)/(xb-xa));
-        const pl=bx(g,L/N+.08,.16,1.5,0xb0876c,x,y,cz-.4,{map:tex('plank')});pl.rotation.z=a;
-        for(const z of[-.72,.72]){bx(g,.1,.7,.1,0x9a2f28,x,y+.45,cz-.4+z);const rl=bx(g,L/N+.06,.08,.1,0x7e241f,x,y+.8,cz-.4+z);rl.rotation.z=a}}}
-    yield;obs.push([cx,cz,r*1.05])}
-  /* azumaya (pabellón abierto) en la orilla opuesta, con banco y farol */
-  yield;{const x=-sd*(hwv+3.2),z=3,y=gy(x,z),h=new THREE.Group();h.position.set(x,y,z);h.rotation.y=sd>0?-Math.PI/2:Math.PI/2;g.add(h);
-    yield;bx(h,4.4,.35,3.2,0x8d8b88,0,.17,0,{map:tex('stone')});for(const [a,b] of[[-1,-1],[1,-1],[-1,1],[1,1]])cyl(h,.13,.15,2.8,0x6a3a2a,a*1.8,1.75,b*1.2,6);
-    yield;bx(h,3.8,.12,.5,0xb0876c,0,.62,-1.1,{map:tex('plank')});bx(h,3.9,.14,.2,WD,0,2.55,-1.2);bx(h,3.9,.14,.2,WD,0,2.55,1.2);
-    yield;hipRoof(h,5.2,4.2,1.7,3.1,0xb59a6a,{lift:.45,kind:'straw',ridgeCol:0x6f5a40});snowRoof(h,5.2,4.2,1.7,3.1,{lift:.45});
-    yield;chochin(h,0,2.3,0,0xd9453a,1);gl(h,0xffc77a,3.4,0,2.3,0,.75);tourou(g,gy,x,z-3.4,.9);obs.push([x,z,2.1])}
-  /* lotos erguidos con capullos (primavera-verano) o tallos secos con vainas (otoño-invierno) */
-  yield;for(let i=0;i<16;i++){const lx=(hash(k,i+500)>.5?1:-1)*(hwv*.38+hash(k,i+520)*hwv*.32),lz=(hash(k,i+540)-.5)*30;if(Math.abs(lx-sd*(hwv-6.2))<5.2&&Math.abs(lz+5)<5)continue;
-    yield;const hh=1.0+hash(k,i+560)*.9,lean=(hash(k,i+580)-.5)*.3,s=new THREE.Group();s.position.set(lx,0,lz);g.add(s);
-    yield;const dry=AUT||SN;cyl(s,.025,.03,hh,dry?0x7a6a4a:0x5f9a54,0,hh/2,0,5).rotation.z=lean;
-    yield;if(dry){const pod=new THREE.Mesh(new CylinderGeometry(.14,.05,.12,7),MT(0x6a5a3c));pod.position.set(Math.sin(-lean)*hh*.5,hh,0);pod.rotation.z=lean+.9;s.add(pod)}
-    else{const lf=new THREE.Mesh(new CylinderGeometry(.5,.12,.12,9,1,true),MT(0x6fae7e,{side:THREE.DoubleSide}));lf.position.set(Math.sin(-lean)*hh*.5,hh*.9,0);s.add(lf);
-      if(i%2===0){const b=new THREE.Mesh(new ConeGeometry(.12,.38,6),MT(i%4===0?0xf5a4bd:0xfff1f4));b.position.set(.3,hh+.15,.1);s.add(b)}}}
-  return obs;
-}
-
 /* ¿(lx,lz) cae en un claro del cañaveral (cabaña, muelle, estacas, capillita, cañizo)? Las cañas no se plantan ahí. */
 export function canalClaro(k,hwv,lx,lz){
   const sd=hash(k,19)>.5?1:-1,H=Math.hypot;
-  if(H(lx-sd*(hwv+3.4),lz+17)<6.5)return true;                                    // cabaña
-  if(Math.sign(lx)===sd&&Math.abs(lx)>hwv-7.6&&Math.abs(lz+17)<2.4)return true;    // muelle y barca
+  if(H(lx-sd*(hwv+3.6),lz+17.6)<5.6)return true;                                    // cabaña
+  if(Math.sign(lx)===sd&&Math.abs(lx)>hwv-7.6&&Math.abs(lz+14.4)<3.1)return true;    // muelle y barca
   if(Math.sign(lx)===-sd){
     if(H(lx+sd*(hwv+4.5),lz+3)<4)return true;                                       // capillita
     if(Math.abs(lx)>hwv-7.5&&Math.abs(lx)<hwv-1.5&&lz>-8&&lz<10)return true;        // estacas con cormoranes

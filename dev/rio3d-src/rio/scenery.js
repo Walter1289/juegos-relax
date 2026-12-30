@@ -13,7 +13,7 @@ import * as THREE from 'three';
 import {mergeGeometries} from 'three/examples/jsm/utils/BufferGeometryUtils.js';
 import {hash,clamp,vn,sm} from './util.js';
 import {P} from './state.js';
-import {H,LMS,lmPos,gardenAt,hw,cx,tanAng,castleNear} from './world.js';
+import {H,LMS,lmPos,lmType,gardenAt,hw,cx,tanAng,castleNear} from './world.js';
 import {scene,glowTex,MT} from './core.js';
 import {env} from './env.js';
 import {spawnRipple} from './ripples.js';
@@ -44,7 +44,9 @@ const foamRing=new THREE.ShaderMaterial({transparent:true,depthWrite:false,unifo
   }`});
 const rockFoamG=new THREE.PlaneGeometry(6.2,6.2).rotateX(-Math.PI/2);
 const _rc=new THREE.Raycaster(),_ro=new THREE.Vector3(),_dn=new THREE.Vector3(0,-1,0);
-export function rockAt(c){const r=hash(c,41);if(c<2||r>.34)return null;const s=c*RCELL+hash(c,42)*RCELL,e=(hash(c,43)*2-1)*hw(s)*.4;return{s,x:cx(s)+e,z:-s,r:.9+hash(c,44)*1.1,v:Math.floor(hash(c,45)*6),a:hash(c,46)*6.28}}
+/* el torii (tipo 1) se cruza por el centro: ni una roca a 34 m antes o 20 después */
+const despejado=s=>{const q=Math.round((s-265)/LMS);for(let k=q-1;k<=q+1;k++)if(lmType(k)===1&&s>lmPos(k)-34&&s<lmPos(k)+20)return true;return false};
+export function rockAt(c){const r=hash(c,41);if(c<2||r>.34)return null;const s=c*RCELL+hash(c,42)*RCELL;if(despejado(s))return null;const e=(hash(c,43)*2-1)*hw(s)*.4;return{s,x:cx(s)+e,z:-s,r:.9+hash(c,44)*1.1,v:Math.floor(hash(c,45)*6),a:hash(c,46)*6.28}}
 function mkRock(o){const g=new THREE.Group();const G=rockGeos[o.v],m=new THREE.Mesh(G[0],ROCM());m.scale.setScalar(o.r);m.rotation.y=o.a;m.position.y=o.r*.18;g.add(m);
   const mo=new THREE.Mesh(G[1]||G[0],MUSM());mo.visible=!!G[1];mo.scale.copy(m.scale);mo.position.copy(m.position);mo.rotation.copy(m.rotation);g.add(mo);
   const fr=new THREE.Mesh(rockFoamG,foamRing);fr.scale.setScalar(o.r);fr.position.y=.05;fr.rotation.y=-tanAng(o.s);fr.userData.fr=1;fr.layers.set(1);fr.renderOrder=1;g.add(fr);

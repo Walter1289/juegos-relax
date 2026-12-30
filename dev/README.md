@@ -448,3 +448,11 @@ Primera medición en iPad (`?medir=4`, V 0.180, 1180×688, dpr 2, a 1,5×), Aman
 - `toriiAdornos`: valla de tablillas, islotes con lajas de paso, bruma con 4 sprites en vez de 6.
 - Reutilizables para garzas y lotos: `juncos`, `sauce`, `nenufares`.
 - Costo: 23 órdenes (antes 24), 44 mil triángulos (antes 26 mil). Paso de construcción más largo: 14 ms en pruebas.
+
+## Garzas y lotos (V 0.189)
+
+- `rio/lm-ribera.js`: `canaveral` y `lotos` sustituyen a `canaveralEdo` y `lotosEdo`. Reutilizan `muelle`, `capilla`, `pajizo`, `juncos`, `sauce` y `nenufares`.
+- Cañaveral: cabaña sobre pilotes, cormoranes modelados (`cormoran`, posados o secando las alas), cañizo caña por caña, bancos de limo, tronco varado. Cañas secas: 600 en vez de 900.
+- Lotos: `hojaLoto`, `florLoto`, `vaina`, `lirios`, puente en arco (`arco`), pasarela en zigzag y capilla lacada (`lacar`). En otoño, hojas secas; en invierno, solo vainas. Sin halos rosados en cada flor (16 sprites menos).
+- `rockAt` (`scenery.js`): ninguna roca entre 34 m antes y 20 m después de un torii.
+- Costo (órdenes / triángulos del lugar): garzas 23→25–33 / 48→78–87 mil; lotos 17→17 / 22→52 mil.
