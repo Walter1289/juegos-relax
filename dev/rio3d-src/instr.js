@@ -26,7 +26,7 @@ export function koto(C,o){
   const f=o.f,vol=o.vol==null?.1:o.vol,bright=o.bright==null?.55:o.bright,t60=o.t60||2;
   const key=C.sampleRate+'_'+Math.round(f*4)+'_'+bright+'_'+((Math.random()*2)|0);   // dos variantes por nota: nunca suena idéntica
   let e=cache.get(key);
-  if(!e){e=ksBuffer(C,f,t60,bright);cache.set(key,e);ORDER.push(key);if(ORDER.length>28)cache.delete(ORDER.shift())}
+  if(!e){e=ksBuffer(C,f,t60,bright);cache.set(key,e);ORDER.push(key);if(ORDER.length>40)cache.delete(ORDER.shift())}
   const t=o.t+rnd(-.012,.012),s=C.createBufferSource(),g=C.createGain();s.buffer=e.buf;
   const r0=e.rate*Math.pow(2,rnd(-.006,.006)),bend=o.bend==null?(Math.random()<.18?rnd(.4,1):0):o.bend;
   s.playbackRate.setValueAtTime(r0,t);
@@ -213,7 +213,7 @@ export function jitter(C,param,base,depth,tmin,tmax){
   setTimeout(go,rnd(0,tmin)*1000);
 }
 
-/* Bordón grave: dos voces casi iguales por nota que laten despacio, un poco de aire y un volumen que respira sin repetirse. o: dst, rv, nb, k (volumen) */
+/* Bordón grave (los armónicos van aparte, para que la nota se adivine en un altavoz sin graves): dos voces casi iguales por nota que laten despacio, un poco de aire y un volumen que respira sin repetirse. o: dst, rv, nb, k (volumen) */
 export function bordon(C,o){
   const k=o.k==null?1:o.k,lp=C.createBiquadFilter();lp.type='lowpass';lp.frequency.value=320;lp.Q.value=.3;lp.connect(o.dst);if(o.rv){const s=C.createGain();s.gain.value=.4;lp.connect(s);s.connect(o.rv)}
   [[73.42,.026],[110,.016],[146.83,.009]].forEach(([f,v],i)=>{
@@ -221,6 +221,7 @@ export function bordon(C,o){
     [-1,1].forEach(sg=>{const os=C.createOscillator(),vg=C.createGain();os.type=i?'sine':'triangle';os.frequency.value=f*(1+sg*.0012*(i+1));vg.gain.value=sg<0?1:.25;os.connect(vg);vg.connect(gn);os.start()});   // la segunda voz más baja: el latido es leve, nunca se anula del todo
     jitter(C,gn.gain,v*k,.1,6,13);
   });
+  if(o.arm){const h=C.createGain();h.gain.value=o.arm;h.connect(o.dst);[[293.66,.0060],[440,.0046],[587.33,.0022],[880,.0011]].forEach(([f,v],i)=>{const gn=C.createGain();gn.gain.value=v*k;gn.connect(h);[-1,1].forEach(sg=>{const os=C.createOscillator(),vg=C.createGain();os.frequency.value=f*(1+sg*.0008);vg.gain.value=sg<0?1:.3;os.connect(vg);vg.connect(gn);os.start()});jitter(C,gn.gain,v*k,.55,5+i,12+i)})}
   if(o.nb){const nz=C.createBufferSource();nz.buffer=o.nb;nz.loop=true;const b2=C.createBiquadFilter();b2.type='bandpass';b2.frequency.value=180;b2.Q.value=.8;const ng=C.createGain();ng.gain.value=.03*k;nz.connect(b2);b2.connect(ng);ng.connect(lp);nz.start(0,Math.random())}
   return lp;
 }

@@ -3,7 +3,7 @@ import * as THREE from 'three';
 import {el} from './util.js';
 import {S,P} from './state.js';
 import {cam} from './core.js';
-import {IN,LOOK} from './input.js';
+import {IN,LOOK,ratonPaso} from './input.js';
 /* ---- cámara en tercera persona ---- */
 let psiC=0;
 const tpQ=new THREE.Quaternion(),fpQ=new THREE.Quaternion(),tmpCam=new THREE.PerspectiveCamera(),tpP=new THREE.Vector3(),tpT=new THREE.Vector3(),fwdV=new THREE.Vector3();
@@ -23,7 +23,8 @@ export function updateCamera(dt,bob){
   cam.position.set(P.px,1.72+bob,P.pz).addScaledVector(new THREE.Vector3(Math.sin(P.psi),0,-Math.cos(P.psi)),-.05);
   /* mirada libre: con inercia suave mientras está activa; al desactivar vuelve al frente */
   LOOK.t+=dt;
-  if(LOOK.on||LOOK.drag||(LOOK.auto&&LOOK.t<3.5)){if(!LOOK.drag){LOOK.yaw+=LOOK.vy*dt;LOOK.vy*=Math.exp(-dt*2.6)}}
+  if(ratonPaso(dt,cm<1)){}
+  else if(LOOK.on||LOOK.drag||(LOOK.auto&&LOOK.t<3.5)){if(!LOOK.drag){LOOK.yaw+=LOOK.vy*dt;LOOK.vy*=Math.exp(-dt*2.6)}}
   else{const k=Math.exp(-dt*2.4);LOOK.yaw*=k;LOOK.pitch*=k;LOOK.vy=0}
   if(LOOK.yaw>Math.PI)LOOK.yaw-=2*Math.PI;else if(LOOK.yaw<-Math.PI)LOOK.yaw+=2*Math.PI;
   P.pitch+=((-IN.pitch*.22)-P.pitch)*2*dt;

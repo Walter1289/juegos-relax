@@ -17,7 +17,9 @@ export const A={
     try{
       const C=window.AudioContext||window.webkitAudioContext;if(!C)return;
       const c=new C();this.ctx=c;
-      const m=c.createGain();m.gain.value=this.muted?0:.6*this.vol;window.UX?UX.out(c,m):m.connect(c.destination);this.master=m;
+      const m=c.createGain();m.gain.value=this.muted?0:.6*this.vol;/* balance final: menos peso por debajo de 220 Hz, que un teléfono no reproduce y en audífonos tapa, y más presencia entre 700 y 2500 Hz */
+      const ls=c.createBiquadFilter(),pk=c.createBiquadFilter(),chico=matchMedia('(max-width:520px),(max-height:520px)').matches;ls.type='lowshelf';ls.frequency.value=220;ls.gain.value=chico?-8:-4;pk.type='peaking';pk.frequency.value=1300;pk.Q.value=.6;pk.gain.value=chico?5:3;const sube=c.createGain();sube.gain.value=chico?1.75:1.3;m.connect(ls);ls.connect(pk);pk.connect(sube);   /* se recupera el volumen que quitan los graves */
+      window.UX?UX.out(c,sube):sube.connect(c.destination);this.master=m;
       const bus=c.createGain();bus.gain.value=1;bus.connect(m);this.bus=bus;
       const nb=c.createBuffer(1,c.sampleRate*2,c.sampleRate),nd=nb.getChannelData(0);
       for(let i=0;i<nd.length;i++)nd[i]=Math.random()*2-1;
@@ -107,9 +109,9 @@ export const A={
       this.setPos(this.wfP,-ox/40,0,-dz/40);
     }
   },
-  pluck(f,vol,when,x,z,bend){
+  pluck(f,vol,when,x,z,bend,bright){
     if(!this.ok())return;const c=this.ctx;
-    koto(c,{dst:this.dest(x,z),f,t:when||c.currentTime,vol:vol*.8,bend});   // koto de cuerda pulsada (modelo físico, ver instr.js)
+    koto(c,{dst:this.dest(x,z),f,t:when||c.currentTime,vol:vol*.8,bend,bright:bright||.72});   // koto de cuerda pulsada (modelo físico, ver instr.js)
   },
   flute(f,t,dur,vol,x,z){
     if(!this.ok())return;
@@ -148,7 +150,7 @@ export const A={
   milestone(n){hap([10,60,10]);if(!this.ok())return;this.cap('Koto y campana');const t=this.ctx.currentTime+.05,b=Math.max(0,Math.min(3,n|0));for(let j=0;j<5;j++)this.pluck(SC[Math.min(9,b+j)],.08,t+j*.24,0,-2);this.bell(146.83*(b%2?1.5:1),t+1.4,.06,true,0,-8)},
   music(){
     const c=this.ctx;
-    bordon(c,{dst:this.bus,nb:this.nbuf});   // bordón grave orgánico (ver instr.js)
+    bordon(c,{dst:this.bus,nb:this.nbuf,arm:1});   // bordón grave orgánico (ver instr.js)
     // taiko: compás lento de 8 pasos con silencios
     let step=0;
     const drums=()=>{
@@ -217,16 +219,20 @@ export const A={
   /* Melodías por lugar (melodias.js): cada cierto tiempo suena una frase del tema del lugar más cercano; entre lugares, el tema del río. De noche, más despacio y más suave. */
   melodias(){
     const env={
-      koto:(f,t,vol,x,bend)=>{this.cap('Koto');this.pluck(f,vol/.8,t,x,-2,bend)},
-      shaku:(f,t,dur,vol,x)=>{this.cap('Flauta shakuhachi');this.flute(f,t,dur,vol,x,-2.5)}
-    },st={};
+      koto:(f,t,vol,x,bend,br)=>{this.cap('Koto');this.pluck(f,vol*1.55,t,x,-2,bend,br)},
+      shaku:(f,t,dur,vol,x)=>{this.cap('Flauta shakuhachi');this.flute(f,t,dur,vol*1.2,x,-2.5)}
+    },st={};let par=0;
     const go=()=>{
       if(!this.ctx)return;let wait=15000;
-      if(this.ok()&&!this.zenK&&!(window.UX&&UX.quiet)&&!(this.tema&&this.tema.I>.1)){
-        const m=this.mood||{},lm=(m.lm!=null&&MEL[m.lm])?m.lm:-1,mel=MEL[lm],night=m.el!=null&&m.el<-.05;
-        const i=st[lm]=((st[lm]==null?-1:st[lm])+1)%mel.f.length;
-        const d=tocar(env,mel,mel.f[i],{t0:this.ctx.currentTime+.3,tempo:night?.9:1,vol:night?.85:1});
-        wait=(d+rnd(mel.gap[0],mel.gap[1]))*1000;
+      if(this.espera>this.ctx.currentTime)wait=(this.espera-this.ctx.currentTime)*1000+1500;   /* el barquero está tocando: se le escucha */
+      else if(this.ok()&&!this.zenK&&!(window.UX&&UX.quiet)&&!(this.tema&&this.tema.I>.1)){
+        const m=this.mood||{},night=m.el!=null&&m.el<-.05,hora=night?'r3':m.el>.35?'r1':'r2',lugar=m.lm!=null&&m.lm>=0&&MEL[m.lm]?m.lm:-1;
+        /* en camino se turnan: la hora del día, una frase del lugar más cercano, otra vez la hora y el tema del río */
+        const lm=par?this._ul:[hora,lugar,hora,-1][(this._cam=(this._cam==null?-1:this._cam)+1)%4],mel=MEL[lm];
+        this._ul=lm;const i=st[lm]=((st[lm]==null?-1:st[lm])+1)%mel.f.length;
+        const d=tocar(env,mel,mel.f[i],{t0:this.ctx.currentTime+.3,tempo:night?.9:1,vol:night?.85:1,ac:mel.i==='s'?0:Math.random()<.75});
+        /* a menudo una segunda frase contesta a la primera tras un respiro; después, silencio de verdad */
+        par=par?0:Math.random()<.5?1:0;wait=(d+(par?rnd(2.5,4.5):rnd(mel.gap[0],mel.gap[1])*.8))*1000;
       }
       setTimeout(go,wait);
     };setTimeout(go,4500);
@@ -235,7 +241,7 @@ export const A={
      pone el HUD; vale 0 mientras estás a pie o dentro de un lugar, así el tema se queda en su clímax). Mientras suena, se callan las melodías suaves y casi todo el ASMR. */
   temas(){
     const c=this.ctx,env={
-      koto:(f,t,vol,x,bend)=>{this.cap('Koto');this.pluck(f,vol/.8,t,x,-2,bend)},
+      koto:(f,t,vol,x,bend)=>{this.cap('Koto');this.pluck(f,vol*1.45,t,x,-2,bend)},
       shaku:(f,t,dur,vol,x)=>{this.cap('Flauta shakuhachi');this.flute(f,t,dur,vol,x,-2.5)},
       drum:(t,vol,p)=>{this.cap('Tambor taiko');this.drum(t,vol,p)},
       bell:(f,t,vol,long,x,z)=>this.bell(f,t,vol,long,x,z),
@@ -246,7 +252,8 @@ export const A={
       if(!this.ctx)return;let wait=1500;
       const now=c.currentTime,m=this.mood||{},def=this.ok()&&!this.zenK&&!(window.UX&&UX.quiet)?TEMAS[m.lm]:null;
       if(def){
-        const a=def.arco(this.lmD==null?1e9:this.lmD);this.tema={I:a.I};
+        /* el tema empieza a unos 110 m y se apaga a otros tantos: así en medio del tramo hay sitio para las melodías del camino y para el silencio */
+        const a=def.arco(this.lmD==null?1e9:this.lmD*2.2);this.tema={I:a.I};
         if(a.I>.03){
           if(lmP!==m.lm||nextT<now-1){lmP=m.lm;bar=0;nextT=now+.2;for(const k in st)delete st[k]}   // tema nuevo: empieza de cero
           if(nextT<now+1.6){const dur=def.bar(env,Math.max(nextT,now+.05),bar++,a,st);nextT=Math.max(nextT,now+.05)+dur}
@@ -262,7 +269,7 @@ export const A={
     const pg=c.createGain();pg.gain.value=0;f.connect(pg);pg.connect(this.bus);
     const vs=[];for(let i=0;i<4;i++){
       const a=c.createOscillator(),b=c.createOscillator(),ga=c.createGain(),gb=c.createGain(),l=c.createOscillator(),lg=c.createGain();
-      a.type='sine';b.type='sawtooth';b.detune.value=(i%2?7:-7);ga.gain.value=.5;gb.gain.value=.07;
+      a.type='sine';b.type='sawtooth';b.detune.value=(i%2?7:-7);ga.gain.value=.5;gb.gain.value=.16;
       jitter(c,ga.gain,.5,.5,5,13);
       a.connect(ga);b.connect(gb);ga.connect(f);gb.connect(f);a.start();b.start();l.start();
       {const dl=c.createOscillator(),dg=c.createGain();dl.frequency.value=.05+i*.023;dg.gain.value=6;dl.connect(dg);dg.connect(a.detune);dg.connect(b.detune);dl.start()}   // la afinación respira, como un órgano de boca (shō)
@@ -276,7 +283,7 @@ export const A={
   setMood(el,lm,sn){this.mood={el,lm,sn};if(this.pad&&this.ok())this.padFilter()},
   padFilter(){
     const m=this.mood,f=this.pad.f,t=this.ctx.currentTime,day=Math.max(0,Math.min(1,m.el*1.6));
-    let cut=420+day*900,gain=.045+(1-day)*.012;
+    let cut=700+day*900,gain=.045+(1-day)*.012;
     if(m.lm===6)cut+=500;if(m.lm===5){cut-=120;gain*=1.2}if(m.lm===2)gain*=1.1;
     f.frequency.setTargetAtTime(cut,t,2.5);this.pad.pg.gain.setTargetAtTime(this.muted?0:gain*this.vol,t,2);
   },

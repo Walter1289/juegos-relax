@@ -30,7 +30,7 @@ const TX=[['Sigue las flores de luz: cada una guarda una nota','Follow the flowe
  ['Las carpas saltan delante de la proa','The carp leap ahead of the bow','鯉が舳先の前で跳ねます'],
  ['Mantén presionado para remar; suelta para dejarte llevar','Press and hold to paddle; let go to drift','長押しで漕ぎ、離すと流れに身をまかせます'],
  ['Mantén el dedo en la mitad izquierda para remar; suelta para dejarte llevar','Hold your finger on the left half to paddle; let go to drift','画面の左半分を長押しで漕ぎ、離すと流れに身をまかせます'],
- ['Mantén la barra espaciadora para remar; suelta para dejarte llevar','Hold the space bar to paddle; let go to drift','スペースキーを長押しで漕ぎ、離すと流れに身をまかせます']];
+ ['Mantén el clic o la barra espaciadora para remar; suelta para dejarte llevar','Hold the click or the space bar to paddle; let go to drift','クリックまたはスペースキーを押し続けて漕ぎ、離すと流れに身をまかせます']];
 try{UX.add(TX)}catch(e){}
 const KV='rio3d-tramo',visto=(()=>{try{return JSON.parse(localStorage.getItem(KV)||'{}')||{}}catch(e){return{}}})();
 const unaVez=(k,i)=>{if(visto[k])return;visto[k]=1;try{localStorage.setItem(KV,JSON.stringify(visto))}catch(e){}toast(TX[i][0])};
@@ -91,7 +91,7 @@ function dispara(){const ps=P.dist;
   else if(ty===1){const lz=hash(ev,3)>.5?1:-1;for(let i=0;i<4;i++)luego(i*.42,()=>{const s=P.dist+10+i*2.2,x=cx(s)+lz*(hw(s)*.72+i*.4);launchHeron(x,-.4,-s,tanAng(s)-lz*(1.25-.07*i),1)})}
   else if(ty===2){const F=[1174.7,1396.9,1760,1864.7,2349.3],c=ahora();for(let i=0;i<10;i++){const a=.1+i*.38+hash(ev,i+20)*.3;try{A.bell(F[(hash(ev,i+40)*5)|0],c+a,.022+.014*hash(ev,i),false,(hash(ev,i+60)-.5)*5,-1.5)}catch(e){}}unaVez('furin',2)}
   else if(ty===3){let n=0;for(const f of fish){if(n>2||f.userData.st!==0)continue;const i=n++;luego(i*.75,()=>{const u=f.userData,sd=i%2?1:-1,D=7.5+i*1.5,sp=Math.sin(P.psi),cp=Math.cos(P.psi),h=P.psi-sd*1.15;f.position.set(P.px+sp*D+cp*sd*2.6,-.05,P.pz-cp*D+sp*sd*2.6);u.hd=h;u.st=1;u.j=0;u.vx=Math.sin(h)*2.9+sp*P.v*.5;u.vz=-Math.cos(h)*2.9-cp*P.v*.5;f.scale.setScalar(u.bs||f.scale.x);f.visible=true;splash(f.position.x,.1,f.position.z,8);try{A.plop(lado(f.position.x)/4)}catch(e){}})}unaVez('koi',4)}
-  else if(ty===4){if(!bq)return;const M=[[587.33,1.5],[698.46,.8],[587.33,1.0],[466.16,1.4],[440,2.6]];let t=ahora()+.2;const x=lado(bq.position.x);for(const [f,l] of M){try{A.flute(f,t,l*.96,.07,x,-2.5)}catch(e){}t+=l}for(const [f,o] of[[293.66,.3],[440,.9],[587.33,1.5]])try{A.pluck(f,.09,t+o,0,-2)}catch(e){}unaVez('barquero',3)}
+  else if(ty===4){if(!bq)return;const M=[[587.33,1.5],[698.46,.8],[587.33,1.0],[466.16,1.4],[440,2.6]];A.espera=ahora()+13;let t=ahora()+.2;const x=lado(bq.position.x);for(const [f,l] of M){try{A.flute(f,t,l*.96,.07,x,-2.5)}catch(e){}t+=l}for(const [f,o] of[[293.66,.3],[440,.9],[587.33,1.5]])try{A.pluck(f,.09,t+o,0,-2)}catch(e){}unaVez('barquero',3)}
   else if(ty===5){RACHA.t=0;try{A.breathTone(1,4)}catch(e){}}}
 /* quien no ha remado nunca lo descubre a los 25 s */
 let avT=0;export function avisoRemo(dt){if(visto.remo||MED||!S.started||S.visit||S.walk)return;avT+=dt;if(avT>25){avT=-1e9;toast(TX[!matchMedia('(pointer:coarse)').matches?7:CTL.scheme==='std'?6:5][0])}}

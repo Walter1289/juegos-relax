@@ -6,7 +6,7 @@ import {cam} from './core.js';
 import {H,lmType} from './world.js';
 import {lmMade} from './lm-data.js';
 import {STILL} from '../still.js';
-import {IN} from './input.js';
+import {IN,LOOK,RATON} from './input.js';
 import {toast} from './hud.js';
 import {lang} from '../i18n.js';
 import {camino} from '../lightmsg.js';
@@ -52,5 +52,5 @@ export function walkStep(dt){
   bobT+=vel*dt*8.2;const cm=(window.UX&&UX.calm&&UX.calm())?.25:1;
   const y=H(x,-z)+1.72+Math.sin(bobT)*.026*Math.min(1,vel/2)*cm;
   arrP+=((arrived?.34:0)-arrP)*Math.min(1,dt*1.2);
-  cam.position.set(x,y,z);cam.rotation.set(-IN.pitch*.2+arrP,-(yaw+yawOff),0,'YXZ');
+  cam.position.set(x,y,z);{const l=RATON.on&&RATON.vivo;cam.rotation.set(-IN.pitch*.2+arrP+(l?LOOK.pitch*.8:0),-(yaw+yawOff)+(l?LOOK.yaw:0),0,'YXZ')};
 }

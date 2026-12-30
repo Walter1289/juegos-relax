@@ -466,3 +466,11 @@ Primera medición en iPad (`?medir=4`, V 0.180, 1180×688, dpr 2, a 1,5×), Aman
 - Sin dirigir, la canoa rodea sola las piedras (`esq`) y, si algo la frena más de un segundo, se suelta hacia el centro del cauce (`P.libre`). Remando 1500 m sin tocar la dirección: 19 golpes → 3.
 - Tiempos medidos entre lugares: 126 s a la deriva, 73 s remando. Entre momentos, 40–50 s y 15–30 s.
 - Diagnóstico: `__r3d._tramo()`, `sitio(e)`, `tipo(e)`.
+
+## Música y mirada con el ratón (V 0.191)
+
+- Los temas de lugar (`temas.js`) cubrían ±250 m con lugares cada 260 m: las melodías del camino casi nunca sonaban y no había silencio. Ahora la distancia se multiplica por 2,2 (`temas()` en `audio-rio.js`) y el tema vive a ±110 m.
+- Melodías de camino por hora: `r1` mañana, `r2` atardecer, `r3` noche (4 frases cada una), 4 del río y una más por lugar. Se turnan hora, lugar cercano, hora y río; la mitad de las veces una segunda frase contesta a la primera.
+- `acompana` (`melodias.js`, opción `ac`): acorde partido del koto cada cuatro pulsos, solo en Río 3D. `A.espera` calla las melodías mientras toca el barquero.
+- Balance: `lowshelf` a 220 Hz y realce a 1300 Hz antes de `UX.out`, más fuertes en pantallas de menos de 520 px; armónicos del bordón (`arm`).
+- `RATON` y `ratonPaso` (`input.js`): el cursor marca la mirada sin presionar; al borde sigue girando; el clic en cualquier parte rema y al arrastrar dirige. Funciona también a pie y en las visitas (`RATON.pie` gira el cuerpo). Se guarda en `rio3d-raton`; un toque o el mando lo ceden.

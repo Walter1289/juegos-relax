@@ -10,7 +10,7 @@ import {spawnRipple} from './ripples.js';
 import {paintTex} from './lm-deco.js';
 import {lmMade} from './lm-data.js';
 import {STILL} from '../still.js';
-import {LOOK,IN} from './input.js';
+import {LOOK,IN,RATON} from './input.js';
 import {A} from '../audio-rio.js';
 import {splash} from './shore.js';
 import {lang} from '../i18n.js';
@@ -192,7 +192,7 @@ const _q={g:null,v:null};export function enCuarto(){const v=V&&V.d.views[V.vi];i
 const _fr=new THREE.Frustum(),_pm=new THREE.Matrix4(),_bx=new THREE.Box3(),_ce=new THREE.Vector3();
 function deEspaldas(a){cam.updateMatrixWorld();a.ref.updateWorldMatrix(true,false);_ce.copy(cam.position);a.ref.worldToLocal(_ce);const s=a.sala,b=a.vano;if(_ce.x<s[0]||_ce.x>s[1]||_ce.z<s[2]||_ce.z>s[3])return false;
   _bx.min.set(b[0],b[1],b[2]);_bx.max.set(b[3],b[4],b[5]);_bx.applyMatrix4(a.ref.matrixWorld).expandByScalar(.25);return !_fr.setFromProjectionMatrix(_pm.multiplyMatrices(cam.projectionMatrix,cam.matrixWorldInverse)).intersectsBox(_bx)}
-function leave(){if(!V||busy)return;through(()=>{V=null;S.visit=false;S.indoor=false;STILL.on=wasStill;LOOK.yaw=LOOK.pitch=0;document.body.classList.remove('visiting');box.classList.remove('in');cap.style.opacity=0;cap.textContent='';try{A.zen(0)}catch(e){}})}
+function leave(){if(!V||busy)return;through(()=>{V=null;RATON.pie=false;S.visit=false;S.indoor=false;STILL.on=wasStill;LOOK.yaw=LOOK.pitch=0;document.body.classList.remove('visiting');box.classList.remove('in');cap.style.opacity=0;cap.textContent='';try{A.zen(0)}catch(e){}})}
 /* subir a la cabaña de la colina: fundido y, al volver a la cabaña, ella recibe la práctica de hoy */
 function toCabin(){if(!V||busy||V.d.kind!==5||!camino())return;through(()=>{avisarSubida();location.href='../cabana3d/'})}
 function swap(){if(!V||busy||V.d.views.length<2)return;through(()=>{V.vi=(V.vi+1)%V.d.views.length;V.w=null;V.hd=0;V.vel=0;LOOK.yaw=LOOK.pitch=0;const nv=V.d.views[V.vi];if(nv.intro)say(nv.intro,12)})}
@@ -256,7 +256,7 @@ export function visitStep(dt){
     if(t>q.r){q.r=t+1.6;try{spawnRipple(q.g.position.x,q.g.position.z,.45,2.6,.5)}catch(e){}}
     if(t>44)q.g.scale.setScalar(Math.max(.01,(50-t)/6));if(t>=50){scene.remove(q.g);q.g.traverse(o=>{if(o.geometry)o.geometry.dispose()});q.g.children[0].material.dispose();boats.splice(i,1)}}
   if(!V)return;
-  if(!V.g.parent){try{A.brook(false)}catch(e){}V=null;S.visit=false;S.indoor=false;STILL.on=wasStill;document.body.classList.remove('visiting');box.classList.remove('in');cap.style.opacity=0;return}
+  if(!V.g.parent){try{A.brook(false)}catch(e){}V=null;RATON.pie=false;S.visit=false;S.indoor=false;STILL.on=wasStill;document.body.classList.remove('visiting');box.classList.remove('in');cap.style.opacity=0;return}
   V.t+=dt;STILL.t=0;{const cv=V.d.views[V.vi];bAct.textContent=T3(cv.act==='taller'?TLAB[(V.d.tl||{s:0}).s]:cv.act?VACT[cv.act]:(ctx8()?ACT8[ctx8().a]:ACT[V.d.kind]));bAct2.textContent=cv.act==='taller'?T3({es:'Cambiar la palabra · ',en:'Change the word · ',ja:'言葉を変える · '})+PALABRAS[(V.d.tl||{ki:0}).ki].c:T3(FURIN);bBack.textContent=T3(BACK);bUp.textContent=T3(UPCAB);if(V.d.views.length>1)bView.textContent=T3(cv.label||(V.d.kind===3&&V.d.views.length===3?[VIEW_GARDEN,VIEW[0],VIEW_BACK][V.vi]:VIEW[V.vi])||VIEW[0])}
   /* frases sin prisa: llegan solas cada cierto tiempo */
   if(V.t>V.next){const va=V.d.views[V.vi].act,L=va==='rake'?RAKE:va==='lord'?LORD:va==='incense'?INCENSE:va==='bowl'?PAGODA_L:va==='arrow'?ARCHER:va==='koi'?KOI:va==='feet'?LINES[6]:(va==='taller'||va==='muelle')?TLP:LINES[V.d.kind];say(L[V.li++%L.length],V.d.kind===2?14:13)}
@@ -264,12 +264,13 @@ export function visitStep(dt){
   const v=V.d.views[V.vi];v.ref.updateWorldMatrix(true,false);_a.fromArray(v.eye);_b.fromArray(v.look);v.ref.localToWorld(_a);v.ref.localToWorld(_b);
   const dx=_b.x-_a.x,dy=_b.y-_a.y,dz=_b.z-_a.z,yaw=Math.atan2(dx,-dz),pit=Math.atan2(dy,Math.hypot(dx,dz)),cm=(window.UX&&UX.calm&&UX.calm())?.3:1;
   const ly=Math.max(-1.9,Math.min(1.9,LOOK.yaw)),sipK=V.sip!=null?Math.max(0,1-Math.abs((V.t-V.sip)-.9)/.9):0;
-  S.indoor=!!v.indoor;
+  S.indoor=!!v.indoor;RATON.pie=!!v.walk;
   if(v.walk){
     /* se puede caminar: mantén presionado para avanzar hacia donde miras; el joystick o deslizar gira. Tras un rato quieto, donde hay asiento, te sientas; para andar primero te levantas.
        Todo en coordenadas locales del lugar: límite (círculo r o rectángulo), y obstáculos redondos (holes) y rectangulares (boxes) */
     const w=v.walk;if(!V.w){V.w=[v.eye[0],v.eye[2]];V.up=1;V.idle=0}   /* se llega caminando, de pie */
     const hold=P.hold||P.key.up;V.vel+=((hold?(w.up?1.15:1.5)*sm01((V.up-.55)/.4):0)-V.vel)*Math.min(1,dt*3);V.hd+=((hold?IN.steer:0)+(P.key.r?1:0)-(P.key.l?1:0))*1.1*dt;
+    if(RATON.on&&RATON.vivo){V.hd+=RATON.giro*dt;V.hd-=ly*Math.min(1,V.vel)*.6*dt}   /* con el ratón: al borde gira el cuerpo, y al andar se toma el rumbo de la mirada */
     const hy=yaw+V.hd-ly;_b.set(V.w[0],0,V.w[1]);v.ref.localToWorld(_b);_b.x+=Math.sin(hy)*V.vel*dt;_b.z-=Math.cos(hy)*V.vel*dt;v.ref.worldToLocal(_b);let x=_b.x,z=_b.z;
     for(let it=0;it<2;it++){
       if(w.r){const r=Math.hypot(x,z);if(r>w.r){x*=w.r/r;z*=w.r/r}}

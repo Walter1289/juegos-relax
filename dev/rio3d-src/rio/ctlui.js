@@ -1,12 +1,15 @@
 /* Controles estándar: joystick flotante, botones ✕ ○ □ △, Start y soporte de mando (Gamepad API).
    Las acciones reutilizan los botones que ya existen (linterna, quedarme quieto, foto, vista, menú), así que el juego no cambia: solo cómo se alcanzan. */
-import {IN,LOOK,CTL,setScheme,relAll} from './input.js';
+import {IN,LOOK,CTL,RATON,setRaton,setScheme,relAll} from './input.js';
 import {S} from './state.js';
 import {clamp} from './util.js';
 
 const $=id=>document.getElementById(id);
 const tr=s=>{try{return UX.tr(s)}catch(e){return s}};
-try{UX.add([['Soltar','Release','流す'],['Quieto','Still','静止'],['Seguir','Go on','進む'],['Vista','View','視点'],['Start','Start','スタート'],
+const PC=matchMedia('(hover:hover) and (pointer:fine)').matches,conRaton=()=>PC&&RATON.on;
+const T_H='Mueve el ratón para mirar · mantén el clic para remar y arrastra para dirigir',T_D='mantén el clic y arrastra a los lados, o usa A / D. Al mantener el clic (o Espacio) también remas.',T_M='mueve el ratón, sin presionar. Al llegar al borde la vista sigue girando. Teclas: X soltar linterna, Q quedarme quieto, F foto, C cambiar vista, Enter menú.';
+try{UX.add([[T_H,'Move the mouse to look · hold the click to paddle and drag to steer','マウスを動かして見回す · クリックしたまま漕ぎ、ドラッグで操作'],[T_D,'hold the click and drag sideways, or use A / D. Holding the click (or Space) also paddles.','クリックしたまま左右にドラッグ、または A / D。クリック（またはスペース）を押している間は漕ぎます。'],[T_M,'move the mouse, no pressing. At the edge the view keeps turning. Keys: X release lantern, Q stay still, F photo, C change view, Enter menu.','マウスを動かすだけ。端に寄せると回り続けます。キー：X 灯籠を流す、Q 静止、F 写真、C 視点、Enter メニュー。'],
+  ['Activado','On','オン'],['Desactivado','Off','オフ'],['Mirar con el ratón','Look with the mouse','マウスで見回す'],['Mueve la vista sin presionar. Mantén el clic para remar','Moves the view without pressing. Hold the click to paddle','押さずに視点を動かします。クリックを押し続けると漕ぎます'],['Soltar','Release','流す'],['Quieto','Still','静止'],['Seguir','Go on','進む'],['Vista','View','視点'],['Start','Start','スタート'],
   ['La corriente te lleva · desliza a la izquierda para dirigir y a la derecha para mirar','The current carries you · slide on the left to steer, on the right to look','流れに身をまかせて · 左側をスライドして操作、右側で見回す'],
   ['desliza el dedo por la mitad izquierda de la pantalla (o usa un mando, o A / D).','slide your finger on the left half of the screen (or use a gamepad, or A / D).','画面の左半分を指でスライド（ゲームパッドや A / D でも操作できます）。'],
   ['Mirar:','Look:','見回す:'],['desliza por la mitad derecha. Botones: ✕ soltar linterna, ○ quedarme quieto, □ foto, △ cambiar vista, Start para el menú.','slide on the right half. Buttons: ✕ release lantern, ○ stay still, □ photo, △ change view, Start for the menu.','右半分をスライド。ボタン: ✕ ランタンを流す、○ じっとする、□ 写真、△ 視点、スタートでメニュー。'],
@@ -59,7 +62,9 @@ const setLab=(b,t)=>{const sm=b.querySelector('small');const v=tr(t);if(sm.textC
 /* ---- ajuste de interfaz según esquema ---- */
 function textFix(){
   const h=$('hint'),how=$('how'),how2=$('how2'),std=CTL.scheme==='std';
-  if(h){const t=std?'La corriente te lleva · desliza a la izquierda para dirigir y a la derecha para mirar':'La corriente te lleva · mantén presionado y desliza a los lados para dirigir';if(h.dataset.k!==t){h.dataset.k=t;h.textContent=tr(t)}}
+  if(h){const t=conRaton()?T_H:std?'La corriente te lleva · desliza a la izquierda para dirigir y a la derecha para mirar':'La corriente te lleva · mantén presionado y desliza a los lados para dirigir';if(h.dataset.k!==t){h.dataset.k=t;h.textContent=tr(t)}}
+  if(conRaton()){const pon=(q,a,b)=>{if(!q)return;q.hidden=false;const k=a+b+tr(a);if(q.dataset.r===k)return;q.dataset.r=k;q.innerHTML='<b></b> ';q.firstChild.textContent=tr(a);q.appendChild(document.createTextNode(tr(b)))};pon(how,'Dirigir:',T_D);pon(how2,'Mirar:',T_M);return}
+  if(how)delete how.dataset.r;if(how2)delete how2.dataset.r;
   if(how){if(std){how.innerHTML='<b></b> ';how.firstChild.textContent=tr('Dirigir:');how.appendChild(document.createTextNode(tr('desliza el dedo por la mitad izquierda de la pantalla (o usa un mando, o A / D).')))}
     else{how.innerHTML='<b></b> ';how.firstChild.textContent=tr('Dirigir:');how.appendChild(document.createTextNode(tr('mantén presionado y mueve el dedo o el ratón a los lados (o usa las flechas A / D).')))}}
   if(how2){how2.hidden=!std;if(std){how2.innerHTML='<b></b> ';how2.firstChild.textContent=tr('Mirar:');how2.appendChild(document.createTextNode(tr('desliza por la mitad derecha. Botones: ✕ soltar linterna, ○ quedarme quieto, □ foto, △ cambiar vista, Start para el menú.')))}}
@@ -109,9 +114,9 @@ export function pollPad(dt){
   if(window.PZ&&PZ.on){IN.pad=0;edge(9,()=>PZ.set(false));edge(1,()=>PZ.set(false));return}
   let st=dz(g.axes[0]||0);if(b(14))st=-1;else if(b(15))st=1;IN.pad=S.X&&S.X.photo?0:st;
   const ax=dz(g.axes[2]||0),ay=dz(g.axes[3]||0);
-  if(ax||ay){LOOK.yaw-=ax*2.4*dt;LOOK.pitch=clamp(LOOK.pitch-ay*1.5*dt,-1.15,1.15);LOOK.t=0;LOOK.vy=0}
+  if(ax||ay){RATON.vivo=false;LOOK.yaw-=ax*2.4*dt;LOOK.pitch=clamp(LOOK.pitch-ay*1.5*dt,-1.15,1.15);LOOK.t=0;LOOK.vy=0}
   edge(0,ACT.x);edge(1,ACT.o);edge(2,ACT.s);edge(3,ACT.t);
   edge(9,()=>{const m=$('more');if(m)m.click()});edge(8,()=>{const p=$('pauseB');if(p)p.click()});
 }
-window.__ctl={CTL,setScheme};
+window.__ctl={CTL,RATON,setRaton,setScheme};
 layout();
