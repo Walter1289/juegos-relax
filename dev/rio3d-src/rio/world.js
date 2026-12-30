@@ -26,7 +26,12 @@ const pozC=new Map();
    alza.v: metros que añadió la última llamada, para que color y árboles se decidan por la altura de la colina de antes. */
 export const LOMA={y:13,x0:20,m:.2,fin:62},alza={v:0};
 export const arroyoZ=lx=>3.4*Math.sin((lx-23)*.105)*sm(23,34,lx);
-export function H(x,s){alza.v=0;const h=H0(x,s),k=Math.round((s-240)/260);if(lmType(k)!==6||Math.abs(s-lmPos(k))>78)return h;
+/* terraza del dojo del templo (tipo 5): la ladera se corta a ras del patio y vuelve a subir detrás de los muros. xg a lo largo de la orilla y z hacia el río, como en lm-dojo.js */
+const dojC=new Map();
+function dojoH(k,x,s,h){const I=casInfo(k),wx=x-I.x0,wz=I.s0-s,z=I.hw0+19-I.side*(wx*I.ca+wz*I.sa),xg=-wx*I.sa+wz*I.ca;if(xg<-50||xg>-6||z<-20||z>14)return h;
+  let y=dojC.get(k);if(y===undefined){const l=I.side*(I.hw0+19);y=H0(I.x0+l*I.ca,I.s0-l*I.sa)+.94;dojC.set(k,y)}
+  if(h<=y)return h;const d=Math.hypot(Math.max(-38.6-xg,xg+17,0),Math.max(-8.6-z,z-11,0));return h+(y-h)*(1-sm(3,9,d))}
+export function H(x,s){alza.v=0;const h=H0(x,s),k=Math.round((s-240)/260);if(lmType(k)===5)return Math.abs(s-lmPos(k))>56?h:dojoH(k,x,s,h);if(lmType(k)!==6||Math.abs(s-lmPos(k))>78)return h;
   const I=casInfo(k),wx=x-I.x0,wz=I.s0-s,l=I.hw0+3.6,lx=wx*I.ca+wz*I.sa-l,lz=-wx*I.sa+wz*I.ca;if(lx<2||lx>150)return h;
   let y=pozC.get(k);if(y===undefined){y=H0(I.x0+l*I.ca,I.s0-l*I.sa)+.85;pozC.set(k,y)}
   const ex=(lx-10.4)/6,ez=lz/4.7,e=ex*ex+ez*ez;if(e<=1.6)return h>y?h+(y-h)*(1-sm(.75,1.5,e)):h;
@@ -89,6 +94,6 @@ export function bambooClear(x,s){const kc=Math.round((s-240)/260);for(let k=kc-1
   if(uu>-9&&uu<10&&Math.abs(lz-I.pts[0][1])<7.5)return true;/* claro frente al muelle: que se vea desde el río de día, de noche y con niebla */
   if(Math.hypot(lx-I.end[0],lz-I.end[1])<I.end[2]+1.2)return true;
   for(let i=1;i<I.wp.length;i++){const a=I.wp[i-1],b=I.wp[i],dx=b[0]-a[0],dz=b[1]-a[1],t=Math.max(0,Math.min(1,((lx-a[0])*dx+(lz-a[1])*dz)/(dx*dx+dz*dz)));if(Math.hypot(lx-a[0]-dx*t,lz-a[1]-dz*t)<2.4)return true}}return false}
-export const clearAt=(s,d)=>{const kc=Math.round((s-240)/260);/* claro alrededor del dragón, para que ningún árbol lo atraviese */for(let k=kc-1;k<=kc+2;k++)if(lmType(k)===10&&d<19&&Math.abs(dragonS(k)-s)<20)return true;for(let k=kc-1;k<=kc+1;k++){const t=lmType(k);/* claro de la casa del samurái, tras el jardín de sakura */if(t===3&&((d>21&&d<41&&Math.abs(lmPos(k)-s)<12)||(d<41&&Math.abs(lmPos(k)-s)<10.8)))return true;/* y el claro del jardín que se recorre a pie, desde la orilla *//* claro de la plaza de la aldea */if(t===2&&d<27&&Math.abs(lmPos(k)-1-s)<15)return true;if(t===6&&((Math.abs(lmPos(k)-s)<22&&d<27)||(Math.abs(lmPos(k)-s)<8&&d<76)))return true;if((t===5||t===7)&&Math.abs(lmPos(k)-s)<(t===5?(CAMV?42:40):12)&&d<(t===5?(CAMV?112:48):20))return true}return false};
+export const clearAt=(s,d)=>{const kc=Math.round((s-240)/260);/* claro alrededor del dragón, para que ningún árbol lo atraviese */for(let k=kc-1;k<=kc+2;k++)if(lmType(k)===10&&d<19&&Math.abs(dragonS(k)-s)<20)return true;for(let k=kc-1;k<=kc+1;k++){const t=lmType(k);/* claro de la casa del samurái, tras el jardín de sakura */if(t===3&&((d>21&&d<41&&Math.abs(lmPos(k)-s)<12)||(d<41&&Math.abs(lmPos(k)-s)<10.8)))return true;/* y el claro del jardín que se recorre a pie, desde la orilla *//* claro de la plaza de la aldea */if(t===2&&d<27&&Math.abs(lmPos(k)-1-s)<15)return true;if(t===6&&((Math.abs(lmPos(k)-s)<22&&d<27)||(Math.abs(lmPos(k)-s)<8&&d<76)))return true;if(t===5&&d<34&&Math.abs(lmPos(k)-s)<58)return true;/* el dojo, también donde la orilla se curva */if((t===5||t===7)&&Math.abs(lmPos(k)-s)<(t===5?47:12)&&d<(t===5?(CAMV?112:48):20))return true}return false};
 export const forestAt=s=>sm(.4,.55,vn(s*.0022+31,5)*.6+vn(s*.0053+8,2)*.4);
 export const mistAt=s=>{let m=0;const i0=Math.floor(s/650);for(let i=i0-1;i<=i0+1;i++){const c=i*650+250+hash(i,7)*220,w=120+hash(i,8)*70,u=(s-c)/w;m=Math.max(m,Math.exp(-u*u))}return m};

@@ -197,7 +197,7 @@ export function* jardinTemplo(h,k,side,pg,gh){
       {label:{es:'Subir a la pagoda',en:'Climb the pagoda',ja:'塔にのぼる'},act:'incense',ref:h,eye:[X(28.1)-S*1.6,LV+1.6,-1.2],look:[X(12),LV+.7,-.6],
        walk:{rects:[B(24.4,36.4,-6.4,4.3)],holes:[...pillar,[X(28.1),-1.2,.6],[X(36.1),-.2,.4]],up:.55,yf:(x,z)=>floor(x,z)+1.1}},
       {label:{es:'Ir al dojo de entrenamiento',en:'Go to the training dojo',ja:'稽古場へ'},act:'bowl',ref:h,eye:[pg.position.x,1.5+3.05*1.1,pg.position.z+2.45*1.1],look:[pg.position.x-S*2,4.4,40]},
-      Object.assign({ref:h,act:'arrow',walk:{rects:D.rects,holes:D.holes,yf:()=>LV+1.62}},D.view),
+      Object.assign({ref:h,act:'arrow',walk:{rects:D.rects,holes:D.holes,boxes:D.boxes,yf:D.yf}},D.view),
       bellV];
   };
   return{views,plano,steam,furin:furins,garden,shoot:D.shoot,feed:()=>{FEED.t=P.t},feedPt:[X(PCX),LV+.05,PCZ+PRZ-.5]};

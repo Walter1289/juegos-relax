@@ -325,3 +325,15 @@ El sendero del bambú ya no termina en un claro: sube por una escalinata de pied
 - **Luz horneada**: `horneaLuz()` suma en el color de cada vértice lo que llega de las lámparas de `LUZ` y las manchas de `SOMBRA`. El define `CUARTO` (`oclusion.js`) anula sol y cielo, así que el cuarto se ve igual a cualquier hora y no cuesta nada por píxel. Suelo, techo y muros van en malla fina para que haya vértices donde guardar la luz. Si se mueve una lámpara, mover también su entrada en `LUZ`.
 - El farol de trabajo usa la misma curva (`perf`) en el molde, los aros, el papel y la tinta.
 - Costo: hasta 32 órdenes y 77 mil triángulos por vista. Solo existe en pantalla al entrar.
+
+## Dojo del templo nuevo (`rio/lm-dojo.js`, V 0.176)
+
+- **Terraza**: `dojoH` (`rio/world.js`) corta la ladera a ras del patio; antes el terreno enterraba el muro norte, el armero y la armadura. `clearAt` despeja los árboles hasta 58 m a lo largo de la orilla en la franja del dojo.
+- Galería de tiro con tarima (se sube 30 cm: `yf`), altar, arcos, aljabas, tablillas de nombres y tambor; carril de grava; caseta con banco de arena y tres blancos; ruedo de balas de paja; armería. `boxes` añade paredes a la zona caminable.
+- `bajoTecho()` usa `DENTRO` para que lo techado no quede negro. Los postes y vigas van en un solo `Acopio` (`farol.js`).
+- Probar siempre los dos lados del río: `lmType(k)===5` con `hash(k,9)` a cada lado (k 4 y k 26).
+
+## Primera medición en teléfono (`?medir=4`, V 0.174, iPhone 390×699, dpr 3)
+
+- Amanecer / Templo / Aldea: ritmo 33 / 17 / 17 ms; dibujo 12 / 9 / 10; JS 6 / 5 / 3; espejo 5 / 4 / 5; órdenes 218 / 61 / 76.
+- Casi sin píxeles aún quedan 5–8 ms de dibujo: la mitad es fija (órdenes y vértices), al revés que en el iPad. Bajar de 1,5× a 1× solo ahorra 2 ms.

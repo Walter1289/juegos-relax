@@ -9,7 +9,7 @@ import {tex,toonGrad} from '../style.js';
 import {hash} from './util.js';
 const TAU=Math.PI*2,_c=new THREE.Color();
 /* ---------- acopio de piezas: triángulos sueltos con normal plana, UV en metros y color por vértice ---------- */
-class Acopio{constructor(){this.P=[];this.N=[];this.U=[];this.C=[];this.I=[]}
+export class Acopio{constructor(){this.P=[];this.N=[];this.U=[];this.C=[];this.I=[]}
   cara(q,col,v=1,nn){/* polígono convexo, en sentido antihorario visto desde fuera */const a=q[0],b=q[1],c=q[q.length-1],e=[b[0]-a[0],b[1]-a[1],b[2]-a[2]],f=[c[0]-a[0],c[1]-a[1],c[2]-a[2]];
     let n=[e[1]*f[2]-e[2]*f[1],e[2]*f[0]-e[0]*f[2],e[0]*f[1]-e[1]*f[0]];const l=Math.hypot(...n)||1;n=n.map(x=>x/l);const k=this.P.length/3;_c.set(col).multiplyScalar(v);
     const el=Math.hypot(...e)||1,t=e.map(x=>x/el),b2=[n[1]*t[2]-n[2]*t[1],n[2]*t[0]-n[0]*t[2],n[0]*t[1]-n[1]*t[0]],vert=Math.abs(t[1])>.7;   /* la veta corre a lo largo */
@@ -28,7 +28,7 @@ class Acopio{constructor(){this.P=[];this.N=[];this.U=[];this.C=[];this.I=[]}
   geo(){const g=new THREE.BufferGeometry(),f=(a,s)=>new THREE.Float32BufferAttribute(a,s);g.setAttribute('position',f(this.P,3));g.setAttribute('normal',f(this.N,3));g.setAttribute('uv',f(this.U,2));g.setAttribute('color',f(this.C,3));g.setIndex(this.I);return g}}
 const poli=(n,r,g=0)=>Array.from({length:n},(_,i)=>{const a=g-i/n*TAU;return[Math.cos(a)*r,Math.sin(a)*r]});
 /* cuadrado con las aristas achaflanadas */
-const chaf=(w,c=.18)=>{const h=w/2,k=h*(1-c*2);return[[h,k],[h,-k],[k,-h],[-k,-h],[-h,-k],[-h,k],[-k,h],[k,h]]};
+export const chaf=(w,c=.18)=>{const h=w/2,k=h*(1-c*2);return[[h,k],[h,-k],[k,-h],[-k,-h],[-h,-k],[-h,k],[-k,h],[k,h]]};
 /* tejado de n aguas: hiladas de tejuela que se montan unas sobre otras, aleros levantados en las esquinas, limatesas y remate */
 function tejado(M,L,n,R,y,h,col,o={}){const gi=o.g||0,H=o.hil||5,S=o.seg||6,lift=o.lift||.05,ap=.12;
   const E=(f,u)=>{const a=gi-f/n*TAU,b=gi-(f+1)/n*TAU;return[Math.cos(a)*(1-u)+Math.cos(b)*u,Math.sin(a)*(1-u)+Math.sin(b)*u]};
@@ -100,7 +100,7 @@ function calle(){if(_ca)return _ca;const S=new Acopio(),L=new Acopio(),T=new Aco
   const t=tejado(T,L,4,.42,2.18,.20,0x5a5456,{lift:.05,g,hil:3,seg:3});joya(O,t,.8,6);
   return _ca={S:S.geo(),L:L.geo(),T:T.geo(),O:O.geo()}}
 const madera=()=>{const m=MT(0xffffff,{map:tex('wood'),vertexColors:true});m.color.multiplyScalar(1.14);return m},piedraM=()=>{const m=MT(0xffffff,{map:tex('hewn'),vertexColors:true});m.color.multiplyScalar(1.2);return m};
-let _mt=null;const mats=()=>{if(_mt)return _mt;const metal=MT(0xffffff,{vertexColors:true});metal.defines=Object.assign({},metal.defines,{METAL:''});const tj=MT(0xffffff,{vertexColors:true});tj.defines=Object.assign({},tj.defines,{BRI:'0.55'});_mt={S:piedraM(),L:madera(),T:tj,O:metal};for(const m of Object.values(_mt))m.userData.fijo=m.userData.comp=true;return _mt};
+let _mt=null;export const mats=()=>{if(_mt)return _mt;const metal=MT(0xffffff,{vertexColors:true});metal.defines=Object.assign({},metal.defines,{METAL:''});const tj=MT(0xffffff,{vertexColors:true});tj.defines=Object.assign({},tj.defines,{BRI:'0.55'});_mt={S:piedraM(),L:madera(),T:tj,O:metal};for(const m of Object.values(_mt))m.userData.fijo=m.userData.comp=true;return _mt};
 const monta=(h,G)=>{const M=mats();for(const k of['S','L','T','O'])h.add(new THREE.Mesh(G[k].clone(),M[k]))};
 /* farol de la plaza: devuelve lo que visit.js enciende: b papel, s halo, c charco de luz en el suelo */
 export function farolPlaza(par,x,z,ry,halo,seed){const h=new THREE.Group();h.position.set(x,0,z);h.rotation.set((hash(seed,3)-.5)*.02,ry,(hash(seed,5)-.5)*.02);par.add(h);monta(h,plaza());
@@ -119,7 +119,7 @@ export function globo(R,Hh,n=8,pan=.55){const key=[R,Hh,n].map(v=>v.toFixed(3)).
     g=new THREE.LatheGeometry(P,12);const c=[],N=P.length;for(let i=0;i<g.attributes.position.count;i++){const v=C[i%N];c.push(v*1.06,Math.pow(v,1.25)*1.04,Math.pow(v,1.5))}g.setAttribute('color',new THREE.Float32BufferAttribute(c,3));_gb.set(key,g)}return g.clone()}
 export const globoMat=col=>new THREE.MeshBasicMaterial({color:col,vertexColors:true});
 /* ---------- altar de la plaza: mesa de piedra, incensario de bronce con varas encendidas, sake y mandarinas ---------- */
-const rect=(a,b,c=.02)=>[[a,b-c],[a,-b+c],[a-c,-b],[-a+c,-b],[-a,-b+c],[-a,b-c],[-a+c,b],[a-c,b]];
+export const rect=(a,b,c=.02)=>[[a,b-c],[a,-b+c],[a-c,-b],[-a+c,-b],[-a,-b+c],[-a,b-c],[-a+c,b],[a-c,b]];
 export function altar(par,x,z,humo){const h=new THREE.Group();h.position.set(x,0,z);par.add(h);const S=new Acopio(),O=new Acopio(),L=new Acopio(),D=.5;
   S.prisma(rect(.36,.68,.03),[[.0,1.02],[.09,1],[.115,.97]],ST,{v:.9});for(const s of[-1,1]){S.prisma(rect(.25,.09),[[.11,1.12],[.17,1],[.30,.86],[.38,1.02],[.41,1.1]],ST,{z:s*.44})}
   S.cara([[.17,.12,-.40],[.17,.12,.40],[.17,.40,.40],[.17,.40,-.40]].reverse(),ST,.82);S.cara([[-.17,.12,-.40],[-.17,.12,.40],[-.17,.40,.40],[-.17,.40,-.40]],ST,.82);
