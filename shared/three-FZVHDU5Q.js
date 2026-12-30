@@ -4254,7 +4254,7 @@ gl_FragColor.rgb=tono(gl_FragColor.rgb);
 `;var Po=.985;function sy(t,{noche:A=0,niebla:e=0,bajo:n=0},i=1){let s=.985+.13*A-.06*e-.03*n;Po+=(s-Po)*Math.min(1,t*.5),Math.abs(s-Po)>.3&&(Po=s),Bi.P.value.set(i?Po:0,.29-.07*A,.3,.8)}var Xu=(t,A,e)=>{let n=Math.sin(t*127.1+A*311.7+e*74.7)*43758.5453;return n-Math.floor(n)},ju=(t,A)=>(t%A+A)%A;function qu(t,A,e,n){let i=t*e,s=A*e,o=Math.floor(i),r=Math.floor(s),a=9,c=0,g=0,B=(w,d)=>{let Q=ju(o+w,e),u=ju(r+d,e);return[w+.15+.7*Xu(Q,u,n)-(i-o),d+.15+.7*Xu(Q,u,n+5)-(s-r)]};for(let w=-1;w<2;w++)for(let d=-1;d<2;d++){let Q=B(d,w),u=Q[0]*Q[0]+Q[1]*Q[1];u<a&&(a=u,c=Q[0],g=Q[1])}let l=9;for(let w=-2;w<3;w++)for(let d=-2;d<3;d++){let Q=B(d,w),u=Q[0]-c,h=Q[1]-g,C=Math.hypot(u,h);C>1e-4&&(l=Math.min(l,(.5*(Q[0]+c)*u+.5*(Q[1]+g)*h)/C))}return l/e}var xD=6.28318,st=(t,A,e,n,i)=>Math.sin(xD*(e*t+n*A)+i),mt=null,fl={value:null};function yD(){if(mt)return mt;let t=256,A=new Uint8Array(t*t*4),e=i=>Math.max(0,Math.min(255,Math.round(i*255)));for(let i=0;i<t;i++)for(let s=0;s<t;s++){let o=s/t,r=i/t,a=st(o,r,1,1,.4)*.7+st(o,r,-1,3,1.9)*.3+st(o,r,5,-4,.8)*.16,c=st(o,r,1,-2,2.6)*.5+st(o,r,3,1,.2)*.3+st(o,r,4,6,3.1)*.16,g=o+a*.028,B=r+c*.028,l=st(o,r,1,1,.7)+st(o,r,2,-1,2.2)*.8+st(o,r,-1,2,4)*.6,w=st(o,r,2,1,3.3)+st(o,r,-1,2,1.1)*.8,d=qu(g,B*.999,4,3)+Math.max(0,l+.55)*.034,Q=qu(g+c*.01,B+a*.01,11,7)+Math.max(0,w+.5)*.022+Math.max(0,l)*.01,u=(i*t+s)*4;A[u]=e(d/.06),A[u+1]=e(Q/.03),A[u+2]=e(.5+.25*(st(o,r,3,2,0)+st(o,r,-4,5,1)*.6+st(o,r,9,-7,2)*.4)),A[u+3]=255}let n=Math.random;Math.random=()=>.314159;try{mt=new Pe(A,t,t,Fe)}finally{Math.random=n}return mt.wrapS=mt.wrapT=ke,mt.magFilter=oe,mt.minFilter=Ge,mt.generateMipmaps=!0,mt.anisotropy=4,mt.needsUpdate=!0,fl.value=mt,mt}yD();var _u=`
 #ifndef SIN_SDF
  if(vL>4.5&&vL<5.5){vec2 um=u/(VEG*4.4),dX=vgX/(VEG*4.4),dY=vgY/(VEG*4.4);float px=max(length(dX),length(dY))*4.4,fd=1.-smoothstep(.035,.13,px);
-  if(fd>0.){const float E=.0045;vec4 s0=textureGrad(sdfT,um,dX,dY);vec2 s1=textureGrad(sdfT,um+vec2(E,0.),dX,dY).rg,s2=textureGrad(sdfT,um+vec2(0.,E),dX,dY).rg;
+  if(fd>0.){const float E=.0045;float lo=max(0.,log2(px*58.2)-.5);vec4 s0=textureLod(sdfT,um,lo);vec2 s1=textureLod(sdfT,um+vec2(E,0.),lo).rg,s2=textureLod(sdfT,um+vec2(0.,E),lo).rg;
    /* metros a la fractura mayor y a la menor */
    float d1=s0.r*.264,d2=s0.g*.132,w1=.003+.02*s0.b*s0.b,w2=.004+.006*(1.-s0.b);
    float k1=1.-smoothstep(w1,w1+.008+px*1.2,d1),k2=(1.-smoothstep(w2,w2+.006+px*1.2,d2))*.6*(1.-smoothstep(.012,.05,px)),b1=(1.-smoothstep(w1,w1+.075,d1)),b2=(1.-smoothstep(w2,w2+.03,d2))*.5;
@@ -4284,9 +4284,11 @@ vec2 sdG=vec2(0.);float sdN(float a){return fract(sin(a*91.17)*4375.85);}
 #endif
 `;ws.color_fragment+=`
 #if defined(TOON)&&defined(SDF)&&!defined(SIN_SDF)
-if(abs(vBo.z)<98.){vec2 B=abs(vBo.zw),q=vBo.xy,dx=dFdx(q),dy=dFdy(q);float px=max(length(dx),length(dy));
- vec3 no=textureGrad(sdfT,q*.41+B*3.1,dx*.41,dy*.41).rgb;
- vec2 e=B-abs(q);float d=min(e.x,e.y),w=min(.05,min(B.x,B.y)*.3)*(.55+.9*no.b),fd=1.-smoothstep(w*.6,w*2.4,px);
+vec2 sdX=dFdx(vBo.xy),sdY=dFdy(vBo.xy);float px=max(length(sdX),length(sdY)),sdW=min(.05,min(abs(vBo.z),vBo.w)*.3);
+/* de lejos el canto mide menos de un p\xEDxel: ni se lee la textura (en siller\xEDa s\xED, por el tono de cada bloque) */
+if(abs(vBo.z)<98.&&(vBo.z<0.||px<sdW*3.48)){vec2 B=abs(vBo.zw),q=vBo.xy;
+ vec3 no=textureLod(sdfT,q*.41+B*3.1,max(0.,log2(px*105.)-.5)).rgb;   /* nivel a mano: textureGrad va a un cuarto de velocidad en muchas GPU de m\xF3vil */
+ vec2 e=B-abs(q);float d=min(e.x,e.y),w=sdW*(.55+.9*no.b),fd=1.-smoothstep(w*.6,w*2.4,px);
  vec2 g=e.x<e.y?vec2(sign(q.x),0.):vec2(0.,sign(q.y));float k=(1.-smoothstep(0.,w,d))*fd;
  sdG=g*k*.75;diffuseColor.rgb*=1.+.13*k*(.4+no.b);
  if(vBo.z<0.){   /* siller\xEDa */
@@ -4401,6 +4403,7 @@ uniform sampler2D noiseTex;
 #ifdef SIN_BRI
  gF=0.;
 #endif
+ {float a=1.-gR;gE=exp2(1.5+7.5*a);gI=a*a*(.6+gE*.02);}   /* una vez por p\xEDxel, no una por luz */
 
  diffuseColor.rgb*=1.-.3*gM*gP;
 #endif
@@ -4421,13 +4424,12 @@ attribute float aRug;
 #define U_FAROL
 uniform vec4 farol[4];
 #endif
-vec3 gN,gS=vec3(0.);float gR,gM,gF,gC=1.;
-void brillo(vec3 L,vec3 col,vec3 V){
- float a=1.-gR,e=exp2(1.5+7.5*a),nl=smoothstep(0.,.25,dot(gN,L));
- gS+=col*nl*a*a*(.6+e*.02)*pow(max(dot(gN,normalize(L+V)),0.),e);}
+vec3 gN,gS=vec3(0.);float gR,gM,gF,gE,gI,gC=1.;
+/* exp2(e\xB7(x\u22121)\xB71,44) es la gaussiana que sigue a pow(x,e) sin su logaritmo. N, L y V en el mismo marco (vista o mundo) */
+void brillo(vec3 N,vec3 L,vec3 col,vec3 V){gS+=col*(smoothstep(0.,.25,dot(N,L))*gI*exp2(gE*1.4427*(dot(N,normalize(L+V))-1.)));}
 #endif
 `+sd(Jn.lights_toon_pars_fragment,"reflectedLight.directDiffuse += irradiance * BRDF_Lambert( material.diffuseColor );",`reflectedLight.directDiffuse += irradiance * BRDF_Lambert( material.diffuseColor );
-`+No+` if(gF>0.)brillo(directLight.direction,directLight.color,geometryViewDir);
+`+No+` if(gF>0.)brillo(gN,directLight.direction,directLight.color,geometryViewDir);
 #endif
 `);Jn.lights_fragment_end+=`
 `+id+`#if NUM_DIR_LIGHTS>0
@@ -4437,17 +4439,20 @@ void brillo(vec3 L,vec3 col,vec3 V){
  {float cv=mix(1.,gC,.75);reflectedLight.indirectDiffuse*=cv;reflectedLight.directDiffuse*=mix(1.,cv,.6);gS*=gC;}
 #endif
 `+No+`#ifdef USE_FOG
- if(gF>0.){vec3 gw=cameraPosition+vFogWP;for(int i=0;i<4;i++){if(farol[i].w>.004){vec3 gd=farol[i].xyz-gw;float d2=dot(gd,gd);if(d2>121.)continue;/* alcance 11 m */vec3 fl=vec3(1.,.62,.3)*farol[i].w*5./(1.+.3*d2)*(1.-d2/121.),gl=normalize((viewMatrix*vec4(gd,0.)).xyz);
-  brillo(gl,fl*1.6,geometryViewDir);reflectedLight.directDiffuse+=fl*.4*max(dot(gN,gl),0.)*diffuseColor.rgb*RECIPROCAL_PI;}}}
+ /* faroles en marco de mundo: as\xED no se gira cada uno a la vista. La suma se hace en un n\xFAmero y el color se pone al final */
+ if(gF>0.&&farol[0].w+farol[1].w+farol[2].w+farol[3].w>.004){vec3 gw=cameraPosition+vFogWP,nw=(vec4(gN,0.)*viewMatrix).xyz,vw=-normalize(vFogWP);float sd=0.;
+  for(int i=0;i<4;i++){vec3 gd=farol[i].xyz-gw;float d2=dot(gd,gd);if(farol[i].w<.004||d2>121.)continue;/* alcance 11 m */float fl=farol[i].w*5./(1.+.3*d2)*(1.-d2/121.);gd*=inversesqrt(d2+1e-6);
+   brillo(nw,gd,vec3(1.6,.992,.48)*fl,vw);sd+=fl*max(dot(nw,gd),0.);}
+  reflectedLight.directDiffuse+=diffuseColor.rgb*vec3(1.,.62,.3)*(sd*.4*RECIPROCAL_PI);}
 #endif
- {float a=1.-gR;vec3 gT=vec3(1.);
+ if(gF>0.){float a=1.-gR;vec3 gT=vec3(1.);
 #ifdef METAL
  gT=diffuseColor.rgb*1.6;
 #endif
 #if NUM_HEMI_LIGHTS>0
  /* reflejo del cielo en \xE1ngulo rasante: es lo que hace leer \xABmojado\xBB a un piso */
  {vec3 gU=reflect(-geometryViewDir,gN);float gh=.5+.5*dot(gU,hemisphereLights[0].direction);
-  gS+=hemisphereLights[0].skyColor*gh*a*a*(.08+.75*pow(1.-max(dot(gN,geometryViewDir),0.),4.));
+  gS+=hemisphereLights[0].skyColor*gh*a*a*(.08+.75*pow2(pow2(1.-max(dot(gN,geometryViewDir),0.))));
 #ifdef METAL
   gS+=mix(hemisphereLights[0].groundColor*.35,hemisphereLights[0].skyColor,smoothstep(-.35,.75,dot(gU,hemisphereLights[0].direction)))*.55;
 #endif
@@ -4505,7 +4510,11 @@ vec4 vgT;vec2 vgX,vgY;vec3 vgN,vgD;float vgR;
 #else
  if(vL<.5&&diffuseColor.b>diffuseColor.g*1.05&&diffuseColor.r>diffuseColor.b){vL=6.;u*=1.35;vgX*=1.35;vgY*=1.35;}   /* copa rosada: flores en vez de hojas */
 #endif
+#ifdef HOJA
+ vgT=textureLod(vegA,vec3(u,vL),max(0.,log2(max(length(vgX),length(vgY))*float(textureSize(vegA,0).x))-.5));
+#else
  vgT=textureGrad(vegA,vec3(u,vL),vgX,vgY);
+#endif
 #ifdef HOJA
  if(vL<6.5)vgT=mix(vec4(.5,.5,.86,.5),vgT,.38);   /* la hoja ya es geometr\xEDa: la textura solo le deja el nervio */
 #endif
@@ -4533,9 +4542,9 @@ ${_u} /* rugosidad de cada capa: hoja encerada, aguja, musgo, hierba, arena, roc
  vf=0.;
 #endif
 
- if(vf>0.){vec3 vs=directLight.color*smoothstep(0.,.25,dot(vgN,vL))*a*a*(.6+e*.02)*pow(max(dot(vgN,normalize(vL+geometryViewDir)),0.),e);
+ if(vf>0.){vec3 vs=directLight.color*smoothstep(0.,.25,dot(vgN,vL))*a*a*(.6+e*.02)*exp2(e*1.4427*(dot(vgN,normalize(vL+geometryViewDir))-1.));
 #if NUM_HEMI_LIGHTS>0
- vs+=hemisphereLights[0].skyColor*(.5+.5*dot(reflect(-geometryViewDir,vgN),hemisphereLights[0].direction))*a*a*(.05+.5*pow(1.-max(dot(vgN,geometryViewDir),0.),4.));
+ vs+=hemisphereLights[0].skyColor*(.5+.5*dot(reflect(-geometryViewDir,vgN),hemisphereLights[0].direction))*a*a*(.05+.5*pow2(pow2(1.-max(dot(vgN,geometryViewDir),0.))));
 #endif
  reflectedLight.directDiffuse+=min(vs*vgT.b*RECIPROCAL_PI*vf,vec3(.4));}}
 #endif
@@ -4574,9 +4583,9 @@ reflectedLight.directDiffuse=reflectedLight.indirectDiffuse=vec3(0.);   /* cuart
 reflectedLight.indirectDiffuse+=diffuseColor.rgb*vec3(1.,.80,.56)*DENTRO;   /* luz de una habitaci\xF3n: papel de las ventanas, fuego y l\xE1mparas rebotando */
 #endif
 #ifndef SIN_AO
-if(aoP.x>.01){vec3 aw=cameraPosition+vFogWP,an=normalize((vec4(normal,0.)*viewMatrix).xyz);vec3 a0=(aoM*vec4(aw,1.)).xyz;
+if(aoP.x>.01){vec3 aw=cameraPosition+vFogWP;vec3 a0=(aoM*vec4(aw,1.)).xyz;
  vec3 bd=smoothstep(vec3(0.),vec3(.07),a0)*smoothstep(vec3(0.),vec3(.07),1.-a0);float dn=bd.x*bd.y*bd.z*aoP.x;
- if(dn>.01){float o1=textureLod(aoV,(aoM*vec4(aw+an*aoP.y*1.55,1.)).xyz,0.).r,o2=textureLod(aoV,(aoM*vec4(aw+an*aoP.y*4.2,1.)).xyz,2.).r;
+ if(dn>.01){vec3 an=mat3(aoM)*(normalize((vec4(normal,0.)*viewMatrix).xyz)*aoP.y);float o1=textureLod(aoV,a0+an*1.55,0.).r,o2=textureLod(aoV,a0+an*4.2,2.).r;
   float ao=1.-dn*min(.62,.62*smoothstep(.04,.75,o1)+.8*smoothstep(.03,.42,o2));
   /* sombra fr\xEDa y suave, como una aguada: no baja a negro */
   vec3 tin=mix(vec3(.74,.74,.98),vec3(1.),ao)*ao;

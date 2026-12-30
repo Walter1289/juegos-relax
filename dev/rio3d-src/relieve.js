@@ -114,6 +114,7 @@ SC.normal_fragment_maps=ON+'vec3 rG=normal;\n#endif\n'+must(SC.normal_fragment_m
 #ifdef SIN_BRI
  gF=0.;
 #endif
+ {float a=1.-gR;gE=exp2(1.5+7.5*a);gI=a*a*(.6+gE*.02);}   /* una vez por píxel, no una por luz */
 
  diffuseColor.rgb*=1.-.3*gM*gP;
 #endif
@@ -126,12 +127,11 @@ SC.lights_toon_pars_fragment=ON+`uniform vec4 moj,seco;
 #define U_FAROL
 uniform vec4 farol[4];
 #endif
-vec3 gN,gS=vec3(0.);float gR,gM,gF,gC=1.;
-void brillo(vec3 L,vec3 col,vec3 V){
- float a=1.-gR,e=exp2(1.5+7.5*a),nl=smoothstep(0.,.25,dot(gN,L));
- gS+=col*nl*a*a*(.6+e*.02)*pow(max(dot(gN,normalize(L+V)),0.),e);}
+vec3 gN,gS=vec3(0.);float gR,gM,gF,gE,gI,gC=1.;
+/* exp2(e·(x−1)·1,44) es la gaussiana que sigue a pow(x,e) sin su logaritmo. N, L y V en el mismo marco (vista o mundo) */
+void brillo(vec3 N,vec3 L,vec3 col,vec3 V){gS+=col*(smoothstep(0.,.25,dot(N,L))*gI*exp2(gE*1.4427*(dot(N,normalize(L+V))-1.)));}
 #endif
-`+must(SC.lights_toon_pars_fragment,'reflectedLight.directDiffuse += irradiance * BRDF_Lambert( material.diffuseColor );','reflectedLight.directDiffuse += irradiance * BRDF_Lambert( material.diffuseColor );\n'+ON+' if(gF>0.)brillo(directLight.direction,directLight.color,geometryViewDir);\n#endif\n');
+`+must(SC.lights_toon_pars_fragment,'reflectedLight.directDiffuse += irradiance * BRDF_Lambert( material.diffuseColor );','reflectedLight.directDiffuse += irradiance * BRDF_Lambert( material.diffuseColor );\n'+ON+' if(gF>0.)brillo(gN,directLight.direction,directLight.color,geometryViewDir);\n#endif\n');
 SC.lights_fragment_end+='\n'+REP+`#if NUM_DIR_LIGHTS>0
  reflectedLight.directDiffuse*=clamp(1.+1.15*dot(rD,directionalLights[0].direction),.35,1.6);
 #endif
@@ -139,17 +139,20 @@ SC.lights_fragment_end+='\n'+REP+`#if NUM_DIR_LIGHTS>0
  {float cv=mix(1.,gC,.75);reflectedLight.indirectDiffuse*=cv;reflectedLight.directDiffuse*=mix(1.,cv,.6);gS*=gC;}
 #endif
 `+ON+`#ifdef USE_FOG
- if(gF>0.){vec3 gw=cameraPosition+vFogWP;for(int i=0;i<4;i++){if(farol[i].w>.004){vec3 gd=farol[i].xyz-gw;float d2=dot(gd,gd);if(d2>121.)continue;/* alcance 11 m */vec3 fl=vec3(1.,.62,.3)*farol[i].w*5./(1.+.3*d2)*(1.-d2/121.),gl=normalize((viewMatrix*vec4(gd,0.)).xyz);
-  brillo(gl,fl*1.6,geometryViewDir);reflectedLight.directDiffuse+=fl*.4*max(dot(gN,gl),0.)*diffuseColor.rgb*RECIPROCAL_PI;}}}
+ /* faroles en marco de mundo: así no se gira cada uno a la vista. La suma se hace en un número y el color se pone al final */
+ if(gF>0.&&farol[0].w+farol[1].w+farol[2].w+farol[3].w>.004){vec3 gw=cameraPosition+vFogWP,nw=(vec4(gN,0.)*viewMatrix).xyz,vw=-normalize(vFogWP);float sd=0.;
+  for(int i=0;i<4;i++){vec3 gd=farol[i].xyz-gw;float d2=dot(gd,gd);if(farol[i].w<.004||d2>121.)continue;/* alcance 11 m */float fl=farol[i].w*5./(1.+.3*d2)*(1.-d2/121.);gd*=inversesqrt(d2+1e-6);
+   brillo(nw,gd,vec3(1.6,.992,.48)*fl,vw);sd+=fl*max(dot(nw,gd),0.);}
+  reflectedLight.directDiffuse+=diffuseColor.rgb*vec3(1.,.62,.3)*(sd*.4*RECIPROCAL_PI);}
 #endif
- {float a=1.-gR;vec3 gT=vec3(1.);
+ if(gF>0.){float a=1.-gR;vec3 gT=vec3(1.);
 #ifdef METAL
  gT=diffuseColor.rgb*1.6;
 #endif
 #if NUM_HEMI_LIGHTS>0
  /* reflejo del cielo en ángulo rasante: es lo que hace leer «mojado» a un piso */
  {vec3 gU=reflect(-geometryViewDir,gN);float gh=.5+.5*dot(gU,hemisphereLights[0].direction);
-  gS+=hemisphereLights[0].skyColor*gh*a*a*(.08+.75*pow(1.-max(dot(gN,geometryViewDir),0.),4.));
+  gS+=hemisphereLights[0].skyColor*gh*a*a*(.08+.75*pow2(pow2(1.-max(dot(gN,geometryViewDir),0.))));
 #ifdef METAL
   gS+=mix(hemisphereLights[0].groundColor*.35,hemisphereLights[0].skyColor,smoothstep(-.35,.75,dot(gU,hemisphereLights[0].direction)))*.55;
 #endif

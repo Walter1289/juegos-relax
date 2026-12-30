@@ -75,9 +75,9 @@ reflectedLight.directDiffuse=reflectedLight.indirectDiffuse=vec3(0.);   /* cuart
 reflectedLight.indirectDiffuse+=diffuseColor.rgb*vec3(1.,.80,.56)*DENTRO;   /* luz de una habitación: papel de las ventanas, fuego y lámparas rebotando */
 #endif
 #ifndef SIN_AO
-if(aoP.x>.01){vec3 aw=cameraPosition+vFogWP,an=normalize((vec4(normal,0.)*viewMatrix).xyz);vec3 a0=(aoM*vec4(aw,1.)).xyz;
+if(aoP.x>.01){vec3 aw=cameraPosition+vFogWP;vec3 a0=(aoM*vec4(aw,1.)).xyz;
  vec3 bd=smoothstep(vec3(0.),vec3(.07),a0)*smoothstep(vec3(0.),vec3(.07),1.-a0);float dn=bd.x*bd.y*bd.z*aoP.x;
- if(dn>.01){float o1=textureLod(aoV,(aoM*vec4(aw+an*aoP.y*1.55,1.)).xyz,0.).r,o2=textureLod(aoV,(aoM*vec4(aw+an*aoP.y*4.2,1.)).xyz,2.).r;
+ if(dn>.01){vec3 an=mat3(aoM)*(normalize((vec4(normal,0.)*viewMatrix).xyz)*aoP.y);float o1=textureLod(aoV,a0+an*1.55,0.).r,o2=textureLod(aoV,a0+an*4.2,2.).r;
   float ao=1.-dn*min(.62,.62*smoothstep(.04,.75,o1)+.8*smoothstep(.03,.42,o2));
   /* sombra fría y suave, como una aguada: no baja a negro */
   vec3 tin=mix(vec3(.74,.74,.98),vec3(1.),ao)*ao;

@@ -399,3 +399,12 @@ Primera medición en iPad (`?medir=4`, V 0.180, 1180×688, dpr 2, a 1,5×), Aman
 - Con detalle menor de .8 el espejo alcanza 95 m en vez de 130.
 - iPad, V 0.182, calidad «Alta»: ritmo 28 / 41 / 33 ms, dibujo 37 / 42 / 29. No es comparable con la V 0.180: todas las piezas salieron más caras, también las que no cambiaron (posible bajada de velocidad por calor). El efecto 1 ahorra 9 ms en el templo; el detalle por distancia, 0–3.
 - **`yashH`** (`world.js`): terraza bajo la casa del samurái. Antes la cerca, el musgo y los escalones iban a la altura del piso y colgaban ladera abajo.
+
+## Sombreador más barato y «Alta» que sabe ceder (V 0.184)
+
+- iPad, V 0.183 (amanecer / templo / aldea, a 1,5×): ritmo 27 / 51 / 22, dibujo 41 / 43 / 18. En el templo los edificios son 22 ms y casi todo es costo por píxel; brillo y faroles, 7.
+- **Brillo** (`relieve.js`, `pbr.js`): el exponente se calcula una vez por píxel y no por luz, `pow` pasa a una gaussiana con `exp2`, los faroles se resuelven en marco de mundo, y lejos (>48 m) se salta todo el bloque.
+- **SDF y hojas**: `textureLod` con el nivel calculado a mano en vez de `textureGrad`; los cantos de menos de un píxel no leen textura. **Oclusión**: una transformación en vez de tres.
+- La imagen no cambia (diferencia igual a la de repetir la misma foto). En el dibujado por procesador ahorra un 3 %; en una GPU real hay que medirlo.
+- **«Alta»**: el tope de píxeles es solo para pantallas táctiles. Ahí, además, puede ceder dos pasos (nitidez ×.83, luego brillo fino) tras 4 s por debajo de 30; la transparencia no se toca.
+- El JavaScript del templo es tan barato como el del resto (0,8 ms de simulación en pruebas): los 10 ms del iPad son probablemente espera a la GPU.

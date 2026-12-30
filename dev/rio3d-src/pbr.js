@@ -94,7 +94,11 @@ SC.color_fragment+='\n'+ON+` {vec3 a=abs(vVn),px=dFdx(vVp),py=dFdy(vVp);vec2 u;
 #else
  if(vL<.5&&diffuseColor.b>diffuseColor.g*1.05&&diffuseColor.r>diffuseColor.b){vL=6.;u*=1.35;vgX*=1.35;vgY*=1.35;}   /* copa rosada: flores en vez de hojas */
 #endif
+#ifdef HOJA
+ vgT=textureLod(vegA,vec3(u,vL),max(0.,log2(max(length(vgX),length(vgY))*float(textureSize(vegA,0).x))-.5));
+#else
  vgT=textureGrad(vegA,vec3(u,vL),vgX,vgY);
+#endif
 #ifdef HOJA
  if(vL<6.5)vgT=mix(vec4(.5,.5,.86,.5),vgT,.38);   /* la hoja ya es geometría: la textura solo le deja el nervio */
 #endif
@@ -122,9 +126,9 @@ SC.lights_fragment_end+='\n'+ON+`#if NUM_DIR_LIGHTS>0
  vf=0.;
 #endif
 
- if(vf>0.){vec3 vs=directLight.color*smoothstep(0.,.25,dot(vgN,vL))*a*a*(.6+e*.02)*pow(max(dot(vgN,normalize(vL+geometryViewDir)),0.),e);
+ if(vf>0.){vec3 vs=directLight.color*smoothstep(0.,.25,dot(vgN,vL))*a*a*(.6+e*.02)*exp2(e*1.4427*(dot(vgN,normalize(vL+geometryViewDir))-1.));
 #if NUM_HEMI_LIGHTS>0
- vs+=hemisphereLights[0].skyColor*(.5+.5*dot(reflect(-geometryViewDir,vgN),hemisphereLights[0].direction))*a*a*(.05+.5*pow(1.-max(dot(vgN,geometryViewDir),0.),4.));
+ vs+=hemisphereLights[0].skyColor*(.5+.5*dot(reflect(-geometryViewDir,vgN),hemisphereLights[0].direction))*a*a*(.05+.5*pow2(pow2(1.-max(dot(vgN,geometryViewDir),0.))));
 #endif
  reflectedLight.directDiffuse+=min(vs*vgT.b*RECIPROCAL_PI*vf,vec3(.4));}}
 #endif

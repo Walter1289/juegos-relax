@@ -25,7 +25,7 @@ texSDF();
 export const ROCA_SDF=`
 #ifndef SIN_SDF
  if(vL>4.5&&vL<5.5){vec2 um=u/(VEG*4.4),dX=vgX/(VEG*4.4),dY=vgY/(VEG*4.4);float px=max(length(dX),length(dY))*4.4,fd=1.-smoothstep(.035,.13,px);
-  if(fd>0.){const float E=.0045;vec4 s0=textureGrad(sdfT,um,dX,dY);vec2 s1=textureGrad(sdfT,um+vec2(E,0.),dX,dY).rg,s2=textureGrad(sdfT,um+vec2(0.,E),dX,dY).rg;
+  if(fd>0.){const float E=.0045;float lo=max(0.,log2(px*58.2)-.5);vec4 s0=textureLod(sdfT,um,lo);vec2 s1=textureLod(sdfT,um+vec2(E,0.),lo).rg,s2=textureLod(sdfT,um+vec2(0.,E),lo).rg;
    /* metros a la fractura mayor y a la menor */
    float d1=s0.r*.264,d2=s0.g*.132,w1=.003+.02*s0.b*s0.b,w2=.004+.006*(1.-s0.b);
    float k1=1.-smoothstep(w1,w1+.008+px*1.2,d1),k2=(1.-smoothstep(w2,w2+.006+px*1.2,d2))*.6*(1.-smoothstep(.012,.05,px)),b1=(1.-smoothstep(w1,w1+.075,d1)),b2=(1.-smoothstep(w2,w2+.03,d2))*.5;
@@ -42,9 +42,11 @@ SC.begin_vertex+='\n#if defined(TOON)&&defined(SDF)\n vBo=aBor;\n#endif\n';
 SC.color_pars_fragment+='\n#if defined(TOON)&&defined(SDF)\n#ifndef U_SDF\n#define U_SDF\nuniform sampler2D sdfT;\n#endif\nvec2 sdG=vec2(0.);float sdN(float a){return fract(sin(a*91.17)*4375.85);}\n#endif\n';
 SC.color_fragment+=`
 #if defined(TOON)&&defined(SDF)&&!defined(SIN_SDF)
-if(abs(vBo.z)<98.){vec2 B=abs(vBo.zw),q=vBo.xy,dx=dFdx(q),dy=dFdy(q);float px=max(length(dx),length(dy));
- vec3 no=textureGrad(sdfT,q*.41+B*3.1,dx*.41,dy*.41).rgb;
- vec2 e=B-abs(q);float d=min(e.x,e.y),w=min(.05,min(B.x,B.y)*.3)*(.55+.9*no.b),fd=1.-smoothstep(w*.6,w*2.4,px);
+vec2 sdX=dFdx(vBo.xy),sdY=dFdy(vBo.xy);float px=max(length(sdX),length(sdY)),sdW=min(.05,min(abs(vBo.z),vBo.w)*.3);
+/* de lejos el canto mide menos de un píxel: ni se lee la textura (en sillería sí, por el tono de cada bloque) */
+if(abs(vBo.z)<98.&&(vBo.z<0.||px<sdW*3.48)){vec2 B=abs(vBo.zw),q=vBo.xy;
+ vec3 no=textureLod(sdfT,q*.41+B*3.1,max(0.,log2(px*105.)-.5)).rgb;   /* nivel a mano: textureGrad va a un cuarto de velocidad en muchas GPU de móvil */
+ vec2 e=B-abs(q);float d=min(e.x,e.y),w=sdW*(.55+.9*no.b),fd=1.-smoothstep(w*.6,w*2.4,px);
  vec2 g=e.x<e.y?vec2(sign(q.x),0.):vec2(0.,sign(q.y));float k=(1.-smoothstep(0.,w,d))*fd;
  sdG=g*k*.75;diffuseColor.rgb*=1.+.13*k*(.4+no.b);
  if(vBo.z<0.){   /* sillería */
