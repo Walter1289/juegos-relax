@@ -83,12 +83,13 @@ let petLast=-1;const petSe=new THREE.Color(SE.pet.c),petPk=new THREE.Color(SAKUR
 petG.setAttribute('color',new THREE.BufferAttribute(petC,3));
 const petals=new THREE.Points(petG,petM);petals.frustumCulled=false;sinEspejo(petals);scene.add(petals);   /* pétalos y hojas en el aire no se reflejan: a su tamaño real ocupan menos de un píxel del espejo y parpadearían */
 /* pétalos por fotograma */
+export const RACHA={k:0,t:-1};   /* racha de viento de los tramos (tramo.js) */
 export function updatePetals(dt){
   if(S.indoor){petG.setDrawRange(0,0);return}
-  for(let i=0;i<PN;i++){const b=petS[i];b[1]-=dt*SE.pet.fall*(.45+.3*Math.sin(b[3]+P.t));if(b[1]<.2){b[1]=10+Math.random()*3;b[0]=Math.random()*60-30;b[2]=-Math.random()*60}
+  const rk=RACHA.k;for(let i=0;i<PN;i++){const b=petS[i];b[1]-=dt*SE.pet.fall*(.45+.3*Math.sin(b[3]+P.t))*(1-.7*rk);if(rk>0){b[0]+=dt*rk*(3.4+1.6*Math.sin(b[3]*5));b[1]+=dt*rk*.7*Math.sin(b[3]*3+P.t*1.7);if(b[0]>32)b[0]-=64;if(b[1]>13)b[1]=13}if(b[1]<.2){b[1]=10+Math.random()*3;b[0]=Math.random()*60-30;b[2]=-Math.random()*60}
     petP[i*3]=P.px+b[0]+Math.sin(P.t*.7+b[3])*1.5;petP[i*3+1]=b[1];petP[i*3+2]=P.pz+b[2]+10+Math.cos(P.t*.5+b[3])}
   /* en el jardín de sakura / castillo caen pétalos ROSAS en todas las estaciones; fuera, los de la estación */
-  {const ga=gardenAt(P.dist||-P.pz),fo=Math.max(.3*forestAt(-P.pz),ga);petG.setDrawRange(0,Math.round(PN*Math.max(SE.pet.base+SE.pet.gain*fo,ga*.85)));
-    if(Math.abs(ga-petLast)>.02||petLast<0){petLast=ga;petTmp.copy(petSe).lerp(petPk,clamp(ga*1.6));for(let i=0;i<PN;i++){petC[i*3]=petTmp.r;petC[i*3+1]=petTmp.g;petC[i*3+2]=petTmp.b}petG.attributes.color.needsUpdate=true;petM.size=SE.pet.size+(.42-SE.pet.size)*clamp(ga*1.6)}}
+  {const ga=gardenAt(P.dist||-P.pz),fo=Math.max(.3*forestAt(-P.pz),ga);petG.setDrawRange(0,Math.round(PN*Math.min(1,Math.max(SE.pet.base+SE.pet.gain*fo,ga*.85,RACHA.k*.95))));
+    const gc=Math.max(ga,seasonIdx()===3||seasonIdx()===0?RACHA.k:0);if(Math.abs(gc-petLast)>.02||petLast<0){petLast=gc;petTmp.copy(petSe).lerp(petPk,clamp(gc*1.6));if(RACHA.k>ga){petTmp.g*=1-.42*RACHA.k;petTmp.b*=1-.28*RACHA.k}for(let i=0;i<PN;i++){petC[i*3]=petTmp.r;petC[i*3+1]=petTmp.g;petC[i*3+2]=petTmp.b}petG.attributes.color.needsUpdate=true;petM.size=SE.pet.size+(.42+.2*(RACHA.k>ga?RACHA.k:0)-SE.pet.size)*clamp(gc*1.6)}}
   petG.attributes.position.needsUpdate=true;petM.opacity=.85*(1-clamp(env.night,0,1)*.8);
 }

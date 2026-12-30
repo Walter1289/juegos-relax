@@ -62,7 +62,8 @@ import {sumergido} from '../sumergido.js';
 import {olasPaso} from '../olas.js';
 import {tonoPaso} from '../tono.js';
 import {ondasPaso,ondasFin} from '../ondas.js';
-import {updatePetals,updateFW,updateAur} from './moments.js';
+import {updatePetals,updateFW,updateAur,RACHA} from './moments.js';
+import {tramoPaso,avisoRemo} from './tramo.js';
 import {installDebug} from './debug.js';
 import {walkStep} from './walk.js';
 import {ordena} from './orden.js';
@@ -117,7 +118,7 @@ function frame(now,manual){
   stepPlayer(dt,s);
   // canoa, pétalos, remos, personaje y cámara
   const bob=placeBoat();
-  updatePetals(dt);
+  if(!S.visit){tramoPaso(dt);avisoRemo(dt)}updatePetals(dt);
   updatePaddles();
   updateCharacter(dt);
   updateCamera(dt,bob);
@@ -127,7 +128,7 @@ function frame(now,manual){
   if(S.started&&!X.photo)S.tod=(S.tod+dt/900)%1;
   applyEnv(P.px,P.pz);weather(dt,s);
   ensureTerrain(P.px,P.pz+(ALTO.k>.5?84:0),buildFoam);
-  swayU.value=P.t;windTick(dt,((window.UX&&UX.calm&&UX.calm())?.35:1)*(1+.7*(W.rain||0)));water.position.set(cam.position.x,0,cam.position.z);olasPaso(P.t,-cam.position.z,cx,hw,((window.UX&&UX.calm&&UX.calm())?.45:1)*(W.snow?.7:1+.35*(W.rain||0)));water.material.uniforms.t.value=P.t;
+  swayU.value=P.t;windTick(dt,((window.UX&&UX.calm&&UX.calm())?.35:1)*(1+.7*(W.rain||0)+.9*RACHA.k));water.position.set(cam.position.x,0,cam.position.z);olasPaso(P.t,-cam.position.z,cx,hw,((window.UX&&UX.calm&&UX.calm())?.45:1)*(W.snow?.7:1+.35*(W.rain||0)));water.material.uniforms.t.value=P.t;
   const night=env.night;
   rewardTick(dt);calendarioTick();const pk=1+.7*Math.min(1,pulse.t/2);bowLight.intensity=S.glowK*3.2*pk;if(!window.__bd&&proaDorada()){window.__bd=1;bowLight.color.set(0xffd27a)}blGlow.material.opacity=Math.min(1,(.3+.35*S.glowK)*pk);
   bl.material.color.set(0xffe2a8);

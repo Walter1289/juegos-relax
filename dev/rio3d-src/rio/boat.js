@@ -130,6 +130,8 @@ export function updatePaddles(){
     const sx=i?1:-1,kt=clamp(P.steer*sx,0,1);padK[i]+=(kt-padK[i])*.12;const k=padK[i]*padK[i]*(3-2*padK[i]);
     const B=_pb.copy(REST[i]);B.y+=Math.sin(P.t*.83+i*2.1)*.008;
     B.lerp(_pt.set(sx*1.25,-.1,-.9+Math.sin(P.t*1.3+i)*.08),k);
+    /* boga: cada pala entra delante, tira hacia atrás hundida y vuelve por el aire; una y luego la otra */
+    if(P.rem>.02){const h=P.br+(i?Math.PI:0),sn=Math.sin(h),r=Math.min(1,P.rem*1.4)*(1-k*.7);B.lerp(_pt.set(sx*(1.16-.10*sn),.14-(sn>0?.34:.30)*sn,-2.05-.62*Math.cos(h)),r*r*(3-2*r))}
     const dv=pv.copy(B).sub(HD[i]).normalize();
     w.quaternion.setFromUnitVectors(_Z,dv);w.position.copy(B).addScaledVector(dv,-1.55);
   });
@@ -157,15 +159,15 @@ export function updateCharacter(dt){
   if(!warmed)warmUp();
   const tp=S.camK>.45||S.cineW>.15;me.visible=tp;cPad.visible=tp;paddles.forEach(w=>w.visible=!tp);
   if(!tp){BD.sr*=.9;BD.sp*=.9;return}
-  const t=P.t,z0=me.position.z,steering=Math.abs(P.steer)>.15,still=P.v<.45,ck=calmK(),e=k=>Math.min(1,dt*k);
+  const t=P.t,z0=me.position.z,steering=Math.abs(P.steer)>.15,still=P.v<.45,rema=P.rem>.3,ck=calmK(),e=k=>Math.min(1,dt*k);
   if(P.steer>.2)AN.padX=Math.min(1,AN.padX+dt*1.6);else if(P.steer<-.2)AN.padX=Math.max(-1,AN.padX+-dt*1.6);else AN.padX+=((AN.padX<0?-1:1)-AN.padX)*e(3);
   const px=AN.padX,sx=px<0?-1:1,cross=1-Math.abs(px);
   /* ritmo: una a tres remadas tranquilas y luego deja la pala a la rastra un rato; la corriente hace el resto */
   let pull=0;
   if(still||steering){AN.th+=(3.6-AN.th)*e(2.5);AN.left=1}
-  else if(AN.rest>0){AN.rest-=dt;AN.th+=(3.6-AN.th)*e(2);if(AN.rest<=0){AN.th=3.6;AN.left=1+((Math.random()*3)|0)}}
-  else{const w=Math.sin(AN.th)>0?3.3:2.3;AN.th+=dt*w*(.85+.15*Math.sin(t*.31));
-    if(AN.th>6.2832+3.6){AN.th-=6.2832;if(--AN.left<=0)AN.rest=2.2+Math.random()*4}
+  else if(AN.rest>0&&!rema){AN.rest-=dt;AN.th+=(3.6-AN.th)*e(2);if(AN.rest<=0){AN.th=3.6;AN.left=1+((Math.random()*3)|0)}}
+  else{AN.rest=0;const w=(Math.sin(AN.th)>0?3.3:2.3)*(rema?1.18:1);AN.th+=dt*w*(.85+.15*Math.sin(t*.31));
+    if(AN.th>6.2832+3.6){AN.th-=6.2832;if(--AN.left<=0&&!rema)AN.rest=2.2+Math.random()*4}
     pull=Math.max(0,Math.sin(AN.th))}
   /* la pala entra al agua: onda y remolino de espuma donde muerde; al salir, unas gotas */
   {const wet=pull>.35;if(wet&&!AN.wet){_pw.copy(AN.T);boat.localToWorld(_pw);spawnRipple(_pw.x,_pw.z,.62,3,.85);spawnWake(_pw.x,_pw.z,0,0,.55,2.2,.3)}

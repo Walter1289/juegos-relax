@@ -151,9 +151,11 @@ const heronGeo=(()=>{const h=mkHeron(1,0);lmAnim.pop();h.updateMatrixWorld(true)
   return mergeVertices(mergeGeometries(gs),1e-4)})();
 export const liveH=new THREE.InstancedMesh(heronGeo,new THREE.MeshToonMaterial({gradientMap:toonGrad,vertexColors:true}),24);liveH.frustumCulled=false;liveH.count=0;scene.add(liveH);
 export const fliers=[],flierPool=[];
-function launchHeron(x,y,z,hdAway){
+export const garzasListas=n=>{while(flierPool.length+fliers.length<n){const b=mkBird(0);b.visible=false;flierPool.push(b);return}};   /* una por cuadro, antes de que hagan falta */
+/* cruza: vuelo bajo y de orilla a orilla (tramo.js) */
+export function launchHeron(x,y,z,hdAway,cruza){
   const b=flierPool.pop()||mkBird(0);b.rotation.order='YXZ';b.scale.setScalar(1);b.visible=true;b.position.set(x,y+1.2,z);
-  b.userData.fl2={t:0,hd:hdAway,vy:3.2,sp:2.2,ph:Math.random()*6,wp:0};scene.add(b);fliers.push(b);
+  b.userData.fl2={t:0,hd:hdAway,vy:3.2,sp:2.2,ph:Math.random()*6,wp:0,cz:cruza?1:0};if(cruza)b.userData.fl2.vy=1.25;scene.add(b);fliers.push(b);
   try{A.flap((x-P.px)/25)}catch(e){}
   encounter('heron','Las garzas alzan el vuelo a tu paso')}
 const _hv=new THREE.Vector3(),_hq=new THREE.Quaternion(),_hs=new THREE.Vector3(),_hm=new THREE.Matrix4();
@@ -174,7 +176,7 @@ export function updateCritters(dt,ps){
       if(u.fol>u.fmax){u.rest=60+Math.random()*60;u.aw=4;u.fol=0;u.fmax=0;u.dir=0;u.cur=0;continue}
       if(!u.dir)u.dir=Math.random()<.5?-1:1;
       const lon=-.4+Math.sin(P.t*.5+u.ph)*1.3,tx=P.px+cp*u.dir*2.7+sp*lon,tz=P.pz+sp*u.dir*2.7-cp*lon,ex=tx-f.position.x,ez=tz-f.position.z,d2=Math.hypot(ex,ez);
-      u.hd+=angD(Math.atan2(ex,-ez),u.hd)*Math.min(1,dt*3.2);u.sp=Math.max(.7,Math.min(4,P.v+d2*.9));u.cur=1;
+      u.hd+=angD(Math.atan2(ex,-ez),u.hd)*Math.min(1,dt*3.2);u.sp=Math.max(.7,Math.min(4.9,P.v+d2*.9));u.cur=1;
       if(dist<5.5){encounter('koi','Los peces se acercan a nadar contigo');
         if(Math.random()<dt*.35){spawnWake(f.position.x+Math.sin(u.hd)*.4,f.position.z-Math.cos(u.hd)*.4,0,0,.55);try{A.plop((f.position.x-P.px)/25)}catch(e){}}}
       if(dist<6.5&&Math.random()<dt*.06){u.st=1;u.j=0;u.vx=Math.sin(u.hd)*2.6;u.vz=-Math.cos(u.hd)*2.6;splash(f.position.x,.1,f.position.z,6);try{A.plop((f.position.x-P.px)/25)}catch(e){}}
@@ -187,7 +189,7 @@ export function updateCritters(dt,ps){
     if(calm&&(u.follow||dist<17)){
       if(!u.follow){u.follow=1;u.qT=1+Math.random()*3;if(i<2)encounter('duck','Un pato decide acompañarte')}
       const back=3.8+i*1.7,lat=Math.sin(P.t*.4+i*2)*1.1+(i%2?1:-1)*.9,tx=P.px-sp*back+cp*lat,tz=P.pz+cp*back+sp*lat,ex=tx-b.position.x,ez=tz-b.position.z,d2=Math.hypot(ex,ez);
-      u.hd+=angD(Math.atan2(ex,-ez),u.hd)*Math.min(1,dt*2.6);u.spd=Math.max(.1,Math.min(3.4,(d2>.8?P.v*1.05:P.v*.9)+d2*.5));
+      u.hd+=angD(Math.atan2(ex,-ez),u.hd)*Math.min(1,dt*2.6);u.spd=Math.max(.1,Math.min(4.6,(d2>.8?P.v*1.05:P.v*.9)+d2*.5));
       u.qT-=dt;if(u.qT<=0&&dist<12){u.qT=5+Math.random()*9;try{A.quack((b.position.x-P.px)/25)}catch(e){}}
     }else u.spd=0})
   // garzas de la reserva: se espantan y salen volando
@@ -204,8 +206,8 @@ export function updateCritters(dt,ps){
   liveH.count=n;liveH.instanceMatrix.needsUpdate=true;
   // garzas en vuelo
   for(let i=fliers.length-1;i>=0;i--){const b=fliers[i],f=b.userData.fl2;f.t+=dt;
-    f.vy=Math.max(.6,f.vy-dt*.35);if(b.position.y>11)f.vy=Math.min(f.vy,.2);f.sp=Math.min(6.2,f.sp+dt*1.6);
-    const s=-b.position.z;f.hd+=angD(tanAng(s)+(Math.sin(f.ph)*.3),f.hd)*dt*.6;
+    f.vy=Math.max(f.cz&&f.t<4.5?.25:.6,f.vy-dt*.35);if(b.position.y>11)f.vy=Math.min(f.vy,.2);f.sp=Math.min(6.2,f.sp+dt*1.6);
+    const s=-b.position.z;f.hd+=angD(tanAng(s)+(Math.sin(f.ph)*.3),f.hd)*dt*(f.cz&&f.t<4.5?.07:.6);
     b.position.x+=Math.sin(f.hd)*f.sp*dt;b.position.z-=Math.cos(f.hd)*f.sp*dt;b.position.y+=f.vy*dt;
     b.rotation.y=-f.hd;b.rotation.x=Math.min(.5,f.vy*.12);
     /* aleteo: fase acumulada (sin saltos al cambiar de ritmo), bajada más rápida que la subida, y planeos entre tandas una vez en el aire */

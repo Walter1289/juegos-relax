@@ -456,3 +456,13 @@ Primera medición en iPad (`?medir=4`, V 0.180, 1180×688, dpr 2, a 1,5×), Aman
 - Lotos: `hojaLoto`, `florLoto`, `vaina`, `lirios`, puente en arco (`arco`), pasarela en zigzag y capilla lacada (`lacar`). En otoño, hojas secas; en invierno, solo vainas. Sin halos rosados en cada flor (16 sprites menos).
 - `rockAt` (`scenery.js`): ninguna roca entre 34 m antes y 20 m después de un torii.
 - Costo (órdenes / triángulos del lugar): garzas 23→25–33 / 48→78–87 mil; lotos 17→17 / 22→52 mil.
+
+## Remar y momentos entre lugares (V 0.190)
+
+- `P.rem` (0–1) en `player.js`: sube mientras se mantiene presionado (o Espacio / ↑ / W) y baja al soltar. Lleva `P.v` de 1,2 a ~3,1; a eso se suman 0,99 de corriente. `P.br` es la fase de la palada: mueve los remos en 1.ª persona, marca la onda y el sonido (`A.paddle`).
+- `rio/tramo.js`: dos momentos fijos por tramo, en `lmPos(k)+92` y `+176` (±7 m). `tipo(e)` sale de una lista de 22 que rota en cada vuelta, sin iguales seguidos. Flores de luz, garzas que cruzan, cuerda de campanillas, carpas, barquero con shakuhachi y racha de pétalos.
+- Los avisos salen una sola vez (`rio3d-tramo` en localStorage). Con `?medir=` no hay momentos, para que las mediciones sigan siendo comparables.
+- Costo: como mucho dos o tres dibujos más; las garzas se crean una por cuadro antes de hacer falta.
+- Sin dirigir, la canoa rodea sola las piedras (`esq`) y, si algo la frena más de un segundo, se suelta hacia el centro del cauce (`P.libre`). Remando 1500 m sin tocar la dirección: 19 golpes → 3.
+- Tiempos medidos entre lugares: 126 s a la deriva, 73 s remando. Entre momentos, 40–50 s y 15–30 s.
+- Diagnóstico: `__r3d._tramo()`, `sitio(e)`, `tipo(e)`.
