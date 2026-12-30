@@ -33,7 +33,7 @@ function mkFish(i){const g=new THREE.Group(),cs=fishCols[i%fishCols.length];
   const mid=new THREE.Group();mid.position.z=.12;g.add(mid);mid.add(new THREE.Mesh(tinta('koiLomo',[cs[1],cs[0]]),SERM));
   const tail=new THREE.Group();tail.position.z=.4;mid.add(tail);tail.add(new THREE.Mesh(tinta('koiCola',[cs[1],cs[0]]),SERM));
   front.position.y=mid.position.y=.06;                     // el lomo asoma del agua y la silueta se lee desde arriba
-  g.scale.setScalar(.62);sinEspejo(g);articula(g);
+  g.scale.setScalar(.62);sinEspejo(g);articula(g,{celda:.035,lejos:13});
   g.userData={tail,mid,front,sw:Math.random()*6,hd0:0,bank:0,st:0,t:0,ph:Math.random()*6,sp:.7+Math.random()*.6,tx:0,tz:0,jt:0};scene.add(g);sumerge(g);return g}
 /* nado: la frecuencia sube con la velocidad, la cabeza compensa la cola y el cuerpo se ladea al virar */
 function swimFish(f,u,dt,k){u.sw+=dt*(3.2+u.sp*3.4)*k;const a=(.2+Math.min(.22,u.sp*.07))*Math.min(1.6,k),w=u.sw;
@@ -107,7 +107,7 @@ function mkWB(i){const g=new THREE.Group(),k=DUCK[i>=2?2:i%2];
   const neck=new THREE.Group();neck.position.set(0,.3,-.22);g.add(neck);
   neck.add(new THREE.Mesh(tinta('patoCab',[k.hd,k.bk,k.ch],{mate:.45}),SERM));
   [-1,1].forEach(sd=>{sph(neck,0x1c1a1a,.014,1,1,1,sd*.079,.322,-.1);if(k.st)sph(neck,k.st,.022,.4,.8,2.4,sd*.088,.342,-.03);if(k.ck)sph(neck,k.ck,.06,.42,1,1.2,sd*.074,.26,-.0)});
-  tail.userData.dyn=true;bake(neck,{vc:true,mat:FISHM});bake(g,{vc:true,mat:FISHM});articula(g,{une:true});g.rotation.order='YXZ';g.scale.setScalar(.82);g.userData={neck,tail,pd:Math.random()*6,wg:3+Math.random()*6,t:Math.random()*6,dip:0,nd:3+Math.random()*5,hd:Math.random()*6.28,tx:0,tz:0};scene.add(g);return g}
+  tail.userData.dyn=true;bake(neck,{vc:true,mat:FISHM});bake(g,{vc:true,mat:FISHM});articula(g,{une:true,celda:.035,lejos:16});g.rotation.order='YXZ';g.scale.setScalar(.82);g.userData={neck,tail,pd:Math.random()*6,wg:3+Math.random()*6,t:Math.random()*6,dip:0,nd:3+Math.random()*5,hd:Math.random()*6.28,tx:0,tz:0};scene.add(g);return g}
 function _placeWB(b,ps){const s=ps+14+Math.random()*60,e=(Math.random()*2-1)*(hw(s)-6);b.position.set(cx(s)+e,0,-s);b.userData.hd=tanAng(s)+(Math.random()-.5)*2}
 for(let i=0;i<4;i++){const b=mkWB(i);if(i>=2)b.scale.setScalar(.5);wbirds.push(b)}wbirds.forEach(b=>placeWB(b,30));
 function _placeBird(b,ps){const s=ps+30+Math.random()*130;b.position.set(cx(s)+b.userData.off,b.userData.h,-s);b.userData.hd=tanAng(s)+(Math.random()-.5)*.5;b.userData.fl=Math.random()*3}

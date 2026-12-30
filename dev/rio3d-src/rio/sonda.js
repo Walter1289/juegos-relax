@@ -23,12 +23,16 @@ import {TONO} from '../tono.js';
 import {SG} from '../sumergido.js';
 import {OL} from '../olas.js';
 import {capa} from '../capas.js';
-import {obrasPend} from './landmarks.js';
+import {obrasPend,ligeros} from './landmarks.js';
+import {cullInstances} from './terrain.js';
+import {ticArticula} from './articula.js';
 export const SONDA=/[?&]medir=4/.test(location.search);
 const ES=[{n:'Amanecer',k:3,t:.16,rio:1},{n:'Templo',k:4,t:.95,w:1},{n:'Aldea',k:2,t:.42}],RB=1.5,NP=5;
 /* cada pieza: quita algo y devuelve cómo ponerlo de nuevo */
 const pon1=(o,c,v)=>{const a=o[c];o[c]=v;return()=>{o[c]=a}},junta=(...f)=>()=>{const r=f.map(q=>q());return()=>{for(let i=r.length-1;i>=0;i--)r[i]()}},ocul=l=>()=>{const h=[];for(const o of l())if(o&&o.visible){o.visible=false;h.push(o)}return()=>{for(const o of h)o.visible=true}};
 const razon=r=>()=>{R.setPixelRatio(r);R.setSize(innerWidth,innerHeight,false);return()=>{R.setPixelRatio(RB);R.setSize(innerWidth,innerHeight,false)}};
+/* cambia el detalle por distancia y rehace ya mismo lo que depende de él */
+const nivel=k=>()=>{const pon=v=>{window.__det=v;cullInstances(cam,scene.fog.far);ligeros(true);ticArticula(cam.position)};pon(k);return()=>pon(1)};
 const PZ=[
  ['Mapeo tonal',()=>pon1(TONO.P.value,'x',0)],
  ['Niebla volumétrica',()=>pon1(NV.A.value,'x',0)],
@@ -46,6 +50,7 @@ const PZ=[
  ['Lugares (edificios)',ocul(()=>[...lmMade.values()])],
  ['Todo lo transparente',ocul(()=>{const l=[];scene.traverseVisible(o=>{if(o.material&&o.material.transparent)l.push(o)});return l})],
  ['Brillo y faroles',()=>capa(scene,['brillo'])],['Cantos y grietas (SDF)',()=>capa(scene,['sdf'])],['Solo la oclusión',()=>capa(scene,['oclusion'])],['Esas tres juntas',()=>capa(scene,['brillo','sdf','oclusion'])],
+ ['Detalle medio (.7)',nivel(.7)],['Detalle bajo (.5)',nivel(.5)],
  ['Todo oculto',ocul(()=>scene.children.filter(o=>!o.isLight))],
  ['De 1.5× a 1.25×',razon(1.25)],['De 1.5× a 1×',razon(1)],['Casi sin píxeles (0.12×)',razon(.12)]];
 let caja=null,e=-1,t=0,pz=0,vuelta=0,fin=false,listo=0,rit=[],js=[],js0=0;const res=ES.map(()=>({base:[],d:PZ.map(()=>[]),esp:[],sum:[],som:[]}));
@@ -60,7 +65,7 @@ const _a=new THREE.Vector3(),_b=new THREE.Vector3();
 function mira(){const E=ES[e];if(!E||E.rio||fin)return;const g=lmMade.get(E.k),v=g&&g.userData.visit;if(!v)return;const w=v.views[0];w.ref.updateWorldMatrix(true,false);_a.fromArray(w.eye);_b.fromArray(w.look);w.ref.localToWorld(_a);w.ref.localToWorld(_b);cam.position.copy(_a);cam.lookAt(_b);cam.updateMatrixWorld()}
 const compila=()=>R.info.programs.some(p=>p.isReady&&!p.isReady())||obrasPend()>0;
 /* al empezar el fotograma: coloca la escena */
-export function sondaPaso(real){js0=performance.now();if(!SONDA||fin||!S.started)return;if(!caja){marco();window.__fc=mira;e=0;R.setPixelRatio(RB);R.setSize(innerWidth,innerHeight,false)}
+export function sondaPaso(real){js0=performance.now();if(!SONDA||fin||!S.started)return;if(!caja){window.__det=1;marco();window.__fc=mira;e=0;R.setPixelRatio(RB);R.setSize(innerWidth,innerHeight,false)}
   const E=ES[e],s=lmPos(E.k)-12;P.v=0;P.pz=-s;P.px=cx(s);P.psi=tanAng(s);P.dist=s;S.tod=E.t;S.cine=null;W.rain=W.target=E.w?.8:0;W.t=99;MOJ.value.x=E.w?1:0;t+=real;
   if(t>3&&listo===0&&(!compila()||t>45)){listo=1;t=0;rit=[];js=[]}
   if(listo===1&&t>1){rit.push(real*1000);if(t>4){listo=2;pz=vuelta=0}}
@@ -72,7 +77,7 @@ export function sondaMide(sumer,espejo){if(!SONDA||fin||e<0)return;if(listo===1)
   dibujo();   /* lo que llega a la pantalla es siempre la escena completa: nada parpadea al medir */
   if(++vuelta>=NP){vuelta=0;if(++pz>=PZ.length){r.rit=med(rit);r.js=med(js);r.dib=R.info.render.calls;pz=0;t=0;listo=0;if(++e>=ES.length){fin=true;window.__fc=null;texto()}}}}
 function texto(){const q=(f)=>res.map(f).join(' / '),x=gl().getExtension('WEBGL_debug_renderer_info');
-  const tx=['Tomoshibi · Sonda de tableta v'+VER,'('+ES.map(o=>o.n).join(' / ')+', ms)','Ritmo normal: '+q(r=>F(r.rit)),'JS por fotograma: '+q(r=>F(r.js)),'Dibujo principal: '+q(r=>F(med(r.base))),'Espejo del agua (1 de cada 3 a 6): '+q(r=>F(med(r.esp))),'Bajo el agua (cada cuadro): '+q(r=>F(med(r.sum))),'Rehacer sombras: '+q(r=>F(med(r.som))),'Lo que ahorra quitar (± margen):',
+  const tx=['Tomoshibi · Sonda de tableta v'+VER,'('+ES.map(o=>o.n).join(' / ')+', ms)','Ritmo normal: '+q(r=>F(r.rit)),'JS por fotograma: '+q(r=>F(r.js)),'Dibujo principal: '+q(r=>F(med(r.base))),'Espejo del agua (1 de cada 3 a 6): '+q(r=>F(med(r.esp))),'Bajo el agua (cada cuadro): '+q(r=>F(med(r.sum))),'Rehacer sombras: '+q(r=>F(med(r.som))),'Peldaño que usa al jugar: '+(S.X&&S.X.peldano?S.X.peldano():'?'),'Lo que ahorra quitar (± margen):',
    ...PZ.map(([n],k)=>n+': '+q(r=>{const m=med(r.d[k]);return F(m)+' ±'+F(med(r.d[k].map(v=>Math.abs(v-m))))})),innerWidth+'×'+innerHeight+' · dibujos '+q(r=>r.dib)+' · dpr '+devicePixelRatio+' · programas '+R.info.programs.length,x?gl().getParameter(x.UNMASKED_RENDERER_WEBGL):''].join('\n');
   caja.innerHTML='<b>Medición terminada</b><pre></pre><button type="button">Copiar resultado</button>';const pre=caja.querySelector('pre'),b=caja.querySelector('button');pre.textContent=tx;
   b.onclick=()=>{const ok=()=>{b.textContent='Copiado'},alt=()=>{const s=getSelection(),r=document.createRange();r.selectNodeContents(pre);s.removeAllRanges();s.addRange(r);try{document.execCommand('copy');ok()}catch(_){b.textContent='Mantén pulsado el texto para copiarlo'}};navigator.clipboard?navigator.clipboard.writeText(tx).then(ok,alt):alt()};window.__medido=tx}

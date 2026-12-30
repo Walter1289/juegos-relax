@@ -379,3 +379,15 @@ El sendero del bambú ya no termina en un claro: sube por una escalinata de pied
 - **`rio/lm-salon.js`**: salón del señor. Usa `puertas`, `tatami` y `pintura` de `lm-buke.js`; `puertas(...,[primera,total])` reparte un cuadro entre tramos separados.
 - **`rio/lm-kane.js`**: `campanario` (postes, ménsulas, cabios, barandal, piso) y `ariete` (tronco colgado; `visit.js` mueve su `position.z`, reposo 2,6).
 - **`petalosSuelo`** (`lm-deco.js`): pétalos sueltos bajo los cerezos del jardín y del castillo.
+
+## Detalle por equipo y menos vértices (V 0.182)
+
+Primera medición en iPad (`?medir=4`, V 0.180, 1180×688, dpr 2, a 1,5×), Amanecer / Templo / Aldea: ritmo 35 / 37 / 23 ms; dibujo 29 / 24 / 21; JS 7 / 7 / 3; espejo 7 / 10 / 6. Sin píxeles aún quedan 14 / 7 / 11 ms: geometría y órdenes. Bajar de 1,5× a 1× ahorra 7–8 ms.
+
+- **`nivel.js`** (`det()`): multiplica las distancias a las que plantas, lugares, detalle menudo y animales pasan a su versión ligera. Lo mueve la escalera de `extras.js`, cuyos peldaños ahora son `[nitidez, efectos, detalle]`: a 1,5× y 1,25× primero baja el detalle y después la nitidez. `window.__det` lo fuerza.
+- **`parte`** (`lm-parts.js`): las mallas grandes de un lugar se reparten en tramos de unos 28 m con índice y caja propios; comparten los vértices. Así hay recorte por cámara y versión lejana por tramo.
+- **`articula`**: vértices soldados (la canoa usaba 43 mil, tres por triángulo) y versión ligera con `celda`/`lejos`.
+- **`props.js`**: tercera versión (más de 80 m) también para el árbol de copa y el parasol.
+- **Espejo del agua**: `lugaresEspejo` dibuja siempre los lugares aligerados; con detalle bajo se refresca un cuadro más tarde.
+- Vértices por cuadro (detalle 1 antes → ahora → detalle .5): Amanecer 287 → 231 → 177 mil; Templo 329 → 243 → 239; Aldea 415 → 334 → 292.
+- La sonda mide también «Detalle medio» y «Detalle bajo» y dice en qué peldaño queda el equipo al jugar.

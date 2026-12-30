@@ -1,3 +1,4 @@
+import {det} from '../nivel.js';
 import {calienta} from '../calienta.js';
 import {avanza,marca} from '../traza.js';
 import * as THREE from 'three';
@@ -32,7 +33,11 @@ import {setOfrendaPend,ofrendaPend} from '../lightmsg.js';
 import {LETTER_FIRST} from '../story.js';
 import {el} from './util.js';
 const T3=a=>a[lang()]||a.es;
-let fallNext=0;let nLod=0;const _fv=new THREE.Vector3();
+let fallNext=0;/* versión para lejos de las mallas de cada lugar. Una de cada ocho por cuadro; todo=true las revisa todas (sonda) */
+export function ligeros(todo){nLod++;let il=0;const D=Math.max(55,100*det());for(const [,g] of lmMade){const L=g.userData.lods;if(L)for(const m of L){if(!todo&&(il++&7)!==(nLod&7))continue;const o=m.userData.lod,e=m.geometry;if(!e.boundingBox)e.computeBoundingBox();const q=e.boundingBox.distanceToPoint(m.worldToLocal(_fv.copy(cam.position))),l=q>(o.lejos?D-6:D)||!!window.__lod;if(l!==o.lejos){o.lejos=l;l?e.setDrawRange(o.n,o.l):e.setDrawRange(0,o.n)}}}}
+/* el espejo del agua es chico y ondulado: ahí todos los lugares van aligerados */
+export function lugaresEspejo(si){for(const [,g] of lmMade){const L=g.userData.lods;if(L)for(const m of L){const o=m.userData.lod;if(!o.lejos)si?m.geometry.setDrawRange(o.n,o.l):m.geometry.setDrawRange(0,o.n)}}}
+let nLod=0;const _fv=new THREE.Vector3();
 const dragons=new Map();try{window.__dragons=dragons}catch(e){}
 const obra=new Map();let dObra=null;
 /* obras en marcha (lugares, dragones y los que aún se funden): las consulta la sonda para medir en reposo */
@@ -102,9 +107,9 @@ export function updateLandmarks(ps){
   for(const [,g] of lmMade){const L=g.userData.solido;if(!L)continue;const v=Math.abs(g.position.z-P.pz)-62<scene.fog.far+6;if(v!==g.userData.cerca){g.userData.cerca=v;for(const m of L)m.visible=v}}
   /* a más de 100 m se dibuja el tramo aligerado del índice (aligera, en lm-parts.js) */
   /* distancia a la caja de cada malla, no a su esfera: el castillo mide más de 200 m. Una de cada ocho por cuadro */
-  nLod++;let il=0;for(const [,g] of lmMade){const L=g.userData.lods;if(L)for(const m of L){if((il++&7)!==(nLod&7))continue;const o=m.userData.lod,e=m.geometry;if(!e.boundingBox)e.computeBoundingBox();const q=e.boundingBox.distanceToPoint(m.worldToLocal(_fv.copy(cam.position))),l=q>(o.lejos?94:100)||!!window.__lod;if(l!==o.lejos){o.lejos=l;l?e.setDrawRange(o.n,o.l):e.setDrawRange(0,o.n)}}}
+  ligeros();
   /* detalle menudo de cada casa: solo a menos de 46 m (se quita a 50 para que no oscile) */
-  for(const [,g] of lmMade){const L=g.userData.finos;if(L)for(const f of L){_fv.set(f.x,0,f.z);g.localToWorld(_fv);const q=Math.hypot(_fv.x-cam.position.x,_fv.z-cam.position.z),v=q<(f.r||46)+(f.m.visible?4:0);if(v!==f.m.visible)f.m.visible=v}}
+  for(const [,g] of lmMade){const L=g.userData.finos;if(L)for(const f of L){_fv.set(f.x,0,f.z);g.localToWorld(_fv);const q=Math.hypot(_fv.x-cam.position.x,_fv.z-cam.position.z),v=q<(f.r||46)*(.4+.6*det())+(f.m.visible?4:0);if(v!==f.m.visible)f.m.visible=v}}
   for(const s of lmG){s.material.opacity=s.userData.base*(.3+.7*S.glowK)}glowMat.uniforms.k.value=S.glowK;
   dragonU.value=P.t;{const d=Math.min(.1,Math.max(0,P.t-tSal));tSal=P.t;saltoPaso(d,lmMade,cam,scene.fog.color,env.night,env.hor,S.X&&S.X.fx?S.X.fx():2,!!(window.UX&&UX.calm&&UX.calm()))}
   /* la cascada bate el agua: ondas que nacen al pie de la caída */

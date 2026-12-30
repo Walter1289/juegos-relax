@@ -158,7 +158,7 @@ function mkFarBoat(i){const g=new THREE.Group(),row=i%2===1,cl=FCLOTH[i%3],M=c=>
     flt=new THREE.Group();g.add(flt);add(flt,new SphereGeometry(.05,7,5),0xd8523c,0,.02,0);add(flt,new CylinderGeometry(.008,.008,.14,4),0xf2efe6,0,.1,0);bake(flt,{vc:true,mat:FBM})}
   bake(tool,{vc:true,mat:FBM});
   const glow=new THREE.Sprite(new THREE.SpriteMaterial({map:glowTex,color:0xffc77a,blending:THREE.AdditiveBlending,depthWrite:false,transparent:true,opacity:0}));glow.scale.set(2.6,2.6,1);glow.position.set(0,1.3,-2.7);g.add(glow);
-  articula(g,{une:true,radio:6});g.userData={ph:Math.random()*6,row,f,ub,arms,tool,line,flt,glow,tug:6+Math.random()*8,tk:0};scene.add(g);return g}
+  articula(g,{une:true,radio:6,celda:.045,lejos:34});g.userData={ph:Math.random()*6,row,f,ub,arms,tool,line,flt,glow,tug:6+Math.random()*8,tk:0};scene.add(g);return g}
 /* brazo como cilindro unidad que se estira del hombro a la mano (en coordenadas del torso) */
 function aimArm(a,ub,f,T){_fb.copy(T).sub(f.position).applyQuaternion(_fq.copy(f.quaternion).invert()).sub(ub.position).applyQuaternion(_fq.copy(ub.quaternion).invert()).sub(a.s);
   const L=Math.min(.62,_fb.length());a.m.position.copy(a.s);a.m.scale.y=L;a.m.quaternion.setFromUnitVectors(_fy,_fb.normalize())}

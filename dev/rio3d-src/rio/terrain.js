@@ -1,6 +1,7 @@
 /* Terreno en streaming: reconstruye la malla y las instancias por ventana (generador por filas) alrededor del jugador. */
 import {mergeGeometries} from 'three/examples/jsm/utils/BufferGeometryUtils.js';
 import {sinEspejo} from '../reflejo.js';
+import {det} from '../nivel.js';
 import {avanza,marca} from '../traza.js';
 import {sombrasSucias} from '../sombras.js';
 import * as THREE from 'three';
@@ -115,6 +116,7 @@ const sube=(m,n)=>{m.count=n;m.visible=n>0;   /* con cero copias three prepara e
 export function cullInstances(cam,fogFar){
   cam.getWorldPosition(_cp);cam.getWorldQuaternion(_cq);
   for(const s of DEN){const e=enEscena(s);if(e!==s.userData.enE){s.userData.enE=e;cullDirty=true}}
+  const dk=det()**2;if(dk!==_ld){_ld=dk;cullDirty=true}
   if(!cullDirty&&_cp.distanceToSquared(_lp)<6&&Math.abs(_cq.dot(_lq))>.9997&&Math.abs(fogFar-_lf)<8)return;
   marca('plantas');cullDirty=false;_lp.copy(_cp);_lq.copy(_cq);_lf=fogFar;
   /* frustum ensanchado (margen para giros rápidos) */
@@ -141,7 +143,7 @@ export function cullInstances(cam,fogFar){
       if(!vis)continue;
       /* las que quedan fuera del alcance del espejo van al final: él dibuja solo las primeras */
       if(d2>ESPJ2){TARDE[nt++]=i;continue}
-      mete(o,i,rem&&d2>REMOTO2?2:lej&&d2>(JUN.has(mesh)?26*26:SAK.has(mesh)?30*30:LEJOS2))}
+      mete(o,i,rem&&d2>REMOTO2*dk?2:lej&&d2>(JUN.has(mesh)?26*26:SAK.has(mesh)?30*30:LEJOS2)*dk)}
     mesh.userData.nE=k;if(lej)lej.userData.nE=kl;if(rem)rem.userData.nE=kr;if(mate)mate.userData.nE=km;
     for(let q=0;q<nt;q++)mete(TARDE[q]*16,TARDE[q],rem?2:!!lej);
     sube(mesh,k);if(lej)sube(lej,kl);if(rem)sube(rem,kr);if(mate)sube(mate,km);
@@ -170,7 +172,7 @@ export function plantasEspejo(si){if(si){GUA.length=0;const q=(o,g)=>{if(!o||!o.
     for(const m of CR.keys()){const l=LEJ.get(m);q(m,l&&l.geometry);q(l);q(LEJ2.get(m));q(PAIR.get(m))}
     const z=j=>-tPos[j*COLS*3+2],c=-_cp.z;let a=FR.a,b=FR.b;while(a<b&&z(a)<c-125)a++;while(b>a&&z(b)>c+125)b--;tramo(a,b)}
   else{for(const [o,n,g] of GUA){o.count=n;o.geometry=g;o.visible=true}GUA.length=0;tramo(FR.a,FR.b)}}
-let _lf=0;
+let _lf=0,_ld=1;
 let rbGen=null,rbAs=0,rbDone=false;
 export function ensureTerrain(px,pz,buildFoam){
   const as=Math.floor(-pz/(DZ*BLOCK))*DZ*BLOCK,ax=Math.round(px/(DX*BLOCK))*DX*BLOCK;

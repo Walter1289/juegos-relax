@@ -165,13 +165,20 @@ export function* fundeLM(g){
 /* Versión para lejos: los vértices que caen en la misma celda (22 cm; 75 cm en musgo y matas, que son bultos blandos) y miran al mismo lado se juntan en uno, y las caras que quedan sin área se van
    (barandas, hojas, molduras que a 100 m miden menos de un píxel). Usa los mismos vértices: solo añade otro índice detrás del completo, y landmarks.js elige
    qué tramo se dibuja. Ni mallas ni órdenes nuevas. */
-function* aligera(g,L=g.userData.solido||[]){for(const m of L){const G=m.geometry,ix=G.index,n0=ix?ix.count:0;if(n0<4500||m.material.transparent||m.userData.lod)continue;yield;
-  const CEL=m.material.defines&&'VEG'in m.material.defines?.75:.22,p=G.attributes.position.array,q=G.attributes.normal.array,nv=p.length/3,M=new Map(),rep=new Uint32Array(nv),cel=new Float64Array(nv);
-  for(let i=0,j=0;i<nv;i++,j+=3){if(i%4000===3999)yield;const c=(Math.round(p[j]/CEL)+2048)*16777216+(Math.round(p[j+1]/CEL)+2048)*4096+Math.round(p[j+2]/CEL)+2048,x=q[j],y=q[j+1],z=q[j+2],a=Math.abs(x),b=Math.abs(y),d=Math.abs(z),k=c*8+(b>=a&&b>=d?(y>0?0:1):a>d?(x>0?2:3):z>0?4:5);
+function* aligera(g,L=g.userData.solido||[]){const T=[];for(const m of L){T.push(...parte(g,m));yield}for(const m of T){const G=m.geometry,ix=G.index,n0=ix?ix.count:0;if(n0<4500||m.material.transparent||m.userData.lod)continue;yield;
+  const CEL=m.material.defines&&'VEG'in m.material.defines?.75:.22,p=G.attributes.position.array,q=G.attributes.normal.array,nv=p.length/3,M=new Map(),rep=new Uint32Array(nv),cel=new Float64Array(nv),I=ix.array;
+  for(let e=0;e<n0;e++){if(e%9000===8999)yield;const i=I[e];if(cel[i])continue;const j=i*3,c=(Math.round(p[j]/CEL)+2048)*16777216+(Math.round(p[j+1]/CEL)+2048)*4096+Math.round(p[j+2]/CEL)+2049,x=q[j],y=q[j+1],z=q[j+2],a=Math.abs(x),b=Math.abs(y),d=Math.abs(z),k=c*8+(b>=a&&b>=d?(y>0?0:1):a>d?(x>0?2:3):z>0?4:5);
     cel[i]=c;const r=M.get(k);if(r===undefined){M.set(k,i);rep[i]=i}else rep[i]=r}
-  yield;const I=ix.array,out=[];for(let i=0;i<n0;i+=3){if(i%24000===0)yield;const a=I[i],b=I[i+1],c=I[i+2],A=cel[a],B=cel[b],C=cel[c];if(A!==B&&B!==C&&A!==C)out.push(rep[a],rep[b],rep[c])}
+  yield;const out=[];for(let i=0;i<n0;i+=3){if(i%24000===0)yield;const a=I[i],b=I[i+1],c=I[i+2],A=cel[a],B=cel[b],C=cel[c];if(A!==B&&B!==C&&A!==C)out.push(rep[a],rep[b],rep[c])}
   if(out.length>n0*.75)continue;const J=new Uint32Array(n0+out.length);J.set(I);J.set(out,n0);G.setIndex(new THREE.BufferAttribute(J,1));G.setDrawRange(0,n0);if(!G.boundingSphere)G.computeBoundingSphere();
   m.userData.lod={n:n0,l:out.length,lejos:false};(g.userData.lods||(g.userData.lods=[])).push(m)}}
+/* una malla grande y larga (la aldea entera, el castillo) nunca queda fuera de cámara ni "lejos": se reparte en tramos de unos 28 m a lo largo.
+   Cada tramo lleva su índice y su caja, y comparten los vértices en la GPU; lo que queda a la espalda deja de calcularse */
+function parte(g,m){const G=m.geometry,ix=G.index;if(!ix||ix.count<21000||m.userData.lod||m.userData.tramo||m.material.transparent)return[m];if(!G.boundingBox)G.computeBoundingBox();const B=G.boundingBox,sx=B.max.x-B.min.x,sz=B.max.z-B.min.z,e=sx>sz?0:2,l=Math.max(sx,sz),K=Math.min(4,Math.round(l/28));if(K<2)return[m];
+  const p=G.attributes.position.array,I=ix.array,o0=e?B.min.z:B.min.x,S=Array.from({length:K},()=>[]);for(let i=0;i<ix.count;i+=3){const c=(p[I[i]*3+e]+p[I[i+1]*3+e]+p[I[i+2]*3+e])/3;S[Math.max(0,Math.min(K-1,(c-o0)/l*K|0))].push(I[i],I[i+1],I[i+2])}
+  const R=[];S.forEach(s=>{if(!s.length)return;const n=new THREE.BufferGeometry();for(const a of Object.keys(G.attributes))n.setAttribute(a,G.attributes[a]);n.setIndex(new THREE.BufferAttribute(new Uint32Array(s),1));const b=new THREE.Box3();for(const i of s)b.expandByPoint(_v.set(p[i*3],p[i*3+1],p[i*3+2]));n.boundingBox=b;n.boundingSphere=b.getBoundingSphere(new THREE.Sphere());
+    const w=R.length?new THREE.Mesh(n,m.material):m;if(R.length){w.position.copy(m.position);w.quaternion.copy(m.quaternion);w.scale.copy(m.scale);w.layers.mask=m.layers.mask;w.castShadow=m.castShadow;w.receiveShadow=m.receiveShadow;w.renderOrder=m.renderOrder;w.frustumCulled=m.frustumCulled;w.visible=m.visible;Object.assign(w.userData,m.userData);m.parent.add(w)}else m.geometry=n;w.userData.tramo=true;R.push(w)});
+  const so=g.userData.solido;if(so&&so.includes(m))so.push(...R.slice(1));return R}
 /* también las mallas grandes que no pasan por fundeLM (el castillo llega fundido de batch.js) */
 export function* aligeraTodo(g){const L=[],F=a=>a&&a.array instanceof Float32Array;g.traverse(m=>{if(m.isMesh&&!m.isInstancedMesh&&!m.isSkinnedMesh&&!m.material.isShaderMaterial&&m.geometry.index&&F(m.geometry.attributes.normal)&&F(m.geometry.attributes.position))L.push(m)});yield* aligera(g,L)}
 export function disposeLM(g){aoSuelta(g);const sh=new Set([glowMat,reedM.material]);

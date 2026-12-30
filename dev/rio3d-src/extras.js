@@ -1,3 +1,4 @@
+import {DET} from './nivel.js';
 import * as THREE from 'three';
 import {openAlbum} from './album.js';
 import {openSellos,sellosCount} from './sellos.js';
@@ -48,19 +49,22 @@ export function initExtras(C){
   /* Meta: 30 cuadros parejos con el paisaje completo, no 60 a costa de quitar sombras y reflejos.
      Escalera de mejor a peor: primero cede solo nitidez, hasta 1×; luego el brillo fino y la niebla cercana (1), y al final sombras, reflejo,
      refracción y oclusión (0). Nada que se note de golpe —como la transparencia del agua— se va mientras quede nitidez que ceder. */
-  const ESCA=[];for(let i=LV.length-1;i>=2;i--)if(LV[i]<=dpr+.001)ESCA.push([LV[i],2]);if(!ESCA.length)ESCA.push([Math.min(1.1,dpr),2]);else ESCA.push([1.1,2]);ESCA.push([1,2],[1,1],[1,0],[.85,0]);
+  /* cada peldaño: [nitidez, efectos, detalle por distancia (nivel.js)]. Entre 1,5× y 1,25× se acercan las versiones ligeras: ahorra geometría, que en una
+     tableta es la mitad del tiempo, y se nota menos que perder píxeles */
+  const ESCA=[];for(const [r,k] of[[2,1],[1.75,1],[1.5,1],[1.5,.7],[1.25,.7],[1.25,.5]])if(r<=dpr+.001)ESCA.push([r,2,k]);if(!ESCA.length)ESCA.push([Math.min(1.1,dpr),2,1],[Math.min(1.1,dpr),2,.6]);else ESCA.push([1.1,2,.5]);ESCA.push([1,2,.5],[1,1,.5],[1,0,.5],[.85,0,.5]);
   let qmode=ls.get('rio3d-q','auto'),paso=0,techo=0,ema=1/60,tAcc=0,cool=5,good=0,bad=0,subio=-1e9,curRatio=0,quieto=0;
   /* punto de partida: una tableta tiene unas tres veces los píxeles de un teléfono, así que se empieza por cantidad de píxeles y no por densidad.
      Lo que cada equipo aguantó la última vez se recuerda (por tamaño de pantalla) para no empezar siempre lento */
   const pant=[innerWidth,innerHeight].sort((a,b)=>a-b).join('x');
   while(paso<ESCA.length-1&&ESCA[paso+1][1]===2&&(ESCA[paso][0]>1.75||innerWidth*innerHeight*ESCA[paso][0]**2>1.5e6))paso++;
-  try{const g=JSON.parse(ls.get('rio3d-auto31','null'));if(g&&g.p===pant&&g.i>=0&&g.i<ESCA.length)paso=g.i}catch(e){}
-  const recuerda=()=>{ls.set('rio3d-auto31',JSON.stringify({p:pant,i:paso}))};
+  try{const g=JSON.parse(ls.get('rio3d-auto32','null'));if(g&&g.p===pant&&g.i>=0&&g.i<ESCA.length)paso=g.i}catch(e){}
+  const recuerda=()=>{ls.set('rio3d-auto32',JSON.stringify({p:pant,i:paso}))};
   const FIX={hi:2,mid:1.25,lo:.85},FXF={hi:2,mid:1,lo:0};
   X.fx=()=>X.photo?2:window.__fxM!=null?window.__fxM:qmode==='auto'?ESCA[paso][1]:FXF[qmode]!=null?FXF[qmode]:2;
   X.low=()=>X.fx()===0;
   const ratioFor=()=>X.photo?Math.min(dpr,1.75):qmode==='auto'?ESCA[paso][0]:Math.min(FIX[qmode]||1,dpr);
-  function applyRatio(){const r=ratioFor();if(Math.abs(r-curRatio)>.01){curRatio=r;R.setPixelRatio(r);R.setSize(innerWidth,innerHeight,false);rtSize()}}
+  const DETF={hi:1,mid:.7,lo:.5};X.det=()=>X.photo?1:qmode==='auto'?ESCA[paso][2]:DETF[qmode]||1;X.peldano=()=>qmode==='auto'?paso+1+' de '+ESCA.length+' ('+ESCA[paso][0]+'×, detalle '+ESCA[paso][2]+')':'fijo '+qmode;
+  function applyRatio(){DET.k=X.det();const r=ratioFor();if(Math.abs(r-curRatio)>.01){curRatio=r;R.setPixelRatio(r);R.setSize(innerWidth,innerHeight,false);rtSize()}}
   /* Ritmo: un equipo que tarda entre 17 y 33 ms alterna cuadros de 16 y de 33 y se siente a tirones; se fija en uno de cada dos.
      En ese modo, la vuelta que se salta sirve para mirar si la GPU ya había terminado: si casi siempre es así, sobra tiempo. */
   let cu=0,la=0,espera=10,solto=-1e9,fijo=false,cerca=null,nV=0,nL=0;const gl2=R.getContext(),medible=!/[?&]medir=/.test(location.search);

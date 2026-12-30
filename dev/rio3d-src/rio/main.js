@@ -28,6 +28,7 @@ import {sm} from './util.js';
 import {updateFireflies} from './fireflies.js';
 import {placeBoat,updatePaddles,updateCharacter,bowLight,blGlow,bl,lanchero,uneCanoa} from './boat.js';
 import {ticArticula} from './articula.js';
+import {det} from '../nivel.js';
 import {updateRipples,spawnRipple} from './ripples.js';
 import './input.js';
 import {pollPad} from './ctlui.js';
@@ -52,7 +53,7 @@ import './lm-parts.js';
 import './lm-build.js';
 import {cineStep} from './cine.js';
 import {updateCamera,setCam} from './camera.js';
-import {updateLandmarks} from './landmarks.js';
+import {updateLandmarks,lugaresEspejo} from './landmarks.js';
 import {buildFoam,foamMat,foam} from './shore.js';
 import {updateCritters,updateFish,updateFauna,fish,wbirds} from './fauna.js';
 import {updateOrilla,updateRocks,updateFarBoats,updateMassifs,massMistMat,rockAt,RCELL,farBoats} from './scenery.js';
@@ -72,7 +73,8 @@ const tierraEn=(x,z)=>{const s=-z;if(Math.abs(x-cx(s))-hw(s)>-1.3)return true;if
   for(const [a,b,r] of _pr)if((x-a)*(x-a)+(z-b)*(z-b)<r)return true;return false};
 let last=performance.now();
 /* cada cuántos fotogramas se rehace el espejo: lejos de la orilla el agua ocupa poco y cambia despacio */
-const cadencia=(q,pz)=>{const d=pz?0:Math.abs(cam.position.x-cx(-cam.position.z))-hw(-cam.position.z);return(q===2?3:4)+(d>9?3:d>3?1:0)};
+const cadencia=(q,pz)=>{const d=pz?0:Math.abs(cam.position.x-cx(-cam.position.z))-hw(-cam.position.z);return(q===2?3:4)+(det()<.6?1:0)+(d>9?3:d>3?1:0)};
+const enEspejo=si=>{plantasEspejo(si);lugaresEspejo(si)};
 function* lejanos(){yield* lmMade.values();for(const b of farBoats.values())yield b&&b.isObject3D?b:null}
 const velo=addVignette(scene);addPaper();siempre(velo);cam.layers.enable(1);const _pv=new THREE.Vector3();let botF=false;
 /* lo que no va en el espejo del agua */
@@ -100,7 +102,7 @@ function frame(now,manual){
   if(!manual)requestAnimationFrame(frame);
   if(PZ.on&&!manual){last=now;return}
   if(!manual&&X.salta(now-last))return;
-  nuevoCuadro();ticArticula();if(medir)medirInicio();if(SONDA&&!manual)sondaPaso(Math.max(0,(now-last)/1000));
+  nuevoCuadro();ticArticula(cam.position);if(medir)medirInicio();if(SONDA&&!manual)sondaPaso(Math.max(0,(now-last)/1000));
   const dt=Math.max(0,Math.min(.05,(now-last)/1000));X.tick(Math.max(0,(now-last)/1000));if(medir&&!manual)medirStep(Math.max(0,(now-last)/1000));last=now;P.t+=dt;pollPad(dt);
   const s=-P.pz;
   stepPlayer(dt,s);
@@ -151,9 +153,9 @@ function frame(now,manual){
   if(medir)medirAntes();
   if(!cr&&(!manual||window.__rfTest)){let y=0,dm=17,pz=null;for(const [,g] of lmMade){const A=g.userData.plano;if(!A||g.userData.job)continue;for(const m of A){m.getWorldPosition(_pv);const d=Math.hypot(_pv.x-cam.position.x,_pv.z-cam.position.z);if(d<dm&&cam.position.y>_pv.y&&cam.position.y-_pv.y<9){dm=d;y=_pv.y;pz=[_pv.x,_pv.z,Math.max(m.scale.x,m.scale.z)]}}}
     if(pz)causeEstanque(pz[0],pz[1],pz[2],y);else causeRio(-cam.position.z,cx,hw,0);
-    const q=X.fx?X.fx():2;espejo(R,scene,cam,dt,q===0||window.__sinRf||(medir&&sinReflejo())||!SHU.shMap.value?null:y,cadencia(q,pz),dir,130,lejanos(),plantasEspejo)}
+    const q=X.fx?X.fx():2;espejo(R,scene,cam,dt,q===0||window.__sinRf||(medir&&sinReflejo())||!SHU.shMap.value?null:y,cadencia(q,pz),dir,130,lejanos(),enEspejo)}
   if(!cr&&(!manual||window.__rfTest)&&SHU.shMap.value)sumergido(R,scene,cam,dt,(!X.fx||X.fx()>0)&&!window.__sinRfr,dir);
-  if(!manual){X.render();X.valla();sombrasListas();if(medir)medirDespues();if(SONDA)sondaMide(()=>sumergido(R,scene,cam,0,true,dir),()=>espejo(R,scene,cam,0,0,1,dir,130,lejanos(),plantasEspejo))}
+  if(!manual){X.render();X.valla();sombrasListas();if(medir)medirDespues();if(SONDA)sondaMide(()=>sumergido(R,scene,cam,0,true,dir),()=>espejo(R,scene,cam,0,0,1,dir,130,lejanos(),enEspejo))}
 }
 /* ---------- enlace con los extras (calidad, modo foto, diario con fotos, ajustes) ---------- */
 const X=initExtras({R,scene,cam,canvas,el,toast,P,LM,lmFound,lmPos,LMS,mkLantern,cx,hw,lmType,A,hash,spawnRipple,SEAS,seasonIdx,
