@@ -165,13 +165,15 @@ export function* fundeLM(g){
 /* Versión para lejos: los vértices que caen en la misma celda (22 cm; 75 cm en musgo y matas, que son bultos blandos) y miran al mismo lado se juntan en uno, y las caras que quedan sin área se van
    (barandas, hojas, molduras que a 100 m miden menos de un píxel). Usa los mismos vértices: solo añade otro índice detrás del completo, y landmarks.js elige
    qué tramo se dibuja. Ni mallas ni órdenes nuevas. */
-function* aligera(g){for(const m of g.userData.solido||[]){const G=m.geometry,ix=G.index,n0=ix?ix.count:0;if(n0<4500||m.material.transparent||m.userData.lod)continue;yield;
+function* aligera(g,L=g.userData.solido||[]){for(const m of L){const G=m.geometry,ix=G.index,n0=ix?ix.count:0;if(n0<4500||m.material.transparent||m.userData.lod)continue;yield;
   const CEL=m.material.defines&&'VEG'in m.material.defines?.75:.22,p=G.attributes.position.array,q=G.attributes.normal.array,nv=p.length/3,M=new Map(),rep=new Uint32Array(nv),cel=new Float64Array(nv);
   for(let i=0,j=0;i<nv;i++,j+=3){if(i%4000===3999)yield;const c=(Math.round(p[j]/CEL)+2048)*16777216+(Math.round(p[j+1]/CEL)+2048)*4096+Math.round(p[j+2]/CEL)+2048,x=q[j],y=q[j+1],z=q[j+2],a=Math.abs(x),b=Math.abs(y),d=Math.abs(z),k=c*8+(b>=a&&b>=d?(y>0?0:1):a>d?(x>0?2:3):z>0?4:5);
     cel[i]=c;const r=M.get(k);if(r===undefined){M.set(k,i);rep[i]=i}else rep[i]=r}
   yield;const I=ix.array,out=[];for(let i=0;i<n0;i+=3){if(i%24000===0)yield;const a=I[i],b=I[i+1],c=I[i+2],A=cel[a],B=cel[b],C=cel[c];if(A!==B&&B!==C&&A!==C)out.push(rep[a],rep[b],rep[c])}
   if(out.length>n0*.75)continue;const J=new Uint32Array(n0+out.length);J.set(I);J.set(out,n0);G.setIndex(new THREE.BufferAttribute(J,1));G.setDrawRange(0,n0);if(!G.boundingSphere)G.computeBoundingSphere();
   m.userData.lod={n:n0,l:out.length,lejos:false};(g.userData.lods||(g.userData.lods=[])).push(m)}}
+/* también las mallas grandes que no pasan por fundeLM (el castillo llega fundido de batch.js) */
+export function* aligeraTodo(g){const L=[],F=a=>a&&a.array instanceof Float32Array;g.traverse(m=>{if(m.isMesh&&!m.isInstancedMesh&&!m.isSkinnedMesh&&!m.material.isShaderMaterial&&m.geometry.index&&F(m.geometry.attributes.normal)&&F(m.geometry.attributes.position))L.push(m)});yield* aligera(g,L)}
 export function disposeLM(g){aoSuelta(g);const sh=new Set([glowMat,reedM.material]);
   g.traverse(o=>{if(o.isInstancedMesh&&o.userData.keep){o.dispose();return}
     if(o.geometry)o.geometry.dispose();const ms=o.material?(Array.isArray(o.material)?o.material:[o.material]):[];ms.forEach(x=>{if(!sh.has(x)&&!x.userData.comp)x.dispose()})});

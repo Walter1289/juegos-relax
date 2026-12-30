@@ -6,7 +6,7 @@ import {sombrasSucias} from '../sombras.js';
 import * as THREE from 'three';
 import {vn,hash,sm} from './util.js';
 import {fbm,warp,patch} from '../noise.js';
-import {alza,COLS,ROWS,BACK,DX,DZ,bambooAt,bambooClear,muelleAt,gardenAt,forestAt,H,cx,hw,SE,clearAt,castleClear,castleMask,BLOCK} from './world.js';
+import {alza,COLS,ROWS,BACK,DX,DZ,bambooAt,bambooClear,bambuHondo,muelleAt,gardenAt,forestAt,H,cx,hw,SE,clearAt,castleClear,castleMask,BLOCK} from './world.js';
 import {tmp,cBed,cG1,cG2,cSand,cHi,cTop,cBam,cSeasG,cGold,cGold2,cPetal,cGravel,MAXT,V3,Q,UP,S3,M4,crownM,trunkM,BLOS,SBLOS,SBBLOS,BRD,umbM,UMB,pineM,PINE,bushM,BBLOS,BUSH,bambM,BAMB,bleafM,BLEAF,reedM,REED,padM,lotM,tPos,tCol,tSue,tGeo,LEJ,LEJ2,sakM} from './props.js';
 let anchor={a:1e9,b:1e9};
 const cSnA=new THREE.Color('#dfe8f2'),cSnB=new THREE.Color('#cfdcec');   // invierno: sombras azuladas de la nieve en lugar de flores doradas
@@ -71,8 +71,8 @@ function* rebuild(ax,as){
       const ox=(hash(x,s+9)-.5)*DX,oz=(hash(s,x+9)-.5)*DZ,sc=.7+hash(x+8,s)*.9+ga*.3;V3.set(x+ox,H(x+ox,s+oz)-.1,-(s+oz));Q.setFromAxisAngle(UP,hash(s,x)*6.28);S3.set(sc*1.2,sc,sc*1.1);M4.compose(V3,Q,S3);
       stM(bushM,nb,M4);stC(bushM,nb,tmp.set(ga>.25&&hash(x,s+5)<.55?SBBLOS[(hash(x,s)*4)|0]:BUSH[(hash(s,x+2)*4)|0]));nb++}}
   for(let j=0;j<ROWS;j++){if(j%5===0)yield;const s=s0+j*DZ,bam=bambooAt(s);if(bam<.02)continue;
-    for(let i=0;i<COLS;i++){const x=x0+i*DX,c0=cx(s),d=Math.abs(x-c0)-hw(s);if(d<.3||d>26||nk>=2790)continue;
-      for(let q=0;q<2;q++){if(hash(x*3.7+q*5,s*2.9+q)>bam*(1.05-d*.012))continue;
+    for(let i=0;i<COLS;i++){const x=x0+i*DX,c0=cx(s),d=Math.abs(x-c0)-hw(s);if(d<.3||d>62||nk>=2790||d>26&&!bambuHondo(x,s))continue;
+      for(let q=0;q<2;q++){if(hash(x*3.7+q*5,s*2.9+q)>bam*(d>26?.42:1.05-d*.012))continue;
         const ox=(hash(x+q,s+3)-.5)*DX,oz=(hash(s+q,x+3)-.5)*DZ,xx=x+ox,zz=s+oz,hh=11+hash(xx,zz)*12,sc=.8+hash(zz,xx)*.6,tl=.05+hash(xx*2,zz)*.14,sg=xx>c0?1:-1,y0=H(xx,zz)-.3;if(bambooClear(xx,zz))continue;
         V3.set(xx,y0,-zz);Q.setFromAxisAngle(new THREE.Vector3(0,0,1),sg*tl);S3.set(sc,hh,sc);M4.compose(V3,Q,S3);stM(bambM,nk,M4);stC(bambM,nk,tmp.set(patch(BAMB,xx*.06,zz*.06,hash(xx,zz+1))));
         const tx=xx-sg*Math.sin(tl)*hh,ty=y0+Math.cos(tl)*hh;V3.set(tx,ty,-zz);Q.identity();const ls=1.5+hash(zz,xx+4)*1.6;S3.set(ls,ls,ls);M4.compose(V3,Q,S3);stM(bleafM,nk,M4);stC(bleafM,nk,tmp.set(BLEAF[(hash(xx+2,zz)*4)|0]));nk++}}}

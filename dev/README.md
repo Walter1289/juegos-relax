@@ -364,3 +364,11 @@ El sendero del bambú ya no termina en un claro: sube por una escalinata de pied
 - Dojo con la cascada vecina a la vista: 413 → 332 mil triángulos.
 - **`rio/lm-muelle.js`**: `muelle()` (embarcadero tabla por tabla, pilotes con línea de agua, amarras, peldaños) y `barca()` (sampán de tablas, también en `lm-edo.js`). El piso se ajusta al terreno: la altura queda en `dk.userData.DY` y la de los ojos en `dk.userData.ojo`. El fondo interior de la barca va por encima del agua. `muelleAt` (world.js) quita juncos y nenúfares.
 - **Puente** (`lm-puente.js`): tablero de 144 tablas, balaustres a plomo, pilas de sillería (`pila`), chōchin en el pabellón y hojas de arce o pétalos (`caida`). Las piezas de `Acopio` llevan `userData.sinPatina`.
+
+## Santuario del bambú y casa del samurái (V 0.180)
+
+- **`rio/lm-take.js`**: `escalera` y `terraza` (losas sueltas con musgo en las juntas), `pajizo` (tejado de paja por hiladas), `capilla`, `torreCampana`. `lm-nara.js` los coloca; el embarcadero es el de `lm-muelle.js`.
+- **`bambuH`** (`world.js`): corta la ladera a ras de la escalinata y la terraza; antes el terreno enterraba el santuario. `bambooPath` mide con `H0` (terreno sin cortar): con `H` se llamaría a sí misma. `bambuHondo` deja que el bambú suba por detrás.
+- **Cañas** (`props.js`): redondas y con nudos en textura; a más de 28 m, prisma de cuatro caras.
+- **`rio/lm-buke.js`**: casa del samurái completa (tatamis sueltos, `pintura()` para las puertas, tokonoma, repisas, cielo de varillas, shoji). `papel()` sale de `lm-te.js`.
+- **`aligeraTodo`** (`lm-parts.js`): el castillo también tiene versión para lejos (`obraLM` y `landmarks.js`). La distancia se mide a la caja de cada malla.

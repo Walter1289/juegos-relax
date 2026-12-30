@@ -31,7 +31,11 @@ const dojC=new Map();
 function dojoH(k,x,s,h){const I=casInfo(k),wx=x-I.x0,wz=I.s0-s,z=I.hw0+19-I.side*(wx*I.ca+wz*I.sa),xg=-wx*I.sa+wz*I.ca;if(xg<-50||xg>50||z<-20||z>14)return h;
   let y=dojC.get(k);if(y===undefined){const l=I.side*(I.hw0+19);y=H0(I.x0+l*I.ca,I.s0-l*I.sa)+.94;dojC.set(k,y)}
   if(h<=y)return h;const d=Math.hypot(Math.min(Math.max(-38.6-xg,xg+17,0),Math.max(9-xg,xg-38.2,0)),Math.max(-8.6-z,z-11,0));return h+(y-h)*(1-sm(3,9,d))}
-export function H(x,s){alza.v=0;const h=H0(x,s),k=Math.round((s-240)/260);if(lmType(k)===5)return Math.abs(s-lmPos(k))>56?h:dojoH(k,x,s,h);if(lmType(k)!==6||Math.abs(s-lmPos(k))>78)return h;
+/* bosque de bambú (tipo 8): la ladera se corta a ras de la escalinata y de la terraza del santuario; detrás vuelve a subir */
+function bambuH(k,x,s,h){const I=bambooPath(k),u=x-I.x0,v=I.s0-s,L=I.lay,uu=I.sd*(u*I.ca+v*I.sa)-I.w,dz=Math.abs(-u*I.sa+v*I.ca-L.zA);if(uu<L.U0-3||uu>L.uP0+L.TD+16||dz>20)return h;
+  const T=(uu<L.uL0?L.yb+Math.max(0,uu-L.U0)/L.T1*L.rise:uu<L.uL1?L.yL:uu<L.uP0?L.yL+(uu-L.uL1)/L.T2*L.rise:L.PY)-.35;if(h<=T)return h;
+  const an=4.4+4.6*sm(L.uP0-3.5,L.uP0-.5,uu),d=Math.hypot(Math.max(0,uu-(L.uP0+L.TD+3)),Math.max(0,dz-an));const y=h+(T-h)*(1-sm(0,9,d))*sm(L.U0-3,L.U0,uu);alza.v=y-h;return y}
+export function H(x,s){alza.v=0;const h=H0(x,s),k=Math.round((s-240)/260);if(lmType(k)===8)return Math.abs(s-lmPos(k))>46?h:bambuH(k,x,s,h);if(lmType(k)===5)return Math.abs(s-lmPos(k))>56?h:dojoH(k,x,s,h);if(lmType(k)!==6||Math.abs(s-lmPos(k))>78)return h;
   const I=casInfo(k),wx=x-I.x0,wz=I.s0-s,l=I.hw0+3.6,lx=wx*I.ca+wz*I.sa-l,lz=-wx*I.sa+wz*I.ca;if(lx<2||lx>150)return h;
   let y=pozC.get(k);if(y===undefined){y=H0(I.x0+l*I.ca,I.s0-l*I.sa)+.85;pozC.set(k,y)}
   const ex=(lx-10.4)/6,ez=lz/4.7,e=ex*ex+ez*ez;if(e<=1.6)return h>y?h+(y-h)*(1-sm(.75,1.5,e)):h;
@@ -82,7 +86,7 @@ export const setCaminoOn=v=>{CAMV=v};
    (coordenadas locales del lugar, x ya con el lado; u = distancia al borde del agua). La altura de la terraza sigue al terreno de detrás. */
 const bpC=new Map();
 export function bambooPath(k){let I=bpC.get(k);if(!I){const s0=lmPos(k),a=tanAng(s0),sd=hash(k,9)>.5?1:-1,w=hw(s0),x0=cx(s0),ca=Math.cos(a),sa=Math.sin(a),
-  gyL=(u,z)=>{const lx=sd*(w+u);return H(x0+lx*ca-z*sa,s0-(lx*sa+z*ca))},lat=u=>sd*(w+u),
+  gyL=(u,z)=>{const lx=sd*(w+u);return H0(x0+lx*ca-z*sa,s0-(lx*sa+z*ca))},lat=u=>sd*(w+u),
   zA=-2.6,U0=21,T1=.58,T2=.52,LD=2.4,TD=11.5,RS=.21,yb=gyL(U0,zA);
   const mk=rt=>{const n=Math.max(8,Math.ceil(rt/RS)),n1=Math.ceil(n*.55),n2=n-n1,uL0=U0+n1*T1,uL1=uL0+LD,uP0=uL1+n2*T2;return{zA,U0,T1,T2,LD,TD,n1,n2,uL0,uL1,uP0,rise:rt/n,rt,yb,yL:yb+n1*rt/n,PY:yb+rt}};
   let rt=3.6;for(let it=0;it<3;it++){const L=mk(rt);let mx=-9;for(let du=0;du<=TD;du+=2.5)for(let dz=-6;dz<=6;dz+=3)mx=Math.max(mx,gyL(L.uP0+du,zA+dz));rt=Math.min(7.5,Math.max(3.6,mx+.4-yb))}
@@ -90,8 +94,8 @@ export function bambooPath(k){let I=bpC.get(k);if(!I){const s0=lmPos(k),a=tanAng
   I={s0,sd,w,lay,x0:cx(s0),ca,sa,pts,wp:pts.concat([[lat(lay.uP0),zA]]),end:[lat(lay.uP0+3.0),zA,3.9]};bpC.set(k,I)}return I}
 export function bambooClear(x,s){const kc=Math.round((s-240)/260);for(let k=kc-1;k<=kc+1;k++){if(lmType(k)!==8)continue;const I=bambooPath(k);if(Math.abs(s-I.s0)>40)continue;
   const u=x-I.x0,v=I.s0-s,lx=u*I.ca+v*I.sa,lz=-u*I.sa+v*I.ca,L=I.lay,uu=I.sd*lx-I.w;
-  if(uu>L.U0-4&&uu<L.uP0+L.TD+10&&Math.abs(lz-L.zA)<(uu>L.uP0-2?10:3.4))return true;
-  if(uu>-9&&uu<10&&Math.abs(lz-I.pts[0][1])<7.5)return true;/* claro frente al muelle: que se vea desde el río de día, de noche y con niebla */
+  if(uu>L.U0-4&&uu<L.uP0+L.TD+2.5&&Math.abs(lz-L.zA)<(uu>L.uP0-2?7.6:3.4))return true;
+  if(uu>-9&&uu<10&&Math.abs(lz-I.pts[0][1])<5.5)return true;/* claro frente al muelle: que se vea desde el río de día, de noche y con niebla */
   if(Math.hypot(lx-I.end[0],lz-I.end[1])<I.end[2]+1.2)return true;
   for(let i=1;i<I.wp.length;i++){const a=I.wp[i-1],b=I.wp[i],dx=b[0]-a[0],dz=b[1]-a[1],t=Math.max(0,Math.min(1,((lx-a[0])*dx+(lz-a[1])*dz)/(dx*dx+dz*dz)));if(Math.hypot(lx-a[0]-dx*t,lz-a[1]-dz*t)<2.4)return true}}return false}
 /* embarcaderos de la aldea (lm-muelle.js): sin juncos ni nenúfares entre las tablas ni bajo la barca */
@@ -100,3 +104,6 @@ export function muelleAt(x,s){const k=Math.round((s-265)/LMS);if(lmType(k)!==2)r
 export const clearAt=(s,d)=>{const kc=Math.round((s-240)/260);/* claro alrededor del dragón, para que ningún árbol lo atraviese */for(let k=kc-1;k<=kc+2;k++)if(lmType(k)===10&&d<19&&Math.abs(dragonS(k)-s)<20)return true;for(let k=kc-1;k<=kc+1;k++){const t=lmType(k);/* claro de la casa del samurái, tras el jardín de sakura */if(t===3&&((d>21&&d<41&&Math.abs(lmPos(k)-s)<12)||(d<41&&Math.abs(lmPos(k)-s)<10.8)))return true;/* y el claro del jardín que se recorre a pie, desde la orilla *//* claro de la plaza de la aldea */if(t===2&&d<27&&Math.abs(lmPos(k)-1-s)<15)return true;if(t===6&&((Math.abs(lmPos(k)-s)<22&&d<27)||(Math.abs(lmPos(k)-s)<8&&d<76)))return true;if(t===5&&d<34&&Math.abs(lmPos(k)-s)<58)return true;/* el dojo, también donde la orilla se curva */if((t===5||t===7)&&Math.abs(lmPos(k)-s)<(t===5?47:12)&&d<(t===5?(CAMV?112:48):20))return true}return false};
 export const forestAt=s=>sm(.4,.55,vn(s*.0022+31,5)*.6+vn(s*.0053+8,2)*.4);
 export const mistAt=s=>{let m=0;const i0=Math.floor(s/650);for(let i=i0-1;i<=i0+1;i++){const c=i*650+250+hash(i,7)*220,w=120+hash(i,8)*70,u=(s-c)/w;m=Math.max(m,Math.exp(-u*u))}return m};
+
+/* detrás y a los lados del santuario el bambú sube por la ladera (en el resto se queda a 26 m del agua) */
+export function bambuHondo(x,s){const k=Math.round((s-265)/LMS);if(lmType(k)!==8)return false;const I=bambooPath(k);if(Math.abs(s-I.s0)>40)return false;const u=x-I.x0,v=I.s0-s;return I.sd*(u*I.ca+v*I.sa)>0&&Math.abs(-u*I.sa+v*I.ca-I.lay.zA)<34}

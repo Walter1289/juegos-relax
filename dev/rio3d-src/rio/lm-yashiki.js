@@ -34,7 +34,7 @@ export function* jardinYashiki(h,gh,k,side,lx,hwv){
       const edge=Math.min(1,Math.min(x-X0,X1-x)/4,(z-Z0+2)/3,(Z1-z)/4);if(nz2(x,z)*.6+edge*.9+(hash(k,i*5+j*3+90)-.5)*.5<.38)continue;
       const a=j*(nx+1)+i,b=a+1,d=a+nx+1,e=d+1;idx.push(a,d,b,b,d,e)}
     yield;const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.Float32BufferAttribute(pos,3));g.setAttribute('color',new THREE.Float32BufferAttribute(col,3));g.setIndex(idx);g.computeVertexNormals();
-    yield;const tp=new THREE.Mesh(g,new THREE.MeshToonMaterial({gradientMap:toonGrad,vertexColors:true}));tp.userData.noMerge=true;h.add(tp)}
+    yield;const tp=new THREE.Mesh(g,veg(new THREE.MeshToonMaterial({gradientMap:toonGrad,vertexColors:true}),'musgo'));tp.userData.noMerge=true;h.add(tp)}
 
   /* ---- camino de losas irregulares ---- */
   yield;const SC=[0x8d8a86,0x9a9791,0x7f8079,0xa09b92];

@@ -15,7 +15,7 @@ import {disposeLM,glowMat} from './lm-parts.js';
 import {saltoPaso} from './salto.js';
 let tSal=0;
 import {buildLM,obraLM} from './lm-build.js';
-import {optimizeLM} from './lm-parts.js';
+import {optimizeLM,aligeraTodo} from './lm-parts.js';
 import {startCine} from './cine.js';
 import {castleStep} from './castle.js';
 import {env} from './env.js';
@@ -32,7 +32,7 @@ import {setOfrendaPend,ofrendaPend} from '../lightmsg.js';
 import {LETTER_FIRST} from '../story.js';
 import {el} from './util.js';
 const T3=a=>a[lang()]||a.es;
-let fallNext=0;const _fv=new THREE.Vector3();
+let fallNext=0;let nLod=0;const _fv=new THREE.Vector3();
 const dragons=new Map();try{window.__dragons=dragons}catch(e){}
 const obra=new Map();let dObra=null;
 /* obras en marcha (lugares, dragones y los que aún se funden): las consulta la sonda para medir en reposo */
@@ -97,11 +97,12 @@ export function updateLandmarks(ps){
   {let nt=null,nk=-1,nd=60;for(let k=k0;k<=k1;k++){const d=Math.abs(lmPos(k)-ps);if(d<nd){nd=d;nt=lmType(k);nk=k}}
     taskTick(nt,(tp,f)=>{try{A.chime(0,2);if(tp===5||(f&&f.ev==='omisoka'))A.bell(tp===5?146.83:220,A.ctx.currentTime+.4,.2,true,0,-3)}catch(e){}},
       {busy:!!S.cine||!!(S.X&&S.X.photo),night:env.night>.5,done:(tp,f)=>{if(nk>=0)startCine(nk,{err:f})}})}
-  for(const [,g] of lmMade){if(g.userData.job){const r=avanza(g.userData.job,'lugar');if(r.done){g.userData.job=null;const t0=performance.now();optimizeLM(g);marca('fundir lugar',performance.now()-t0)}}else if(g.userData.cas)castleStep(g,env.night,.016)}
+  for(const [,g] of lmMade){if(g.userData.job){const r=avanza(g.userData.job,'lugar');if(r.done){g.userData.job=null;if(!g.userData.aligerado){g.userData.aligerado=true;const t0=performance.now();optimizeLM(g);marca('fundir lugar',performance.now()-t0);g.userData.job=aligeraTodo(g)}}}else if(g.userData.cas)castleStep(g,env.night,.016)}
   /* un lugar entero detrás de la niebla ya es del color de la niebla: se omiten sus mallas (los halos de los faroles siguen) */
   for(const [,g] of lmMade){const L=g.userData.solido;if(!L)continue;const v=Math.abs(g.position.z-P.pz)-62<scene.fog.far+6;if(v!==g.userData.cerca){g.userData.cerca=v;for(const m of L)m.visible=v}}
   /* a más de 100 m se dibuja el tramo aligerado del índice (aligera, en lm-parts.js) */
-  for(const [,g] of lmMade){const L=g.userData.lods;if(L)for(const m of L){const o=m.userData.lod,e=m.geometry.boundingSphere,q=m.localToWorld(_fv.copy(e.center)).distanceTo(cam.position)-e.radius,l=q>(o.lejos?94:100)||!!window.__lod;if(l!==o.lejos){o.lejos=l;l?m.geometry.setDrawRange(o.n,o.l):m.geometry.setDrawRange(0,o.n)}}}
+  /* distancia a la caja de cada malla, no a su esfera: el castillo mide más de 200 m. Una de cada ocho por cuadro */
+  nLod++;let il=0;for(const [,g] of lmMade){const L=g.userData.lods;if(L)for(const m of L){if((il++&7)!==(nLod&7))continue;const o=m.userData.lod,e=m.geometry;if(!e.boundingBox)e.computeBoundingBox();const q=e.boundingBox.distanceToPoint(m.worldToLocal(_fv.copy(cam.position))),l=q>(o.lejos?94:100)||!!window.__lod;if(l!==o.lejos){o.lejos=l;l?e.setDrawRange(o.n,o.l):e.setDrawRange(0,o.n)}}}
   /* detalle menudo de cada casa: solo a menos de 46 m (se quita a 50 para que no oscile) */
   for(const [,g] of lmMade){const L=g.userData.finos;if(L)for(const f of L){_fv.set(f.x,0,f.z);g.localToWorld(_fv);const q=Math.hypot(_fv.x-cam.position.x,_fv.z-cam.position.z),v=q<(f.r||46)+(f.m.visible?4:0);if(v!==f.m.visible)f.m.visible=v}}
   for(const s of lmG){s.material.opacity=s.userData.base*(.3+.7*S.glowK)}glowMat.uniforms.k.value=S.glowK;
