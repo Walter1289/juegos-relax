@@ -481,3 +481,8 @@ Primera medición en iPad (`?medir=4`, V 0.180, 1180×688, dpr 2, a 1,5×), Aman
 - `extras.js` `X.snap`: la foto del diario se comprime con `toBlob` 400 ms después, no dentro del fotograma.
 - `calienta.js`: espera a que los programas enlacen hasta 45 s (antes 4 s); `prisa` lo corta al acercarse.
 - `main.js` `previa`: además de las plantas, prepara los momentos del tramo y la canoa con el lanchero, que se estrenaban en la primera escena de cámara.
+
+## Imagen para compartir (V 0.193)
+
+- `icons/og-tomoshibi.jpg` (portada) y `icons/og-rio3d.jpg` (Río 3D), 1200×630. Las demás páginas siguen con el icono. No van en la lista de `sw.js`: solo las piden las redes.
+- `tramo.js`: el halo de una flor pegada a la canoa se atenúa; se pinta por encima y tapaba al lanchero en 3.ª persona.
