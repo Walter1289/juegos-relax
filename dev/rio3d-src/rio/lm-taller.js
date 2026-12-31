@@ -5,7 +5,7 @@
 import * as THREE from 'three';
 import {mergeGeometries} from 'three/examples/jsm/utils/BufferGeometryUtils.js';
 import {tex,toonGrad} from '../style.js';
-import {tinta,serMat} from '../escultura.js';
+import {Cuerpo} from '../cuerpo.js';
 import {CylinderGeometry,ConeGeometry} from '../smooth.js';
 import {hash} from './util.js';
 import {MT,spr} from './core.js';
@@ -50,17 +50,20 @@ function* horneaLuz(ti,L){ti.updateMatrixWorld(true);const inv=new THREE.Matrix4
 const TT=new Map();const tinta1=ch=>{if(TT.has(ch))return TT.get(ch);const c=document.createElement('canvas');c.width=128;c.height=160;const x=c.getContext('2d');x.fillStyle='#5a1a14';x.font='bold 104px "Hiragino Mincho ProN","Noto Serif CJK JP","Yu Mincho","MS Mincho",serif';x.textAlign='center';x.textBaseline='middle';x.fillText(ch,64,84);const t=new THREE.CanvasTexture(c);t.colorSpace=THREE.SRGBColorSpace;TT.set(ch,t);return t};
 /* maestro: las mismas piezas talladas del lanchero, con canas y ropa de trabajo; brazos resueltos una vez hacia lo que tiene entre manos */
 function* maestro(ti,x,y,z){const G=new THREE.Group();G.position.set(x,y,z);G.scale.setScalar(1.14);G.rotation.y=Math.PI-.12;ti.add(G);
-  const tl=o=>new THREE.Mesh(o,serMat(toonGrad,{map:tex('cloth')})),pi=o=>new THREE.Mesh(o,serMat(toonGrad)),JK=0x3d4f66,JD=0x2c3a4e,SK=0xd2a07a,CN=0xb7b2a8;
-  G.add(tl(tinta('pLoto',[0x35322f,0xe2dac6],{mate:.85,tela:[2,2]})));yield;const T=new THREE.Group();T.position.y=.1;T.rotation.x=-.17;G.add(T);T.add(tl(tinta('pTorso',[JK,0x8a7a5c,0x8fa0b4],{mate:.85,tela:[2,2]})));
-  {const cv=new THREE.CatmullRomCurve3([[-.05,.53,-.01],[0,.455,-.085],[.05,.53,-.01]].map(p=>new THREE.Vector3(...p)));T.add(new THREE.Mesh(new THREE.TubeGeometry(cv,8,.013,5,false),MT(0xe9e2d2)))}
-  yield;const H=new THREE.Group();H.position.y=.615;H.rotation.x=-.3;T.add(H);H.add(pi(tinta('pCabeza',[SK,CN,0x2f4a78],{mate:.55})));
+  const JK=0x3d4f66,JD=0x2c3a4e,SK=0xd2a07a,CN=0xb7b2a8;
+  /* se viste sobre el mismo esqueleto que los demás (../cuerpo.js), y está vivo: respira, mira su trabajo y no suelta el aro */
+  const cu=new Cuerpo(G,{piernas:'loto',pal:{anil:JK,anilD:JD,anilL:0x8fa0b4,venda:0xb3a588,pant:0x35322f,piel:SK,pelo:CN,blanco:0x2f4a78,una:0xe2bfa0}});yield;
+  const T=new THREE.Group(),H=cu.cabeza,v3=(...a)=>new THREE.Vector3(...a),RT=new THREE.Quaternion().setFromEuler(new THREE.Euler(-.17,0,0)),ra=v=>v.applyQuaternion(RT).add(v3(0,.1,0)),AE=new THREE.Euler(1.15,.1,0),AC=v3(-.03,.255,-.42);
+  /* la izquierda sujeta el aro por su borde; la derecha lleva la navaja como un pincel */
+  const an=2.75,bo=v3(Math.cos(an)*.115,Math.sin(an)*.115,0).applyEuler(AE).add(AC),ta=v3(-Math.sin(an),Math.cos(an),0).applyEuler(AE);
+  const po={pel:v3(0,.1,0),pq:[-.10,0,0],tor:[-.24,.03,0],cab:[-.34,-.05,.03],br:0,man:[{p:ra(bo),eje:ta.applyQuaternion(RT),c:.72},{p:ra(v3(.115,.30,-.375)),eje:v3(-.55,-.25,-.8).applyQuaternion(RT),c:.74,ind:.95}]};
+  for(let i=0;i<7;i++)cu.pose(po,1);yield;T.position.y=.1;T.rotation.x=-.17;G.add(T);cu.g.userData.noMerge=true;
+  {const N=cu.torax;const cv=new THREE.CatmullRomCurve3([[-.05,.53,-.01],[0,.455,-.085],[.05,.53,-.01]].map(p=>new THREE.Vector3(...p)));N.add(new THREE.Mesh(new THREE.TubeGeometry(cv,8,.013,5,false),MT(0xe9e2d2)))}
   for(const s of[-1,1]){const e=new THREE.Mesh(new THREE.SphereGeometry(.013,8,6),MT(0x24212a));e.scale.set(1.3,.32,.5);e.position.set(s*.038,.098,-.0945);H.add(e);const c=new THREE.Mesh(new THREE.CapsuleGeometry(.0042,.026,3,6).rotateZ(Math.PI/2),MT(0xcfcabf));c.position.set(s*.04,.1165,-.0985);c.rotation.set(0,s*.3,-s*.1);H.add(c);}
-  const DN=new THREE.Vector3(0,-1,0),L1=.26,L2=.27,brazo=(i,t)=>{const sd=i?1:-1,S=new THREE.Vector3(sd*.2,.44,0),D=new THREE.Vector3(...t).sub(S);let L=Math.min(D.length(),(L1+L2)*.995);D.setLength(L);const a=(L1*L1-L2*L2+L*L)/(2*L),h=Math.sqrt(Math.max(0,L1*L1-a*a)),n=D.clone().normalize(),e=new THREE.Vector3(sd*.75,-1,.3);e.addScaledVector(n,-e.dot(n)).normalize();
-    const c=S.clone().addScaledVector(n,a).addScaledVector(e,h),u=tl(tinta('pManga',[JK],{mate:.85,tela:[1,2],espejo:sd<0})),f=pi(tinta('pAntebrazo',[JD,SK,JD],{mate:.65,espejo:sd<0}));u.position.copy(S);u.quaternion.setFromUnitVectors(DN,c.clone().sub(S).normalize());f.position.copy(c);f.quaternion.setFromUnitVectors(DN,S.clone().add(D).sub(c).normalize());T.add(u,f)};
-  yield;brazo(0,[-.13,.235,-.385]);yield;brazo(1,[.10,.30,-.36]);
+  yield;
   /* un aro a medio afinar y la navaja */
   const ar=new THREE.Mesh(new THREE.TorusGeometry(.115,.0055,6,34),MT(0xcaa765));ar.position.set(-.03,.255,-.42);ar.rotation.set(1.15,.1,0);T.add(ar);const nv=new THREE.Mesh(new THREE.BoxGeometry(.012,.004,.11),MT(0xb9bcc0));nv.position.set(.07,.285,-.45);nv.rotation.set(.3,.7,0);T.add(nv);
-  H.userData.noMerge=T.userData.noMerge=true;return{G,T,H}}
+  T.userData.noMerge=true;return{G,T,H,cu,po}}
 export function* tallerInterior(g,{side,hwv}){
   const ti=new THREE.Group();ti.position.set(-side*(hwv+70),34,0);g.add(ti);ti.userData.noMerge=true;ti.userData.sinSombra=true;ti.visible=false;
   const DK=0x3a2a20,WD=0x6e4a34,WL=0x9a7350,BB=0xc0a25c,LC=0x2a1814,DB=-.22,ZE=.72,TE=3.45;
@@ -165,9 +168,10 @@ export function* tallerInterior(g,{side,hwv}){
   const cambia=(m,t)=>{if(m.material.map!==t){m.material.map=t;m.material.needsUpdate=true}};for(const m of kp)m.material.map=tinta1('放');tb.material.map=kanjiTex('放','#ebdcb4','#8d2a23',128,160);
   /* ---- acabado: luz de cuarto, fusión y luz horneada ---- */
   yield;ti.traverse(o=>{const m=o.material;if(m&&m.isMeshToonMaterial)m.defines=Object.assign({},m.defines,{CUARTO:''})});interior(ti,()=>true,'.98');yield* fundeLM(ti);
-  /* el torso y la cabeza se mueven: se funden cada uno por su lado */
-  for(const q of[mz.H,mz.T]){const pa=q.parent,H=q===mz.T?mz.H:null;if(H)q.remove(H);yield* fundeLM(q);if(H)q.add(H);void pa}
-  yield;const LL=[];ti.traverse(o=>{if(o.isMesh&&o.material.isMeshToonMaterial&&!wl.getObjectById(o.id))LL.push(o)});for(const o of LL){yield* horneaLuz(ti,[o]);yield}
+  /* lo que cuelga del maestro se funde aparte */
+  for(const q of[mz.H,mz.cu.torax,mz.T])yield* fundeLM(q);
+  yield;const LL=[];ti.traverse(o=>{if(o.isMesh&&!o.isSkinnedMesh&&o.material.isMeshToonMaterial&&!wl.getObjectById(o.id))LL.push(o)});for(const o of LL){yield* horneaLuz(ti,[o]);yield}
+  {const Q=mz.cu.congela();for(let i=0;i<Q.length;i++){yield;const q=Q[i];mz.cu.g.add(q);yield* horneaLuz(ti,[q]);mz.cu.g.remove(q);const c=mz.cu.mallas[i].geometry.attributes.color;c.array.set(q.geometry.attributes.color.array);c.needsUpdate=true;q.geometry.dispose()}}
   ti.visible=false;
   const api={ref:ti,
     /* paso: 0 armando el armazón (n = vueltas 0..12), 1 papel, 2 elegir palabra, 3 pintada, 4 vela encendida */
@@ -175,7 +179,7 @@ export function* tallerInterior(g,{side,hwv}){
       for(const m of kp){m.visible=step>=3;if(step>=3)cambia(m,tinta1(ch))}
       tb.visible=step===2;if(step===2)cambia(tb,kanjiTex(ch,'#ebdcb4','#8d2a23',128,160));glow.material.opacity=step>=4?.6:0;api.lit=step>=4},
     lit:false,tick(t){if(api.lit)glow.material.opacity=.56+.05*Math.sin(t*2.1)*Math.sin(t*.83);
-      const c=(window.UX&&UX.calm&&UX.calm())?.35:1;mz.T.rotation.set(-.17+Math.sin(t*1.1)*.008*c,Math.sin(t*.31)*.03*c,0);mz.H.rotation.set(-.3+Math.sin(t*.43)*.035*c,Math.sin(t*.27)*.09*c,Math.sin(t*.36)*.02*c)}};
+      const c=(window.UX&&UX.calm&&UX.calm())?.35:1;const o=mz.po;o.br=Math.sin(t*1.1)*c;o.tor[0]=-.24+Math.sin(t*1.1)*.006*c;o.tor[1]=.03+Math.sin(t*.31)*.025*c;o.cab[0]=-.34+Math.sin(t*.43)*.035*c;o.cab[1]=-.05+Math.sin(t*.27)*.09*c;o.cab[2]=.03+Math.sin(t*.36)*.02*c;mz.cu.pose(o,1/60)}};
   api.set(0,0,'放');return api}
 /* farol de la tienda. luz: 0 apagado (papel iluminado por el cuarto) · 1 encendido en repisa · 2 encendido y colgado */
 function farolito(h,x,y,z,col,e,luz){const m=new THREE.Mesh(globo(.21*e,.56*e,9,.5),luz?globoMat(col):MT(col,{vertexColors:true}));m.position.set(x,y,z);m.rotation.y=x*7;h.add(m);

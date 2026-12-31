@@ -2,7 +2,7 @@
 import {roca,ROCM,MUSM} from './rocas.js';
 import {olaY} from '../olas.js';
 import {sumerge,emerge} from '../sumergido.js';
-import {torsoT,cabezaT} from '../persona.js';
+import {Cuerpo,PUNO} from '../cuerpo.js';
 import {articula} from './articula.js';
 import {conNiebla} from '../niebla.js';
 import {ridge,fbm} from '../noise.js';
@@ -127,49 +127,52 @@ function mkFarBoat(i){const g=new THREE.Group(),row=i%2===1,cl=FCLOTH[i%3],M=c=>
   {const n=add(pr,new SphereGeometry(.32,8,6),0x4d6a66,.22,.2,-1.75);n.scale.set(1,.45,1.25)}
   sg(pr,0x4b3a2e,[0,.5,-2.55],[0,1.45,-2.7],.025,.02,5);add(pr,new BoxGeometry(.2,.03,.2),0x3a2c24,0,1.44,-2.7);add(pr,new BoxGeometry(.2,.03,.2),0x3a2c24,0,1.16,-2.7);
   // pescador
-  const f=new THREE.Group(),ub=new THREE.Group();g.add(f);f.add(ub);
-  if(row){f.position.set(0,.2,1.55);[-1,1].forEach(sd=>{sg(pr,0x2f3a4c,[sd*.1,.2,1.55+sd*.08],[sd*.09,1.0,1.55],.06,.09);add(pr,new BoxGeometry(.1,.05,.22),0xe2dac6,sd*.1,.2,1.5+sd*.08)});sg(pr,0x4b3a2e,[0,.3,2.2],[0,.62,2.2],.03,.025,5);ub.position.y=.8}
-  else{f.position.set(-.05,.33,.55);f.rotation.y=-Math.PI/2;const lap=add(pr,new SphereGeometry(.3,9,6),0x2f3a4c,-.02,.4,.55);lap.scale.set(1.15,.42,1.25);ub.position.y=.08}
+  const f=new THREE.Group();g.add(f);
+  if(row){f.position.set(0,.18,1.55);sg(pr,0x4b3a2e,[0,.3,2.2],[0,.62,2.2],.03,.025,5)}
+  else{f.position.set(-.05,.33,.55);f.rotation.y=-Math.PI/2}
   add(pr,new BoxGeometry(.16,.25,.16),0xf1e2bf,0,1.3,-2.7);
   bake(pr,{vc:true,mat:FBM});
-  torsoT(ub,cl,0x9aa6b4);
+  /* esqueleto y piel (../cuerpo.js); capa y sombrero cuelgan del tórax y de la cabeza */
+  const osc=new THREE.Color(cl).multiplyScalar(.72).getHex(),cu=new Cuerpo(f,{piernas:row?'pie':'loto',lejos:26,pal:{anil:cl,anilD:osc,anilL:0x9aa6b4,pant:0x2f3a4c}}),ub=cu.torax,hd=cu.cabeza;
   if(i!==1){const mi=add(ub,new CylinderGeometry(.13,.3,.4,10,1,true),0xcfae66,0,.34,.02);mi.scale.z=.82}       // mino: capa de paja
-  {const hd=new THREE.Group();hd.position.y=.6;ub.add(hd);cabezaT(hd);[-1,1].forEach(sd=>add(ub,new SphereGeometry(.012,5,4),0x24212a,sd*.038,.7,-.094))}
-  if(row){add(ub,new ConeGeometry(.3,.26,12,1,true),0x8a7a5a,0,.87,0);add(ub,new THREE.TorusGeometry(.3,.01,4,14).rotateX(Math.PI/2),0x6a5a3e,0,.74,0)}           // amigasa: sombrero hondo de junco
-  else{add(ub,new ConeGeometry(.38,.19,14,1,true),0xe4c27e,0,.865,0);add(ub,new THREE.TorusGeometry(.378,.011,4,16).rotateX(Math.PI/2),0xb48a4a,0,.77,0)}
-  bake(ub,{vc:true,mat:FBM});
-  const arms=[-1,1].map(sd=>{const m=new THREE.Mesh(new CylinderGeometry(.04,.055,1,6).translate(0,.5,0),M(cl));ub.add(m);return{m,s:new THREE.Vector3(sd*.19,.44,0)}});
+  [-1,1].forEach(sd=>add(hd,new SphereGeometry(.012,5,4),0x24212a,sd*.038,.1,-.094));
+  if(row){add(hd,new ConeGeometry(.3,.26,12,1,true),0x8a7a5a,0,.27,0);add(hd,new THREE.TorusGeometry(.3,.01,4,14).rotateX(Math.PI/2),0x6a5a3e,0,.14,0)}           // amigasa: sombrero hondo de junco
+  else{add(hd,new ConeGeometry(.38,.19,14,1,true),0xe4c27e,0,.265,0);add(hd,new THREE.TorusGeometry(.378,.011,4,16).rotateX(Math.PI/2),0xb48a4a,0,.17,0)}
+  bake(ub,{vc:true,mat:FBM});bake(hd,{vc:true,mat:FBM});
+  const po={pel:new THREE.Vector3(0,row?.82:.08,0),pq:[0,0,0],tor:[0,0,0],cab:[0,0,0],br:0,man:[0,1].map(()=>({p:new THREE.Vector3(),eje:new THREE.Vector3(),c:PUNO,ya:true})),
+    ank:[new THREE.Vector3(),new THREE.Vector3()],rod:[new THREE.Vector3(-.35,0,-1),new THREE.Vector3(.35,0,-1)],pie:[new THREE.Quaternion().setFromAxisAngle(_fy,.28),new THREE.Quaternion().setFromAxisAngle(_fy,-.28)],pun:[0,0]};
   // herramienta: remo largo de popa o caña con sedal y boya
   const tool=new THREE.Group();g.add(tool);let line=null,flt=null;
   if(row){tool.position.set(0,.62,2.2);tool.rotation.order='YXZ';sg(tool,0x9a7a52,[0,0,-1.05],[0,0,1.2],.022,.026,6);
-    {const bl=add(tool,new BoxGeometry(.13,.025,1.1),0xb08a5c,0,0,1.7)}[0,.24].forEach(z=>add(tool,new SphereGeometry(.045,6,5),0xdcae88,0,.01,-1+z));
+    {const bl=add(tool,new BoxGeometry(.13,.025,1.1),0xb08a5c,0,0,1.7)}
 }
-  else{tool.position.set(.3,.86,.55);sg(tool,0xb39a58,[0,-.25,0],[0,3.1,0],.02,.007,5);[0,.26].forEach(y=>add(tool,new SphereGeometry(.045,6,5),0xdcae88,0,y,0));
+  else{tool.position.set(.3,.86,.55);sg(tool,0xb39a58,[0,-.25,0],[0,3.1,0],.02,.007,5);
     line=new THREE.Mesh(new CylinderGeometry(.004,.004,1,3).translate(0,.5,0),new THREE.MeshBasicMaterial({color:0xf2efe6}));g.add(line);
     flt=new THREE.Group();g.add(flt);add(flt,new SphereGeometry(.05,7,5),0xd8523c,0,.02,0);add(flt,new CylinderGeometry(.008,.008,.14,4),0xf2efe6,0,.1,0);bake(flt,{vc:true,mat:FBM})}
   bake(tool,{vc:true,mat:FBM});
   const glow=new THREE.Sprite(new THREE.SpriteMaterial({map:glowTex,color:0xffc77a,blending:THREE.AdditiveBlending,depthWrite:false,transparent:true,opacity:0}));glow.scale.set(2.6,2.6,1);glow.position.set(0,1.3,-2.7);g.add(glow);
-  articula(g,{une:true,radio:6,celda:.045,lejos:34});g.userData={ph:Math.random()*6,row,f,ub,arms,tool,line,flt,glow,tug:6+Math.random()*8,tk:0};scene.add(g);return g}
-/* brazo como cilindro unidad que se estira del hombro a la mano (en coordenadas del torso) */
-function aimArm(a,ub,f,T){_fb.copy(T).sub(f.position).applyQuaternion(_fq.copy(f.quaternion).invert()).sub(ub.position).applyQuaternion(_fq.copy(ub.quaternion).invert()).sub(a.s);
-  const L=Math.min(.62,_fb.length());a.m.position.copy(a.s);a.m.scale.y=L;a.m.quaternion.setFromUnitVectors(_fy,_fb.normalize())}
-function animFarBoat(b,dt){const u=b.userData,t=P.t+u.ph*3,br=Math.sin(t*1.2),ub=u.ub;
-  ub.scale.set(1+br*.012,1+br*.006,1+br*.02);
+  articula(g,{une:true,radio:6,celda:.045,lejos:34});g.userData={ph:Math.random()*6,row,f,cu,po,tool,line,flt,glow,tug:6+Math.random()*8,tk:0};scene.add(g);return g}
+/* mano i del pescador sobre la herramienta, a d metros de su origen; eje en el marco de la herramienta */
+function aferra(u,i,d,ex,ey,ez){const m=u.po.man[i],q=_fq.copy(u.f.quaternion).invert();_fb.set(ex,ey,ez).applyEuler(u.tool.rotation);m.p.copy(_fb).multiplyScalar(d).add(u.tool.position).sub(u.f.position).applyQuaternion(q);m.eje.copy(_fb).applyQuaternion(q)}
+function animFarBoat(b,dt){const u=b.userData,t=P.t+u.ph*3,br=Math.sin(t*1.2),o=u.po;o.br=br;u.cu.distancia(Math.hypot(b.position.x-P.px,b.position.z-P.pz));
   if(u.row){/* bogar: el remo barre de lado a lado girando la pala; el cuerpo entero acompaña con el peso */
     const w=t*1.45,sw=Math.sin(w),tool=u.tool;tool.rotation.set(.5+Math.cos(w*2)*.03,sw*.3,Math.cos(w)*.5);
     _fa.set(0,0,-1).applyEuler(tool.rotation).add(tool.position);const hx=_fa.x;
-    u.f.position.x=hx*.22;ub.rotation.set(-.1-Math.abs(sw)*.03,-hx*.9,-hx*.25);
-    aimArm(u.arms[0],ub,u.f,_fa);_fa.set(0,0,-.76).applyEuler(tool.rotation).add(tool.position);aimArm(u.arms[1],ub,u.f,_fa);
+    /* el peso va de una pierna a la otra: los pies quedan plantados, cede la rodilla del lado cargado y la cadera acompaña al remo */
+    u.f.position.x=hx*.10;o.pel.set(hx*.16,.82-Math.abs(sw)*.018,.05);o.pq[0]=-.05;o.pq[1]=-hx*.35;o.pq[2]=hx*.16;o.tor[0]=-.17-Math.abs(sw)*.05;o.tor[1]=-hx*.95;o.tor[2]=-hx*.20;o.cab[0]=.10;o.cab[1]=hx*.75;o.cab[2]=hx*.15;
+    for(let i=0;i<2;i++)o.ank[i].set((i?.15:-.15)-u.f.position.x,.07,i?.10:-.10);
+    aferra(u,0,1.0,0,0,-1);aferra(u,1,.74,0,0,-1);
     b.rotation.z+=sw*.012}
   else{/* caña: espera quieto, respira, mira la boya; cada tanto da un tirón, el cuerpo se echa atrás y la boya se hunde */
     u.tug-=dt;if(u.tug<=0){u.tug=9+Math.random()*10;u.tk=1.5;try{b.updateMatrixWorld();_fa.copy(u.flt.position);b.localToWorld(_fa);spawnRipple(_fa.x,_fa.z)}catch(e){}}
     let k=0;if(u.tk>0){u.tk-=dt;const q=clamp(1-u.tk/1.5);k=Math.sin(Math.PI*Math.pow(q,.6))}
     const el=1.02-k*.4+Math.sin(t*.5)*.025,tool=u.tool;tool.rotation.set(Math.sin(t*.33)*.05,0,-el);
-    ub.rotation.set(.06+k*.16,Math.sin(t*.21)*.12,0);
+    o.tor[0]=-.10+k*.26;o.tor[1]=Math.sin(t*.21)*.10;o.pq[0]=-.03+k*.07;o.pq[1]=o.tor[1]*.2;o.cab[0]=-.06-k*.2+Math.sin(t*.27)*.04;o.cab[1]=Math.sin(t*.13+u.ph)*.22;
     _fa.set(0,3.1,0).applyEuler(tool.rotation).add(tool.position);const tx=_fa.x,ty=_fa.y,tz=_fa.z;
     u.flt.position.set(tx+.25-k*.5,Math.sin(t*1.7)*.012-(u.tk>1.2?.06:0)+k*.05,tz+Math.sin(t*.4)*.12);
     _fb.copy(u.flt.position).sub(_fa);u.line.position.copy(_fa);u.line.scale.y=_fb.length();u.line.quaternion.setFromUnitVectors(_fy,_fb.normalize());
-    _fa.set(0,0,0).applyEuler(tool.rotation).add(tool.position);aimArm(u.arms[1],ub,u.f,_fa);_fa.set(0,.26,0).applyEuler(tool.rotation).add(tool.position);aimArm(u.arms[0],ub,u.f,_fa)}
+    aferra(u,1,-.02,0,1,0);aferra(u,0,.26,0,1,0)}
+  u.cu.pose(o,dt);
   const n=clamp((env.night-.25)*2.2);u.glow.material.opacity=n*.85;u.glow.visible=n>.01}
 for(let i=0;i<3;i++)farBoats.push(mkFarBoat(i));
 function placeFarBoat(b,ps){const s=ps+90+Math.random()*160,e=(Math.random()*2-1)*(hw(s)-9);b.position.set(cx(s)+e,0,-s);b.userData.hd=tanAng(s)+Math.PI+(Math.random()-.5)*.8;b.userData.s=s}

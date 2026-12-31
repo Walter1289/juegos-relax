@@ -511,3 +511,11 @@ Primera medición en iPad (`?medir=4`, V 0.180, 1180×688, dpr 2, a 1,5×), Aman
 - **`cabin/struct.js`, `items-a/b.js`**: misma planta y mismas medidas (caminos del personaje, sitios de decoración, enfoque y guardado no cambian); cambian muros, armazón, tejado (`tejado` de casas.js, versión sana y vieja), lucernario, faroles, macetas y bonsáis. La nieve del tejado es `userData.nieve`.
 - **`cabin/mats.js`**: paleta de la casa de la colina; la veta sigue el lado largo de cada pieza.
 - Medido: 13 de 13 objetos se tocan igual que antes; dibujos 492→~430; triángulos 403→~535 mil; cuadro ~15 % más lento en el navegador de pruebas (sin GPU).
+
+## V 0.197 · Personas con esqueleto completo
+- **`cuerpo.js`** (`Cuerpo`): 46 huesos por persona (antes unas 12 piezas rígidas) y piel con hasta cuatro huesos por vértice. Tronco en tres tramos, cuello y cráneo; clavícula, húmero, antebrazo con dos huesos de giro, mano, índice, resto de dedos y pulgar en dos falanges; fémur, tibia, pie y puntera. Hombro, codo, cadera y rodilla llevan un hueso intermedio con medio giro para que la piel no se estrangule. `pose(p,dt)` recibe metas (pelvis, tórax, cabeza, manos, tobillos) y resuelve lo demás sin estirar huesos y con topes de muñeca, giro y clavícula.
+- **Manos**: cada una puede agarrar un eje (`eje`), poner la palma hacia algún lado (`pal`,`dir`) y cerrar los dedos (`c`); `ya` = sujeta algo que se mueve y no puede quedarse atrás.
+- **`andar.js`**: talón, planta, despegue sobre la puntera y vuelo. El pie de apoyo retrocede lo mismo que avanza el cuerpo.
+- Lo usan `cabin/hero.js`, `rio/boat.js`, los pescadores (`rio/scenery.js`) y el maestro (`rio/lm-taller.js`). El taller en primera persona dobla los dedos por falanges con `flexiona` (`persona.js`).
+- Tallas: `pAntebrazo` sin puño, nuevas `pMano` y `pDedo` (`esculpido/seres.mjs`).
+- El material necesita el define `PIEL`; `articula.js` sigue con un hueso por vértice y comparte el mismo cambio de sombreador.

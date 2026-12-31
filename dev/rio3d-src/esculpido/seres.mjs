@@ -28,11 +28,14 @@ const cabezaF=(x,y,z)=>min(cPiel(x,y,z),cPelo(x,y,z),cBanda(x,y,z));
 /* ---------- brazo: manga (hombro→codo, 26 cm) y antebrazo con vuelta, tekkō y puño ---------- */
 const mangaF=(x,y,z)=>{const t=clamp(-y/.28),a=atan2(x,z);let d=cap(x,y,z,[0,-.004,0],[0,-.262,0],.066,.079);d-=.006*sst(.05,.35,t)*sin(y*58+a*2)*(.5+.5*sin(a+1))+.003*sin(a*7+y*20)*t;d=max(d,-.283-y);return R(d,cap(x,y,z,[0,-.3,0],[0,-.26,0],.07,.055),.01)};
 const aTela=(x,y,z)=>{const a=atan2(x,z);const r=hypot(x,z),R0=mix(.076,.09,clamp((.015-y)/.09))+.004*sin(a*6+y*30);let d=max(abs(r-R0)-.006,abs(y+.03)-.045)*.85-.003;return d};
-const aPiel=(x,y,z)=>{let d=U(cap(x,y,z,[0,.01,0],[0,-.08,0],.04,.041),cap(x,y,z,[0,-.08,0],[0,-.235,0],.041,.028),.03);d=U(d,caja(x,y+.268,z-.004,.034,.033,.021,.016),.02);
-  for(let i=0;i<4;i++){const h=-.243-.0165*i,w=i===3?.0085:.0098;d=U(d,tubo(x,y,z,[[.031,h,.004,w],[.029,h-.001,-.026,w],[-.012,h-.001,-.033,w*.95]],.006),.003)}                      // dedos cerrados
-  return U(d,tubo(x,y,z,[[-.03,-.245,.004,.012],[-.034,-.262,-.022,.0115],[-.006,-.278,-.045,.0095]],.008),.005)};
+const aPiel=(x,y,z)=>{let d=U(cap(x,y,z,[0,.01,0],[0,-.08,0],.04,.041),cap(x,y,z,[0,-.08,0],[0,-.232,0],.041,.027),.03);
+  return d};
 const aVenda=(x,y,z)=>{const v=(y+.185)/.05;let d=cap(x,y,z,[0,-.135,0],[0,-.232,0],.0425,.0345)-.0016*abs(sin(y*150+x*22));return max(d,abs(y+.184)-.051)};
 const antebrazoF=(x,y,z)=>min(aTela(x,y,z),U(aPiel(x,y,z),aVenda(x,y,z),.002));
+/* mano abierta: muñeca en el origen, dedos hacia −y, palma hacia −z y pulgar hacia +x (mano derecha); los dedos son piezas aparte */
+const manoF=(x,y,z)=>{let d=caja(x*(1+.9*clamp(y+.07)),y+.05,z,.040,.044,.0135,.0125);d=U(d,cap(x,y,z,[0,.022,0],[0,-.03,.001],.0265,.03),.03);d=U(d,eli(x-.026,y+.036,z+.010,.019,.032,.017),.018);d=U(d,eli(x+.024,y+.045,z+.009,.014,.03,.012),.016);d=R(d,esf(x,y+.058,z+.034,.024),.02);
+  for(const q of[-.027,-.009,.009,.027])d=U(d,cap(x,y,z,[q,-.086,.004],[q*.5,-.02,.010],.009,.004),.008);return max(d,y-.028)};
+const dedoF=(x,y,z)=>{let d=tubo(x,y,z,[[0,.008,0,.0105],[0,-.028,0,.0095],[0,-.052,0,.0088],[0,-.070,0,.0074]],.004);d=U(d,eli(x,y+.029,z-.002,.0102,.0085,.0095),.005);d=U(d,esf(x,y+.066,z+.002,.0082),.005);return U(d,max(eli(x,y+.068,z-.0052,.0066,.0095,.0046),0*x-9),.001)};
 /* ---------- piernas ---------- */
 const arrugas=(d,q,k)=>d-k*sin(q*44);
 function lotoPierna(x,y,z){let d=eli(x,y-.1,z-.03,.215,.115,.18);for(const s of[-1,1]){const k=[s*.33,.09,-.27],p=[-s*.07,.062+(s>0?.03:0),-.37];
@@ -106,7 +109,9 @@ export const SERES={
  pTorso:{f:torsoF,caja:[[-.27,-.1,-.2],[.27,.56,.2]],celda:.0062,caras:2100,ao:.035,tintas:TI,color:(x,y,z)=>{const o=pObi(x,y,z),s=pSol(x,y,z)+.003,t=pTela(x,y,z);if(o<min(s,t)+.001)return B;return s<t?C:(y<-.056?B:A)}},
  pCabeza:{f:cabezaF,caja:[[-.135,-.06,-.145],[.135,.27,.145]],celda:.0036,caras:2300,ao:.018,tintas:TI,color:(x,y,z)=>{const p=cPiel(x,y,z),h=cPelo(x,y,z),b=cBanda(x,y,z),m=min(p,h,b);if(m===b)return C;if(m===h)return B;const X=abs(x);return eli(x,y-.049,z+.1,.023,.011,.012)<.001?[.86,0,.0]:mz(A,[.9,0,0],0)}},
  pManga:{f:mangaF,caja:[[-.1,-.3,-.1],[.1,.08,.1]],celda:.006,caras:460,ao:.03,tintas:TI,color:()=>A},
- pAntebrazo:{f:antebrazoF,caja:[[-.11,-.34,-.11],[.11,.06,.11]],celda:.004,caras:1300,ao:.02,tintas:TI,color:(x,y,z)=>{const t=aTela(x,y,z),p=aPiel(x,y,z),v=aVenda(x,y,z),m=min(t,p,v);return m===t?A:m===v?C:B}},
+ pAntebrazo:{f:antebrazoF,caja:[[-.11,-.34,-.11],[.11,.06,.11]],celda:.004,caras:620,ao:.02,tintas:TI,color:(x,y,z)=>{const t=aTela(x,y,z),p=aPiel(x,y,z),v=aVenda(x,y,z),m=min(t,p,v);return m===t?A:m===v?C:B}},
+ pMano:{f:manoF,caja:[[-.06,-.115,-.045],[.07,.035,.04]],celda:.0032,caras:300,ao:.012,tintas:TI,color:()=>A},
+ pDedo:{f:dedoF,caja:[[-.016,-.085,-.016],[.016,.022,.018]],celda:.0016,caras:104,ao:.006,tintas:TI,color:(x,y,z)=>hypot(x/.0062,(y+.068)/.009)<1&&z>.003?B:A},
  pLoto:{f:(x,y,z)=>min(lotoPierna(x,y,z),lotoPie(x,y,z)),caja:[[-.45,-.02,-.47],[.45,.25,.25]],celda:.0078,caras:1200,ao:.05,tintas:TI,color:(x,y,z)=>lotoPie(x,y,z)<lotoPierna(x,y,z)?B:A},
  pMuslo:{f:musloF,caja:[[-.12,-.44,-.12],[.12,.04,.12]],celda:.0065,caras:360,ao:.03,tintas:TI,color:()=>A},
  pEspinilla:{f:espinillaF,caja:[[-.1,-.44,-.1],[.1,.05,.1]],celda:.006,caras:460,ao:.03,tintas:TI,color:()=>A},

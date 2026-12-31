@@ -3,7 +3,7 @@
    respira, mira alrededor y descansa entre remadas. */
 import {sumerge} from '../sumergido.js';
 import {olaY} from '../olas.js';
-import {torsoT,cabezaT,mangaT,antebrazoT,lotoT} from '../persona.js';
+import {Cuerpo,PUNO} from '../cuerpo.js';
 import {toonGrad,tex,gustAt,bake} from '../style.js';
 import * as THREE from 'three';
 import {clamp} from './util.js';
@@ -56,29 +56,25 @@ const HD=[new THREE.Vector3(-.7,.5,-.3),new THREE.Vector3(.7,.5,-.3)];
 const REST=[new THREE.Vector3(-1.05,.55,-.9),new THREE.Vector3(1.05,.55,-.9)];
 /* ---------- lanchero ----------
    Proporciones reales (sentado mide ~0,9 m sobre el banco; el kasa mide menos que la manga de la canoa), hanten añil con mon blanco,
-   hachimaki, tekkō en las muñecas y brazos de dos huesos (hombro–codo–muñeca) que agarran de verdad el remo. */
+   hachimaki y tekkō en las muñecas. Esqueleto y piel en ../cuerpo.js: la columna se curva con la remada, los hombros acompañan y las manos cierran sobre el remo. */
 const SC=1.12,me=new THREE.Group();boat.add(me);me.position.set(0,.47,.55);me.scale.setScalar(SC);
-const torso=new THREE.Group();torso.position.y=.1;me.add(torso);
-const head=new THREE.Group();head.position.y=.615;torso.add(head);
+const cu=new Cuerpo(me,{piernas:'loto'}),torso=cu.torax,head=cu.cabeza;
 const hatG=new THREE.Group();hatG.position.y=.15;head.add(hatG);
 const tails=new THREE.Group();tails.position.set(0,.13,.127);head.add(tails);
-const _Y=new THREE.Vector3(0,1,0),_D=new THREE.Vector3(0,-1,0),_Z=new THREE.Vector3(0,0,1);
+const _Y=new THREE.Vector3(0,1,0),_Z=new THREE.Vector3(0,0,1);
 const seg=(par,a,b,r0,r1,mat,rs)=>{const A=new THREE.Vector3(a[0],a[1],a[2]),B=new THREE.Vector3(b[0],b[1],b[2]),m=new THREE.Mesh(new CylinderGeometry(r1,r0,A.distanceTo(B),rs||8,1),mat);
   m.position.copy(A).add(B).multiplyScalar(.5);m.quaternion.setFromUnitVectors(_Y,B.sub(A).normalize());par.add(m);return m};
 const ball=(par,p,r,mat,sx,sy,sz,ws,hs)=>{const m=new THREE.Mesh(new SphereGeometry(r,ws||10,hs||8),mat);m.position.set(p[0],p[1],p[2]);if(sx)m.scale.set(sx,sy,sz);par.add(m);return m};
-const L1=.26,L2=.27,SH=[new THREE.Vector3(-.2,.44,0),new THREE.Vector3(.2,.44,0)],arms=[],eyes=[];
+const eyes=[];
 {const indigo=MTc(0x2b4a82,{map:tex('cloth')}),indigoD=MTc(0x223c6c,{map:tex('cloth')}),indigoL=MTc(0x7c9bcc,{map:tex('cloth')}),pants=MTc(0x2a3148,{map:tex('cloth')}),skin=MTc(0xdcae88),skinD=MTc(0xc99873),
   kasa=MTc(0xe4c27e,{map:tex('straw'),side:THREE.DoubleSide}),kasaD=MTc(0xb48a4a,{map:tex('straw')}),hair=MTc(0x24212a),cord=MTc(0xa83a2c),wrap=MTc(0xe2dac6,{map:tex('cloth')}),wm=MTc(0xf2efe6,{side:THREE.DoubleSide});
   // piernas cruzadas: muslo, rodilla, espinilla y pie con tabi
-  lotoT(me);
   // torso con hanten: pliegues, obi anudado y solapas cruzadas; el cuello interior claro va aparte
-  torsoT(torso);
   {const cv=new THREE.CatmullRomCurve3([new THREE.Vector3(-.05,.53,-.01),new THREE.Vector3(0,.455,-.085),new THREE.Vector3(.05,.53,-.01)]);torso.add(new THREE.Mesh(new THREE.TubeGeometry(cv,8,.013,5,false),wm))}
   // espalda: mon blanco (anillo con punto) siguiendo la curva de la espalda
   const mon=new THREE.Mesh(new THREE.RingGeometry(.04,.078,22),wm);mon.position.set(0,.31,.1625);mon.rotation.x=-.04;torso.add(mon);
   const mon2=new THREE.Mesh(new THREE.CircleGeometry(.018,12),wm);mon2.position.set(0,.31,.1635);torso.add(mon2);
   // cabeza tallada: rostro, orejas, pelo recogido y hachimaki; ojos y cejas aparte
-  cabezaT(head);
   [-1,1].forEach(sd=>{const ey=ball(head,[sd*.038,.1,-.0945],.013,hair,1.25,.85,.5,6,5);ey.userData.dyn=true;eyes.push(ey);
     const br=new THREE.Mesh(new BoxGeometry(.034,.006,.008),hair);br.position.set(sd*.04,.1225,-.1015);br.rotation.set(0,sd*.3,-sd*.16);head.add(br)});
   [-1,1].forEach(sd=>{const t=new THREE.Mesh(new BoxGeometry(.022,.12,.004).translate(0,-.06,0),wm);t.position.x=sd*.014;t.rotation.z=sd*.14;tails.add(t)});
@@ -87,11 +83,7 @@ const L1=.26,L2=.27,SH=[new THREE.Vector3(-.2,.44,0),new THREE.Vector3(.2,.44,0)
   [.25,.5,.75].forEach(f=>{const r=new THREE.Mesh(new THREE.TorusGeometry(.4*f+.006,.005,4,28),kasaD);r.rotation.x=Math.PI/2;r.position.y=.2-.2*f+.002;hatG.add(r)});
   const tp=new THREE.Mesh(new ConeGeometry(.04,.045,8),kasaD);tp.position.y=.215;hatG.add(tp);
   const rim=new THREE.Mesh(new THREE.TorusGeometry(.398,.011,5,30),kasaD);rim.rotation.x=Math.PI/2;hatG.add(rim);
-  [-1,1].forEach(sd=>seg(hatG,[sd*.1,.02,.0],[sd*.012,-.225,-.07],.005,.005,cord,4));ball(hatG,[0,-.228,-.072],.014,cord,1,1,1,6,5);
-  // brazos: manga ancha hasta el codo, antebrazo con tekkō y mano
-  [-1,1].forEach((sd,i)=>{const up=new THREE.Group(),fo=new THREE.Group();torso.add(up,fo);
-    mangaT(up,sd);antebrazoT(fo,sd);
-    arms.push({up,fo,t:new THREE.Vector3(sd*.2,.15,-.2)})})}
+  [-1,1].forEach(sd=>seg(hatG,[sd*.1,.02,.0],[sd*.012,-.225,-.07],.005,.005,cord,4));ball(hatG,[0,-.228,-.072],.014,cord,1,1,1,6,5);}
 /* remo de 3ª persona: 1,7 m (antes 2,3 m): pala de hoja, caña y empuñadura en T */
 const cPad=new THREE.Group();boat.add(cPad);const PADL=1.5;
 {const m1=MTc(0xb98a56,{map:tex('woodV')}),m2=MTc(0xcf8d74,{map:tex('cedro')});const sh=new THREE.Mesh(new CylinderGeometry(.019,.021,1.3,6),m1);sh.rotation.x=Math.PI/2;sh.position.z=.65;cPad.add(sh);
@@ -99,7 +91,7 @@ const cPad=new THREE.Group();boat.add(cPad);const PADL=1.5;
   const tip=new THREE.Mesh(new SphereGeometry(.085,8,6),m2);tip.scale.set(1,.16,.5);tip.position.z=1.73;cPad.add(tip);
   const gr=new THREE.Mesh(new CylinderGeometry(.018,.018,.11,6),m1);gr.rotation.z=Math.PI/2;gr.position.z=-.01;cPad.add(gr)}
 /* piezas estáticas fusionadas por material: la canoa y el lanchero pasan de más de cien mallas a unas treinta */
-[boat,lanternG,me,torso,head,hatG,tails,cPad,...arms.flatMap(a=>[a.up,a.fo]),...boat.children.filter(o=>o.isGroup&&o!==me&&o!==lanternG&&o!==cPad&&!paddles.includes(o))].forEach(g=>bake(g,{col:true}));
+[boat,lanternG,me,torso,head,hatG,tails,cPad,...boat.children.filter(o=>o.isGroup&&o!==me&&o!==lanternG&&o!==cPad&&!paddles.includes(o))].forEach(g=>bake(g,{col:true}));
 paddles.forEach(w=>bake(w.children[0]));[...paddles,cPad].forEach(o=>sumerge(o,16));
 /* ---------- dinámica de la canoa ---------- */
 const BD={roll:0,rollV:0,pitch:0,pitchV:0,lx:0,lxv:0,lz:0,lzv:0,v0:0,t0:0,sr:0,sp:0};
@@ -146,15 +138,7 @@ function warmUp(){warmed=true;try{const vs=[me,cPad];vs.forEach(o=>o.visible=tru
 const _pw=new THREE.Vector3();
 const AN={wet:false,padX:1,th:3.6,left:2,rest:1.5,T:new THREE.Vector3(.78,-.1,1.2),H:new THREE.Vector3(0,.95,.35),ry:0,rx:0,rz:0,gy:0,gyv:0,gp:0,gpv:0,gyT:0,gpT:0,gT:2,blink:3,hv:0,lag:0};
 const _a=new THREE.Vector3(),_b=new THREE.Vector3(),_c=new THREE.Vector3(),_d=new THREE.Vector3(),_e=new THREE.Vector3(),_n=new THREE.Vector3(),_t1=new THREE.Vector3(),_t2=new THREE.Vector3(),_q=new THREE.Quaternion();
-/* cinemática inversa de dos huesos: hombro fijo, mano en el objetivo y codo hacia abajo y afuera */
-function solveArm(i,T){const A=arms[i],S=SH[i],sd=i?1:-1;A.t.lerp(T,.35);
-  _d.subVectors(A.t,S);let L=_d.length();const mx=(L1+L2)*.995;if(L>mx){_d.multiplyScalar(mx/L);L=mx}if(L<.2){_d.set(0,-.14,-.14);L=_d.length()}
-  const a=(L1*L1-L2*L2+L*L)/(2*L),h=Math.sqrt(Math.max(0,L1*L1-a*a));_n.copy(_d).divideScalar(L);
-  _e.set(sd*.5,-1,.35);_e.addScaledVector(_n,-_e.dot(_n)).normalize();
-  _c.copy(S).addScaledVector(_n,a).addScaledVector(_e,h);          // codo
-  A.up.position.copy(S);A.up.quaternion.setFromUnitVectors(_D,_b.subVectors(_c,S).normalize());
-  A.fo.position.copy(_c);A.fo.quaternion.setFromUnitVectors(_D,_b.copy(S).add(_d).sub(_c).normalize())}
-const toTorso=v=>v.sub(me.position).divideScalar(SC).sub(torso.position).applyQuaternion(_q);
+const enMe=v=>v.sub(me.position).divideScalar(SC),POSE={pel:new THREE.Vector3(0,.1,0),pq:[0,0,0],tor:[0,0,0],cab:[0,0,0],br:0,man:[0,1].map(()=>({p:new THREE.Vector3(),eje:new THREE.Vector3(),c:PUNO,ya:true}))},_X=new THREE.Vector3(1,0,0);
 export function updateCharacter(dt){
   if(!warmed)warmUp();
   const tp=S.camK>.45||S.cineW>.15;me.visible=tp;cPad.visible=tp;paddles.forEach(w=>w.visible=!tp);
@@ -188,18 +172,16 @@ export function updateCharacter(dt){
   /* torso: gira con la remada, se inclina hacia la pala y respira */
   const br=Math.sin(t*1.25),sk=still||steering||AN.rest>0?0:1;
   AN.ry+=((sx*.24*cs*sk-P.steer*.2)*Math.abs(px)-AN.ry)*e(6);AN.rx+=((-.05-.09*cs*sk-Math.abs(P.steer)*.04)-AN.rx)*e(6);AN.rz+=((-sx*.07*pull-P.steer*.1)-AN.rz)*e(6);
-  torso.rotation.set(AN.rx+br*.01,AN.ry,AN.rz+Math.sin(t*.6)*.012-BD.roll*.5);
-  torso.scale.set(1+br*.012,1+br*.006,1+br*.022);
+  /* la pelvis va sentada y apenas gira; el resto lo ponen la columna y los hombros */
+  {const z=AN.rz+Math.sin(t*.6)*.012-BD.roll*.5;POSE.tor[0]=AN.rx+br*.01;POSE.tor[1]=AN.ry;POSE.tor[2]=z;POSE.pq[0]=AN.rx*.25;POSE.pq[1]=AN.ry*.18;POSE.pq[2]=z*.2+BD.roll*.1;POSE.br=br}
   BD.sr+=(-sx*.014*pull-BD.sr)*e(8);BD.sp+=(.006*cs*sk-BD.sp)*e(8);
   /* manos sobre el remo: la de arriba en la empuñadura, la de abajo medio metro más abajo, del lado de la pala */
-  _q.copy(torso.quaternion).invert();
-  const top=toTorso(_t1.copy(_c)),low=toTorso(_t2.copy(_c).addScaledVector(_d,.46));
-  solveArm(sx>0?0:1,top);solveArm(sx>0?1:0,low);
+  {const a=POSE.man[sx>0?0:1],b=POSE.man[sx>0?1:0];a.p.copy(enMe(_t1.copy(_c)));a.eje.copy(_X).applyQuaternion(cPad.quaternion);b.p.copy(enMe(_t2.copy(_c).addScaledVector(_d,.46)));b.eje.copy(_d)}
   /* mirada: la cabeza no sigue al torso; cada pocos segundos elige algo que mirar y llega con un pequeño rebote */
   AN.gT-=dt;if(steering){AN.gyT=-P.steer*.5;AN.gpT=.03;AN.gT=1.2}
   else if(AN.gT<=0){AN.gT=2.5+Math.random()*5;const r=Math.random();if(r<.55){AN.gyT=(Math.random()-.5)*.3;AN.gpT=Math.random()*.08-.02}else if(r<.9){AN.gyT=(Math.random()<.5?-1:1)*(.45+Math.random()*.5);AN.gpT=Math.random()*.1}else{AN.gyT=(Math.random()-.5)*.4;AN.gpT=-.22}}
   AN.gyv+=((AN.gyT-AN.gy)*26-AN.gyv*8.2)*dt;AN.gy+=AN.gyv*dt;AN.gpv+=((AN.gpT-AN.gp)*26-AN.gpv*8.2)*dt;AN.gp+=AN.gpv*dt;
-  head.rotation.set(AN.gp-AN.rx*.8+Math.sin(t*.5)*.015,AN.gy-AN.ry*.75+Math.sin(t*.35)*.03,-AN.rz*.6);
+  POSE.cab[0]=AN.gp-AN.rx*.8+Math.sin(t*.5)*.015;POSE.cab[1]=AN.gy-AN.ry*.75+Math.sin(t*.35)*.03;POSE.cab[2]=-AN.rz*.6;cu.pose(POSE,dt);
   /* movimiento secundario: el kasa llega tarde a los giros de la cabeza; las puntas del hachimaki ondean con el viento */
   AN.lag+=(AN.gyv+(P.yawr||0)-AN.lag)*e(5);hatG.rotation.set(-.06-Math.abs(AN.lag)*.03,0,clamp(AN.lag*.07,-.14,.14));
   {const g=gustAt(P.px,P.pz)*ck;tails.rotation.set(.25+g*.55+Math.sin(t*5.3)*.1*(.3+g),Math.sin(t*3.1)*.2*(.3+g),0)}

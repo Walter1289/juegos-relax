@@ -2,7 +2,7 @@
    Dos joysticks flotantes, uno por mano: el que pones en el lado izquierdo de la pantalla mueve la mano izquierda y el del lado derecho la derecha (teclado: WASD = izquierda, flechas = derecha).
    «Tomar» lo hace la mano que está sobre un material; «Soltar» deja lo que sostiene la mano que esté sobre el paño (o la que lleva algo).
    Coloca en el paño de trabajo lo que pide la receta y pulsa «Armar»: la otra mano sostiene la pieza mientras la unes. Nada corre solo: cada paso lo haces tú. */
-import {palmaT,dedoT} from '../persona.js';
+import {palmaT,dedoT,flexiona} from '../persona.js';
 import * as THREE from 'three';
 import {scene,cam,RT} from './core.js';
 import {toonGrad,tex} from '../style.js';
@@ -62,8 +62,8 @@ function build(){built=true;scene.add(W);
   const skin=MT(0xdcae88),sl=indigo(),wr=MT(0xe2dac6,{map:tex('cloth')});
   [-1,1].forEach(sd=>{const hand=new THREE.Group(),arm=new THREE.Mesh(new CylinderGeometry(.04,.03,1,10).translate(0,-.5,0),sl),cuff=mesh(new CylinderGeometry(.044,.044,.05,10).rotateX(Math.PI/2),wr,0,0,.07);
     hand.add(cuff);palmaT(hand);
-    const fing=[];[-.027,-.009,.009,.027].forEach((x,i)=>{const f=new THREE.Group();f.position.set(x,0,-.085);dedoT(f,[[1,1,1.02],[1.04,1.04,1.14],[1.04,1.04,1.1],[.88,.9,.88]][sd<0?i:3-i]);hand.add(f);fing.push(f)});
-    const th=new THREE.Group();th.position.set(-sd*.042,0,-.02);th.rotation.y=sd*.7;dedoT(th,[1.2,1.15,.92]);hand.add(th);
+    const fing=[];[-.027,-.009,.009,.027].forEach((x,i)=>{const f=new THREE.Group();f.position.set(x,0,-.085);f.userData.d=dedoT(f,[[1,1,1.02],[1.04,1.04,1.14],[1.04,1.04,1.1],[.88,.9,.88]][sd<0?i:3-i]);hand.add(f);fing.push(f)});
+    const th=new THREE.Group();th.position.set(-sd*.042,0,-.02);th.rotation.y=sd*.7;th.userData.d=dedoT(th,[1.2,1.15,.92]);hand.add(th);
     W.add(arm,hand);hands.push({sd,hand,arm,fing,th,sh:new THREE.Vector3()})});
   markers=[0,1].map(()=>{const m=new THREE.Mesh(new THREE.RingGeometry(.035,.05,24).rotateX(-Math.PI/2),new THREE.MeshBasicMaterial({color:0xffe7b0,transparent:true,opacity:.5,depthWrite:false}));m.renderOrder=2;W.add(m);return m});   // marca sobre la mesa dónde está cada mano
   /* interfaz */
@@ -169,7 +169,8 @@ function limb(h,hx,hy,hz,curl,T){
   _a.set(h.sd*.26,-.3,-.22);cam.localToWorld(_a);W.worldToLocal(_a);                  // hombro, pegado a la cámara
   _b.set(wx,wy,wz).sub(_a);const L=_b.length()||1e-3;h.arm.position.copy(_a);h.arm.quaternion.setFromUnitVectors(_D,_b.divideScalar(L));h.arm.scale.set(1,L,1);
   h.hand.position.set(wx,wy,hz);h.hand.rotation.set(.12,h.sd*(.12-hx*.15),0);
-  h.fing.forEach((f,i)=>{f.rotation.x=-curl*(1.15+i*.05)-.06});h.th.rotation.x=-curl*.5}
+  /* nudillo, falange media y punta: cada una pone su parte, y los dedos no cierran todos a la vez */
+  h.fing.forEach((f,i)=>{const o=h.sd<0?i:3-i,c=clamp(curl*(1.06-.05*o)+.05);f.rotation.x=-c*.72-.04;flexiona(f.userData.d,-c*.95,-c*.62)});h.th.rotation.x=-curl*.38;flexiona(h.th.userData.d,-curl*.30,-curl*.55)}
 export function workshopStep(dt,T){
   S.wk+=((S.on?1:0)-S.wk)*e(dt,3.2);if(S.wk<.004&&!S.on){if(W.visible){W.visible=false;HF.hide=false}return}
   if(!W.visible)W.visible=true;HF.hide=S.wk>.55;

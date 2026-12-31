@@ -7,11 +7,7 @@ import {mergeGeometries,mergeVertices} from 'three/examples/jsm/utils/BufferGeom
 import {toonGrad,firma,enBlanco,colorAVertice} from '../style.js';
 import {serMat} from '../escultura.js';
 import {det} from '../nivel.js';
-const SC=THREE.ShaderChunk;
-{const p=(k,a,b)=>{if(!SC[k].includes(a))throw new Error('articula.js: cambió '+k+' de three');SC[k]=b};
- p('skinbase_vertex','boneMatW','#ifdef USE_SKINNING\nmat4 boneMatX=getBoneMatrix(skinIndex.x);\n#endif\n');
- p('skinnormal_vertex','skinMatrix','#ifdef USE_SKINNING\n{mat3 B=mat3(boneMatX);objectNormal=B*(objectNormal/max(vec3(dot(B[0],B[0]),dot(B[1],B[1]),dot(B[2],B[2])),vec3(1e-8)));}\n#endif\n');
- p('skinning_vertex','skinVertex','#ifdef USE_SKINNING\ntransformed=(boneMatX*vec4(transformed,1.)).xyz;\n#endif\n')}
+import '../cuerpo.js';   /* ahí se cambian los trozos de esqueleto de three (un hueso por vértice, o cuatro con PIEL) */
 const LADO=32,MAX=LADO*LADO/4,D=new Float32Array(LADO*LADO*4),T=new THREE.DataTexture(D,LADO,LADO,THREE.RGBAFormat,THREE.FloatType);T.needsUpdate=true;
 const G=[];let nh=0,tic=0,hecho=-1;/* de lejos se dibuja un segundo índice con los vértices agrupados por celda dentro de cada pieza (como aligera en lm-parts.js) */
 const LJ=[];export const ticArticula=c=>{tic++;if(!c)return;const k=det();for(const o of LJ){const d=o.g.position.distanceTo(c),l=d>o.d*k*(o.l?.9:1);if(l!==o.l){o.l=l;o.G.setDrawRange(l?o.n:0,l?o.m:o.n)}}};
