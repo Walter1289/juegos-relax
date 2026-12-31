@@ -474,3 +474,10 @@ Primera medición en iPad (`?medir=4`, V 0.180, 1180×688, dpr 2, a 1,5×), Aman
 - `acompana` (`melodias.js`, opción `ac`): acorde partido del koto cada cuatro pulsos, solo en Río 3D. `A.espera` calla las melodías mientras toca el barquero.
 - Balance: `lowshelf` a 220 Hz y realce a 1300 Hz antes de `UX.out`, más fuertes en pantallas de menos de 520 px; armónicos del bordón (`arm`).
 - `RATON` y `ratonPaso` (`input.js`): el cursor marca la mirada sin presionar; al borde sigue girando; el clic en cualquier parte rema y al arrastrar dirige. Funciona también a pie y en las visitas (`RATON.pie` gira el cuerpo). Se guarda en `rio3d-raton`; un toque o el mando lo ceden.
+
+## Tirones de la primera vez (V 0.192)
+
+- `instr.js`: las cuerdas nuevas del koto se calculan en un hilo aparte (`abreHilo`, `ksDatos`); sin `Worker`, como antes. Tarea más larga de los temporizadores al entrar en un lugar, con la CPU frenada 4 veces: 94 ms → 14 ms. `ksDatos` no puede usar nada de fuera: su texto se copia al hilo.
+- `extras.js` `X.snap`: la foto del diario se comprime con `toBlob` 400 ms después, no dentro del fotograma.
+- `calienta.js`: espera a que los programas enlacen hasta 45 s (antes 4 s); `prisa` lo corta al acercarse.
+- `main.js` `previa`: además de las plantas, prepara los momentos del tramo y la canoa con el lanchero, que se estrenaban en la primera escena de cámara.

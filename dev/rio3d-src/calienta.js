@@ -11,10 +11,11 @@ export function* calienta(g,op){if(op.prisa)return;const mats=new Map(),geos=new
     for(const v of Object.values(m))if(v&&v.isTexture)tx.add(v);if(m.uniforms)for(const u of Object.values(m.uniforms))if(u&&u.value&&u.value.isTexture&&!u.value.isRenderTargetTexture)tx.add(u.value)}});
   yield;for(const t of tx)if(op.prisa)return;else if(t.image&&t.version>0&&t.image.complete!==false){R.initTexture(t);yield}
   for(const x of geos){if(op.prisa)return;sube(x);yield}
-  /* los programas enlazan en paralelo donde el navegador lo permite; se espera a que estén, con un tope */
+  /* los programas enlazan en paralelo donde el navegador lo permite; se espera a que estén. En un teléfono, la primera vez, pueden pasar de diez segundos;
+     el lugar se empieza 340 m antes, así que hay tiempo, y si se acerca de más `prisa` corta la espera */
   let faltan=0;for(const o of mats.values()){if(op.prisa)return;const p=new o.constructor(...(o.isInstancedMesh?[o.geometry,o.material,1]:o.isSprite?[o.material]:[o.geometry,o.material]));if(o.isInstancedMesh&&o.instanceColor)p.instanceColor=o.instanceColor;p.receiveShadow=o.receiveShadow;p.castShadow=o.castShadow;
     faltan++;R.compileAsync(p,cam,scene).then(()=>faltan--,()=>faltan--);yield}
-  const t0=performance.now();while(!op.prisa&&faltan>0&&performance.now()-t0<4000)yield 'espera';
+  const t0=performance.now();while(!op.prisa&&faltan>0&&performance.now()-t0<45000)yield 'espera';
   /* el primer uso de un programa le pregunta al controlador por cada uniforme, y en Safari cada pregunta cruza a otro proceso. Si se deja para cuando
      el lugar asoma, caen veinte programas en el mismo fotograma: aquí va uno por paso */
   for(const m of new Set([...mats.values()].map(o=>o.material))){const P=R.properties.get(m).programs;if(P)for(const p of P.values()){if(op.prisa)return;if(listos.has(p)||p.isReady&&!p.isReady())continue;listos.add(p);p.usedTimes++;/* no se suelta al dejar atrás el lugar: si no, cada vuelta volvía a compilar todo */p.getUniforms();p.getAttributes();yield}}}

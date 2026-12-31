@@ -22,6 +22,7 @@ import {spawnRipple} from './ripples.js';
 import {toast} from './hud.js';
 import {CTL} from './input.js';
 import {splash} from './shore.js';
+import {calienta} from '../calienta.js';
 import {RACHA} from './moments.js';
 const TX=[['Sigue las flores de luz: cada una guarda una nota','Follow the flowers of light: each one holds a note','光の花をたどってください。ひとつずつ音を宿しています'],
  ['Tu melodía sube al cielo','Your melody rises to the sky','あなたの旋律が空へのぼります'],
@@ -93,6 +94,8 @@ function dispara(){const ps=P.dist;
   else if(ty===3){let n=0;for(const f of fish){if(n>2||f.userData.st!==0)continue;const i=n++;luego(i*.75,()=>{const u=f.userData,sd=i%2?1:-1,D=7.5+i*1.5,sp=Math.sin(P.psi),cp=Math.cos(P.psi),h=P.psi-sd*1.15;f.position.set(P.px+sp*D+cp*sd*2.6,-.05,P.pz-cp*D+sp*sd*2.6);u.hd=h;u.st=1;u.j=0;u.vx=Math.sin(h)*2.9+sp*P.v*.5;u.vz=-Math.cos(h)*2.9-cp*P.v*.5;f.scale.setScalar(u.bs||f.scale.x);f.visible=true;splash(f.position.x,.1,f.position.z,8);try{A.plop(lado(f.position.x)/4)}catch(e){}})}unaVez('koi',4)}
   else if(ty===4){if(!bq)return;const M=[[587.33,1.5],[698.46,.8],[587.33,1.0],[466.16,1.4],[440,2.6]];A.espera=ahora()+13;let t=ahora()+.2;const x=lado(bq.position.x);for(const [f,l] of M){try{A.flute(f,t,l*.96,.07,x,-2.5)}catch(e){}t+=l}for(const [f,o] of[[293.66,.3],[440,.9],[587.33,1.5]])try{A.pluck(f,.09,t+o,0,-2)}catch(e){}unaVez('barquero',3)}
   else if(ty===5){RACHA.t=0;try{A.breathTone(1,4)}catch(e){}}}
+/* lo que estrenan estos momentos se deja listo al empezar, para que la primera vez no dé un tirón */
+export function* tramoListo(op){yield;cuerda=cuerda||hazCuerda();yield;const g={updateMatrixWorld(){},traverse:f=>[flor,hal.o,cuerda].forEach(f)};yield* calienta(g,op)}
 /* quien no ha remado nunca lo descubre a los 25 s */
 let avT=0;export function avisoRemo(dt){if(visto.remo||MED||!S.started||S.visit||S.walk)return;avT+=dt;if(avT>25){avT=-1e9;toast(TX[!matchMedia('(pointer:coarse)').matches?7:CTL.scheme==='std'?6:5][0])}}
 export const _tramo=()=>({ev,est,s0,ty,toc,flores:L.length,cuerda:!!(cuerda&&cuerda.visible)});

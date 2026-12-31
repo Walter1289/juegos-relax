@@ -63,7 +63,7 @@ import {olasPaso} from '../olas.js';
 import {tonoPaso} from '../tono.js';
 import {ondasPaso,ondasFin} from '../ondas.js';
 import {updatePetals,updateFW,updateAur,RACHA} from './moments.js';
-import {tramoPaso,avisoRemo} from './tramo.js';
+import {tramoPaso,avisoRemo,tramoListo} from './tramo.js';
 import {installDebug} from './debug.js';
 import {walkStep} from './walk.js';
 import {ordena} from './orden.js';
@@ -106,7 +106,7 @@ marcaBote(lanchero,2);{const q=lanchero.parent;q.remove(lanchero);marcaBote(q,1)
 for(const o of [...farBoats,...fish,...wbirds])o.traverse(m=>{if(m.isMesh&&m.material.isMeshToonMaterial&&!m.material.transparent)m.receiveShadow=true});
 if(medir)window.__medCam=(e,l)=>{cam.position.copy(e);cam.lookAt(l);cam.updateMatrixWorld()};
 /* plantas que no se ven al empezar (el bambú, el follaje lejano): sus programas y mallas se preparan en los primeros segundos y no cuando asoman */
-let previa=(function*(){const L=[bambM,bleafM,reedM,umbM,bushM,pineM,crownM,trunkM,...sakM,...LEJ.values(),...LEJ2.values()];for(const m of L)if(!m.instanceColor&&(m===bambM||m===bleafM))m.setColorAt(0,new THREE.Color(1,1,1));yield* calienta({updateMatrixWorld(){},traverse:f=>L.forEach(f)},{})})();
+let previa=(function*(){const L=[bambM,bleafM,reedM,umbM,bushM,pineM,crownM,trunkM,...sakM,...LEJ.values(),...LEJ2.values()];for(const m of L)if(!m.instanceColor&&(m===bambM||m===bleafM))m.setColorAt(0,new THREE.Color(1,1,1));yield* calienta({updateMatrixWorld(){},traverse:f=>L.forEach(f)},{});if(!/[?&]medir=/.test(location.search))yield* tramoListo({});yield* calienta(boat,{})})();   /* la canoa y el lanchero vistos desde fuera se estrenan en la primera escena de cámara */
 /* ---------- bucle ---------- */
 function frame(now,manual){
   if(!manual)requestAnimationFrame(frame);

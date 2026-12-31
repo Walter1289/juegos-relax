@@ -701,8 +701,8 @@ body{background-color:var(--bg)}
   var cache3 = /* @__PURE__ */ new Map();
   var ORDER = [];
   var rnd2 = (a, b) => a + Math.random() * (b - a);
-  function ksBuffer(C2, f, t60, bright) {
-    const sr = C2.sampleRate, N = Math.max(4, Math.round(sr / f)), len = Math.floor(sr * Math.min(2.4, t60 + 0.4)), buf = C2.createBuffer(1, len, sr), d = buf.getChannelData(0), b = new Float32Array(N);
+  function ksDatos(sr, f, t60, bright) {
+    const N = Math.max(4, Math.round(sr / f)), len = Math.floor(sr * Math.min(2.4, t60 + 0.4)), d = new Float32Array(len), b = new Float32Array(N);
     const K2 = Math.min((N >> 1) - 1, 48), pw = 0.6 + (1 - bright) * 1.4;
     for (let k2 = 1; k2 <= K2; k2++) {
       const A2 = Math.pow(k2, -pw) * (0.75 + Math.random() * 0.5), ph = Math.random() * 6.2832, w = 6.2832 * k2 / N;
@@ -730,19 +730,66 @@ body{background-color:var(--bg)}
       if (n > len - fl) s *= (len - n) / fl;
       d[n] = s;
     }
-    return { buf, rate: f / (sr / N) };
+    return { d, rate: f / (sr / N) };
+  }
+  var aBuf = (C2, r) => {
+    const buf = C2.createBuffer(1, r.d.length, C2.sampleRate);
+    buf.copyToChannel(r.d, 0);
+    return { buf, rate: r.rate };
+  };
+  var guarda = (key, e) => {
+    cache3.set(key, e);
+    ORDER.push(key);
+    if (ORDER.length > 56) cache3.delete(ORDER.shift());
+    return e;
+  };
+  var PIDE = /* @__PURE__ */ new Map();
+  var hilo;
+  function abreHilo() {
+    if (hilo !== void 0) return hilo;
+    hilo = null;
+    try {
+      const u = URL.createObjectURL(new Blob(["const K=" + ksDatos.toString() + ";onmessage=e=>{const a=e.data,r=K(a[1],a[2],a[3],a[4]);postMessage([a[0],r.d,r.rate],[r.d.buffer])}"], { type: "text/javascript" }));
+      hilo = new Worker(u);
+      hilo.onmessage = (e) => {
+        const [key, d, rate] = e.data, q = PIDE.get(key);
+        if (!q) return;
+        PIDE.delete(key);
+        const x = guarda(key, aBuf(q.C, { d, rate }));
+        for (const o of q.L) if (q.C.currentTime - o.t < 0.3) suena(q.C, o, x);
+      };
+      hilo.onerror = () => {
+        hilo = null;
+        for (const [key, q] of PIDE) {
+          const x = guarda(key, aBuf(q.C, ksDatos(...q.a)));
+          for (const o of q.L) if (q.C.currentTime - o.t < 0.3) suena(q.C, o, x);
+        }
+        PIDE.clear();
+      };
+    } catch (e) {
+      hilo = null;
+    }
+    return hilo;
   }
   function koto(C2, o) {
     const f = o.f, vol = o.vol == null ? 0.1 : o.vol, bright = o.bright == null ? 0.55 : o.bright, t60 = o.t60 || 2;
-    const key = C2.sampleRate + "_" + Math.round(f * 4) + "_" + bright + "_" + (Math.random() * 2 | 0);
-    let e = cache3.get(key);
-    if (!e) {
-      e = ksBuffer(C2, f, t60, bright);
-      cache3.set(key, e);
-      ORDER.push(key);
-      if (ORDER.length > 40) cache3.delete(ORDER.shift());
+    const raiz = C2.sampleRate + "_" + Math.round(f * 4) + "_" + bright + "_", v = Math.random() * 2 | 0, key = raiz + v;
+    const oo = Object.assign({}, o, { vol }), e = cache3.get(key);
+    if (e) return suena(C2, oo, e);
+    const a = [C2.sampleRate, f, t60, bright], w = abreHilo();
+    if (!w) return suena(C2, oo, guarda(key, aBuf(C2, ksDatos(...a))));
+    const otra = cache3.get(raiz + (1 - v));
+    let q = PIDE.get(key);
+    if (!q) {
+      PIDE.set(key, q = { C: C2, a, L: [] });
+      w.postMessage([key, ...a]);
     }
-    const t = o.t + rnd2(-0.012, 0.012), s = C2.createBufferSource(), g4 = C2.createGain();
+    if (otra) suena(C2, oo, otra);
+    else q.L.push(oo);
+  }
+  function suena(C2, o, e) {
+    const vol = o.vol;
+    const t = Math.max(C2.currentTime, o.t + rnd2(-0.012, 0.012)), s = C2.createBufferSource(), g4 = C2.createGain();
     s.buffer = e.buf;
     const r0 = e.rate * Math.pow(2, rnd2(-6e-3, 6e-3)), bend = o.bend == null ? Math.random() < 0.18 ? rnd2(0.4, 1) : 0 : o.bend;
     s.playbackRate.setValueAtTime(r0, t);

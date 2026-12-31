@@ -234,7 +234,8 @@ export function initExtras(C){
   X.hasSnap=t=>haveSnap.has(t);
   X.snap=function(t){
     X.want=()=>{const w=420,h=Math.round(w*canvas.height/canvas.width),c=document.createElement('canvas');c.width=w;c.height=h;c.getContext('2d').drawImage(canvas,0,0,w,h);
-      const u=c.toDataURL('image/jpeg',.72);if(ls.set(snapKey(t),u)){haveSnap.add(t);ls.set('rio3d-snapd-'+t,new Date().toISOString().slice(0,10))}};
+      /* leer la imagen y comprimirla de inmediato paraba el juego justo al descubrir el lugar: se espera a que la gráfica la termine y se comprime aparte */
+      haveSnap.add(t);setTimeout(()=>c.toBlob(b=>{if(!b)return haveSnap.delete(t);const r=new FileReader();r.onload=()=>{if(ls.set(snapKey(t),r.result))ls.set('rio3d-snapd-'+t,new Date().toISOString().slice(0,10));else haveSnap.delete(t)};r.readAsDataURL(b)},'image/jpeg',.72),400)};
   };
   X.found=t=>{if(!ls.get('rio3d-snapd-'+t,null))ls.set('rio3d-snapd-'+t,new Date().toISOString().slice(0,10))};
   const fmtD=s=>{if(!s)return '';const d=new Date(s+'T12:00:00');return d.toLocaleDateString(lang(),{day:'numeric',month:'short'})};

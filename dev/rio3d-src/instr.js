@@ -6,8 +6,9 @@ const cache=new Map(),ORDER=[];
 const rnd=(a,b)=>a+Math.random()*(b-a);
 
 /* Cuerda: una línea de retardo llena de ruido que se promedia consigo misma; el promedio apaga primero los agudos, como una cuerda real. */
-function ksBuffer(C,f,t60,bright){
-  const sr=C.sampleRate,N=Math.max(4,Math.round(sr/f)),len=Math.floor(sr*Math.min(2.4,t60+.4)),buf=C.createBuffer(1,len,sr),d=buf.getChannelData(0),b=new Float32Array(N);
+/* Devuelve solo datos y no usa nada de fuera: su texto se copia a un hilo aparte (ver `hilo`). */
+function ksDatos(sr,f,t60,bright){
+  const N=Math.max(4,Math.round(sr/f)),len=Math.floor(sr*Math.min(2.4,t60+.4)),d=new Float32Array(len),b=new Float32Array(N);
   // excitación: suma de armónicos con fases al azar y amplitud que cae con el orden (el fundamental manda, así el tono se define); bright 0..1 = más o menos agudos
   const K=Math.min((N>>1)-1,48),pw=.6+(1-bright)*1.4;
   for(let k=1;k<=K;k++){const A=Math.pow(k,-pw)*(.75+Math.random()*.5),ph=Math.random()*6.2832,w=6.2832*k/N;for(let i=0;i<N;i++)b[i]+=A*Math.cos(w*i+ph)}
@@ -18,16 +19,35 @@ function ksBuffer(C,f,t60,bright){
   for(let n=0;n<len;n++){const j=i+1===N?0:i+1,y=b[i];d[n]=y;b[i]=g*.5*(y+b[j]);i=j;const a=y<0?-y:y;if(a>pk)pk=a}
   const k=.9/(pk||1),fl=Math.floor(sr*.25);
   for(let n=0;n<len;n++){let s=d[n]*k;if(n>len-fl)s*=(len-n)/fl;d[n]=s}            // cola suave, sin clic al terminar
-  return {buf,rate:f/(sr/N)};                                                       // la línea de retardo es entera: se corrige el tono con la velocidad
+  return {d,rate:f/(sr/N)};                                                       // la línea de retardo es entera: se corrige el tono con la velocidad
 }
+
+/* Cada cuerda nueva son unas 100 000 muestras. Al entrar en un lugar su tema estrena hasta once a la vez, y calcularlas en el hilo del juego se notaba como un tirón
+   (solo la primera vez: luego quedan guardadas). Las calcula un hilo aparte; la nota suena a su hora, y si llega unas centésimas tarde, en cuanto llega. */
+const aBuf=(C,r)=>{const buf=C.createBuffer(1,r.d.length,C.sampleRate);buf.copyToChannel(r.d,0);return {buf,rate:r.rate}};
+const guarda=(key,e)=>{cache.set(key,e);ORDER.push(key);if(ORDER.length>56)cache.delete(ORDER.shift());return e};
+const PIDE=new Map();let hilo;
+function abreHilo(){if(hilo!==undefined)return hilo;hilo=null;
+  try{const u=URL.createObjectURL(new Blob(['const K='+ksDatos.toString()+';onmessage=e=>{const a=e.data,r=K(a[1],a[2],a[3],a[4]);postMessage([a[0],r.d,r.rate],[r.d.buffer])}'],{type:'text/javascript'}));
+    hilo=new Worker(u);
+    hilo.onmessage=e=>{const [key,d,rate]=e.data,q=PIDE.get(key);if(!q)return;PIDE.delete(key);const x=guarda(key,aBuf(q.C,{d,rate}));for(const o of q.L)if(q.C.currentTime-o.t<.3)suena(q.C,o,x)};
+    hilo.onerror=()=>{hilo=null;for(const [key,q] of PIDE){const x=guarda(key,aBuf(q.C,ksDatos(...q.a)));for(const o of q.L)if(q.C.currentTime-o.t<.3)suena(q.C,o,x)}PIDE.clear()}}catch(e){hilo=null}
+  return hilo}
 
 /* Koto. o: dst (destino), rv (envío a reverberación, opcional), f (Hz), t (tiempo), vol, bend (semitonos de oshide; si no se da, a veces), bright 0..1, t60 (s) */
 export function koto(C,o){
   const f=o.f,vol=o.vol==null?.1:o.vol,bright=o.bright==null?.55:o.bright,t60=o.t60||2;
-  const key=C.sampleRate+'_'+Math.round(f*4)+'_'+bright+'_'+((Math.random()*2)|0);   // dos variantes por nota: nunca suena idéntica
-  let e=cache.get(key);
-  if(!e){e=ksBuffer(C,f,t60,bright);cache.set(key,e);ORDER.push(key);if(ORDER.length>40)cache.delete(ORDER.shift())}
-  const t=o.t+rnd(-.012,.012),s=C.createBufferSource(),g=C.createGain();s.buffer=e.buf;
+  const raiz=C.sampleRate+'_'+Math.round(f*4)+'_'+bright+'_',v=(Math.random()*2)|0,key=raiz+v;   // dos variantes por nota: nunca suena idéntica
+  const oo=Object.assign({},o,{vol}),e=cache.get(key);if(e)return suena(C,oo,e);
+  const a=[C.sampleRate,f,t60,bright],w=abreHilo();
+  if(!w)return suena(C,oo,guarda(key,aBuf(C,ksDatos(...a))));
+  const otra=cache.get(raiz+(1-v));   // si la otra variante ya está, suena esa y la nueva queda para la próxima
+  let q=PIDE.get(key);if(!q){PIDE.set(key,q={C,a,L:[]});w.postMessage([key,...a])}
+  if(otra)suena(C,oo,otra);else q.L.push(oo);
+}
+function suena(C,o,e){
+  const vol=o.vol;
+  const t=Math.max(C.currentTime,o.t+rnd(-.012,.012)),s=C.createBufferSource(),g=C.createGain();s.buffer=e.buf;
   const r0=e.rate*Math.pow(2,rnd(-.006,.006)),bend=o.bend==null?(Math.random()<.18?rnd(.4,1):0):o.bend;
   s.playbackRate.setValueAtTime(r0,t);
   if(bend){s.playbackRate.setValueAtTime(r0,t+.08);s.playbackRate.linearRampToValueAtTime(r0*Math.pow(2,bend/12),t+.5)}
