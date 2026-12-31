@@ -486,3 +486,8 @@ Primera medición en iPad (`?medir=4`, V 0.180, 1180×688, dpr 2, a 1,5×), Aman
 
 - `icons/og-tomoshibi.jpg` (portada) y `icons/og-rio3d.jpg` (Río 3D), 1200×630. Las demás páginas siguen con el icono. No van en la lista de `sw.js`: solo las piden las redes.
 - `tramo.js`: el halo de una flor pegada a la canoa se atenúa; se pinta por encima y tapaba al lanchero en 3.ª persona.
+
+## Mirada más natural y sonda (V 0.194)
+
+- `ratonPaso`: la vista sigue al cursor con un muelle amortiguado (arranca y frena suave, sin pasarse); alcance 74° → 70°, giro al borde 0,85 → 0,68 rad/s.
+- La sonda añade el dibujo «al empezar → al terminar» de cada escena: si baja mucho, el equipo aún estaba calentando o compilando y la mediana no es fiable. Motivo: iPad, V 0.193, amanecer 43 ms, pero «Todo oculto» solo quitaba 22 (en las otras escenas quedan 3).

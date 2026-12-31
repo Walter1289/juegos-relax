@@ -14,7 +14,7 @@ LOOK.auto=CTL.scheme==='std';
 /* mirar con el ratón sin presionar (computadora): la posición del cursor dice hacia dónde se mira. En el centro, al frente; hacia un lado, la vista gira hasta ~75°;
    pegado al borde sigue girando despacio, para poder mirar atrás. Presionar en cualquier parte rema y, arrastrando, dirige: mientras tanto la vista se queda quieta.
    No captura el cursor: los botones siguen a mano. Un toque o un mando lo apagan hasta que el ratón vuelva a moverse */
-export const RATON={on:true,vivo:false,u:0,v:0,ou:0,ov:0,ex:0,giro:0,pie:false,rema:false};
+export const RATON={on:true,vivo:false,u:0,v:0,ou:0,ov:0,ex:0,giro:0,gy:0,gp:0,pie:false,rema:false};
 try{RATON.on=localStorage.getItem('rio3d-raton')!=='0'}catch(e){}
 export function setRaton(v){RATON.on=!!v;try{localStorage.setItem('rio3d-raton',v?'1':'0')}catch(e){}if(!v){RATON.vivo=false;RATON.rema=false;P.hold=false;IN.steer=0}}
 let rx=0;const lim=v=>clamp(v,-1,1);
@@ -23,7 +23,7 @@ addEventListener('pointermove',e=>{if(e.pointerType!=='mouse'||!RATON.on||!S.sta
   if(e.target!==canvas&&!RATON.rema)return;   /* sobre un botón la vista espera */
   if(e.buttons&&!RATON.rema)return;
   const u=e.clientX/innerWidth*2-1,v=e.clientY/innerHeight*2-1;
-  if(!RATON.vivo){if(!e.movementX&&!e.movementY)return;RATON.vivo=true;RATON.ou=u;RATON.ov=v;RATON.ex=0}   /* empieza sin salto: el sitio donde estaba el cursor cuenta como frente y se corrige al moverlo */
+  if(!RATON.vivo){if(!e.movementX&&!e.movementY)return;RATON.vivo=true;RATON.gy=RATON.gp=0;RATON.ou=u;RATON.ov=v;RATON.ex=0}   /* empieza sin salto: el sitio donde estaba el cursor cuenta como frente y se corrige al moverlo */
   else{const m=Math.min(1,Math.hypot(u-RATON.pu,v-RATON.pv)*1.6);RATON.ou*=1-m;RATON.ov*=1-m}
   RATON.pu=u;RATON.pv=v;RATON.u=u-RATON.ou;RATON.v=v-RATON.ov});
 document.addEventListener('mouseleave',()=>{if(!RATON.rema)RATON.u=RATON.v=0});
@@ -32,10 +32,11 @@ addEventListener('blur',()=>sueltaR());
 /* por cuadro (camera.js): lleva la mirada hacia donde apunta el cursor. Devuelve false si el ratón no manda */
 export function ratonPaso(dt,calma){const r=RATON;if(!r.on||!r.vivo||S.X.photo)return false;
   const a=Math.abs(r.u),s=Math.sign(r.u),q=clamp((a-.05)/.8,0,1),c=q*(.55+.45*q),b=r.rema&&!r.pie?0:clamp((a-.84)/.14,0,1);
-  r.giro=s*b*b*(calma?.45:.85);
+  r.giro=s*b*b*(calma?.4:.68);
   if(r.pie)r.ex=0;else{r.ex-=r.giro*dt;if(a<.4)r.ex*=Math.exp(-dt*1.8);if(S.visit)r.ex=clamp(r.ex,-.6,.6);else if(r.ex>Math.PI)r.ex-=2*Math.PI;else if(r.ex<-Math.PI)r.ex+=2*Math.PI}
-  const ty=-s*c*1.3+r.ex,p=Math.abs(r.v),tp=-Math.sign(r.v)*clamp((p-.06)/.94,0,1)*(r.v<0?.6:.5),k=1-Math.exp(-dt*(calma?3:5.5));
-  let d=ty-LOOK.yaw;d=Math.atan2(Math.sin(d),Math.cos(d));LOOK.yaw+=d*k;LOOK.pitch+=(tp-LOOK.pitch)*k;LOOK.vy=0;return true}
+  const ty=-s*c*1.22+r.ex,p=Math.abs(r.v),tp=-Math.sign(r.v)*clamp((p-.06)/.94,0,1)*(r.v<0?.56:.47),w=calma?4.5:7.6,h=Math.min(dt,.05);
+  let d=ty-LOOK.yaw;d=Math.atan2(Math.sin(d),Math.cos(d));/* como una cabeza: arranca despacio, gira y frena sin pasarse (muelle amortiguado), en vez de salir disparada hacia el cursor */
+  r.gy+=(d*w*w-2*w*r.gy)*h;r.gp+=((tp-LOOK.pitch)*w*w-2*w*r.gp)*h;LOOK.yaw+=r.gy*h;LOOK.pitch+=r.gp*h;LOOK.vy=0;return true}
 let sId=null,lId=null,sx=0,sy=0;
 const lookDown=e=>{LOOK.drag=true;LOOK.lx=e.clientX;LOOK.ly=e.clientY;LOOK.lt=e.timeStamp;LOOK.vy=0;LOOK.t=0};
 const lookMove=e=>{const dx=e.clientX-LOOK.lx,dy=e.clientY-LOOK.ly,dt=Math.max(8,e.timeStamp-LOOK.lt)/1000;LOOK.lx=e.clientX;LOOK.ly=e.clientY;LOOK.lt=e.timeStamp;
