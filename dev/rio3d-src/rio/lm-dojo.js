@@ -7,7 +7,7 @@ import * as THREE from 'three';
 import {mergeGeometries} from 'three/examples/jsm/utils/BufferGeometryUtils.js';
 import {Acopio,chaf,rect,mats} from './farol.js';
 import {tex,toonGrad,tuftGeo} from '../style.js';
-import {MT} from './core.js';
+import {MT} from './base.js';
 import {SE} from './world.js';
 import {S as ST,P} from './state.js';
 import {hash,sm} from './util.js';

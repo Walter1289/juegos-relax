@@ -3,10 +3,15 @@ import * as THREE from 'three';
 import {scene} from './core.js';
 import {regAttr,regMat} from './estacion.js';
 import {rng,spr,glowTex} from './util.js';
-import {mat,windMat} from './mats.js';
-import {lumpy,tuftGeo} from '../style.js';
+import {toonGrad} from '../style.js';
+import {Acopio,chaf,globo,globoMat} from '../rio/farol.js';
+import {cuelga} from '../rio/lm-take.js';
+import {tourou,torii} from '../rio/lm-parts.js';
+import {losa,MAD,MADO,TABL,PIE} from '../rio/lm-colina.js';
+import {roca} from '../rio/rocas.js';
+import {planta} from './bosque.js';
+import {alCambiar} from './risco.js';
 import {fbm,ridge,warp,natural} from '../noise.js';
-import {CylinderGeometry,ConeGeometry,SphereGeometry,BoxGeometry} from '../smooth.js';
 export const RIV=z=>46+16*Math.sin(z*.021+.6)+8*Math.sin(z*.047),RY=-13.6;
 export const riverW=z=>8+Math.max(0,(34-z)/3)*.16;
 const sm=(a,b,x)=>{const t=Math.min(1,Math.max(0,(x-a)/(b-a)));return t*t*(3-2*t)};
@@ -34,7 +39,7 @@ const PATH=[];for(let x=PX0;x<=PX1;x+=1)PATH.push([x,zc(x)]);
 export const nearPath=(x,z,r)=>{for(const p of PATH){if(Math.abs(p[0]-x)<r&&Math.abs(p[1]-z)<r&&Math.hypot(p[0]-x,p[1]-z)<r)return true}return false};
 export function buildTerrain(){
   const X0=-140,X1=70,Z0=-72,Z1=50,S=3,nx=Math.round((X1-X0)/S),nz=Math.round((Z1-Z0)/S),pos=[],col=[],idx=[],wt=[],c=new THREE.Color();
-  const cG=[new THREE.Color('#8fae75'),new THREE.Color('#a3b87a'),new THREE.Color('#7fa06a'),new THREE.Color('#9bb26e')],cD=new THREE.Color('#b69a76'),cR=new THREE.Color('#8e7468'),cF=new THREE.Color('#6f8f6a'),cA=new THREE.Color('#d9a35f'),cP=new THREE.Color('#d9a0b3');
+  const cG=[new THREE.Color('#a4d29c'),new THREE.Color('#b6dca3'),new THREE.Color('#8fc79b'),new THREE.Color('#9ccf9c')],cD=new THREE.Color('#d8c8a0'),cR=new THREE.Color('#9a938a'),cF=new THREE.Color('#bdd6c8'),cA=new THREE.Color('#d9b45f'),cP=new THREE.Color('#f6c9d8');
   const hh=(x,z)=>{const s=Math.sin(x*12.9898+z*78.233)*43758.5453;return s-Math.floor(s)};
   for(let j=0;j<=nz;j++)for(let i=0;i<=nx;i++){const x=X0+i*S,z=Z0+j*S,y=ground(x,z);pos.push(x,y,z);
     const sx=ground(x+S,z)-ground(x-S,z),sz=ground(x,z+S)-ground(x,z-S),slope=Math.hypot(sx,sz)/(2*S);
@@ -42,42 +47,34 @@ export function buildTerrain(){
     if(y>8)c.lerp(cF,Math.min(.8,(y-8)/16));
     {const f=fbm(x*.055+20,(z-y*.8)*.055,3),k=sm(.22,.5,Math.abs(f));if(k>0&&y>-12)c.lerp(f>0?cP:cA,k*.4)}   /* claros con flor u hojarasca, en manchas y no vértice a vértice */
     if(slope>1.25)c.lerp(cR,Math.min(.55,(slope-1.25)*1.2));
-    if(y<-13)c.lerp(new THREE.Color('#86906f'),.7);
+    if(y<-13)c.lerp(new THREE.Color('#c3d8b0'),.5);
     if(x>PX0-1&&x<PX1+3&&Math.abs(z-zc(x))<1.6)c.lerp(cD,.55);
     col.push(c.r,c.g,c.b)}
   for(let j=0;j<nz;j++)for(let i=0;i<nx;i++){const a=j*(nx+1)+i,b=a+1,d=a+nx+1,e=d+1;idx.push(a,d,b,b,d,e)}
   const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.Float32BufferAttribute(pos,3));g.setAttribute('color',new THREE.Float32BufferAttribute(col,3));g.setIndex(idx);g.computeVertexNormals();
-  const m=new THREE.Mesh(g,natural(new THREE.MeshToonMaterial({vertexColors:true}),{amp:.42,bump:.7,far:90,sk:[0,-.8]}));m.receiveShadow=true;m.position.y=.02;scene.add(m);regAttr(g.getAttribute('color'),'ground',wt);
+  const m=new THREE.Mesh(g,natural(new THREE.MeshToonMaterial({vertexColors:true,gradientMap:toonGrad}),{amp:.42,bump:.75}));m.receiveShadow=true;m.position.y=.02;scene.add(m);regAttr(g.getAttribute('color'),'ground',wt);
 }
-/* piedras, faroles de piedra y un muelle con canoa al final del camino */
+/* canoa de tablas: casco en secciones, regala y farolillo a proa (−z) */
+export function canoa(par,esc=1){const L=new Acopio(),N=10,sec=i=>{const t=i/N*2-1,w=.46*Math.pow(1-Math.pow(Math.abs(t),2.4),.7)+.02,k=.30*Math.pow(Math.abs(t),2.6),z=t*2.1;return[[-w,.36+k*1.2,z],[-w*.72,.02+k,z],[0,-.06+k,z],[w*.72,.02+k,z],[w,.36+k*1.2,z]]};
+  for(let i=0;i<N;i++){const a=sec(i),b=sec(i+1);for(let j=0;j<4;j++){const q=[a[j],a[j+1],b[j+1],b[j]];L.cara(q,TABL[(i+j)%4],.85);L.cara([...q].reverse(),MAD,.9)}for(const j of[0,4])L.liston(a[j],b[j],.07,.06,[0,1,0],MADO,1,1)}
+  for(const z of[-.8,.7])L.liston([-.4,.3,z],[.4,.3,z],.2,.05,[0,1,0],TABL[2]);const g=new THREE.Group();g.scale.setScalar(esc);par.add(g);cuelga(g,L);
+  const m=new THREE.Mesh(globo(.17,.36),globoMat(0xffd9a0));m.position.set(0,.98,-1.5);g.add(m);return g}
+/* losas, faroles de piedra, torii, matas y un muelle con canoa al final del camino */
 export function buildPath(){
-  const r=rng(41),G=new THREE.Group();scene.add(G);
-  const stone=mat('#aaa59d'),dark=mat('#8d8a86'),wood=mat('#a98563'),post=mat('#4b342a');
-  for(let x=PX0+1;x<PX1;x+=1.55){const z=zc(x)+Math.sin(x*1.9)*.35;const s=new THREE.Mesh(new CylinderGeometry(.62+r()*.12,.7,.16,8),stone);s.position.set(x,ground(x,z)+.1,z);s.rotation.y=r()*3;G.add(s)}
-  const lamp=(x,z)=>{const y=ground(x,z),g=new THREE.Group();g.position.set(x,y,z);G.add(g);
-    const b=new THREE.Mesh(new CylinderGeometry(.34,.4,.16,8),dark);b.position.y=.08;g.add(b);
-    const p=new THREE.Mesh(new CylinderGeometry(.1,.13,.9,6),stone);p.position.y=.6;g.add(p);
-    const l=new THREE.Mesh(new BoxGeometry(.4,.36,.4),new THREE.MeshBasicMaterial({color:0xffd9a0}));l.position.y=1.2;g.add(l);
-    const k=new THREE.Mesh(new ConeGeometry(.42,.3,4),stone);k.position.y=1.5;k.rotation.y=Math.PI/4;g.add(k);
-    const L=spr(glowTex,0xffc27a,2.4,.55,true);L.position.set(0,1.2,0);g.add(L)};
-  for(let x=PX0+3,i=0;x<PX1-2;x+=6,i++){const z=zc(x)+(i%2?2.4:-2.4);lamp(x,z)}
-  /* matas de hierba, arbustos con flor y piedras con musgo en la ladera */
-  {const M=new THREE.Matrix4(),Q=new THREE.Quaternion(),Sc=new THREE.Vector3(),P=new THREE.Vector3(),cc=new THREE.Color(),n=420;
-   const gr=new THREE.InstancedMesh(tuftGeo(5,1.25,.36,2),windMat({H:1.2,amp:.2,pow:1.5}),n),bu=new THREE.InstancedMesh(lumpy(new THREE.IcosahedronGeometry(1,1),.22,2.1,5,.7),windMat({H:1,amp:.06,pow:1,base:.3,fl:.03},'leaf'),70),rk=new THREE.InstancedMesh(new THREE.IcosahedronGeometry(1,0),mat('#ffffff'),40);
-   gr.material.side=THREE.DoubleSide;
-   const gc=['#9bb070','#b3b87a','#86a068','#a6c47a'],bc=['#5f8a60','#6e9a68','#7aa86a','#e58aa8','#f3a9c0'],rc=['#7e7a74','#8a8a7c','#6f7d68'];let a=0,b=0,k=0;
-   for(let i=0;i<900&&(a<n||b<70||k<40);i++){const x=8+r()*38,c=zc(Math.max(15.7,x)),z=c+(r()-.5)*15;if(Math.abs(z-c)<1.5&&x>PX0)continue;const y=ground(x,z);if(y<-13)continue;
-     const q=r();
-     if(q<.6&&a<n){P.set(x,y,z);Sc.set(.8+r()*.6,.7+r()*1.1,.8+r()*.6);Q.setFromEuler(new THREE.Euler(0,r()*6,(r()-.5)*.3));M.compose(P,Q,Sc);gr.setMatrixAt(a,M);gr.setColorAt(a,cc.set(gc[(r()*4)|0]));a++}
-     else if(q<.85&&b<70){const s=.5+r()*.8;P.set(x,y+.2,z);Sc.set(s*1.3,s*.75,s*1.3);Q.identity();M.compose(P,Q,Sc);bu.setMatrixAt(b,M);bu.setColorAt(b,cc.set(bc[(r()*5)|0]));b++}
-     else if(k<40){const s=.3+r()*.5;P.set(x,y+.1,z);Sc.set(s,s*.6,s);Q.setFromEuler(new THREE.Euler(r()*3,r()*3,0));M.compose(P,Q,Sc);rk.setMatrixAt(k,M);rk.setColorAt(k,cc.set(rc[(r()*3)|0]));k++}}
-   gr.count=a;bu.count=b;rk.count=k;[gr,bu,rk].forEach(m=>{m.instanceMatrix.needsUpdate=true;if(m.instanceColor)m.instanceColor.needsUpdate=true;G.add(m)});regAttr(gr.instanceColor,'veg');regAttr(bu.instanceColor,'veg');regAttr(rk.instanceColor,'rock')}
-  /* muelle */
-  {const x=PX1+1,z=zc(PX1),y=-13.0,g=new THREE.Group();g.position.set(x,y,z);G.add(g);
-   for(let i=0;i<7;i++){const p=new THREE.Mesh(new BoxGeometry(.9,.12,2.2),wood);p.position.set(i*.95,.15,0);g.add(p)}
-   [[0,1],[0,-1],[5.7,1],[5.7,-1]].forEach(([dx,sd])=>{const q=new THREE.Mesh(new CylinderGeometry(.12,.14,1.8,6),post);q.position.set(dx,-.3,sd*1.15);g.add(q)});
-   const L=spr(glowTex,0xffc27a,2.6,.6,true);L.position.set(5.7,1.2,1.15);g.add(L);
-   const can=new THREE.Group();can.position.set(5.2,.0,-3.4);can.rotation.y=.35;g.add(can);
-   const hull=new THREE.Mesh(new THREE.CapsuleGeometry(.4,2.8,3,6),mat('#5a3d2e'));hull.rotation.x=Math.PI/2;hull.scale.set(1,1,.6);can.add(hull);
-   const lb=new THREE.Mesh(new SphereGeometry(.24,8,6),new THREE.MeshBasicMaterial({color:0xffd9a0}));lb.position.set(0,.9,-1.3);can.add(lb);const L2=spr(glowTex,0xffb870,3.4,.9,true);L2.position.set(0,1,-1.3);can.add(L2)}
+  const r=rng(41);
+  alCambiar(G=>{const S=new Acopio(),h=(i)=>{const x=Math.sin(i*127.1)*43758.5453;return x-Math.floor(x)};
+    let m=0;for(let x=PX0+.3;x<PX1+.6;x+=.78,m++){const a=Math.atan2(zc(x+.5)-zc(x-.5),1),dx=Math.cos(a),dz=Math.sin(a),o=(m%2?1:-1)*.22,px=x-dz*o,pz=zc(x)+dx*o;losa(S,px,pz,ground(px,pz)+.07,dx,dz,.38+.1*h(m),.54+.14*h(m+40),m*3,PIE[(h(m+80)*4)|0],.92+.16*h(m+7));
+      if(h(m+9)>.5){const w=(h(m+11)>.5?1:-1)*(.95+.3*h(m+12)),qx=x-dz*w,qz=zc(x)+dx*w;losa(S,qx,qz,ground(qx,qz)+.05,dx,dz,.2+.1*h(m+13),.22,m*3+1,PIE[(h(m+14)*4)|0],.9)}}
+    cuelga(G,null,S);
+    for(let x=PX0+3,i=0;x<PX1-2;x+=6,i++)tourou(G,ground,x,zc(x)+(i%2?2.1:-2.1),.66);
+    const t=torii(G,22,ground(22,zc(22))-.08,zc(22),.74,0xc23f33,{rope:true});t.rotation.y=Math.PI/2+.25;
+    for(const [e,l,q] of[[19.4,3.4,.8],[20.3,3.9,.42],[27.5,-3.6,.95],[28.6,-3.1,.45],[33.2,3.5,.7],[39.5,-3.4,.9],[40.4,-3.9,.5],[13.6,4.6,.8],[12.4,-1.6,.95]]){const x=e,z=zc(e)+l;roca(G,q,0x958f86,x,ground(x,z)+q*.1,z,e*3,{sy:.8,det:4,musgo:.6})}});
+  /* matas y arbustos en la ladera */
+  for(let i=0,a=0;i<400&&a<46;i++){const x=9+r()*36,c=zc(Math.max(15.7,x)),z=c+(r()-.5)*15;if(Math.abs(z-c)<2.3)continue;const y=ground(x,z);if(y<-13)continue;planta('mata',x,y-.05,z,.55+r()*.7,.6+r()*.5,r()*6,r(),{pal:r()<.38?'flor':undefined});a++}
+  /* muelle: tablas sobre pilotes atados */
+  {const x=PX1+1,z=zc(PX1),y=-13.0,g=new THREE.Group();g.position.set(x,y,z);scene.add(g);const L=new Acopio();
+   for(let i=0;i<22;i++)L.liston([i*.3,.16,-1.05],[i*.3,.16,1.05],.27,.07,[0,1,0],TABL[(i*7)%4],.86+.05*(i%4));for(const s of[-.8,.8])L.liston([-.2,.04,s],[6.5,.04,s],.16,.18,[0,1,0],MADO);
+   for(const dx of[.1,3.1,6.2])for(const s of[-1.12,1.12])L.prisma(chaf(.2),[[-1.4,1],[.62,1],[.68,.8]],MAD,{x:dx,z:s});cuelga(g,L);
+   const f=new THREE.Mesh(globo(.2,.44),globoMat(0xffd9a0));f.position.set(6.2,1.05,1.12);g.add(f);const B=spr(glowTex,0xffc27a,2.6,.6,true);B.position.copy(f.position);g.add(B);
+   const c=canoa(g,1.15);c.position.set(5.2,-.35,-2.6);c.rotation.y=.35;const B2=spr(glowTex,0xffb870,3,.8,true);B2.position.set(4.7,.8,-4.2);g.add(B2)}
 }

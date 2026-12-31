@@ -503,3 +503,11 @@ Primera medición en iPad (`?medir=4`, V 0.180, 1180×688, dpr 2, a 1,5×), Aman
 - **La casa es la de Cabaña 3D** (`casaColina`): teja a dos aguas, entramado, shōji encendidos, terraza sobre pilotes. La gemela lejana de la casa de té usa `cabanaRisco`. Se quitó `farCabin` (una maqueta escalada).
 - **Caminata**: posición libre dentro de un corredor (`userData.senda.ancho/libre`), rumbo propio con inercia; si no diriges, el cuerpo sigue la curva mirando 7 puntos adelante. Paso, balanceo y sonido (`A.paso`: hierba, piedra, madera) salen de la distancia recorrida. `UX.calm` reduce el balanceo a la cuarta parte.
 - Medido (solo empujando): 153 m en 67 s, giro máximo 33°/s, sin atascos; empujar contra el borde no saca del sendero.
+
+## V 0.196 · Cabaña 3D con la arquitectura del Río
+- **Kit común** (`rio/base.js`): halo, sprite y `MT` sin renderizador ni escena. Las piezas (`casas`, `farol`, `rocas`, `lm-parts`, `lm-deco`, `lm-take`, `lm-colina`) importan de ahí, así que sirven en los dos juegos. `rio/plantas.js` y `rio/macizos.js` salieron de `props.js` y `scenery.js` por lo mismo. Comprobado: Río 3D se dibuja igual píxel a píxel.
+- **`cabin/bosque.js`**: las especies del Río con nivel de detalle fijo (la cámara orbita siempre el mismo punto). `planta()` apunta, `siembra()` crea las instancias, `tinta(estación)` las recolorea.
+- **`cabin/risco.js`**: pared de rocas, jardín y borde del estanque. `alCambiar(fn)` registra obras que se rehacen al cambiar de estación (la nieve va en los vértices de la roca); `ponEstacion` cambia `SE` en vivo.
+- **`cabin/struct.js`, `items-a/b.js`**: misma planta y mismas medidas (caminos del personaje, sitios de decoración, enfoque y guardado no cambian); cambian muros, armazón, tejado (`tejado` de casas.js, versión sana y vieja), lucernario, faroles, macetas y bonsáis. La nieve del tejado es `userData.nieve`.
+- **`cabin/mats.js`**: paleta de la casa de la colina; la veta sigue el lado largo de cada pieza.
+- Medido: 13 de 13 objetos se tocan igual que antes; dibujos 492→~430; triángulos 403→~535 mil; cuadro ~15 % más lento en el navegador de pruebas (sin GPU).

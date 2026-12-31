@@ -3,7 +3,7 @@
    (nunca espejado), para que las caras no se den la vuelta según el lado del río. */
 import * as THREE from 'three';
 import {tex} from '../style.js';
-import {MT} from './core.js';
+import {MT} from './base.js';
 import {gl,compacta} from './lm-parts.js';
 import {Acopio,mats,rect,chaf} from './farol.js';
 import {malSoga,shide} from './rocas.js';

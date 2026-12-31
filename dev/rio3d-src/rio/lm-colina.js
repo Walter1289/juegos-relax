@@ -4,7 +4,7 @@
    Marco de la casa: x a lo ancho, +z hacia el río, y=0 el piso de la terraza. La colina en sí es terreno (world.js, colinaH). */
 import * as THREE from 'three';
 import {tex} from '../style.js';
-import {MT} from './core.js';
+import {MT} from './base.js';
 import {SE,colina,colCerca} from './world.js';
 import {hash} from './util.js';
 import {Batch} from './batch.js';
@@ -16,7 +16,9 @@ import {tejado} from './casas.js';
 import {copaLM} from '../follaje.js';
 import {roca} from './rocas.js';
 import {detalle} from './lm-dojo.js';
-const SN=!!SE.snow,TAU=Math.PI*2,MAD=0x6a4a38,MADO=0x43302a,TABL=[0x9a7355,0x8a664b,0xa87f5e,0x93704f],PIE=[0xa3a198,0x94938b,0xaeaaa0,0x9a988f],YESO=0xe8d9b8;
+const SN=!!SE.snow,TAU=Math.PI*2;
+/* la paleta de la casa: la usan esta colina y Cabaña 3D */
+export const MAD=0x6a4a38,MADO=0x43302a,TABL=[0x9a7355,0x8a664b,0xa87f5e,0x93704f],PIE=[0xa3a198,0x94938b,0xaeaaa0,0x9a988f],YESO=0xe8d9b8,TEJA=0x4a5262;
 const HOJA={Primavera:[0xf5a9c0,0xf8c3d2,0xee94b2],Verano:[0x7db35c,0x94c46c,0x6aa352],'Otoño':[0xd9512c,0xe8743a,0xc93c28],Invierno:[0xe9eff4,0xf6f9fb,0xd9e2ea]}[SE.name]||[0xd9512c,0xe8743a,0xc93c28];
 const _a=new THREE.Color(),_b=new THREE.Color(),mez=(a,b,t)=>_a.set(a).lerp(_b.set(b),t).getHex();
 const grupo=(g,x,y,z,ry=0)=>{const h=new THREE.Group();h.position.set(x,y,z);h.rotation.y=ry;g.add(h);return h};
@@ -60,7 +62,7 @@ function* casaColina(h,{suelo,E,k,d}){const L=new Acopio(),S=new Acopio(),F=new 
   for(const x of[-W-.75,W+.75]){S.prisma(rect(.2,.2,.04),[[0,1.05],[.12,1],[.15,.9]],PIE[0],{x,z:4.15});L.prisma(chaf(.2),[[.13,1],[2.42,.95]],MADO,{x,z:4.15,tapa:0});L.liston([x,2.2,3.65],[x,2.2,4.6],.12,.14,[0,1,0],MADO)}
   L.liston([-W-1.2,2.46,4.15],[W+1.2,2.46,4.15],.2,.2,[0,0,1],MADO);
   /* tejado: a dos aguas; el frente baja más, hasta cubrir media terraza */
-  const B=new Batch(),T=tejado(h,B,'kirizuma',W*2+2.3,8.0,2.95,2.42,0x4a5262,{z:.35,mur:YESO,ov:1.15,lift:.12});
+  const B=new Batch(),T=tejado(h,B,'kirizuma',W*2+2.3,8.0,2.95,2.42,TEJA,{z:.35,mur:YESO,ov:1.15,lift:.12});
   for(const s of[-1,1]){const x=s*(W+1.12);O.torno([[0,T.y+.60],[.10,T.y+.57],[.155,T.y+.46],[.10,T.y+.35],[.05,T.y+.30],[.07,T.y+.22]].reverse(),0xd9a945,12,x,.35)}yield;
   /* chimenea de piedra detrás, con su sombrerete */
   S.prisma(rect(.42,.36,.05),[[Math.min(suelo(2.4,-D-.4),-.3)-.4,1.18],[1.2,1.08],[T.y+.55,.92]],0x8d8a84,{x:-E*2.5,z:-D-.36});S.prisma(rect(.52,.46,.05),[[T.y+.55,1],[T.y+.68,1],[T.y+.74,.9]],0x77746f,{x:-E*2.5,z:-D-.36});
@@ -79,10 +81,12 @@ function* casaColina(h,{suelo,E,k,d}){const L=new Acopio(),S=new Acopio(),F=new 
 /* peñascos que visten el acantilado y su pie */
 function* cantil(g,lugar,pts,k){for(let i=0;i<pts.length;i++){const [e,z,r,dy,sy]=pts[i],[x,y,zz]=lugar(e,z);roca(g,r,[0x8f8a83,0x9a938a,0x857f7a][i%3],x,y+dy,zz,k*3+i*7,{sy,det:r>2.6?4:3,musgo:.55,sx:1+.25*hash(i,k)});yield}}
 
+/* losa irregular de ocho lados, a ras de y */
+export const losa=(S,x,z,y,dx,dz,a,b,seed,col,v,al=.16)=>{const n=8,pr=[];for(let i=0;i<n;i++){const t=-(i+.5)/n*TAU,c=Math.cos(t),s=Math.sin(t),q=.86+.26*hash(seed,i+3),e=Math.pow(Math.pow(Math.abs(c),3)+Math.pow(Math.abs(s),3),-1/3)*q,u=c*e*a,w=s*e*b;pr.push([u*dx-w*dz,u*dz+w*dx])}
+    let ar=0;pr.forEach((p,i)=>{const q=pr[(i+1)%n];ar+=p[0]*q[1]-q[0]*p[1]});if(ar>0)pr.reverse();S.prisma(pr,[[y-al,1.03],[y-.02,1],[y,.94]],col,{x,z,v})};
 export function* sendero(g,{k,side,hwv,gy}){const C=colina(k),P=C.P,lx=e=>side*(hwv+e),YP=C.top+.55,at=i=>{const p=P[i],q=P[Math.min(P.length-1,i+1)],o=P[Math.max(0,i-1)],dx=side*(q[0]-o[0]),dz=q[1]-o[1],l=Math.hypot(dx,dz)||1;return{x:lx(p[0]),z:p[1],dx:dx/l,dz:dz/l,s:p[2]}},R=(i,j=0)=>hash(k*11+i,j+17);
   const d=detalle(g),S=new Acopio(),L=new Acopio(),MU=SN?[0xe8eef2,0xf4f8fb]:[0x7a9a50,0x688a44];
-  const poli=(x,z,y,dx,dz,a,b,seed,col,v,al=.16)=>{const n=8,pr=[];for(let i=0;i<n;i++){const t=-(i+.5)/n*TAU,c=Math.cos(t),s=Math.sin(t),q=.86+.26*hash(seed,i+3),e=Math.pow(Math.pow(Math.abs(c),3)+Math.pow(Math.abs(s),3),-1/3)*q,u=c*e*a,w=s*e*b;pr.push([u*dx-w*dz,u*dz+w*dx])}
-    let ar=0;pr.forEach((p,i)=>{const q=pr[(i+1)%n];ar+=p[0]*q[1]-q[0]*p[1]});if(ar>0)pr.reverse();S.prisma(pr,[[y-al,1.03],[y-.02,1],[y,.94]],col,{x,z,v})};
+  const poli=(...a)=>losa(S,...a);
   /* tramo llano: losas irregulares a ras de hierba, a la distancia de un paso */
   let nx=0,m=0;for(let i=0;i<C.i0;i++){if(P[i][2]<nx)continue;const q=at(i),o=(m%2?1:-1)*.2,x=q.x-q.dz*o,z=q.z+q.dx*o,a=.36+.1*R(m,1),b=.50+.13*R(m,2);poli(x,z,gy(x,z)+.055,q.dx,q.dz,a,b,k+m*3,PIE[(R(m,3)*4)|0],.9+.18*R(m,4));if(R(m,5)>.45){const w=(R(m,6)>.5?1:-1)*(.85+.3*R(m,7)),xx=x-q.dz*w,zz=z+q.dx*w;poli(xx,zz,gy(xx,zz)+.04,q.dx,q.dz,.2+.1*R(m,8),.2+.12*R(m,9),k+m*3+1,PIE[(R(m,10)*4)|0],.88)}nx=P[i][2]+.74;if(++m%8===0)yield}
   /* subida: escalones de piedra con el canto de madera y un pasamanos de cuerda por fuera */

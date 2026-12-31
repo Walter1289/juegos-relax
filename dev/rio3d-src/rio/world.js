@@ -100,7 +100,9 @@ export function dragonS(k){const c=lmPos(k),sk=lmPos(k-1);return sk-80>=c-360?sk
 /* malla del terreno por ventana */
 export const COLS=150,ROWS=170,BACK=170,DX=2.6,DZ=3,BLOCK=8;
 /* estación activa */
-export const SE=SEAS[seasonIdx()];
+export const SE=Object.assign({snow:0,umb:null,bush:null},SEAS[seasonIdx()]);
+/* Cabaña 3D cambia de estación sin recargar: las piezas que se construyan después salen con la nueva */
+export const ponEstacion=i=>Object.assign(SE,{snow:0,umb:null,bush:null},SEAS[i]);
 /* separación entre lugares y su posición a lo largo del río */
 export const LMS=260,lmPos=k=>240+k*LMS+hash(k,5)*50;
 /* zonas temáticas según la distancia a los lugares */

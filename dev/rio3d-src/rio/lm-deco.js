@@ -8,7 +8,7 @@ import {mergeGeometries} from 'three/examples/jsm/utils/BufferGeometryUtils.js';
 import {globo,globoMat} from './farol.js';
 import {BRASA,llama,vela,vapor} from './fuego.js';
 import {tex,toonGrad,lumpy,trunkGeo,tuftGeo} from '../style.js';
-import {MT,spr} from './core.js';
+import {MT,spr} from './base.js';
 import {bx,cyl,gl,rockGeo,compacta} from './lm-parts.js';
 import {hash} from './util.js';
 import {CylinderGeometry,ConeGeometry,SphereGeometry} from '../smooth.js';

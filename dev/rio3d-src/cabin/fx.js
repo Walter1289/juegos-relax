@@ -38,7 +38,7 @@ export function ambientStep(dt,prog,nichos){
   {const gu=gustAt(4,0);smoke.forEach((s,i)=>{const ph=(T*.07+s.userData.ph)%1;/* el humo sube recto junto a la chimenea y el viento lo va tumbando y rizando con la altura */
     s.position.set(4.4+ph*(1.6+gu*3.4)+Math.sin(T*.6+i+ph*5)*.3*(.4+ph),9.4+ph*(5.9-gu*1.2),-.2+ph*ph*gu*1.6+Math.sin(T*.4+i*2+ph*4)*.25*(.4+ph));const sz=1+ph*4.2;s.scale.set(sz,sz,1);s.material.opacity=.38*(1-ph)*Math.min(1,ph*8)*lit.smoke})}
   // estación: paisaje y sonido (se aplican en vivo al cambiar)
-  if(estacionStep()){const sn=seasonNow()===3;A.snow=sn;try{A.rain(RT.rainOn)}catch(e){}}
+  if(estacionStep()){const sn=seasonNow()===3;scene.traverse(o=>{if(o.userData.nieve)o.visible=sn});A.snow=sn;try{A.rain(RT.rainOn)}catch(e){}}
   const se=seasonNow(),sn=se===3;
   mojar(dt,sn?0:lit.rain*[.8,.5,1,0][se]);   /* moja el exterior; el interior de la cabaña queda seco (SECO) */
   // nieve

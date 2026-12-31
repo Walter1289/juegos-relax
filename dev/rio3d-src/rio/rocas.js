@@ -6,11 +6,10 @@
    El color va por vértice, así todas las rocas de un lugar comparten material y se funden en una malla. */
 import * as THREE from 'three';
 import {mergeVertices} from 'three/examples/jsm/utils/BufferGeometryUtils.js';
-import {MT} from './core.js';
+import {MT} from './base.js';
 import {n3,toonGrad} from '../style.js';
 import {veg} from '../pbr.js';
 import {SE} from './world.js';
-const SN=!!SE.snow;
 const azar=s=>{let a=(Math.floor((s+1)*7919.37)^0x5bd1e995)>>>0;return()=>{a=(a+0x6D2B79F5)>>>0;let t=Math.imul(a^a>>>15,1|a);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296}};
 const sm=(a,b,x)=>{const t=Math.min(1,Math.max(0,(x-a)/(b-a)));return t*t*(3-2*t)};
 const ICO=new Map(),ico=d=>{let g=ICO.get(d);if(!g){const q=new THREE.IcosahedronGeometry(1,d);q.deleteAttribute('uv');q.deleteAttribute('normal');g=mergeVertices(q,1e-4);ICO.set(d,g)}return g};
@@ -48,12 +47,12 @@ function pinta(g,c,seed,o){const p=g.attributes.position,n=g.attributes.normal,U
     q.lerp(SOM,sm(-.35,-.95,p.getY(i)/H)*.45);   /* al pie: tierra y poca luz */
     const l=sm(.3,.62,n3(x*4.3,y*4.3,z*4.3,seed+9))*sm(-.2,.4,ny)*.55;q.lerp(LIQ,l);
     if(o.agua!=null)q.lerp(ALG,sm(.2,-.05,p.getY(i)-o.agua)*.65);
-    if(SN)q.lerp(NIE,sm(.45,.75,ny+.15*n3(x*3,y*3,z*3,seed)));
+    if(SE.snow)q.lerp(NIE,sm(.45,.75,ny+.15*n3(x*3,y*3,z*3,seed)));
     const v=.9+.16*sm(-.5,.9,ny);a[i*3]=q.r*v;a[i*3+1]=q.g*v;a[i*3+2]=q.b*v}
   g.setAttribute('color',new THREE.BufferAttribute(a,3))}
-const MUSC=SE.name==='Otoño'?0x8a9454:0x779a58;
+const musC=()=>SE.name==='Otoño'?0x8a9454:0x779a58;
 /* manto de musgo: las caras que miran arriba (y algo hacia el norte, a la sombra), levantadas unos centímetros y metidas en la piedra por el borde */
-export function manto(g,seed,cant=.5,ry=0,col=MUSC){const p=g.attributes.position,n=g.attributes.normal,r=g.userData.r,ix=g.index.array,N=p.count,W=new Float32Array(N),um=1.02-cant*.62,sx=-Math.sin(ry),sz=-Math.cos(ry);
+export function manto(g,seed,cant=.5,ry=0,col=musC()){const SN=!!SE.snow;const p=g.attributes.position,n=g.attributes.normal,r=g.userData.r,ix=g.index.array,N=p.count,W=new Float32Array(N),um=1.02-cant*.62,sx=-Math.sin(ry),sz=-Math.cos(ry);
   for(let i=0;i<N;i++){const x=p.getX(i)/r,y=p.getY(i)/r,z=p.getZ(i)/r;W[i]=n.getY(i)+.2*(n.getX(i)*-sx+n.getZ(i)*sz)+.3*n3(x*2.4,y*2.4,z*2.4,seed+5)-um+.12}
   const mp=new Map(),P=[],K=[],I=[],q=C(0),c0=C(SN?0xf1f5f8:col),c1=c0.clone().multiplyScalar(SN?.9:.68),c2=c0.clone().lerp(C(SN?0xffffff:0xb3b878),.4);
   const pon=(id,x,y,z,nx,ny,nz,w0)=>{let v=mp.get(id);if(v!==undefined)return v;const w=sm(0,.3,w0),e=r*(-.012+.075*w*(.8+.4*n3(x*5,y*5,z*5,seed)));P.push(x+nx*e,y+ny*e,z+nz*e);

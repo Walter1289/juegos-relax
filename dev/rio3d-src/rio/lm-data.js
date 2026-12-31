@@ -6,3 +6,6 @@ export function saveFound(){try{localStorage.setItem('rio3d-found',JSON.stringif
 export const lmG=[];export const lmMade=new Map(),lmSeen=new Set();
 export const lmAnim=[];
 export const retaken=new Set();
+
+/* materiales que varios lugares comparten y nunca se liberan */
+export const COMUN=new Set();

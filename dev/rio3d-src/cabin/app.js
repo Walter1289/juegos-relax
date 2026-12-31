@@ -65,7 +65,7 @@ buildSecret();
 buildItemsA();
 buildItemsB();
 /* piezas de cada objeto (versión dañada y reparada) fundidas por material; las manchas quedan aparte */
-{const deep=g=>{g.children.forEach(c=>{if(c.isGroup)deep(c)});bake(g)};Object.values(IT).forEach(it=>{deep(it.f);deep(it.b)})}
+{const deep=g=>{g.children.forEach(c=>{if(c.isGroup)deep(c)});bake(g,{col:true})};Object.values(IT).forEach(it=>{deep(it.f);deep(it.b)})}
 W.traverse(o=>{if(o.isMesh&&!o.userData.item){o.castShadow=true;o.receiveShadow=true}});
 Object.values(IT).forEach(it=>it.blobs.forEach(m=>{m.castShadow=false}));
 addVignette(scene);cam.layers.enable(1);

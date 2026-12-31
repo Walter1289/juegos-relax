@@ -2,7 +2,7 @@
    Cada uno se arma una sola vez como geometría con color por vértice y se repite: lo que cambia es el papel (ideograma, luz) y el giro.
    El papel es washi pintado en un lienzo: uno con el dibujo a la luz del día y otro con lo que se ve al trasluz (centro cálido, fibras y sombra de las varillas). */
 import * as THREE from 'three';
-import {MT,glowTex} from './core.js';
+import {MT,glowTex} from './base.js';
 import {gl} from './lm-parts.js';
 import {moss} from './lm-deco.js';
 import {tex,toonGrad} from '../style.js';

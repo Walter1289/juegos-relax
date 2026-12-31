@@ -11,9 +11,8 @@ import {patina,yukimi} from './monumentos.js';
 import {firma,colorAVertice,enBlanco,toonGrad,bake,tex,DENS,lumpy,n3,tierGeo} from '../style.js';
 import * as THREE from 'three';
 import {mergeGeometries} from 'three/examples/jsm/utils/BufferGeometryUtils.js';
-import {MT,spr,glowTex} from './core.js';
-import {reedM} from './props.js';
-import {lmG,lmAnim} from './lm-data.js';
+import {MT,spr,glowTex} from './base.js';
+import {lmG,lmAnim,COMUN} from './lm-data.js';
 import {hash} from './util.js';
 import {CylinderGeometry,ConeGeometry,SphereGeometry} from '../smooth.js';
 const _UPH=new THREE.Vector3(0,1,0);
@@ -184,7 +183,7 @@ function* parte(g,m){const G=m.geometry,ix=G.index;if(!ix||ix.count<30000||m.use
   const so=g.userData.solido;if(so&&so.includes(m))so.push(...R.slice(1));return R}
 /* también las mallas grandes que no pasan por fundeLM (el castillo llega fundido de batch.js) */
 export function* aligeraTodo(g){const L=[],F=a=>a&&a.array instanceof Float32Array;g.traverse(m=>{if(m.isMesh&&!m.isInstancedMesh&&!m.isSkinnedMesh&&!m.material.isShaderMaterial&&m.geometry.index&&F(m.geometry.attributes.normal)&&F(m.geometry.attributes.position))L.push(m)});yield* aligera(g,L)}
-export function disposeLM(g){aoSuelta(g);const sh=new Set([glowMat,reedM.material]);
+export function disposeLM(g){aoSuelta(g);const sh=new Set([glowMat,...COMUN]);
   g.traverse(o=>{if(o.isInstancedMesh&&o.userData.keep){o.dispose();return}
     if(o.geometry)o.geometry.dispose();const ms=o.material?(Array.isArray(o.material)?o.material:[o.material]):[];ms.forEach(x=>{if(!sh.has(x)&&!x.userData.comp)x.dispose()})});
   for(let i=lmAnim.length-1;i>=0;i--){const q=lmAnim[i],ob=q.b||q.nk;let p=ob;while(p&&p!==g)p=p.parent;if(p===g)lmAnim.splice(i,1)}

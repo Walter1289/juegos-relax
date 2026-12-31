@@ -11,7 +11,7 @@
 import {globo,globoMat} from './farol.js';
 import * as THREE from 'three';
 import {tex,toonGrad} from '../style.js';
-import {MT,spr} from './core.js';
+import {MT,spr} from './base.js';
 import {SE} from './world.js';
 import {hash} from './util.js';
 import {Batch,tint} from './batch.js';
@@ -66,12 +66,12 @@ function hastial(h,w,d,al,o,ov,mur){const n=6,ps=[];for(let i=0;i<=n;i++){const 
   for(const [t,mt] of[[hf,MT(o.paja?0x7d6846:WDD,DS)],[wl,MT(mur,{map:tex('cal'),side:THREE.DoubleSide})]]){const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.Float32BufferAttribute(t.p,3));const u=[];for(let i=0;i<t.p.length;i+=3)u.push(t.p[i+2]*.5,t.p[i+1]*.5);g.setAttribute('uv',new THREE.Float32BufferAttribute(u,2));g.setIndex(t.i);g.computeVertexNormals();h.add(new THREE.Mesh(g,mt))}}
 /* planta w×d bajo alero, altura h, apoyado en y. Devuelve la altura de la cumbrera y su largo */
 export function tejado(h0,D,tipo,w,d,al,y,col,o){const h=new THREE.Group();h.position.set(o.x||0,y,o.z||0);h.rotation.y=o.ry||0;h0.add(h);const paja=!!o.paja,kd=paja?'straw':'kawara',den=DEN[kd],c={cc:paja?1.02:1.16,lift:o.lift==null?(paja?.05:.16):o.lift,th:paja?.34:.12,paja,y:0};
-  const mk=(f,col2,dy=0)=>{const m=new THREE.Mesh(f.geo(),MT(col2,{side:THREE.DoubleSide,...(dy?{}:{map:tex(kd)})}));m.position.y=dy;if(dy)m.scale.set(.975,1,.975);h.add(m)},R=()=>{const F=new Faldon(den);let rl=w,yr=al;
+  const mk=(f,col2,dy=0)=>{const m=new THREE.Mesh(f.geo(),MT(col2,{side:THREE.DoubleSide,...(dy?{}:{map:tex(kd)})}));m.position.y=dy;if(dy)m.scale.set(.975,1,.975);h.add(m);return m},R=()=>{const F=new Faldon(den);let rl=w,yr=al;
     if(tipo==='kirizuma')dosAguas(F,w,d,al,c);
     else if(tipo==='yosemune'){rl=Math.max(.5,w-d*.82);faldas(F,w,d,rl,.02,al,c)}
     else{const w1=w-d*.52,d1=d*.5,a1=al*.42;faldas(F,w,d,w1,d1,a1,c);const F2=new Faldon(den);F2.p=F.p;F2.u=F.u;F2.i=F.i;dosAguas(F2,w1+.5,d1+.34,al-a1,{...c,y:a1-.06,lift:.05});rl=w1+.5}
     return[F,rl]};
-  const [F,rl]=R();mk(F,col);if(SN)mk(F,NIEVE,.07);
+  const [F,rl]=R();mk(F,col);if(o.nieve){const n=mk(F,NIEVE,.07);n.userData.dyn=n.userData.nieve=true}else if(SN)mk(F,NIEVE,.07);
   if(tipo==='kirizuma')hastial(h,w,d,al,c,o.ov||.4,o.mur);
   if(tipo==='irimoya'){const w1=w-d*.52+.5,d1=d*.5+.34;hastial(h,w1,d1,al*.58,{...c,y:al*.42-.06},.25,o.mur)}
   /* cumbrera: hiladas de teja y remates, o caballete de paja con travesaños */
