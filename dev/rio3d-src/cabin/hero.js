@@ -188,7 +188,7 @@ function scrubPose(T){
   w2r(SC.p,TG);const hy=SC.p.y-Y0;POSE.look=LK.copy(TG);POSE.tool=null;POSE.tp=0;
   if(hy<.9){P2.copy(TG);P2.x+=Math.cos(T*7)*.08;P2.z+=Math.sin(T*7)*.06;P2.y+=.045;P2.z+=.03;cerca(P2,1,.545);setHand(1,P2,PLANA);P3.copy(TG);P3.x-=.24;P3.y+=.03;P3.z+=.08;cerca(P3,0,.545);setHand(0,P3,PLANA);
     const r=tools.rag;r.position.copy(P2);r.position.y+=.025;r.rotation.set(0,0,0);r.visible=true;POSE.tool=r;POSE.tp=-1.02}
-  else if(TG.y<1.75){P2.copy(TG);P2.x+=Math.cos(T*7)*.07;P2.y+=Math.sin(T*7)*.06;P2.z+=.05;cerca(P2,1,.53);setHand(1,P2,PARED);const r=tools.rag;r.position.copy(P2);r.position.z-=.035;r.position.y+=.03;r.rotation.set(-1.4,0,0);r.visible=true;POSE.tool=r;POSE.tp=-.08}
+  else if(TG.y<1.75){P2.copy(TG);P2.x+=Math.cos(T*7)*.07;P2.y+=Math.sin(T*7)*.06;P2.z+=.05;cerca(P2,1,.53);setHand(1,P2,PARED);const r=tools.rag;r.position.copy(P2);r.position.z-=.095;r.position.y+=.045;r.rotation.set(-1.4,0,0);r.visible=true;POSE.tool=r;POSE.tp=-.08}
   else{aimPole(Math.sin(T*3.2)*.09);POSE.tp=.05}}
 /* ---------------- bucle ---------------- */
 const PZ_={pel:N(0,.86,0),pq:[0,0,0],tor:[0,0,0],cab:[0,0,0],br:0,man:MA,ank:[N(0,0,0),N(0,0,0)],rod:H.k,pie:[new THREE.Quaternion(),new THREE.Quaternion()],pun:[0,0]},PS={z:0,y:0,giro:0,punta:0},EX_=N(1,0,0);
