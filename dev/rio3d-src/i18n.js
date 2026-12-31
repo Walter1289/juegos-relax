@@ -27,7 +27,7 @@ const D=[
 ['Arrastra para mirar · pellizca para acercar','Drag to look · pinch to zoom','ドラッグで見回す · ピンチで拡大'],
 ['Aún por descubrir','Yet to discover','未発見'],['Sigue río abajo','Keep going downstream','川を下りましょう'],['Vuelve a pasar para fotografiarlo','Pass by again to photograph it','もう一度通って撮影しましょう'],
 ['Las luces sobre el agua son linternas: pasa cerca para recogerlas','The lights on the water are lanterns: pass close to collect them','水面の光はランタンです。近づくと集められます'],
-['Mantén presionado y desliza a los lados para dirigir la canoa','Press and slide sideways to steer the canoe','長押ししたまま左右にスライドしてカヌーを操作します'],
+['Desliza a los lados para dirigir la canoa y hacia adelante para remar','Slide sideways to steer the canoe and forward to paddle','左右にスライドしてカヌーを操り、前へ押すと漕ぎます'],
 ['Con Foto puedes guardar un momento; con Diario ves tus lugares','Use Photo to keep a moment; use Journal to see your places','「写真」で瞬間を残し、「日記」で訪れた場所を見られます'],
 ['Tu linterna se queda aquí. Vuelve otro día y la encontrarás encendida.','Your lantern stays here. Come back another day and you will find it lit.','ランタンはここに残ります。また来れば灯ったままです。'],
 ['Salir de foto','Exit photo','撮影を終了'],['Sin filtro','No filter','フィルターなし'],['Natural','Natural','ナチュラル'],['Cálido','Warm','暖色'],['Bruma','Mist','霧'],['Tinta','Ink','水墨'],['Noche azul','Blue night','青い夜'],

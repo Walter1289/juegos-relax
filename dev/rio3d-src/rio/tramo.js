@@ -17,7 +17,7 @@ import {lotM} from './props.js';
 import {glowMat,haloGeo} from './lm-parts.js';
 import {Acopio} from './farol.js';
 import {rockAt,RCELL,farBoats} from './scenery.js';
-import {fish,launchHeron,garzasListas} from './fauna.js';
+import {fish,launchHeron,garzasListas,flierPool} from './fauna.js';
 import {spawnRipple} from './ripples.js';
 import {toast} from './hud.js';
 import {CTL} from './input.js';
@@ -29,9 +29,9 @@ const TX=[['Sigue las flores de luz: cada una guarda una nota','Follow the flowe
  ['Campanillas de viento: el río suena a tu paso','Wind chimes: the river rings as you pass','風鈴が、あなたの通り道で鳴ります'],
  ['Un barquero toca para quien pasa','A boatman plays for whoever passes','船頭が、通りすがりの人へ笛を吹いています'],
  ['Las carpas saltan delante de la proa','The carp leap ahead of the bow','鯉が舳先の前で跳ねます'],
- ['Mantén presionado para remar; suelta para dejarte llevar','Press and hold to paddle; let go to drift','長押しで漕ぎ、離すと流れに身をまかせます'],
- ['Mantén el dedo en la mitad izquierda para remar; suelta para dejarte llevar','Hold your finger on the left half to paddle; let go to drift','画面の左半分を長押しで漕ぎ、離すと流れに身をまかせます'],
- ['Mantén el clic o la barra espaciadora para remar; suelta para dejarte llevar','Hold the click or the space bar to paddle; let go to drift','クリックまたはスペースキーを押し続けて漕ぎ、離すと流れに身をまかせます']];
+ ['Desliza el dedo hacia adelante para remar; suelta para dejarte llevar','Slide your finger forward to paddle; let go to drift','指を前へ押して漕ぎ、離すと流れに身をまかせます'],
+ ['Empuja el joystick hacia adelante para remar; suelta para dejarte llevar','Push the joystick forward to paddle; let go to drift','スティックを前へ倒して漕ぎ、離すと流れに身をまかせます'],
+ ['Mantén W, ↑ o el clic para remar; suelta para dejarte llevar','Hold W, ↑ or the click to paddle; let go to drift','W、↑、またはクリックを押し続けて漕ぎ、離すと流れに身をまかせます']];
 try{UX.add(TX)}catch(e){}
 const KV='rio3d-tramo',visto=(()=>{try{return JSON.parse(localStorage.getItem(KV)||'{}')||{}}catch(e){return{}}})();
 const unaVez=(k,i)=>{if(visto[k])return;visto[k]=1;try{localStorage.setItem(KV,JSON.stringify(visto))}catch(e){}toast(TX[i][0])};
@@ -95,7 +95,7 @@ function dispara(){const ps=P.dist;
   else if(ty===4){if(!bq)return;const M=[[587.33,1.5],[698.46,.8],[587.33,1.0],[466.16,1.4],[440,2.6]];A.espera=ahora()+13;let t=ahora()+.2;const x=lado(bq.position.x);for(const [f,l] of M){try{A.flute(f,t,l*.96,.07,x,-2.5)}catch(e){}t+=l}for(const [f,o] of[[293.66,.3],[440,.9],[587.33,1.5]])try{A.pluck(f,.09,t+o,0,-2)}catch(e){}unaVez('barquero',3)}
   else if(ty===5){RACHA.t=0;try{A.breathTone(1,4)}catch(e){}}}
 /* lo que estrenan estos momentos se deja listo al empezar, para que la primera vez no dé un tirón */
-export function* tramoListo(op){yield;cuerda=cuerda||hazCuerda();yield;const g={updateMatrixWorld(){},traverse:f=>[flor,hal.o,cuerda].forEach(f)};yield* calienta(g,op)}
+export function* tramoListo(op){yield;cuerda=cuerda||hazCuerda();yield;garzasListas(1);const g={updateMatrixWorld(){},traverse:f=>{[flor,hal.o,cuerda].forEach(f);if(flierPool[0])flierPool[0].traverse(f)}};yield* calienta(g,op)}
 /* quien no ha remado nunca lo descubre a los 25 s */
 let avT=0;export function avisoRemo(dt){if(visto.remo||MED||!S.started||S.visit||S.walk)return;avT+=dt;if(avT>25){avT=-1e9;toast(TX[!matchMedia('(pointer:coarse)').matches?7:CTL.scheme==='std'?6:5][0])}}
 export const _tramo=()=>({ev,est,s0,ty,toc,flores:L.length,cuerda:!!(cuerda&&cuerda.visible)});

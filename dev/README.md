@@ -491,3 +491,9 @@ Primera medición en iPad (`?medir=4`, V 0.180, 1180×688, dpr 2, a 1,5×), Aman
 
 - `ratonPaso`: la vista sigue al cursor con un muelle amortiguado (arranca y frena suave, sin pasarse); alcance 74° → 70°, giro al borde 0,85 → 0,68 rad/s.
 - La sonda añade el dibujo «al empezar → al terminar» de cada escena: si baja mucho, el equipo aún estaba calentando o compilando y la mediana no es fiable. Motivo: iPad, V 0.193, amanecer 43 ms, pero «Todo oculto» solo quitaba 22 (en las otras escenas quedan 3).
+
+## Remar empujando y estreno de materiales (V 0.195)
+
+- `IN.ade` (0–1): cuánto se empuja hacia adelante. Tocar ya no rema ni camina; la fuerza es proporcional. Joystick izquierdo táctil, stick izquierdo o cruceta arriba del mando, ↑ y W (y Espacio). Con el ratón sigue siendo el clic.
+- `calienta.js` `estrena`: compilar no basta, la gráfica termina cada material la primera vez que lo **dibuja**. Se dibuja un triángulo de cada combinación, bajo el suelo y uno por cuadro, antes de sacar el lugar a escena. Pico al asomar la aldea: 579 → 55 ms (navegador de pruebas).
+- `X.denso` (`landmarks.js`): a menos de 125 m del templo, «Alta» en táctil baja la nitidez un paso (×.83) antes de llegar y la recupera al salir (150 m); lo que haya cedido dentro no se queda fuera.

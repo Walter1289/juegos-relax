@@ -1,5 +1,5 @@
 /* Caminar el camino: tras liberar las luces en el templo, un botón deja bajar de la canoa y recorrer a pie el camino hasta la cabaña de la colina.
-   Nada avanza solo: mantén presionado para caminar, desliza a los lados para mirar, suelta para detenerte. */
+   Nada avanza solo: empuja hacia adelante para caminar, desliza a los lados para mirar, suelta para detenerte. */
 import * as THREE from 'three';
 import {S,P} from './state.js';
 import {cam} from './core.js';
@@ -29,7 +29,7 @@ function start(){
   cum=[0];for(let i=1;i<pt.length;i++)cum.push(cum[i-1]+Math.hypot(pt[i][0]-pt[i-1][0],pt[i][1]-pt[i-1][1]));len=cum[cum.length-1];
   const h=g.userData.hill;const hv=g.localToWorld(new THREE.Vector3(h[0],0,h[1]));
   W={u:0,hill:[hv.x,hv.z]};wasStill=STILL.on;STILL.on=true;S.walk=true;arrived=false;vel=0;yawOff=0;arrP=0;
-  toast(T3({es:'Mantén presionado para caminar · desliza a los lados para mirar · suelta para detenerte',en:'Press and hold to walk · slide sideways to look around · release to stop',ja:'長押しで歩く · 横にスライドで見回す · 離すと止まります'}));
+  toast(T3({es:'Empuja el joystick hacia adelante (o W) para caminar · desliza a los lados para mirar · suelta para detenerte',en:'Push the joystick forward (or W) to walk · slide sideways to look around · release to stop',ja:'スティックを前へ（または W で）歩く · 横にスライドで見回す · 離すと止まります'}));
 }
 function stop(){S.walk=false;W=null;STILL.on=wasStill}
 function pos(u){const d=u*len;let i=1;while(i<cum.length-1&&cum[i]<d)i++;const t=(d-cum[i-1])/Math.max(1e-6,cum[i]-cum[i-1]),a=pt[i-1],b=pt[i];return[a[0]+(b[0]-a[0])*t,a[1]+(b[1]-a[1])*t,Math.atan2(b[0]-a[0],-(b[1]-a[1]))]}
@@ -43,12 +43,12 @@ export function walkStep(dt){
   enter.style.display=S.walk&&arrived?'block':'none';if(S.walk&&arrived)enter.textContent=T3({es:'Entrar a la cabaña',en:'Enter the cabin',ja:'小屋に入る'});
   if(!S.walk||!W)return;
   const hold=P.hold||P.key.up,go=hold&&!arrived;
-  vel+=((go?2.3:0)-vel)*Math.min(1,dt*3);W.u=Math.min(1,W.u+vel*dt/len);
+  vel+=((go?2.3*(P.key.up||RATON.rema?1:Math.max(.35,IN.ade)):0)-vel)*Math.min(1,dt*3);W.u=Math.min(1,W.u+vel*dt/len);
   const [x,z,yaw0]=pos(W.u);
   /* al llegar: la cabaña queda de frente */
   if(W.u>=.999&&!arrived){arrived=true;toast(T3({es:'Llegaste a la cabaña de la colina. Aquí el camino descansa.',en:'You reached the hill cabin. The path rests here.',ja:'丘の小屋に着きました。道はここで休みます。'}))}
   let yaw=yaw0;if(arrived){const dx=W.hill[0]-x,dz=W.hill[1]-z;yaw=Math.atan2(dx,-dz)}
-  yawOff+=((hold&&!arrived?IN.steer:0)*1.1)*dt;yawOff*=Math.exp(-dt*(hold?.15:.6));yawOff=Math.max(-1.2,Math.min(1.2,yawOff));
+  yawOff+=((!arrived?IN.steer:0)*1.1)*dt;yawOff*=Math.exp(-dt*(hold?.15:.6));yawOff=Math.max(-1.2,Math.min(1.2,yawOff));
   bobT+=vel*dt*8.2;const cm=(window.UX&&UX.calm&&UX.calm())?.25:1;
   const y=H(x,-z)+1.72+Math.sin(bobT)*.026*Math.min(1,vel/2)*cm;
   arrP+=((arrived?.34:0)-arrP)*Math.min(1,dt*1.2);

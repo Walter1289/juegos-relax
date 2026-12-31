@@ -4,7 +4,8 @@ import {clamp} from './util.js';
 import {S,skipCine,P} from './state.js';
 import {canvas} from './core.js';
 /* dirección por puntero: steer (-1..1) y pitch (cabeceo de la mirada) */
-export const IN={steer:0,pitch:0,pad:0};
+export const IN={steer:0,pitch:0,pad:0,ade:0};   /* ade: cuánto se empuja hacia adelante (0–1): es lo que rema o camina */
+const empuja=y=>{IN.ade=clamp((sy-y-12)/48,0,1);P.hold=IN.ade>.05};   /* tocar ya no rema: hay que mover el dedo hacia adelante */
 /* mirada libre de 360°: arrastrar gira la vista sin tocar el rumbo de la canoa. auto: vuelve sola al frente tras unos segundos (esquema estándar) */
 export const LOOK={on:false,drag:false,auto:true,yaw:0,pitch:0,vy:0,lx:0,ly:0,lt:0,t:99};
 /* esquema táctil: 'std' = izquierda dirige (joystick flotante), derecha mira, botones ✕ ○ □ △ y Start; 'classic' = el control anterior */
@@ -48,26 +49,26 @@ canvas.addEventListener('pointerdown',e=>{
   if(e.pointerType==='mouse'&&RATON.on){if(e.button)return;RATON.rema=true;P.hold=true;IN.steer=0;IN.pitch=0;rx=e.clientX;return}
   RATON.vivo=false;
   if(CTL.scheme==='std'){
-    if(e.clientX<innerWidth/2){if(sId===null){sId=e.pointerId;sx=e.clientX;sy=e.clientY;P.hold=true;IN.steer=0;IN.pitch=0;if(CTL.ui)CTL.ui.joy(sx,sy,0)}}
+    if(e.clientX<innerWidth/2){if(sId===null){sId=e.pointerId;sx=e.clientX;sy=e.clientY;P.hold=false;IN.ade=0;IN.steer=0;IN.pitch=0;if(CTL.ui)CTL.ui.joy(sx,sy,0,0)}}
     else if(lId===null){lId=e.pointerId;lookDown(e)}
     return}
   if(LOOK.on){LOOK.drag=true;LOOK.lx=e.clientX;LOOK.ly=e.clientY;LOOK.lt=e.timeStamp;LOOK.vy=0;return}
-  P.hold=true;upd(e)});
+  sId=e.pointerId;sy=e.clientY;P.hold=false;IN.ade=0;upd(e)});
 canvas.addEventListener('pointermove',e=>{
   if(S.X.photo||RATON.rema)return;
   if(CTL.scheme==='std'){
-    if(e.pointerId===sId){const dx=e.clientX-sx,v=Math.abs(dx)<8?0:clamp((dx-Math.sign(dx)*8)/70,-1,1);IN.steer=v;if(CTL.ui)CTL.ui.joy(sx,sy,v)}
+    if(e.pointerId===sId){const dx=e.clientX-sx,v=Math.abs(dx)<8?0:clamp((dx-Math.sign(dx)*8)/70,-1,1);IN.steer=v;empuja(e.clientY);if(CTL.ui)CTL.ui.joy(sx,sy,v,IN.ade)}
     else if(e.pointerId===lId)lookMove(e);
     return}
-  if(LOOK.drag)lookMove(e);else if(P.hold)upd(e)});
-export const relAll=()=>{RATON.rema=false;P.hold=false;IN.steer=0;IN.pitch=0;sId=null;lId=null;if(LOOK.drag)lookUp();if(CTL.ui)CTL.ui.joyOff()};
+  if(LOOK.drag)lookMove(e);else if(e.pointerId===sId){upd(e);empuja(e.clientY)}});
+export const relAll=()=>{RATON.rema=false;P.hold=false;IN.ade=0;IN.steer=0;IN.pitch=0;sId=null;lId=null;if(LOOK.drag)lookUp();if(CTL.ui)CTL.ui.joyOff()};
 const rel=e=>{
   if(RATON.rema){sueltaR(e);return}
   if(CTL.scheme==='std'){
-    if(e.pointerId===sId){sId=null;P.hold=false;IN.steer=0;if(CTL.ui)CTL.ui.joyOff()}
+    if(e.pointerId===sId){sId=null;P.hold=false;IN.ade=0;IN.steer=0;if(CTL.ui)CTL.ui.joyOff()}
     else if(e.pointerId===lId){lId=null;lookUp()}
     return}
-  P.hold=false;IN.steer=0;IN.pitch=0;if(LOOK.drag)lookUp()};
+  if(e.pointerId===sId)sId=null;P.hold=false;IN.ade=0;IN.steer=0;IN.pitch=0;if(LOOK.drag)lookUp()};
 canvas.addEventListener('pointerup',rel);canvas.addEventListener('pointercancel',rel);
 export function setScheme(v){CTL.scheme=v==='classic'?'classic':'std';try{localStorage.setItem('rio3d-ctl',CTL.scheme)}catch(e){}relAll();LOOK.on=false;LOOK.auto=CTL.scheme==='std';if(CTL.onScheme)CTL.onScheme()}
 function upd(e){const x=(e.clientX/innerWidth-.5)*2,y=(e.clientY/innerHeight-.5)*2;IN.steer=Math.abs(x)<.1?0:clamp((x-Math.sign(x)*.1)*1.4,-1,1);IN.pitch=y}

@@ -58,6 +58,7 @@ export function updateLandmarks(ps){
   if(lapK()<0)for(let k=k0;k<=k1;k++){const t=lmType(k);if(lmPos(k)-ps>30||ps-lmPos(k)>25)continue;if(sellar(1,t))setTimeout(()=>toast(T3({es:'Estampa nueva: '+LM[t]+' · la ves en Start › Sellos',en:'New stamp: '+UX.tr(LM[t])+' · see it in Start › Stamps',ja:'新しい印：'+UX.tr(LM[t])+' · スタート › 印帳で見られます'})),4200)}
   /* la vuelta se cierra en el templo: aviso unos metros antes */
   {const lk=lapK();if(lk>=0){const kc=lk+NL;if(window.__clsK!==kc&&lmPos(kc)-ps<260&&lmPos(kc)-ps>60){window.__clsK=kc;toast(T3({es:'Se acerca el Templo de la campana: aquí cierras tu vuelta y tus linternas suben al cielo',en:'The Bell Temple is near: here you close your lap and your lanterns rise to the sky',ja:'鐘の寺が近づきます。ここで一周を締めくくり、ランタンが空へのぼります'}))}}}
+  {let m=1e9;for(let k=k0;k<=k1;k++)if(lmType(k)===5)m=Math.min(m,Math.abs(lmPos(k)-ps));if(S.X)S.X.denso=m<(S.X.denso?150:125)}
   updateDragons(ps,k0,k1);
   for(const [k,g] of lmMade)if(k<k0||k>k1){if(g.parent)scene.remove(g);const t0=performance.now();disposeLM(g);marca('soltar lugar',performance.now()-t0);lmMade.delete(k)}
   for(const [k,o] of obra)if(k<k0||k>k1){const r=avanza(o,'lugar');if(r.done){disposeLM(r.value);obra.delete(k)}}   /* quedó atrás a medio armar: se termina y se suelta */

@@ -18,4 +18,21 @@ export function* calienta(g,op){if(op.prisa)return;const mats=new Map(),geos=new
   const t0=performance.now();while(!op.prisa&&faltan>0&&performance.now()-t0<45000)yield 'espera';
   /* el primer uso de un programa le pregunta al controlador por cada uniforme, y en Safari cada pregunta cruza a otro proceso. Si se deja para cuando
      el lugar asoma, caen veinte programas en el mismo fotograma: aquí va uno por paso */
-  for(const m of new Set([...mats.values()].map(o=>o.material))){const P=R.properties.get(m).programs;if(P)for(const p of P.values()){if(op.prisa)return;if(listos.has(p)||p.isReady&&!p.isReady())continue;listos.add(p);p.usedTimes++;/* no se suelta al dejar atrás el lugar: si no, cada vuelta volvía a compilar todo */p.getUniforms();p.getAttributes();yield}}}
+  for(const m of new Set([...mats.values()].map(o=>o.material))){const P=R.properties.get(m).programs;if(P)for(const p of P.values()){if(op.prisa)return;if(listos.has(p)||p.isReady&&!p.isReady())continue;listos.add(p);p.usedTimes++;/* no se suelta al dejar atrás el lugar: si no, cada vuelta volvía a compilar todo */p.getUniforms();p.getAttributes();yield}}
+  yield* estrena(g,op)}
+/* Compilar no basta: la gráfica arma su versión final de cada material la primera vez que lo dibuja (en el iPad, con Metal, es lo más caro). Como el lugar salía entero de una vez,
+   caían todos en el mismo cuadro: 449 ms al asomar la aldea y 340 ms las garzas. Aquí se dibuja un solo triángulo de cada combinación, lejos bajo el suelo, dentro de la escena real
+   (para que cuente en el dibujo principal, el reflejo y las sombras), y de una en una por cuadro. */
+const estrenados=new Set(),AF=new THREE.Vector3(0,-900,0),VIVE=9;
+function* estrena(g,op){const L=[],usa=new Set(),cola=[];scene.traverseVisible(o=>{if(o.geometry)usa.add(o.geometry)});
+  g.traverse(o=>{if(!(o.isMesh||o.isPoints||o.isLine)||o.isSkinnedMesh||o.isBatchedMesh||Array.isArray(o.material)||!o.material||!o.geometry||!o.geometry.attributes.position)return;const P=R.properties.get(o.material).currentProgram;if(!P)return;
+    const q=o.geometry,k=[P.id,o.material.blending,o.material.side,o.layers.mask,o.castShadow?1:0,q.index?q.index.array.BYTES_PER_ELEMENT:0,...Object.keys(q.attributes).sort().map(n=>{const a=q.attributes[n];return n+a.itemSize+(a.array?a.array.BYTES_PER_ELEMENT:'')+(a.normalized?'n':'')})].join();
+    if(!estrenados.has(k)){estrenados.add(k);L.push([o,k])}});
+  const quita=c=>{scene.remove(c.p);c.q.setDrawRange(c.a,c.n)},fin=()=>{for(const c of cola)quita(c);cola.length=0};
+  try{for(const [o,k] of L){if(op.prisa){estrenados.delete(k);continue}
+      let q=o.geometry;if(usa.has(q)||cola.some(c=>c.q===q)){const n=q.isInstancedBufferGeometry?new THREE.InstancedBufferGeometry():new THREE.BufferGeometry();n.index=q.index;for(const a in q.attributes)n.setAttribute(a,q.attributes[a]);if(q.isInstancedBufferGeometry)n.instanceCount=1;q=n}   /* ya se está viendo: no se le recorta nada */
+      const p=o.isInstancedMesh?new THREE.InstancedMesh(q,o.material,1):new o.constructor(q,o.material);if(o.isInstancedMesh){p.setMatrixAt(0,new THREE.Matrix4());if(o.instanceColor)p.setColorAt(0,new THREE.Color(1,1,1))}
+      p.layers.mask=o.layers.mask;p.castShadow=o.castShadow;p.receiveShadow=o.receiveShadow;p.renderOrder=o.renderOrder;p.onBeforeRender=o.onBeforeRender;if(o.customDepthMaterial)p.customDepthMaterial=o.customDepthMaterial;p.userData.estreno=true;
+      p.frustumCulled=false;p.position.copy(cam.position).add(AF);p.updateMatrixWorld(true);const d=q.drawRange;cola.push({p,q,a:d.start,n:d.count,t:VIVE});q.setDrawRange(d.start,3);scene.add(p);yield 'espera';
+      for(let i=cola.length-1;i>=0;i--)if(--cola[i].t<=0){quita(cola[i]);cola.splice(i,1)}}
+    for(let i=0;i<VIVE&&!op.prisa&&cola.length;i++)yield 'espera'}finally{fin()}}

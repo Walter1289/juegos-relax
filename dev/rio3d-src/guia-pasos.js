@@ -1,7 +1,7 @@
 /* Pasos de la guía de botones (se omiten solos los que no existen en esa pantalla). */
 export const RIO=[
  {k:'川',es:'Bienvenido al río. La corriente te lleva; tú solo diriges la canoa, sin prisa.',en:'Welcome to the river. The current carries you; you only steer the canoe, unhurried.',ja:'川へようこそ。流れが運び、あなたは舟を導くだけ。急ぐ必要はありません。'},
- {k:'舟',es:'Para dirigir: mantén presionado y desliza a los lados (o usa ← →). Mientras presionas también remas y avanzas más rápido; suelta para volver a la corriente.',en:'To steer: press and hold, then slide sideways (or use ← →). While you hold you also paddle and go faster; let go to return to the current.',ja:'進路：長押ししながら左右へスライド（または ← →）。押している間は漕いで速く進み、離すと流れに戻ります。'},
+ {k:'舟',es:'Para dirigir: desliza a los lados (o usa ← →). Para remar y avanzar más rápido, empuja hacia adelante (o ↑ / W); suelta para volver a la corriente.',en:'To steer: slide sideways (or use ← →). To paddle and go faster, push forward (or ↑ / W); let go to return to the current.',ja:'進路：左右へスライド（または ← →）。前へ押す（または ↑ / W）と漕いで速く進み、離すと流れに戻ります。'},
  {sel:'#abx,#lantB',k:'灯',es:'✕ Soltar: deja una linterna flotando en el río.',en:'✕ Release: let a lantern float down the river.',ja:'✕ 流す：灯籠を川に浮かべます。'},
  {sel:'#abo,#stillBtn',k:'静',es:'○ Quieto: detiene la canoa para mirar con calma.',en:'○ Still: stops the canoe so you can look in peace.',ja:'○ 静止：舟を止めて静かに眺めます。'},
  {sel:'#abs,#photoB',k:'景',es:'□ Foto: esconde los botones y detiene la canoa para contemplar el paisaje.',en:'□ Photo: hides the buttons and stops the canoe so you can take in the view.',ja:'□ 写真：ボタンを隠し、舟を止めて景色を味わいます。'},

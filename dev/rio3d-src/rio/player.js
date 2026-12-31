@@ -6,7 +6,7 @@ import {S,P} from './state.js';
 import {tanAng,cx,hw} from './world.js';
 import {boat} from './boat.js';
 import {spawnRipple} from './ripples.js';
-import {IN} from './input.js';
+import {IN,RATON} from './input.js';
 import {STILL,tickStill} from '../still.js';
 import {rockAt,RCELL} from './scenery.js';
 import {collideLM} from './collide.js';
@@ -14,11 +14,11 @@ import {remoVisto} from './tramo.js';
 let esq=0,sA=0,atasco=0,rudT=0,palada=0,remT=0,sw=0,swv=0,pv=0,ph=0;
 export function stepPlayer(dt,s){
   if(S.started){
-    const hold=P.hold||P.key.up||Math.abs(IN.pad)>.12,steerIn=(S.walk||S.visit)?0:clamp(IN.steer+IN.pad+(P.key.r?1:0)-(P.key.l?1:0),-1,1);
+    const fz=P.key.up||RATON.rema?1:IN.ade,hold=fz>.05,steerIn=(S.walk||S.visit)?0:clamp(IN.steer+IN.pad+(P.key.r?1:0)-(P.key.l?1:0),-1,1);
     // velocidad: corriente suave + remada
     tickStill(dt,true,()=>spawnRipple(P.px,P.pz));const sk=1-STILL.k;
-    /* remar: mientras se mantiene presionado la canoa sube poco a poco de 2,2 a unos 4 m/s (con la corriente); al soltar, sigue deslizándose y vuelve sola al paso del río */
-    const boga=hold&&S.started&&!S.walk&&!S.visit&&!S.X.photo&&!STILL.on&&S.cineW<.2;P.rem+=((boga?1:0)-P.rem)*Math.min(1,dt*(boga?.9:.6));if(P.rem<.003)P.rem=0;
+    /* remar: mientras se empuja hacia adelante (joystick, ↑ o W; con el ratón, el clic) la canoa sube poco a poco de 2,2 a unos 4 m/s (con la corriente); al soltar, sigue deslizándose y vuelve sola al paso del río */
+    const boga=hold&&S.started&&!S.walk&&!S.visit&&!S.X.photo&&!STILL.on&&S.cineW<.2;P.rem+=((boga?fz:0)-P.rem)*Math.min(1,dt*(boga?.9:.6));if(P.rem<.003)P.rem=0;
     if(P.rem>.12){P.br+=dt*(2.1+.9*P.rem);remT+=dt;if(remT>4)remoVisto();const n=Math.floor(P.br/Math.PI);if(n!==palada){palada=n;const sd=n%2?1:-1,w=new THREE.Vector3(sd*1.15,0,-2.3);boat.localToWorld(w);spawnRipple(w.x,w.z,.75,3,.8*Math.min(1,P.rem*1.6));if(boga)try{A.paddle(sd)}catch(e){}}}
     const imp=1+.10*P.rem*Math.sin(P.br*2-.6),target=S.X.photo?0:(1.2+1.95*P.rem)*imp*(1-.85*S.cineW)*sk*(1-.3*Math.min(1,Math.abs(pv)/.45));P.v+=(target-P.v)*(STILL.menu?3:.5+.5*P.rem)*dt;
     const ta=tanAng(s);

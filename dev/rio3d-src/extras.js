@@ -61,11 +61,11 @@ export function initExtras(C){
   const recuerda=()=>{ls.set('rio3d-auto33',JSON.stringify({p:pant,i:paso}))};
   const TACTIL=matchMedia('(hover:none) and (pointer:coarse)').matches;   /* el tope de «Alta» es para tabletas y teléfonos: una computadora la recibe entera */
   /* en tableta y teléfono «Alta» puede ceder dos pasos si no llega a 30 cuadros: nitidez ×.83 y luego el brillo fino. No vuelve a subir sola hasta cambiar la calidad o recargar */
-  let cede=0;const hiT=()=>TACTIL&&qmode==='hi'?cede:0;
+  let cede=0,cedeA=0,eraD=false;/* X.denso (landmarks.js): cerca del templo, el lugar más pesado, la nitidez baja un paso antes de llegar y se recupera al salir */const hiT=()=>TACTIL&&qmode==='hi'?cede:0;
   const FIX={hi:2,mid:1.25,lo:.85},FXF={hi:2,mid:1,lo:1};
   X.fx=()=>X.photo?2:window.__fxM!=null?window.__fxM:qmode==='auto'?ESCA[paso][1]:hiT()>1?1:FXF[qmode]!=null?FXF[qmode]:2;
   X.low=()=>X.fx()===0;
-  const ratioFor=()=>X.photo?Math.min(dpr,1.75):qmode==='auto'?ESCA[paso][0]:Math.min(FIX[qmode]||1,dpr,TACTIL?Math.max(1,Math.sqrt(1.9e6/(innerWidth*innerHeight))):2)*(hiT()?.83:1);
+  const ratioFor=()=>X.photo?Math.min(dpr,1.75):qmode==='auto'?ESCA[paso][0]:Math.min(FIX[qmode]||1,dpr,TACTIL?Math.max(1,Math.sqrt(1.9e6/(innerWidth*innerHeight))):2)*(hiT()||TACTIL&&qmode==='hi'&&X.denso?.83:1);
   const DETF={hi:1,mid:.7,lo:.5};X.det=()=>X.photo?1:qmode==='auto'?ESCA[paso][2]:DETF[qmode]||1;X.peldano=()=>qmode==='auto'?paso+1+' de '+ESCA.length+' ('+ESCA[paso][0]+'×, detalle '+ESCA[paso][2]+')':'fijo '+qmode+(hiT()?' (cedió '+cede+')':'');
   function applyRatio(){DET.k=X.det();const r=ratioFor();if(Math.abs(r-curRatio)>.01){curRatio=r;R.setPixelRatio(r);R.setSize(innerWidth,innerHeight,false);rtSize()}}
   /* Ritmo: un equipo que tarda entre 17 y 33 ms alterna cuadros de 16 y de 33 y se siente a tirones; se fija en uno de cada dos.
@@ -79,7 +79,7 @@ export function initExtras(C){
     if(document.hidden||!C.started()||X.photo)return;
     d=Math.min(d,.1);ema+=(d-ema)*.05;tAcc+=d;cu++;if(d>.024)la++;if(tAcc<1)return;const tr=la/cu;la=cu=0;const t=tAcc;tAcc=0;
     /* con la calidad fijada a mano la nitidez no se toca, pero el ritmo parejo de 30 sí: es lo que quita los tirones */
-    if(qmode!=='auto'){applyRatio();if(cool>0){cool--;return}if(TACTIL&&qmode==='hi'&&cede<2){if(ema>.0355){if(++bad>=4){bad=0;cede++;cool=8;ema=.033;applyRatio();return}}else bad=0}if(!fijo){if(medible&&(ema>.0195||tr>.08)){fijo=true;good=0;nV=nL=0;espera=performance.now()-solto<90000?Math.min(240,espera*4):30}}else{good=nV>=20&&nL/nV>.93?good+1:0;nV=nL=0;if(good>=espera){fijo=false;good=0;solto=performance.now()}}return}
+    if(qmode!=='auto'){if(!!X.denso!==eraD){eraD=!!X.denso;if(eraD)cedeA=cede;else if(cede>cedeA)cede=cedeA;bad=0;cool=3}applyRatio();if(cool>0){cool--;return}if(TACTIL&&qmode==='hi'&&cede<2){if(ema>.0355){if(++bad>=4){bad=0;cede++;cool=8;ema=.033;applyRatio();return}}else bad=0}if(!fijo){if(medible&&(ema>.0195||tr>.08)){fijo=true;good=0;nV=nL=0;espera=performance.now()-solto<90000?Math.min(240,espera*4):30}}else{good=nV>=20&&nL/nV>.93?good+1:0;nV=nL=0;if(good>=espera){fijo=false;good=0;solto=performance.now()}}return}
     if(cool>0){cool--;if(!curRatio)applyRatio();return}
     if(techo&&(tTecho-=t)<=0)techo=0;
     const holg=fijo?nV>=20&&nL/nV>.93:ema<.0185;nV=nL=0;
@@ -323,7 +323,7 @@ export function initExtras(C){
   const hint=el('hint');
   function onboard(dt){
     if(ob>=9||!C.started())return;obT+=dt;
-    if(ob===0&&obT>1){hint.hidden=false;hint.style.opacity=1;hint.textContent='Mantén presionado y desliza a los lados para dirigir la canoa';ob=1;obT=0}
+    if(ob===0&&obT>1){hint.hidden=false;hint.style.opacity=1;hint.textContent='Desliza a los lados para dirigir la canoa y hacia adelante para remar';ob=1;obT=0}
     else if(ob===1&&(Math.abs(P.steer)>.35||obT>40)){ob=2;obT=0;hint.textContent='Las luces sobre el agua son linternas: pasa cerca para recogerlas';}
     else if(ob===2&&(C.getCount()>0||obT>60)){ob=3;obT=0;hint.textContent='Con Foto puedes guardar un momento; con Diario ves tus lugares';}
     else if(ob===3&&obT>10){hint.style.opacity=0;ob=9;ls.set('rio3d-ob','1')}
