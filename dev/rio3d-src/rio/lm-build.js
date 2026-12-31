@@ -27,6 +27,7 @@ import {aldeaEdo,canalClaro} from './lm-edo.js';
 import {canaveral,lotos} from './lm-ribera.js';
 import {tallerFuera,tallerInterior} from './lm-taller.js';
 import {cascada} from './lm-cascada.js';
+import {sendero,cabanaRisco} from './lm-colina.js';
 import {petalosSuelo,niwaki,tsukubai,takegaki,chochin,furin,moss} from './lm-deco.js';
 import {salaDeTe} from './lm-te.js';
 import {calienta} from '../calienta.js';
@@ -34,7 +35,7 @@ import {planta,cerezos} from './terrain.js';
 import {vapor} from './fuego.js';
 import {pagoda} from './pagoda.js';
 import {farolPlaza,papelPlaza,farolCalle,altar,banco} from './farol.js';
-import {fundeLM,aligeraTodo,grainUV,bx,gl,cyl,roof,signs,farCabin,mkHeron,tourou,torii,kanjiTex,hipRoof,rock,rockGeo} from './lm-parts.js';
+import {fundeLM,aligeraTodo,grainUV,bx,gl,cyl,roof,signs,mkHeron,tourou,torii,kanjiTex,hipRoof,rock,rockGeo} from './lm-parts.js';
 import {CylinderGeometry,ConeGeometry,SphereGeometry} from '../smooth.js';
 /* bandeja con tetera de hierro, dos tazas y un hilo de vapor (para la casa de té) */
 function teaSet(h,x,y,z,st){bx(h,.62,.03,.4,0x5a3a2c,x,y+.015,z);
@@ -153,20 +154,7 @@ function* buildLM0(k){
     yield;const pg=yield* pagoda(h,0,1.5,-3.5);pg.position.set(side>0?-11.5:11.5,1.5,-2.5);pg.scale.setScalar(1.1);
     yield;{const T=yield* jardinTemplo(h,k,side,pg,(x,z)=>gy(h.position.x-side*z,side*x)-h.position.y),V=g.userData.visit;g.userData.plano=T.plano;g.userData.finos=T.finos.map(f=>({m:f.m,x:side*(hwv+19-f.z),z:f.xg,r:f.r}));V.views=T.views(V.views[0]);V.steam.push(...T.steam);V.furin=T.furin;V.act2=true;V.garden=T.garden;V.shoot=T.shoot;V.feed=T.feed;V.feedPt=T.feedPt}
     yield;if(camino()){
-      /* camino de piedras y faroles hasta la cabaña de la colina; al inicio, su maqueta */
-      const x0=side*(hwv+33),pts=[];
-      for(let i=0;i<24;i++){const t=i/23,x=x0+side*t*40,z=Math.sin(t*5.2)*20*Math.min(1,t*3);pts.push([x,z]);/* losas irregulares en pasos alternos, con matas de hierba y helechos al borde */
-        rock(g,.95+hash(k,i+300)*.25,i%3?0xaaa69d:0x9c9a94,x,gy(x,z)+.02,z,i,.2);{const ox=x+side*.9,oz=z+(i%2?1.1:-1.1);rock(g,.55+hash(k,i+310)*.2,0xb4b0a6,ox,gy(ox,oz)+.02,oz,i+7,.2)}
-        for(let q=0;q<2;q++){const tx=x+(hash(k,i*3+q+320)-.5)*5,tz=z+(q?2.2:-2.2)+(hash(k,i*3+q+330)-.5)*1.5,tf=new THREE.Mesh(tuftGeo(5,.38+hash(k,i+q+340)*.3,.3,i+q),MT(q?0x8fb878:0x9cc27a,{side:THREE.DoubleSide}));tf.position.set(tx,gy(tx,tz),tz);g.add(tf)}
-        if(i%3===1)tourou(g,gy,x,z+(i%2?2.4:-2.4),.8)}
-      g.userData.path=pts;
-      /* portal del sendero: un torii pequeño y dos farolillos marcan dónde empieza el camino */
-      {const tx=x0-side*2.2,tg=torii(g,tx,gy(tx,0)-.1,0,.62,0xc23f33,{rope:true});tg.rotation.y=Math.PI/2}
-      const mx=side*(hwv+30.5),my=gy(mx,0);bx(g,3.6,.9,3.6,0x9d9c9a,mx,my+.35,0);bx(g,3.2,.2,3.2,0xc2bfb8,mx,my+.9,0);
-      const mq=new THREE.Group();mq.scale.setScalar(.3);mq.position.set(mx,my+1+(-8.5*.3),0);mq.rotation.y=-side*Math.PI/2;g.add(mq);farCabin(mq,k+500,false);
-      gl(g,0xffc77a,6,mx,my+2.4,0,.8);
-      const pe=pts[23],pq=pts[22],tl=Math.hypot(pe[0]-pq[0],pe[1]-pq[1]),xe=pe[0]+(pe[0]-pq[0])/tl*66,ze=pe[1]+(pe[1]-pq[1])/tl*66,hc=new THREE.Group();hc.position.set(xe,gy(xe,ze)-1,ze);hc.rotation.y=Math.atan2(pq[0]-pe[0],pq[1]-pe[1])+Math.PI*0;g.add(hc);hc.scale.setScalar(2.6);g.userData.hill=[xe,ze];
-      farCabin(hc,k+700)}}
+      yield* sendero(g,{k,side,hwv,gy})}}
   else if(type===6){
     yield;const lx=side*(hwv+3.6),y=gy(lx,0),h=new THREE.Group();h.position.set(lx,y,0);g.add(h);signs(g,gy,hwv,'滝',false,'#3f7a8a');
     yield;const C=yield* cascada(h,k,side,(x,z)=>gy(lx+x,z)-y);g.userData.plano=C.plano;g.userData.saltos=C.saltos;
@@ -218,8 +206,8 @@ function* buildLM0(k){
      yield;teaSet(h,-side*3.05,1.29,-.15,steam);bx(h,.7,.09,.7,0x3f4a6b,-side*3.02,1.33,.9);
      yield;for(let i=0;i<3;i++)cyl(h,.5,.55,.14,0xaaa69d,side*(5+i*1.15),.1,-.4,7);
      yield;/* cabaña lejana sobre un risco */
-     yield;const fx=side*66,fz=-27,c=new THREE.Group();c.position.set(fx,gy(fx,fz)-1,fz);h.add(c);c.scale.setScalar(2.9);
-     yield;farCabin(c,k)}
+     yield;const fx=side*66,fz=-27,c=new THREE.Group();c.position.set(fx,gy(fx,fz)-1,fz);h.add(c);c.rotation.y=-side*Math.PI/2;
+     yield;yield* cabanaRisco(c,k)}
     }
   else if(type===8){signs(g,gy,hwv,'竹林',false,'#4f8a5a');
     yield;for(const sd of[-1,1])for(let i=0;i<6;i++)tourou(g,gy,sd*(hwv+3+hash(k,i)*2.5),-45+i*18+hash(k,i+3)*4);

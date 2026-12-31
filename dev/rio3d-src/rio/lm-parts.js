@@ -190,22 +190,3 @@ export function disposeLM(g){aoSuelta(g);const sh=new Set([glowMat,reedM.materia
   for(let i=lmAnim.length-1;i>=0;i--){const q=lmAnim[i],ob=q.b||q.nk;let p=ob;while(p&&p!==g)p=p.parent;if(p===g)lmAnim.splice(i,1)}
   for(let i=lmG.length-1;i>=0;i--){let p=lmG[i];while(p&&p!==g)p=p.parent;if(p===g)lmG.splice(i,1)}}
 
-/* la cabaña del acantilado a escala de paisaje: risco, terraza sobre pilotes, ventanas encendidas, pinos y un cerezo */
-export function farCabin(c,k,crag=true){
-if(crag){/* risco: columna de roca con estratos y cornisas, más ancha abajo, con un sombrero de hierba irregular */
-  const rk=new CylinderGeometry(5.3,9.2,12,11,6),p=rk.attributes.position;
-  for(let i=0;i<p.count;i++){const x=p.getX(i),y=p.getY(i),z=p.getZ(i),rr=Math.hypot(x,z);if(rr<.01)continue;const band=Math.floor((y+6)/1.9),f=1+.13*n3(x*.22,y*.3,z*.22,k)+.06*Math.sin(band*2.7+k)+(Math.abs(y)<5.9?.05*Math.sin(Math.atan2(z,x)*5+band):0);p.setXYZ(i,x*f,y,z*f)}
-  rk.computeVertexNormals();const rm=new THREE.Mesh(rk,MT(0x8f6e60,{map:tex('rock')}));rm.position.y=4;c.add(rm);
-  for(const [a,yy,r] of[[.4,1.2,2.6],[2.5,3.4,2.1],[4.4,.4,3],[5.6,5,1.7]])rock(c,r,0x86685b,Math.cos(a)*7,yy,Math.sin(a)*7,a+k,.8);
-  const gr=new THREE.Mesh(lumpy(new CylinderGeometry(5.9,5.5,.9,11,1),.12,.5,k,1),veg(MT(0x7a9a62),'musgo'));gr.position.y=10.2;c.add(gr);
-  for(const [a,r] of[[1,5.6],[3.2,5.7],[5.1,5.5]]){const t=new THREE.Mesh(lumpy(new THREE.IcosahedronGeometry(1,1),.25,1.6,a,.6),veg(MT(0x6f9460),'musgo'));t.position.set(Math.cos(a)*r,9.9,Math.sin(a)*r);t.scale.set(1.3,.8,1.3);c.add(t)}}
-for(const [x,z] of[[-2.6,-1.6],[2.6,-1.6],[-2.6,1.6],[2.6,1.6]])cyl(c,.14,.18,3,0x4b342a,x,10,z,5);
-bx(c,7.4,.3,4.6,0xb8946c,0,11.5,0);
-bx(c,5.4,2.4,3.4,0xe8d3b6,0,12.8,-.2);for(const x of[-2.7,2.7])bx(c,.2,2.4,.2,0x4b342a,x,12.8,1.4);
-bx(c,2.2,1.4,.1,0xffd9a0,-.9,12.9,1.55).material=new THREE.MeshBasicMaterial({color:0xffd9a0});bx(c,1.4,1.4,.1,0xffd9a0,1.6,12.9,1.55).material=new THREE.MeshBasicMaterial({color:0xffe6b8});
-hipRoof(c,8.4,5.6,1.9,13.95,0x4f4a58,{z:-.2,lift:.5});
-
-gl(c,0xffc77a,12,0,12.8,2.4,.8);
-for(let i=0;i<5;i++){for(const [r,hh,yy] of[[1.25,2,0],[.85,1.9,1.3]]){const pn=new THREE.Mesh(tierGeo(r,hh,6,i+yy,{zig:.2,droop:.15}),veg(MT(i%2?0x5c7a58:0x6d8466),'aguja'));pn.position.set(-3.6+i*.5+(i>2?5.6:0),10.4+yy+hash(k,i+210)*.6,-1.4+(hash(k,i+220)-.5)*3);c.add(pn)}}
-
-  const bl=new THREE.Mesh(lumpy(new THREE.IcosahedronGeometry(1.5,1),.22,1.3,3,.7),veg(MT(0xf3bccb),'hoja'));bl.position.set(-4.4,10.4,.8);bl.scale.y=.9;c.add(bl)}

@@ -125,6 +125,9 @@ export const A={
     if(!this.ok())return;campana(this.ctx,{dst:this.dest(x,z),f,t,vol,long,nb:this.nbuf});   // parciales inarmónicos, pareja que late y golpe de badajo
   },
   next(vol,x,z){this.idx=clamp(this.idx+Math.floor(Math.random()*4)-1,3,SC.length-1);this.bell(SC[this.idx]*(Math.random()<.5?1:2),this.ctx?this.ctx.currentTime:0,vol*.9,false,x,z)},
+  /* un paso: hierba o tierra (0), piedra (1) o madera (2). Muy suave; cada pie, a su lado */
+  paso(t,side){if(!this.ok()||!this.nbuf)return;const c=this.ctx,pn=this.panner(side*.35,-1.5,-.3,1.5,.8),s=c.createBufferSource(),bp=c.createBiquadFilter(),g=c.createGain(),n=c.currentTime,r=.85+Math.random()*.3;pn.connect(this.master);s.buffer=this.nbuf;bp.type=t===2?'lowpass':'bandpass';bp.frequency.value=[620,1150,260][t]*r;bp.Q.value=[.6,1.1,1.2][t];
+    const v=[.045,.034,.10][t]*r,d=[.17,.085,.13][t];g.gain.setValueAtTime(0,n);g.gain.linearRampToValueAtTime(v,n+(t?.006:.03));g.gain.exponentialRampToValueAtTime(.0001,n+d);s.connect(bp);bp.connect(g);g.connect(pn);s.start(n,Math.random());s.stop(n+d+.03)},
   paddle(side){
     if(!this.ok())return;const c=this.ctx,pn=this.panner((side||0)*1.1,-.3,-.4,1.5,.8);pn.connect(this.master);
     const s=c.createBufferSource();s.buffer=this.nbuf;

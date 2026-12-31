@@ -497,3 +497,9 @@ Primera medición en iPad (`?medir=4`, V 0.180, 1180×688, dpr 2, a 1,5×), Aman
 - `IN.ade` (0–1): cuánto se empuja hacia adelante. Tocar ya no rema ni camina; la fuerza es proporcional. Joystick izquierdo táctil, stick izquierdo o cruceta arriba del mando, ↑ y W (y Espacio). Con el ratón sigue siendo el clic.
 - `calienta.js` `estrena`: compilar no basta, la gráfica termina cada material la primera vez que lo **dibuja**. Se dibuja un triángulo de cada combinación, bajo el suelo y uno por cuadro, antes de sacar el lugar a escena. Pico al asomar la aldea: 579 → 55 ms (navegador de pruebas).
 - `X.denso` (`landmarks.js`): a menos de 125 m del templo, «Alta» en táctil baja la nitidez un paso (×.83) antes de llegar y la recupera al salir (150 m); lo que haya cedido dentro no se queda fuera.
+
+### V 0.195 (misma versión) · la cabaña de la colina y su sendero
+- **Una sola fuente**: `COL`, `colina(k)` y `colinaH` (`rio/world.js`) dan el trazado, la altura y los claros; `rio/lm-colina.js` construye encima la casa, el cantil y el sendero; `rio/walk.js` camina por lo mismo.
+- **La casa es la de Cabaña 3D** (`casaColina`): teja a dos aguas, entramado, shōji encendidos, terraza sobre pilotes. La gemela lejana de la casa de té usa `cabanaRisco`. Se quitó `farCabin` (una maqueta escalada).
+- **Caminata**: posición libre dentro de un corredor (`userData.senda.ancho/libre`), rumbo propio con inercia; si no diriges, el cuerpo sigue la curva mirando 7 puntos adelante. Paso, balanceo y sonido (`A.paso`: hierba, piedra, madera) salen de la distancia recorrida. `UX.calm` reduce el balanceo a la cuarta parte.
+- Medido (solo empujando): 153 m en 67 s, giro máximo 33°/s, sin atascos; empujar contra el borde no saca del sendero.

@@ -65,7 +65,7 @@ function hastial(h,w,d,al,o,ov,mur){const n=6,ps=[];for(let i=0;i<=n;i++){const 
       if(i)for(const [t,k] of[[hf,b],[wl,c]])t.i.push(k+i*2-2,k+i*2-1,k+i*2,k+i*2,k+i*2-1,k+i*2+1)})}
   for(const [t,mt] of[[hf,MT(o.paja?0x7d6846:WDD,DS)],[wl,MT(mur,{map:tex('cal'),side:THREE.DoubleSide})]]){const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.Float32BufferAttribute(t.p,3));const u=[];for(let i=0;i<t.p.length;i+=3)u.push(t.p[i+2]*.5,t.p[i+1]*.5);g.setAttribute('uv',new THREE.Float32BufferAttribute(u,2));g.setIndex(t.i);g.computeVertexNormals();h.add(new THREE.Mesh(g,mt))}}
 /* planta w×d bajo alero, altura h, apoyado en y. Devuelve la altura de la cumbrera y su largo */
-function tejado(h0,D,tipo,w,d,al,y,col,o){const h=new THREE.Group();h.position.set(o.x||0,y,o.z||0);h.rotation.y=o.ry||0;h0.add(h);const paja=!!o.paja,kd=paja?'straw':'kawara',den=DEN[kd],c={cc:paja?1.02:1.16,lift:o.lift==null?(paja?.05:.16):o.lift,th:paja?.34:.12,paja,y:0};
+export function tejado(h0,D,tipo,w,d,al,y,col,o){const h=new THREE.Group();h.position.set(o.x||0,y,o.z||0);h.rotation.y=o.ry||0;h0.add(h);const paja=!!o.paja,kd=paja?'straw':'kawara',den=DEN[kd],c={cc:paja?1.02:1.16,lift:o.lift==null?(paja?.05:.16):o.lift,th:paja?.34:.12,paja,y:0};
   const mk=(f,col2,dy=0)=>{const m=new THREE.Mesh(f.geo(),MT(col2,{side:THREE.DoubleSide,...(dy?{}:{map:tex(kd)})}));m.position.y=dy;if(dy)m.scale.set(.975,1,.975);h.add(m)},R=()=>{const F=new Faldon(den);let rl=w,yr=al;
     if(tipo==='kirizuma')dosAguas(F,w,d,al,c);
     else if(tipo==='yosemune'){rl=Math.max(.5,w-d*.82);faldas(F,w,d,rl,.02,al,c)}

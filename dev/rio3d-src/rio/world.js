@@ -41,13 +41,34 @@ function yashH(k,x,s,h){const I=casInfo(k),wx=x-I.x0,wz=I.s0-s,zr=I.hw0+30-I.sid
 function bambuH(k,x,s,h){const I=bambooPath(k),u=x-I.x0,v=I.s0-s,L=I.lay,uu=I.sd*(u*I.ca+v*I.sa)-I.w,dz=Math.abs(-u*I.sa+v*I.ca-L.zA);if(uu<L.U0-3||uu>L.uP0+L.TD+16||dz>20)return h;
   const T=(uu<L.uL0?L.yb+Math.max(0,uu-L.U0)/L.T1*L.rise:uu<L.uL1?L.yL:uu<L.uP0?L.yL+(uu-L.uL1)/L.T2*L.rise:L.PY)-.35;if(h<=T)return h;
   const an=4.4+4.6*sm(L.uP0-3.5,L.uP0-.5,uu),d=Math.hypot(Math.max(0,uu-(L.uP0+L.TD+3)),Math.max(0,dz-an));const y=h+(T-h)*(1-sm(0,9,d))*sm(L.U0-3,L.U0,uu);alza.v=y-h;return y}
-export function H(x,s){alza.v=0;const h=H0(x,s),k=Math.round((s-240)/260);if(lmType(k)===3)return Math.abs(s-lmPos(k))>30?h:yashH(k,x,s,h);if(lmType(k)===8)return Math.abs(s-lmPos(k))>46?h:bambuH(k,x,s,h);if(lmType(k)===5)return Math.abs(s-lmPos(k))>56?h:dojoH(k,x,s,h);if(lmType(k)!==6||Math.abs(s-lmPos(k))>78)return h;
+export function H(x,s){alza.v=0;const h=H0(x,s),k=Math.round((s-240)/260);if(lmType(k)===3)return Math.abs(s-lmPos(k))>30?h:yashH(k,x,s,h);if(lmType(k)===8)return Math.abs(s-lmPos(k))>46?h:bambuH(k,x,s,h);if(lmType(k)===5){const q=Math.abs(s-lmPos(k));return q>112?h:colinaH(k,x,s,q>56?h:dojoH(k,x,s,h))}if(lmType(k)!==6||Math.abs(s-lmPos(k))>78)return h;
   const I=casInfo(k),wx=x-I.x0,wz=I.s0-s,l=I.hw0+3.6,lx=wx*I.ca+wz*I.sa-l,lz=-wx*I.sa+wz*I.ca;if(lx<2||lx>150)return h;
   let y=pozC.get(k);if(y===undefined){y=H0(I.x0+l*I.ca,I.s0-l*I.sa)+.85;pozC.set(k,y)}
   const ex=(lx-10.4)/6,ez=lz/4.7,e=ex*ex+ez*ez;if(e<=1.6)return h>y?h+(y-h)*(1-sm(.75,1.5,e)):h;
   const az=Math.abs(lz),a=17-sm(11,36,az)*9,f=sm(a,a+3.4+sm(8,32,az)*24,lx)*(1-sm(15,62,az))*(1-sm(95,150,lx));if(f<=0)return h;
   const T=y-.85+LOMA.y+Math.max(0,lx-LOMA.x0)*LOMA.m+(vn(lx*.05+k,lz*.05)-.35)*6*sm(7,20,Math.abs(lz-arroyoZ(lx)))*sm(20,36,lx);if(T<=h)return h;
   alza.v=(T-h)*f;return h+alza.v}
+/* ---------- Colina de la cabaña (tras el templo, tipo 5) ----------
+   Parte del terreno, no un objeto puesto encima: acantilado hacia el río y ladera suave por detrás, por donde sube el sendero. En el marco del lugar, con e = distancia a la orilla. */
+export const COL={e:86,z:6,R:8.5,AL:15,SUBE:4};
+const COP=[[33,0],[41,-5],[50,-13],[60,-19.5],[71,-22.5],[82,-21.5],[91,-16],[96.5,-7.5],[95.5,-1],[90.5,1],[85.8,1.35],[81,1.35]],coC=new Map();
+export function colina(k){let C=coC.get(k);if(!C){const I=casInfo(k),b=(e,z)=>{const l=I.side*(I.hw0+e);return H0(I.x0+l*I.ca-z*I.sa,I.s0-(l*I.sa+z*I.ca))};
+  /* sendero: curva suave por los puntos, muestreada cada medio metro */
+  const P=[],n=COP.length,q=i=>COP[Math.max(0,Math.min(n-1,i))];for(let i=0;i<n-1;i++){const p0=q(i-1),p1=q(i),p2=q(i+1),p3=q(i+2),L=Math.hypot(p2[0]-p1[0],p2[1]-p1[1]),m=Math.max(2,Math.round(L/.5));for(let j=0;j<m;j++){const t=j/m,f=a=>.5*(2*p1[a]+(p2[a]-p0[a])*t+(2*p0[a]-5*p1[a]+4*p2[a]-p3[a])*t*t+(3*p1[a]-p0[a]-3*p2[a]+p3[a])*t*t*t);P.push([f(0),f(1),0,0,i])}}P.push([...COP[n-1],0,0,n-1]);
+  for(let i=1;i<P.length;i++)P[i][2]=P[i-1][2]+Math.hypot(P[i][0]-P[i-1][0],P[i][1]-P[i-1][1]);
+  const top=b(COL.e,COL.z)+COL.AL,i0=P.findIndex(p=>p[4]>=COL.SUBE),i1=P.findIndex(p=>p[4]>=8),s0=P[i0][2],s1=P[i1][2],y0=b(P[i0][0],P[i0][1]);
+  /* P[i] = [e, z, metros andados, altura de la subida (o null si va a ras del terreno)] */
+  P.forEach((p,i)=>{p[3]=i<i0?null:i>=i1?top:y0+(top-y0)*(p[2]-s0)/(s1-s0)});C={I,P,top,y0,i0,i1,s0,s1};coC.set(k,C)}return C}
+export const colLocal=(I,x,s)=>{const wx=x-I.x0,wz=I.s0-s;return[I.side*(wx*I.ca+wz*I.sa)-I.hw0,-wx*I.sa+wz*I.ca]};
+/* punto del sendero más cercano: [distancia, índice, fracción] */
+export function colCerca(P,e,z,a=0,b=P.length-1){let d2=1e9,bi=a,bt=0;for(let i=a;i<b;i++){const p=P[i],q=P[i+1],dx=q[0]-p[0],dz=q[1]-p[1],t=Math.max(0,Math.min(1,((e-p[0])*dx+(z-p[1])*dz)/(dx*dx+dz*dz||1))),u=e-p[0]-dx*t,v=z-p[1]-dz*t,d=u*u+v*v;if(d<d2){d2=d;bi=i;bt=t}}return[Math.sqrt(d2),bi,bt]}
+function colinaH(k,x,s,h){const I=casInfo(k),[e,z]=colLocal(I,x,s);if(e<60||e>122||z<-34||z>42)return h;const C=colina(k),r=Math.hypot(e-COL.e,z-COL.z),c=r>.01?(COL.e-e)/r:0,w=24-18.5*sm(.15,.7,c),f=1-sm(0,1,(r-COL.R)/w);
+  let y=f>0?h+Math.max(0,C.top-h)*f:h;
+  if(e>66){const [d,i,t]=colCerca(C.P,e,z,C.i0);if(d<6){const a=C.P[i][3],b=C.P[i+1][3],q=a+(b-a)*t;y+=(q-y)*(1-sm(1.7,6,d))}}
+  alza.v=y-h;return y}
+/* sin árboles en el sendero, en la explanada ni delante de la terraza */
+export function colinaClear(x,s){if(!CAMV)return false;const k=Math.round((s-240)/260);if(lmType(k)!==5||Math.abs(s-lmPos(k))>112)return false;const C=colina(k),[e,z]=colLocal(C.I,x,s);if(e<30||e>112||z<-30||z>26)return false;
+  return Math.hypot(e-COL.e,z-COL.z)<COL.R+3.5||e>58&&e<COL.e&&Math.abs(z-COL.z)<9||colCerca(C.P,e,z)[0]<3.4}
 /* ---------- Castillo de la Garza Blanca: meseta + foso tallados en el terreno (marco local del castillo) ----------
    Marco del castillo: origen en el centro de la meseta, +z hacia el río, x a lo largo de la orilla, y absoluta (agua = 0). */
 export const CAS={PO:66,PH:7,X:66,ZF:44,ZB:-52,MZ0:50,MZ1:60};
@@ -107,7 +128,7 @@ export function bambooClear(x,s){const kc=Math.round((s-240)/260);for(let k=kc-1
 /* embarcaderos de la aldea (lm-muelle.js): sin juncos ni nenúfares entre las tablas ni bajo la barca */
 export function muelleAt(x,s){const k=Math.round((s-265)/LMS);if(lmType(k)!==2)return false;const s0=lmPos(k),a=-tanAng(s0),u=x-cx(s0),v=s0-s,lx=u*Math.cos(a)-v*Math.sin(a),lz=u*Math.sin(a)+v*Math.cos(a),w=hw(s0);
   for(const [sd,z] of[[-1,-10],[1,6],[-1,18]]){const e=sd*lx-w,q=sd*(lz-z);if(e>-7.6&&e<3.4&&q>-2&&q<3.5)return true}return false}
-export const clearAt=(s,d)=>{const kc=Math.round((s-240)/260);/* claro alrededor del dragón, para que ningún árbol lo atraviese */for(let k=kc-1;k<=kc+2;k++)if(lmType(k)===10&&d<19&&Math.abs(dragonS(k)-s)<20)return true;for(let k=kc-1;k<=kc+1;k++){const t=lmType(k);/* claro de la casa del samurái, tras el jardín de sakura */if(t===3&&((d>21&&d<41&&Math.abs(lmPos(k)-s)<12)||(d<41&&Math.abs(lmPos(k)-s)<10.8)))return true;/* y el claro del jardín que se recorre a pie, desde la orilla *//* claro de la plaza de la aldea */if(t===2&&d<27&&Math.abs(lmPos(k)-1-s)<15)return true;if(t===6&&((Math.abs(lmPos(k)-s)<22&&d<27)||(Math.abs(lmPos(k)-s)<8&&d<76)))return true;if(t===5&&d<34&&Math.abs(lmPos(k)-s)<58)return true;/* el dojo, también donde la orilla se curva */if((t===5||t===7)&&Math.abs(lmPos(k)-s)<(t===5?47:12)&&d<(t===5?(CAMV?112:48):20))return true}return false};
+export const clearAt=(s,d)=>{const kc=Math.round((s-240)/260);/* claro alrededor del dragón, para que ningún árbol lo atraviese */for(let k=kc-1;k<=kc+2;k++)if(lmType(k)===10&&d<19&&Math.abs(dragonS(k)-s)<20)return true;for(let k=kc-1;k<=kc+1;k++){const t=lmType(k);/* claro de la casa del samurái, tras el jardín de sakura */if(t===3&&((d>21&&d<41&&Math.abs(lmPos(k)-s)<12)||(d<41&&Math.abs(lmPos(k)-s)<10.8)))return true;/* y el claro del jardín que se recorre a pie, desde la orilla *//* claro de la plaza de la aldea */if(t===2&&d<27&&Math.abs(lmPos(k)-1-s)<15)return true;if(t===6&&((Math.abs(lmPos(k)-s)<22&&d<27)||(Math.abs(lmPos(k)-s)<8&&d<76)))return true;if(t===5&&d<34&&Math.abs(lmPos(k)-s)<58)return true;/* el dojo, también donde la orilla se curva */if((t===5||t===7)&&Math.abs(lmPos(k)-s)<(t===5?47:12)&&d<(t===5?48:20))return true}return false};
 export const forestAt=s=>sm(.4,.55,vn(s*.0022+31,5)*.6+vn(s*.0053+8,2)*.4);
 export const mistAt=s=>{let m=0;const i0=Math.floor(s/650);for(let i=i0-1;i<=i0+1;i++){const c=i*650+250+hash(i,7)*220,w=120+hash(i,8)*70,u=(s-c)/w;m=Math.max(m,Math.exp(-u*u))}return m};
 

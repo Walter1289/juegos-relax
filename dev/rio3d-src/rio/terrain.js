@@ -7,7 +7,7 @@ import {sombrasSucias} from '../sombras.js';
 import * as THREE from 'three';
 import {vn,hash,sm} from './util.js';
 import {fbm,warp,patch} from '../noise.js';
-import {alza,COLS,ROWS,BACK,DX,DZ,bambooAt,bambooClear,bambuHondo,muelleAt,gardenAt,forestAt,H,cx,hw,SE,clearAt,castleClear,castleMask,BLOCK} from './world.js';
+import {alza,COLS,ROWS,BACK,DX,DZ,bambooAt,bambooClear,bambuHondo,muelleAt,gardenAt,forestAt,H,cx,hw,SE,clearAt,castleClear,colinaClear,castleMask,BLOCK} from './world.js';
 import {tmp,cBed,cG1,cG2,cSand,cHi,cTop,cBam,cSeasG,cGold,cGold2,cPetal,cGravel,MAXT,V3,Q,UP,S3,M4,crownM,trunkM,BLOS,SBLOS,SBBLOS,BRD,umbM,UMB,pineM,PINE,bushM,BBLOS,BUSH,bambM,BAMB,bleafM,BLEAF,reedM,REED,padM,lotM,tPos,tCol,tSue,tGeo,LEJ,LEJ2,sakM} from './props.js';
 let anchor={a:1e9,b:1e9};if(!tGeo.attributes.normal)tGeo.setAttribute('normal',new THREE.BufferAttribute(new Float32Array(COLS*ROWS*3),3));
 const cSnA=new THREE.Color('#dfe8f2'),cSnB=new THREE.Color('#cfdcec');   // invierno: sombras azuladas de la nieve en lugar de flores doradas
@@ -41,7 +41,7 @@ function* rebuild(ax,as){
       }
       tColS[o]=tmp.r+j2;tColS[o+1]=tmp.g+j2;tColS[o+2]=tmp.b+j2;
       // árboles
-      if(d>5&&yb<17&&np<MAXT&&!clearAt(s,d)&&!castleClear(x,s)&&!(bam>0&&bambooClear(x,s))){
+      if(d>5&&yb<17&&np<MAXT&&!clearAt(s,d)&&!castleClear(x,s)&&!colinaClear(x,s)&&!(bam>0&&bambooClear(x,s))){
         const r=hash(x*3.1,s*1.7);
         const dens=.05*(.5+vn(x*.03+9,s*.03))*(d<34?.75:1)+(d<36?(.05+.09*fo)*(1-d/44):0)*(.6+.8*vn(x*.07,s*.07))+(d<60?ga*.11*(1-d/70):0);
         if(r<dens*(1-bam*.92)){
@@ -67,7 +67,7 @@ function* rebuild(ax,as){
     }
   }
   for(let j=0;j<ROWS;j++){if(j%2===0)yield;const s=s0+j*DZ,ga=gardenAt(s),bam=bambooAt(s);
-    for(let i=0;i<COLS;i+=1){const x=x0+i*DX,d=Math.abs(x-cx(s))-hw(s);if(d<2.2||d>55||nb>=2380||clearAt(s,d)||castleClear(x,s)||(bam>0&&bambooClear(x,s)))continue;const y=H(x,s);if(y-alza.v>15)continue;
+    for(let i=0;i<COLS;i+=1){const x=x0+i*DX,d=Math.abs(x-cx(s))-hw(s);if(d<2.2||d>55||nb>=2380||clearAt(s,d)||castleClear(x,s)||colinaClear(x,s)||(bam>0&&bambooClear(x,s)))continue;const y=H(x,s);if(y-alza.v>15)continue;
       const r=hash(x*2.3+1,s*1.3);if(r>(.05+ga*.2)*(1-bam*.8))continue;
       const ox=(hash(x,s+9)-.5)*DX,oz=(hash(s,x+9)-.5)*DZ,sc=.7+hash(x+8,s)*.9+ga*.3;V3.set(x+ox,H(x+ox,s+oz)-.1,-(s+oz));Q.setFromAxisAngle(UP,hash(s,x)*6.28);S3.set(sc*1.2,sc,sc*1.1);M4.compose(V3,Q,S3);
       stM(bushM,nb,M4);stC(bushM,nb,tmp.set(ga>.25&&hash(x,s+5)<.55?SBBLOS[(hash(x,s)*4)|0]:BUSH[(hash(s,x+2)*4)|0]));nb++}}
