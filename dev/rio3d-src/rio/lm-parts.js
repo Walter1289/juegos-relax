@@ -173,7 +173,10 @@ function* aligera(g,L=g.userData.solido||[]){const T=[];for(const m of L){T.push
     cel[i]=c;const r=M.get(k);if(r===undefined){M.set(k,i);rep[i]=i}else rep[i]=r}
   yield;const out=[];for(let i=0;i<n0;i+=3){if(i%24000===0)yield;const a=I[i],b=I[i+1],c=I[i+2],A=cel[a],B=cel[b],C=cel[c];if(A!==B&&B!==C&&A!==C)out.push(rep[a],rep[b],rep[c])}
   if(out.length>n0*.75)continue;const J=new Uint32Array(n0+out.length);J.set(I);J.set(out,n0);G.setIndex(new THREE.BufferAttribute(J,1));G.setDrawRange(0,n0);if(!G.boundingSphere)G.computeBoundingSphere();
-  m.userData.lod={n:n0,l:out.length,lejos:false};(g.userData.lods||(g.userData.lods=[])).push(m)}}
+  m.userData.lod={n:n0,l:out.length,lejos:false};(g.userData.lods||(g.userData.lods=[])).push(m);
+  /* el mapa de sombras (un texel = 10 cm) usa siempre el índice ligero: se rehace cada pocos metros y ese fotograma cargaba con el lugar entero dos veces.
+     El musgo no: sus bultos se mueven demasiado al juntarse y se harían sombra a sí mismos */
+  if(CEL<.5){const o=m.userData.lod;m.onBeforeShadow=()=>G.setDrawRange(o.n,o.l);m.onAfterShadow=()=>o.lejos?G.setDrawRange(o.n,o.l):G.setDrawRange(0,o.n)}}}
 /* una malla grande y larga (la aldea entera, el castillo) nunca queda fuera de cámara ni "lejos": se reparte en tramos de unos 28 m a lo largo.
    Cada tramo lleva su índice y su caja, y comparten los vértices en la GPU; lo que queda a la espalda deja de calcularse */
 function* parte(g,m){const G=m.geometry,ix=G.index;if(!ix||ix.count<30000||m.userData.lod||m.userData.tramo||m.material.transparent)return[m];if(!G.boundingBox)G.computeBoundingBox();const B=G.boundingBox,sx=B.max.x-B.min.x,sz=B.max.z-B.min.z,e=sx>sz?0:2,l=Math.max(sx,sz),K=Math.min(4,Math.round(l/32));if(K<2)return[m];

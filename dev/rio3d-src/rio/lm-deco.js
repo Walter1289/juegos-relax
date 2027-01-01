@@ -51,7 +51,7 @@ export function yoroi(h,x,y,z,rd=0x8d2a23){const gd=0xd9a85a,bk=0x2a2c33;bx(h,.6
 /* ---------- hogar hundido (irori) con tetera de hierro colgada ---------- */
 const torno=(h,p,c,x,y,z,seg=20,o)=>{const m=new THREE.Mesh(new THREE.LatheGeometry(p.map(q=>new THREE.Vector2(q[0],q[1])),seg),MT(c,o));m.position.set(x,y,z);h.add(m);return m};
 /* tetera de hierro nanbu: cuerpo torneado con granitos (arare), tapa con botón, pico curvo y asa */
-export function tetera(h,x,y,z,e=1,gir=0){const g=new THREE.Group();g.position.set(x,y,z);g.scale.setScalar(e);g.rotation.y=gir;h.add(g);const F=0x34363c,EM={emissive:0x0d0c0c,defines:{TOON:'',BRI:'0.42'}};
+export function tetera(h,x,y,z,e=1,gir=0){const g=new THREE.Group();g.position.set(x,y,z);g.scale.setScalar(e);g.rotation.y=gir;h.add(g);const F=0x34363c,EM={emissive:0x0d0c0c,defines:{TOON:'',BRI:'0.54'}};
   torno(g,[[0,0],[.11,.0],[.125,.02],[.185,.075],[.205,.13],[.19,.19],[.135,.235],[.085,.25],[.08,.262]],F,0,0,0,24,EM);torno(g,[[.088,.258],[.085,.272],[.045,.288],[.018,.292],[.014,.305],[.024,.318],[.014,.332],[0,.334]],0x2a2c31,0,0,0,18,EM);
   const pts=[];for(let f=0;f<3;f++)for(let i=0;i<20;i++){const a=(i+(f%2)*.5)/20*TAU,r=[.188,.2,.194][f],yy=[.095,.13,.165][f];pts.push([Math.cos(a)*r,yy,Math.sin(a)*r])}const gs=pts.map(p=>new THREE.SphereGeometry(.0075,6,4).translate(...p));const ar=new THREE.Mesh(mergeGeometries(gs),MT(F,EM));g.add(ar);
   const tubo=(P,r,c,n=12)=>{const m=new THREE.Mesh(new THREE.TubeGeometry(new THREE.CatmullRomCurve3(P.map(p=>new THREE.Vector3(...p))),n,r,7,false),MT(c,EM));g.add(m);return m};

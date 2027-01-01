@@ -22,7 +22,7 @@ export function papel(kind,sd=1){const key=kind+sd;if(PS.has(key))return PS.get(
   for(let i=0;i<260;i++){x.strokeStyle=rn()<.5?'rgba(255,250,232,.35)':'rgba(170,140,90,.13)';x.lineWidth=.6+rn();const a=rn()*6.28,px=rn()*W,py=rn()*H,l=6+rn()*20;x.beginPath();x.moveTo(px,py);x.quadraticCurveTo(px+Math.cos(a)*l*.5+rn()*6-3,py+Math.sin(a)*l*.5+rn()*6-3,px+Math.cos(a)*l,py+Math.sin(a)*l);x.stroke()}
   const t=new THREE.CanvasTexture(c);t.colorSpace=THREE.SRGBColorSpace;t.anisotropy=4;PS.set(key,t);return t}
 /* luz de interior para las mallas que elija sel */
-export const interior=(h,sel,k='.72')=>h.traverse(o=>{const m=o.material;if(!m||!m.isMeshToonMaterial||m.emissiveMap||!sel(o))return;m.emissive.setHex(0);m.defines=Object.assign({BRI:'0.62'},m.defines,{DENTRO:k})});
+export const interior=(h,sel,k='.66')=>h.traverse(o=>{const m=o.material;if(!m||!m.isMeshToonMaterial||m.emissiveMap||!sel(o))return;m.emissive.setHex(0);const d=m.defines||{};m.defines=Object.assign('METAL'in d||'LACA'in d?{}:{BRI:'0.65'},d,{DENTRO:k})});
 export function* salaDeTe(h,k){const antes=new Set();h.traverse(o=>antes.add(o));
   const em=(m,e)=>{m.material.emissive.setHex(e);return m},W=(w,a,d,c,x,y,z,ry=0)=>{const m=em(bx(h,w,a,d,c,x,y,z),MAD);m.rotation.y=ry;return m},P=(r1,r2,l,c,x,y,z,s=10)=>em(cyl(h,r1,r2,l,c,x,y,z,s),MAD);
   /* caja con textura a escala real */

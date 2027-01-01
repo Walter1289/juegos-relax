@@ -105,5 +105,5 @@ export function* casaBuke(h,k){const L=new Acopio(),S=new Acopio(),dentro=new Se
   yield;zabuton(h,0,F,.9,0x3f4a6b);zabuton(h,0,.68,4.1,0x7a3b3b);zabuton(h,-2.2,F,.6,0x7a3b3b);zabuton(h,2.95,F,1.72,0x5f6a44);
   yield;const fire=irori(h,1.0,F+.012,-.4,TE);void fire;yield;byobu(h,-3.2,F,2.2,1.1,4,'sakura',1.5,.6);
   const M=mats(),ML=M.L.clone();ML.defines=Object.assign({},M.L.defines);ML.userData={};h.add(D(new THREE.Mesh(L.geo(),ML)),new THREE.Mesh(S.geo(),M.S));
-  for(const c of h.children)if(Math.abs(c.position.x)<4.1&&c.position.z>-3.3&&c.position.z<3.0&&c.position.y>.71&&c.position.y<3.42)c.traverse(o=>D(o));interior(h,o=>dentro.has(o),'.6');
+  for(const c of h.children)if(Math.abs(c.position.x)<4.1&&c.position.z>-3.3&&c.position.z<3.0&&c.position.y>.71&&c.position.y<3.42)c.traverse(o=>D(o));interior(h,o=>dentro.has(o),'.66');
   yield;for(const x of[-2.9,2.9])chochin(h,x,2.62,4.3,0xfbf1e0,.8);return furin(h,1.4,3.12,4.5)}

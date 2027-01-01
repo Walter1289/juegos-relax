@@ -519,3 +519,10 @@ Primera medición en iPad (`?medir=4`, V 0.180, 1180×688, dpr 2, a 1,5×), Aman
 - Lo usan `cabin/hero.js`, `rio/boat.js`, los pescadores (`rio/scenery.js`) y el maestro (`rio/lm-taller.js`). El taller en primera persona dobla los dedos por falanges con `flexiona` (`persona.js`).
 - Tallas: `pAntebrazo` sin puño, nuevas `pMano` y `pDedo` (`esculpido/seres.mjs`).
 - El material necesita el define `PIEL`; `articula.js` sigue con un hueso por vértice y comparte el mismo cambio de sombreador.
+
+## V 0.198 · Tirones al acercarse a un lugar
+- **Causa**: al empezar a preparar un lugar se pedían juntos todos sus programas de sombreado, y la primera lectura esperaba al lote entero. Recorrido completo en el navegador de pruebas: 467, 238, 72, 218 y 220 ms (los dos últimos, camino de los lotos y del jardín de sakura). Ahora ninguno pasa de 60 ms después del arranque.
+- `calienta.js`: un programa a la vez (pedir, esperar, leer), un paso por fotograma.
+- `relieve.js` `bri()`: el brillo medio (`BRI`) se escribe en el sombreador; se redondea a cuatro valores, y `DENTRO` a dos. Los define se ordenan antes de buscar el programa ({A,B} y {B,A} se compilaban dos veces). Programas en una vuelta: 221 → 181. **Un valor nuevo de BRI o DENTRO es otro programa: usar los que hay.**
+- `lm-parts.js` `aligera`: el mapa de sombras usa el índice ligero (menos en musgo). Castillo 114 → 54 mil triángulos por mapa; bambú 124 → 77 mil.
+- `esculpido/ryu.mjs`: cuatro propuestas de dragón de piedra (pilar, guardián, relieve, arcos). **Todavía no se usan en el juego**: falta elegir. `esculpir.mjs` no las incluye.

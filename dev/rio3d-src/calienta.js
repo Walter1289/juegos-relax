@@ -13,12 +13,15 @@ export function* calienta(g,op){if(op.prisa)return;const mats=new Map(),geos=new
   for(const x of geos){if(op.prisa)return;sube(x);yield}
   /* los programas enlazan en paralelo donde el navegador lo permite; se espera a que estén. En un teléfono, la primera vez, pueden pasar de diez segundos;
      el lugar se empieza 340 m antes, así que hay tiempo, y si se acerca de más `prisa` corta la espera */
-  let faltan=0;for(const o of mats.values()){if(op.prisa)return;const p=new o.constructor(...(o.isInstancedMesh?[o.geometry,o.material,1]:o.isSprite?[o.material]:[o.geometry,o.material]));if(o.isInstancedMesh&&o.instanceColor)p.instanceColor=o.instanceColor;p.receiveShadow=o.receiveShadow;p.castShadow=o.castShadow;
-    faltan++;R.compileAsync(p,cam,scene).then(()=>faltan--,()=>faltan--);yield}
-  const t0=performance.now();while(!op.prisa&&faltan>0&&performance.now()-t0<45000)yield 'espera';
-  /* el primer uso de un programa le pregunta al controlador por cada uniforme, y en Safari cada pregunta cruza a otro proceso. Si se deja para cuando
-     el lugar asoma, caen veinte programas en el mismo fotograma: aquí va uno por paso */
-  for(const m of new Set([...mats.values()].map(o=>o.material))){const P=R.properties.get(m).programs;if(P)for(const p of P.values()){if(op.prisa)return;if(listos.has(p)||p.isReady&&!p.isReady())continue;listos.add(p);p.usedTimes++;/* no se suelta al dejar atrás el lugar: si no, cada vuelta volvía a compilar todo */p.getUniforms();p.getAttributes();yield}}
+  /* de uno en uno: se pide, se espera y se lee. Pedidos todos juntos, la primera lectura aguardaba a que terminara el lote entero (200–460 ms en un solo fotograma) */
+  const t0=performance.now();
+  for(const o of mats.values()){if(op.prisa)return;const p=new o.constructor(...(o.isInstancedMesh?[o.geometry,o.material,1]:o.isSprite?[o.material]:[o.geometry,o.material]));if(o.isInstancedMesh&&o.instanceColor)p.instanceColor=o.instanceColor;p.receiveShadow=o.receiveShadow;p.castShadow=o.castShadow;
+    const M=o.material,n0=R.info.programs.length;let falta=true;R.compileAsync(p,cam,scene).then(()=>falta=false,()=>falta=false);
+    const nuevos=R.info.programs.length>n0;
+    while(nuevos&&falta&&!op.prisa&&performance.now()-t0<45000)yield 'espera';
+    /* el primer uso de un programa le pregunta al controlador por cada uniforme, y en Safari cada pregunta cruza a otro proceso: aquí va uno por paso, antes de que el lugar asome */
+    const P=R.properties.get(M).programs;if(P)for(const q of P.values()){if(op.prisa)return;if(listos.has(q)||q.isReady&&!q.isReady())continue;listos.add(q);q.usedTimes++;/* no se suelta al dejar atrás el lugar: si no, cada vuelta volvía a compilar todo */q.getUniforms();q.getAttributes();yield 'espera'}
+    yield}
   yield* estrena(g,op)}
 /* Compilar no basta: la gráfica arma su versión final de cada material la primera vez que lo dibuja (en el iPad, con Metal, es lo más caro). Como el lugar salía entero de una vez,
    caían todos en el mismo cuadro: 449 ms al asomar la aldea y 340 ms las garzas. Aquí se dibuja un solo triángulo de cada combinación, lejos bajo el suelo, dentro de la escena real

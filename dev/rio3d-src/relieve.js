@@ -9,6 +9,9 @@ import {gn} from './noise.js';
 /* r: [rugosidad de lo alto y pulido, rugosidad de lo hondo] · s: profundidad del relieve al generar el mapa · k: fuerza en el material · blur: radio de suavizado (quita el grano) */
 const REL={wood:{s:2.2,k:.8,blur:1,r:[.6,.92]},woodV:{s:2.2,k:.8,blur:1,r:[.6,.92]},plank:{s:2.6,k:.9,blur:1,r:[.48,.9]},kawara:{s:3,k:1,blur:1,r:[.34,.72]},cal:{s:1.1,k:.6,blur:2,r:[.85,.97]},namako:{s:2.4,k:.9,blur:1,r:[.4,.9]},cedro:{s:1.5,k:.7,blur:1,r:[.6,.92]},bark:{s:3.2,k:1,blur:1,r:[.85,1]},rock:{s:3,k:1,blur:2,r:[.66,.96]},stone:{s:2.6,k:.9,blur:1,r:[.6,.95]},shingle:{s:2.4,k:1,blur:1,ramp:.5,r:[.36,.75]},straw:{s:1.8,k:.8,blur:1,r:[.7,.96]},hewn:{s:2.2,k:.8,blur:1,r:[.58,.92]}};
 const BANDA=.3,maps=new WeakMap();
+/* El brillo medio va escrito en el sombreador, así que cada valor distinto es un programa más que compilar. Con cuatro pasos (error < .05, no se distingue)
+   el estanque de lotos estrena 3 programas en vez de 14 y la casa del samurái 5 en vez de 15: ahí estaban los tirones al acercarse. */
+export const bri=v=>v<.6?'0.54':v<.72?'0.65':v<.87?'0.78':'0.92';
 /* lienzo -> altura: se lee antes de las aguadas, para que las manchas de color no se vuelvan bultos */
 /* En el Río el mapa de normales no se nota (cambiaba el 0,2 % de los píxeles): allí cada textura solo aporta su rugosidad media (define BRI) y no se genera nada más. */
 const PLANO=typeof location!=='undefined'&&/rio3d/.test(location.pathname);
@@ -20,7 +23,7 @@ export function heightOf(kind,g,S){const o=REL[kind];if(!o)return null;if(PLANO)
     for(let y=0;y<S;y++)for(let x=0;x<S;x++)q[y*S+x]=(h[y*S+x]*4+(h[y*S+w(x+1)]+h[y*S+w(x-1)]+h[w(y+1)*S+x]+h[w(y-1)*S+x])*2+h[w(y+1)*S+w(x+1)]+h[w(y+1)*S+w(x-1)]+h[w(y-1)*S+w(x+1)]+h[w(y-1)*S+w(x-1)])/16;h=q}
   return h}
 /* altura -> normales en espacio tangente (Sobel), repetible; las filas van de abajo arriba como las UV */
-export function normalFrom(kind,h,S,colorTex){if(PLANO){maps.set(colorTex,{b:((REL[kind].r[0]+REL[kind].r[1])/2).toFixed(2)});return}const s=REL[kind].s,[r0,r1]=REL[kind].r,d=new Uint8Array(S*S*4),H=(x,y)=>h[((y+S)%S)*S+(x+S)%S];
+export function normalFrom(kind,h,S,colorTex){if(PLANO){maps.set(colorTex,{b:bri((REL[kind].r[0]+REL[kind].r[1])/2)});return}const s=REL[kind].s,[r0,r1]=REL[kind].r,d=new Uint8Array(S*S*4),H=(x,y)=>h[((y+S)%S)*S+(x+S)%S];
   /* rugosidad (canal alfa): lo que sobresale está pulido por el uso y lo hondo queda mate; encima, manchas de desgaste con ruido */
   /* cavidades (canal azul): lo que queda por debajo de su alrededor recibe menos cielo; la z de la normal se reconstruye en el sombreador */
   const hb=new Float32Array(S*S);{const R=7,w=1/(2*R+1),q=new Float32Array(S*S);
@@ -40,6 +43,8 @@ export function normalFrom(kind,h,S,colorTex){if(PLANO){maps.set(colorTex,{b:((R
 const TP=THREE.MeshToonMaterial.prototype,base=THREE.Material.prototype.setValues;
 TP.setValues=function(v){base.call(this,v);const m=this.map&&maps.get(this.map);if(m&&m.b){if(!this.defines||this.defines.BRI!==m.b)this.defines=Object.assign({},this.defines,{BRI:m.b})}
   else if(m&&!this.normalMap){this.normalMap=m.t;this.normalScale.set(m.k,m.k)}};
+/* three distingue {A,B} de {B,A} y compila el mismo programa dos veces: los define se ordenan justo antes de buscarlo */
+const clave=TP.customProgramCacheKey;TP.customProgramCacheKey=function(){const d=this.defines;if(d){const k=Object.keys(d),o=[...k].sort();if(o.some((n,i)=>n!==k[i])){const v=o.map(n=>d[n]);for(const n of k)delete d[n];o.forEach((n,i)=>d[n]=v[i])}}return clave.call(this)};
 const copia=TP.copy;TP.copy=function(s){copia.call(this,s);if(s.defines&&'BRI'in s.defines)this.defines=Object.assign({},this.defines,{BRI:s.defines.BRI});return this};
 /* ---------- brillo estilizado (roughness map) ----------
    El toon de three no tiene especular; se añade uno suave, con la rugosidad por píxel: baja = reflejo pequeño e intenso, alta = casi mate.

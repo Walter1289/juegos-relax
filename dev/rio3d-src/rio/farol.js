@@ -100,7 +100,7 @@ function calle(){if(_ca)return _ca;const S=new Acopio(),L=new Acopio(),T=new Aco
   const t=tejado(T,L,4,.42,2.18,.20,0x5a5456,{lift:.05,g,hil:3,seg:3});joya(O,t,.8,6);
   return _ca={S:S.geo(),L:L.geo(),T:T.geo(),O:O.geo()}}
 const madera=()=>{const m=MT(0xffffff,{map:tex('wood'),vertexColors:true});m.color.multiplyScalar(1.14);return m},piedraM=()=>{const m=MT(0xffffff,{map:tex('hewn'),vertexColors:true});m.color.multiplyScalar(1.2);return m};
-let _mt=null;export const mats=()=>{if(_mt)return _mt;const metal=MT(0xffffff,{vertexColors:true});metal.defines=Object.assign({},metal.defines,{METAL:''});const tj=MT(0xffffff,{vertexColors:true});tj.defines=Object.assign({},tj.defines,{BRI:'0.55'});_mt={S:piedraM(),L:madera(),T:tj,O:metal};for(const m of Object.values(_mt))m.userData.fijo=m.userData.comp=true;return _mt};
+let _mt=null;export const mats=()=>{if(_mt)return _mt;const metal=MT(0xffffff,{vertexColors:true});metal.defines=Object.assign({},metal.defines,{METAL:''});const tj=MT(0xffffff,{vertexColors:true});tj.defines=Object.assign({},tj.defines,{BRI:'0.54'});_mt={S:piedraM(),L:madera(),T:tj,O:metal};for(const m of Object.values(_mt))m.userData.fijo=m.userData.comp=true;return _mt};
 const monta=(h,G)=>{const M=mats();for(const k of['S','L','T','O'])h.add(new THREE.Mesh(G[k].clone(),M[k]))};
 /* farol de la plaza: devuelve lo que visit.js enciende: b papel, s halo, c charco de luz en el suelo */
 export function farolPlaza(par,x,z,ry,halo,seed){const h=new THREE.Group();h.position.set(x,0,z);h.rotation.set((hash(seed,3)-.5)*.02,ry,(hash(seed,5)-.5)*.02);par.add(h);monta(h,plaza());
