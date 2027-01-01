@@ -18,6 +18,8 @@ import {vueltas,camino,sumaPractica,avisarSubida} from '../lightmsg.js';
 import {kanjiTex} from './lm-parts.js';
 import {PALABRAS} from './lm-taller.js';
 import {env} from '../daycycle.js';
+import {saleHacia} from '../carga.js';
+import {andante,gira,acompana,marcha,sube,pisa,vaiven,curva} from './paso.js';
 const T3=a=>a[lang()]||a.es;
 S.visit=false;
 /* ---------- textos ---------- */
@@ -142,7 +144,7 @@ const TSOL=[{es:'Lo sueltas. No hace falta seguirlo con la vista: el río sabrá
  {es:'Se aleja despacio. Lo que soltaste pesa menos en el agua que en las manos.',en:'It drifts away slowly. What you let go weighs less on the water than in your hands.',ja:'ゆっくり遠ざかる。手放したものは、手の中より水の上のほうが軽い。'},
  {es:'Una luz menos que cargar. Otra cosa que aprender, y otra que soltar cuando llegue su momento.',en:'One less light to carry. Something else to learn, and something else to let go when its time comes.',ja:'背負う灯りがひとつ減った。また学び、また手放す時が来る。'}];
 const TLP=[{es:'El maestro afina un aro sin levantar la vista.',en:'The master trues a ring without looking up.',ja:'親方は目を上げずに輪を整える。'},{es:'Cada farol sale distinto porque cada mano es distinta.',en:'Every lantern comes out different because every hand is different.',ja:'灯籠はひとつひとつ違う。手が違うから。'},{es:'Lo que se hace con calma ya empezó a soltarse.',en:'What is made calmly has already begun to be let go.',ja:'静かに作ったものは、もう手放し始めている。'}];
-function goView(i){through(()=>{V.vi=i;V.w=null;V.hd=0;V.vel=0;LOOK.yaw=LOOK.pitch=0;const nv=V.d.views[i];if(nv.intro)say(nv.intro,12)})}
+function goView(i){through(()=>{V.vi=i;V.w=null;Object.assign(V,andante());LOOK.yaw=LOOK.pitch=0;const nv=V.d.views[i];if(nv.intro)say(nv.intro,12)})}
 function tallerAct(d){const tl=d.tl||(d.tl={s:0,n:0,ki:0}),W=d.wl,ch=()=>PALABRAS[tl.ki].c;if(!W||(V.bell&&V.t-V.bell<1.1))return;V.bell=V.t;
   if(tl.s===0){tl.n+=4;W.set(0,tl.n,ch());try{A.pluck(293.66*Math.pow(1.06,tl.n/4),.05)}catch(e){}if(tl.n>=12){tl.s=1;say(TLN[1],13)}return}
   if(tl.s===1){tl.s=2;W.set(2,12,ch());try{A.bowl(392,.04,0,-2)}catch(e){}say(TLN[2],14);return}
@@ -182,7 +184,7 @@ function say(t,hold=11){cap.style.opacity=0;clearTimeout(say.h);say.h=setTimeout
 /* fundido a oscuro, cambia algo a mitad y vuelve */
 function through(fn){if(busy)return;busy=true;fade.style.opacity=1;setTimeout(()=>{try{fn()}finally{fade.style.opacity=0;setTimeout(()=>{busy=false},500)}},640)}
 function enter(g){if(!g||V||busy)return;const d=g.userData.visit;
-  through(()=>{V={g,d,vi:0,t:0,next:0,li:0,lit:0,bell:0,w:null,hd:0,vel:0,bob:0};S.visit=true;wasStill=STILL.on;STILL.on=true;LOOK.yaw=LOOK.pitch=0;document.body.classList.add('visiting');box.classList.add('in');
+  through(()=>{V=Object.assign(andante(),{g,d,vi:0,t:0,next:0,li:0,lit:0,bell:0,w:null});S.visit=true;wasStill=STILL.on;STILL.on=true;LOOK.yaw=LOOK.pitch=0;document.body.classList.add('visiting');box.classList.add('in');
     if(d.lamps)for(const l of d.lamps){l.on=0;l.k=0}
     try{A.zen(d.kind===5||d.kind===10?1:d.kind===7||d.kind===3?3:2)}catch(e){}cap.textContent='';say(INTRO[d.kind],12)})}
 /* cuarto sin vista al exterior: {g,v}, o null (cerrado.js) */
@@ -194,8 +196,8 @@ function deEspaldas(a){cam.updateMatrixWorld();a.ref.updateWorldMatrix(true,fals
   _bx.min.set(b[0],b[1],b[2]);_bx.max.set(b[3],b[4],b[5]);_bx.applyMatrix4(a.ref.matrixWorld).expandByScalar(.25);return !_fr.setFromProjectionMatrix(_pm.multiplyMatrices(cam.projectionMatrix,cam.matrixWorldInverse)).intersectsBox(_bx)}
 function leave(){if(!V||busy)return;through(()=>{V=null;RATON.pie=false;S.visit=false;S.indoor=false;STILL.on=wasStill;LOOK.yaw=LOOK.pitch=0;document.body.classList.remove('visiting');box.classList.remove('in');cap.style.opacity=0;cap.textContent='';try{A.zen(0)}catch(e){}})}
 /* subir a la cabaña de la colina: fundido y, al volver a la cabaña, ella recibe la práctica de hoy */
-function toCabin(){if(!V||busy||V.d.kind!==5||!camino())return;through(()=>{avisarSubida();location.href='../cabana3d/'})}
-function swap(){if(!V||busy||V.d.views.length<2)return;through(()=>{V.vi=(V.vi+1)%V.d.views.length;V.w=null;V.hd=0;V.vel=0;LOOK.yaw=LOOK.pitch=0;const nv=V.d.views[V.vi];if(nv.intro)say(nv.intro,12)})}
+function toCabin(){if(!V||busy||V.d.kind!==5||!camino())return;busy=true;avisarSubida();saleHacia('../cabana3d/')}
+function swap(){if(!V||busy||V.d.views.length<2)return;through(()=>{V.vi=(V.vi+1)%V.d.views.length;V.w=null;Object.assign(V,andante());LOOK.yaw=LOOK.pitch=0;const nv=V.d.views[V.vi];if(nv.intro)say(nv.intro,12)})}
 function act2(){if(V&&V.d.views[V.vi].act==='taller'){const tl=V.d.tl;if(tl&&tl.s===2&&!(V.bell&&V.t-V.bell<.6)){V.bell=V.t;tl.ki=(tl.ki+1)%PALABRAS.length;const w=PALABRAS[tl.ki];V.d.wl.set(2,12,w.c);try{A.pluck(523.25,.04)}catch(e){}say({es:w.c+' · '+w.es,en:w.c+' · '+w.en,ja:w.c+' · '+w.ja},8)}return}
   if(!V||!V.d.furin||(V.f2&&V.t-V.f2<2))return;V.f2=V.t;for(const f of V.d.furin)f.userData.hit=P.t+Math.random()*.5;
   try{A.cap('Campanillas de viento');const t=A.ctx.currentTime;[1568,1760,2093,2349,1976].forEach((f,i)=>{A.bell(f,t+.05+i*.16+Math.random()*.1,.035,false,(i-2)*1.2,-2);if(i%2)A.bell(f*1.5,t+.9+i*.2,.02,false,(i-2)*1.2,-2)});UX.hap(8)}catch(e){}say(FURIN_L,11)}
@@ -225,6 +227,21 @@ function act(){if(!V)return;V.idle=Math.max(V.idle||0,99);   /* lo que se hace s
     const yw=-cam.rotation.y;g.position.set(cam.position.x+Math.sin(yw)*3.2,cam.position.y-.9,cam.position.z-Math.cos(yw)*3.2);scene.add(g);sky.push({g,t:0,x:g.position.x,y:g.position.y,z:g.position.z,ph:Math.random()*6,dx:Math.sin(yw),dz:-Math.cos(yw)});
     try{A.bowl(440,.06,0,-2);UX.hap(10)}catch(e){}say(LUZ,11)}
   else{try{A.pluck(349.23,.06);A.bowl(392,.035,0,-1)}catch(e){}V.sip=V.t;say(LINES[7][V.li++%LINES[7].length],12)}}
+/* ---------- caminar: dónde se puede pisar y a qué suena ---------- */
+/* límite (círculo r, rectángulos o sendero de ancho pw) y obstáculos redondos (holes) y rectangulares (boxes), en el marco del lugar */
+function limita(w,x,z){for(let it=0;it<2;it++){
+  if(w.r){const r=Math.hypot(x,z);if(r>w.r){x*=w.r/r;z*=w.r/r}}
+  if(w.rects){let bd=1e9,bx=x,bz=z;for(const r of w.rects){const cx=Math.max(r[0],Math.min(r[1],x)),cz=Math.max(r[2],Math.min(r[3],z)),dd=Math.hypot(x-cx,z-cz);if(dd<bd){bd=dd;bx=cx;bz=cz}}x=bx;z=bz}
+  if(w.rect){x=Math.max(w.rect[0],Math.min(w.rect[1],x));z=Math.max(w.rect[2],Math.min(w.rect[3],z))}
+  if(w.boxes)for(const [x0,x1,z0,z1] of w.boxes)if(x>x0&&x<x1&&z>z0&&z<z1){const d=[x-x0,x1-x,z-z0,z1-z],m=Math.min(...d);if(m===d[0])x=x0;else if(m===d[1])x=x1;else if(m===d[2])z=z0;else z=z1}
+  if(w.path){const e=w.end;if(!(e&&Math.hypot(x-e[0],z-e[1])<=e[2])){let bd=1e9,bx=x,bz=z;for(let i=1;i<w.path.length;i++){const a=w.path[i-1],b=w.path[i],dx=b[0]-a[0],dz=b[1]-a[1],t=Math.max(0,Math.min(1,((x-a[0])*dx+(z-a[1])*dz)/(dx*dx+dz*dz||1))),qx=a[0]+dx*t,qz=a[1]+dz*t,dd=Math.hypot(x-qx,z-qz);if(dd<bd){bd=dd;bx=qx;bz=qz}}
+    if(bd>w.pw){x=bx+(x-bx)/bd*w.pw;z=bz+(z-bz)/bd*w.pw}}}
+  for(const [hx,hz,hr] of w.holes||[]){const ex=x-hx,ez=z-hz,r=Math.hypot(ex,ez)||1e-3;if(r<hr){x=hx+ex/r*hr;z=hz+ez/r*hr}}}
+  return[x,z]}
+/* 0 hierba, 1 piedra, 2 madera, 3 tatami: por vista; los lugares con suelos mezclados lo deciden según dónde pisas (walk.tipo) */
+const SUELO={0:[2],2:[1,2,2],3:[0,3,2],5:[1,3,2,2,1],6:[2,2,2],7:[3,2],8:[0],10:[2,2,3]};
+const tipoPiso=(V,x,z)=>{const t=V.d.views[V.vi].walk.tipo;return t?t(x,z):(SUELO[V.d.kind]||[1])[V.vi]||0};
+const LOOK_Y=()=>Math.max(-1.9,Math.min(1.9,LOOK.yaw));
 /* ---------- por fotograma ---------- */
 const sm01=x=>{x=Math.max(0,Math.min(1,x));return x*x*(3-2*x)};
 export function visitStep(dt){
@@ -239,8 +256,7 @@ export function visitStep(dt){
     if(d.lamps)for(const l of d.lamps){const tg=here?l.on:0;if(Math.abs(tg-l.k)>.002||l.k>0){l.k+=(tg-l.k)*Math.min(1,dt*1.6);const q=l.k*(.96+.04*Math.sin(P.t*2.1+l.d*3)*Math.sin(P.t*.83+l.d));l.b.material.emissive.copy(C1).multiplyScalar(q);l.b.material.color.setScalar(1-.55*l.k);l.s.material.opacity=q*.5;l.c.visible=q>.004;l.c.material.opacity=q*(.16+.34*env.night)}}
     if(d.stone){let n=0;for(const l of d.lamps)n+=l.k;d.stone.material.emissive.setRGB(.085*n/8,.055*n/8,.025*n/8)}
     if(d.steam)for(const s of d.steam){const u=(P.t*.22+s.userData.ph)%1;s.position.y=s.userData.y0+u*.5;s.material.opacity=here?.3*Math.sin(u*Math.PI):0;s.scale.setScalar((d.kind===5?.3:.14)+u*(d.kind===5?.5:.2))}
-    if(d.arm){/* shishi-odoshi: se llena despacio, cae, golpea y vuelve */const u=(P.t%9)/9,a=u<.86?-.3+u/.86*.55:u<.9?.25-(u-.86)/.04*.8:-.55+(u-.9)/.1*.25;d.arm.rotation.z=a;
-      if(here&&u>=.9&&!d.tk){d.tk=1;try{A.tock()}catch(e){}}else if(u<.5)d.tk=0}
+    if(d.shishi&&d.shishi.tick(P.t)&&here)try{A.tock()}catch(e){}   /* la caña de agua golpea la piedra */
     if(d.furin)for(const f of d.furin){const e=P.t-(f.userData.hit||-99),a=(e>0&&e<9?Math.exp(-e*.5)*.5:0)+.05;f.rotation.z=Math.sin(P.t*3.1+f.userData.ph)*a;f.rotation.x=Math.sin(P.t*2.3+(f.userData.ph||0)*2)*a*.7}
     if(d.suzu){const e=here&&V.st?V.t-V.st:99,a=e<5?Math.exp(-e*1.3)*Math.sin(e*9):0;d.suzu.rotation.x=a*.35}
     if(d.kane){const e=here&&V.kt?V.t-V.kt:99,a=e<14?Math.exp(-e*.3)*Math.sin(e*2.4):0;d.kane.rotation.z=a*.05;d.klog.position.z=1.9-(e<.6?Math.sin(e/.6*Math.PI)*.4:0)}
@@ -269,24 +285,24 @@ export function visitStep(dt){
     /* se puede caminar: empuja hacia adelante para andar hacia donde miras; el joystick o deslizar gira. Tras un rato quieto, donde hay asiento, te sientas; para andar primero te levantas.
        Todo en coordenadas locales del lugar: límite (círculo r o rectángulo), y obstáculos redondos (holes) y rectangulares (boxes) */
     const w=v.walk;if(!V.w){V.w=[v.eye[0],v.eye[2]];V.up=1;V.idle=0}   /* se llega caminando, de pie */
-    const hold=P.hold||P.key.up;V.vel+=((hold?(P.key.up||RATON.rema?1:Math.max(.35,IN.ade))*(w.up?1.15:1.5)*sm01((V.up-.55)/.4):0)-V.vel)*Math.min(1,dt*3);V.hd+=(IN.steer+(P.key.r?1:0)-(P.key.l?1:0))*1.1*dt;
-    if(RATON.on&&RATON.vivo){V.hd+=RATON.giro*dt;V.hd-=ly*Math.min(1,V.vel)*.6*dt}   /* con el ratón: al borde gira el cuerpo, y al andar se toma el rumbo de la mirada */
-    const hy=yaw+V.hd-ly;_b.set(V.w[0],0,V.w[1]);v.ref.localToWorld(_b);_b.x+=Math.sin(hy)*V.vel*dt;_b.z-=Math.cos(hy)*V.vel*dt;v.ref.worldToLocal(_b);let x=_b.x,z=_b.z;
-    for(let it=0;it<2;it++){
-      if(w.r){const r=Math.hypot(x,z);if(r>w.r){x*=w.r/r;z*=w.r/r}}
-      if(w.rects){let bd=1e9,bx=x,bz=z;for(const r of w.rects){const cx=Math.max(r[0],Math.min(r[1],x)),cz=Math.max(r[2],Math.min(r[3],z)),dd=Math.hypot(x-cx,z-cz);if(dd<bd){bd=dd;bx=cx;bz=cz}}x=bx;z=bz}
-      if(w.rect){x=Math.max(w.rect[0],Math.min(w.rect[1],x));z=Math.max(w.rect[2],Math.min(w.rect[3],z))}
-      if(w.boxes)for(const [x0,x1,z0,z1] of w.boxes)if(x>x0&&x<x1&&z>z0&&z<z1){const d=[x-x0,x1-x,z-z0,z1-z],m=Math.min(...d);if(m===d[0])x=x0;else if(m===d[1])x=x1;else if(m===d[2])z=z0;else z=z1}
-      if(w.path){const e=w.end;if(!(e&&Math.hypot(x-e[0],z-e[1])<=e[2])){let bd=1e9,bx=x,bz=z;for(let i=1;i<w.path.length;i++){const a=w.path[i-1],b=w.path[i],dx=b[0]-a[0],dz=b[1]-a[1],t=Math.max(0,Math.min(1,((x-a[0])*dx+(z-a[1])*dz)/(dx*dx+dz*dz))),qx=a[0]+dx*t,qz=a[1]+dz*t,dd=Math.hypot(x-qx,z-qz);if(dd<bd){bd=dd;bx=qx;bz=qz}}
-        if(bd>w.pw){x=bx+(x-bx)/bd*w.pw;z=bz+(z-bz)/bd*w.pw}}}
-      for(const [hx,hz,hr] of w.holes||[]){const ex=x-hx,ez=z-hz,r=Math.hypot(ex,ez)||1e-3;if(r<hr){x=hx+ex/r*hr;z=hz+ez/r*hr}}}
+    const hold=P.hold||P.key.up||RATON.rema,f=hold?(P.key.up||RATON.rema?1:Math.max(.35,IN.ade)):0,giro=IN.steer+IN.pad+(P.key.r?1:0)-(P.key.l?1:0),raton=RATON.on&&RATON.vivo;
+    gira(V,dt,giro);if(raton){V.hd+=RATON.giro*dt;V.hd-=ly*Math.min(1,V.vel)*.6*dt}   /* con el ratón: al borde gira el cuerpo, y al andar se toma el rumbo de la mirada */
+    else if(f&&V.vel>.2){const q=ly*(1-Math.exp(-dt*1.6))*Math.min(1,V.vel);V.hd-=q;LOOK.yaw-=q}   /* al tacto: si miras a un lado y caminas, el cuerpo se va volviendo hacia allí sin que la vista se mueva */
+    /* marco del lugar → rumbo local (el sendero y el suelo están en coordenadas del lugar) */
+    _b.set(V.w[0],0,V.w[1]);v.ref.localToWorld(_b);const wx=_b.x,wz=_b.z,loc=(a,d)=>{_b.set(wx+Math.sin(a)*d,0,wz-Math.cos(a)*d);v.ref.worldToLocal(_b);return[_b.x,_b.z]},
+      piso=(x,z)=>{if(!w.ground)return w.yf?w.yf(x,z):v.eye[1];_b.set(x,0,z);v.ref.localToWorld(_b);return H(_b.x,-_b.z)+w.ground};
+    const guia=w.path||w.guia;if(guia&&Math.abs(giro)<.12){const m=loc(yaw+V.hd,1);acompana(V,dt,curva(guia,V.w[0],V.w[1],Math.atan2(m[0]-V.w[0],-(m[1]-V.w[1])),V.vel)*(raton?.5:1))}else acompana(V,dt,0);
+    /* pendiente: solo cuenta el suelo que de verdad se puede pisar delante */
+    const hy=yaw+V.hd,y0=piso(V.w[0],V.w[1]),dl=limita(w,...loc(hy,.9)),ds=Math.hypot(dl[0]-V.w[0],dl[1]-V.w[1]),pe=ds>.35?Math.max(-.6,Math.min(.6,(piso(...dl)-y0)/ds)):0;
+    marcha(V,dt,f*sm01((V.up-.55)/.4),v.indoor||S.indoor?1.3:w.up?1.35:1.85,pe);
+    const [x,z]=limita(w,...loc(hy,V.vel*dt)),mov=Math.hypot(x-V.w[0],z-V.w[1]),real=dt>0?mov/dt:0;V.an=(V.an||0)+(real-(V.an||0))*Math.min(1,dt*6);
     if(w.indoorAt)S.indoor=w.indoorAt(x,z);
-    V.w[0]=x;V.w[1]=z;V.idle=hold||V.vel>.12?0:V.idle+dt;
+    V.w[0]=x;V.w[1]=z;V.idle=f||V.vel>.12?0:V.idle+dt;
     if(w.up)V.up+=((V.idle<14?1:0)-V.up)*Math.min(1,dt*(V.idle<14?4.5:1.6));
-    V.bob+=V.vel*dt*8.7;   /* un paso cada 0,72 m */
-    _b.set(x,(w.yf?w.yf(x,z):v.eye[1])+((w.up||0)+pie())*V.up,z);v.ref.localToWorld(_b);if(w.ground)_b.y=H(_b.x,-_b.z)+w.ground;
-    {const pk=Math.min(1,V.vel)*cm,lat=Math.sin(V.bob*.5)*.016*pk;cam.position.set(_b.x+Math.cos(yaw+V.hd)*lat,_b.y+Math.sin(V.bob)*.024*pk+Math.sin(V.t*.8)*.008*cm,_b.z+Math.sin(yaw+V.hd)*lat)}
-    cam.rotation.set(pit*(w.up?1-.6*V.up:.6)+LOOK.pitch*.8-sipK*.14*(1-V.up*.3),-(yaw+V.hd)+ly,0,'YXZ');
+    sube(V,dt,piso(x,z),pe);pisa(V,mov,pe,()=>tipoPiso(V,x,z));const {by,la,rz}=vaiven(V,V.t,cm,V.an);
+    _b.set(x,w.ground?0:V.ya,z);v.ref.localToWorld(_b);if(w.ground)_b.y=V.ya;_b.y+=((w.up||0)+pie())*V.up;
+    cam.position.set(_b.x+Math.cos(hy)*la,_b.y+by,_b.z+Math.sin(hy)*la);
+    cam.rotation.set(pit*(w.up?1-.6*V.up:.6)+V.pit+LOOK.pitch*.8-sipK*.14*(1-V.up*.3),-hy+LOOK_Y(),rz,'YXZ');
   }else{
   cam.position.set(_a.x,_a.y+pie()+Math.sin(V.t*.8)*.012*cm,_a.z);
   cam.rotation.set(pit+LOOK.pitch*.8-sipK*.12,-yaw+ly,0,'YXZ');}

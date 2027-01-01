@@ -8,7 +8,10 @@ import * as THREE from 'three';
 import {tex,toonGrad,lumpy,trunkGeo} from '../style.js';
 import {MT} from './core.js';
 import {hash} from './util.js';
-import {bx,cyl,gl,rockGeo} from './lm-parts.js';
+import {bx,cyl,gl} from './lm-parts.js';
+import {losaCuesta} from './lm-colina.js';
+import {Acopio} from './farol.js';
+import {cuelga} from './lm-take.js';
 
 const MOSS=[0x6aa84a,0x7fbf58,0x5d9a42,0x8ccb62,0x74b050,0x66a046];
 
@@ -37,10 +40,13 @@ export function* jardinYashiki(h,gh,k,side,lx,hwv){
     yield;const tp=new THREE.Mesh(g,veg(new THREE.MeshToonMaterial({gradientMap:toonGrad,vertexColors:true}),'musgo'));tp.userData.noMerge=true;h.add(tp)}
 
   /* ---- camino de losas irregulares ---- */
-  yield;const SC=[0x8d8a86,0x9a9791,0x7f8079,0xa09b92];
-  yield;for(let z=5.95,i=0;z<27;z+=1.1+hash(k,i+300)*.35,i++){const x=xp(z)+(hash(k,i+310)-.5)*.35,r=.58+hash(k,i+320)*.2,y=gh(x,z);
-    yield;const s=new THREE.Mesh(rockGeo(r,i+5,1,.2),MT(SC[i%4],{map:tex('rock')}));s.scale.x=1.2;s.position.set(x,y+.02,z);s.rotation.y=hash(k,i+330)*6;h.add(s);
-    yield;if(i%3===1){const sx=hash(k,i+340)>.5?1:-1,t=new THREE.Mesh(rockGeo(.3,i+2,1,.2),MT(SC[(i+2)%4]));t.position.set(x+sx*(.95+hash(k,i+350)*.3),gh(x+sx,z)+.02,z+.3);h.add(t)}}
+  /* losas planas asentadas en el musgo, a la distancia de un paso y giradas con la curva; las mismas del sendero de la colina */
+  const PS=[0x9a9890,0x8b8a83,0xa5a298,0x92918a],losas=[],pas=[];
+  yield;{const S=new Acopio(),pone=(x,z,a,b,seed,c,dx,dz,al=.115)=>{losaCuesta(S,gh,x,z,al,dx,dz,a,b,seed,c,.88+.2*hash(k,seed+360));losas.push([x,z,Math.max(a,b)])};
+    for(let z=5.95,i=0;z<27.3;z+=.78+hash(k,i+300)*.14,i++){const dd=(xp(z+.2)-xp(z-.2))/.4,l=Math.hypot(dd,1),dx=dd/l,dz=1/l,o=(i%2?1:-1)*(.13+.1*hash(k,i+310)),x=xp(z)+dz*o;
+      pone(x,z-dx*o,.34+.08*hash(k,i+320),.50+.14*hash(k,i+325),i*3+5,PS[(hash(k,i+335)*4)|0],dx,dz);pas.push([xp(z),z]);
+      if(hash(k,i+345)>.55){const w=(hash(k,i+340)>.5?1:-1)*(.86+hash(k,i+350)*.25);pone(x+dz*w,z-dx*w,.17+.08*hash(k,i+351),.2+.09*hash(k,i+352),i*3+6,PS[(i+2)%4],dx,dz,.09)}if(i%5===4)yield}
+    cuelga(h,null,S)}
 
   /* ---- cuerda entre estacas a ambos lados del camino ---- */
   yield;for(const sd of[-1,1]){let prev=null;
@@ -87,5 +93,7 @@ export function* jardinYashiki(h,gh,k,side,lx,hwv){
   yield;const cl=(v,a,b)=>Math.max(a,Math.min(b,v)),floor=(x,z)=>z<2.6?.72:z<3.9?.72+(.68-.72)*(z-2.6)/1.3:z<4.85?.68:z<6.1?.68+(gh(x,6.1)-.68)*(z-4.85)/1.25:gh(x,z);
   return{holes,boxes:[[-10.7,-4.4,8.45,8.75],[4.4,10.7,8.45,8.75]],
     rects:[[-3.65,3.65,-2.65,2.6],[-3.6,3.6,2.5,3.9],[-4,4,3.85,4.84],[-1.15,1.15,4.8,5.4],[-8.7,8.7,5.3,8.6],[-10.5,10.5,8.45,27.2]],
-    yf:(x,z)=>floor(x,z)+1.62,start:[xp(26.4),26.4],indoorAt:(x,z)=>z<2.9&&Math.abs(x)<3.7}
+    yf:(x,z)=>floor(x,z)+1.62,start:[xp(26.4),26.4],indoorAt:(x,z)=>z<2.9&&Math.abs(x)<3.7,
+    /* la ayuda sigue el camino de losas; suena a piedra sobre ellas, a madera en la galería, a tatami en la sala y a musgo en lo demás */
+    guia:pas,tipo:(x,z)=>z<2.6?3:z<5.4?2:losas.some(q=>Math.hypot(q[0]-x,q[1]-z)<q[2]+.12)?1:0}
 }

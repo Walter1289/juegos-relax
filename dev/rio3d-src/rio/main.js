@@ -31,6 +31,7 @@ import {ticArticula} from './articula.js';
 import {det} from '../nivel.js';
 import {updateRipples,spawnRipple} from './ripples.js';
 import './input.js';
+import {cuadroListo,cubierto} from '../carga.js';
 import {pollPad} from './ctlui.js';
 import {pulse,rewardTick} from './rewards.js';
 import {calendarioTick} from './calendario.js';
@@ -112,7 +113,7 @@ function frame(now,manual){
   if(!manual)requestAnimationFrame(frame);
   if(PZ.on&&!manual){last=now;return}
   if(!manual&&X.salta(now-last))return;
-  nuevoCuadro(S.started&&!S.visit?2.5:4);ticArticula(cam.position);if(medir)medirInicio();if(SONDA&&!manual)sondaPaso(Math.max(0,(now-last)/1000));
+  nuevoCuadro(cubierto()?45:S.started&&!S.visit?2.5:4);ticArticula(cam.position);if(medir)medirInicio();if(SONDA&&!manual)sondaPaso(Math.max(0,(now-last)/1000));
   const dt=Math.max(0,Math.min(.05,(now-last)/1000));X.tick(Math.max(0,(now-last)/1000));if(medir&&!manual)medirStep(Math.max(0,(now-last)/1000));last=now;P.t+=dt;pollPad(dt);
   const s=-P.pz;
   stepPlayer(dt,s);
@@ -167,7 +168,7 @@ function frame(now,manual){
     espejoAlaVista(hayAgua(pz,y));
     const q=X.fx?X.fx():2;espejo(R,scene,cam,dt,q===0||window.__sinRf||(medir&&sinReflejo())||!SHU.shMap.value?null:y,cadencia(q,pz),dir,det()<.8?95:130,lejanos(),enEspejo)}
   if(!cr&&(!manual||window.__rfTest)&&SHU.shMap.value)sumergido(R,scene,cam,dt,(!X.fx||X.fx()>0)&&!window.__sinRfr,dir);
-  if(!manual){X.render();X.valla();sombrasListas();if(medir)medirDespues();if(SONDA)sondaMide(()=>sumergido(R,scene,cam,0,true,dir),()=>espejo(R,scene,cam,0,0,1,dir,130,lejanos(),enEspejo))}
+  if(!manual){X.render();cuadroListo();X.valla();sombrasListas();if(medir)medirDespues();if(SONDA)sondaMide(()=>sumergido(R,scene,cam,0,true,dir),()=>espejo(R,scene,cam,0,0,1,dir,130,lejanos(),enEspejo))}
 }
 /* ---------- enlace con los extras (calidad, modo foto, diario con fotos, ajustes) ---------- */
 const X=initExtras({R,scene,cam,canvas,el,toast,P,LM,lmFound,lmPos,LMS,mkLantern,cx,hw,lmType,A,hash,spawnRipple,SEAS,seasonIdx,

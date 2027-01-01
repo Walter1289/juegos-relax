@@ -5,18 +5,18 @@ import {toast} from './ui.js';
 import {addMem} from './habitar.js';
 import {practica,guardaPractica} from '../lightmsg.js';
 import {lang} from '../i18n.js';
+import {abreTelon,dibujado} from '../carga.js';
+import {A} from '../audio.js';
 const T=a=>a[lang()]||a.es;
 (function(){
   let f=null;try{f=localStorage.getItem('tomo-llegada');localStorage.removeItem('tomo-llegada')}catch(e){}
   if(f!=='templo'||typeof document==='undefined')return;
-  const ov=document.createElement('div');
-  ov.style.cssText='position:fixed;inset:0;z-index:99;background:#14100d;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;color:#e8d9b4;font:600 1rem Georgia,serif;opacity:1;transition:opacity 1.2s ease;pointer-events:all';
-  ov.innerHTML='<div style="font-size:3.4rem">家</div><div>'+T({es:'Subes la colina hacia la cabaña…',en:'Walking up the hill to the cabin…',ja:'丘をのぼって小屋へ…'})+'</div>';
-  document.body.appendChild(ov);
+  /* sin un toque en esta página el navegador deja el sonido en espera: despierta con el primero */
+  for(const e of['pointerdown','keydown'])addEventListener(e,()=>{try{A.resume()}catch(x){}},{once:true});
   let n=0,went=false;
   const iv=setInterval(()=>{n++;
-    if(!RT.started){const go=document.getElementById('go');if(go&&!went){went=true;try{go.click()}catch(e){}}if(n>40){clearInterval(iv);ov.style.opacity=0;setTimeout(()=>ov.remove(),1400)}return}
-    clearInterval(iv);ov.style.opacity=0;setTimeout(()=>ov.remove(),1400);
+    if(!RT.started){const go=document.getElementById('go');if(go&&!went){went=true;try{go.click()}catch(e){}}if(n>40){clearInterval(iv);abreTelon()}return}
+    if(!dibujado()&&n<80)return;clearInterval(iv);abreTelon();
     const o=practica();let ganado=0;
     if(o.med>0&&!o.pm){o.pm=1;ganado++;addMem(1)}
     if(o.dojo>0&&!o.pd){o.pd=1;ganado++;addMem(1)}

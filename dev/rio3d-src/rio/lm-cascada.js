@@ -146,10 +146,11 @@ export function* cascada(h,k,side,gh){
   yield;for(let i=0;i<8;i++){moss(.4+hash(k,i+600)*5,Math.max(0,ground(1,-3))+.05,-3.2+hash(k,i+620)*7.8,.5+hash(k,i+640)*.5,i+660,.35)}
 
   /* ---------- vistas (la primera es el mirador alto: se camina toda la ruta bajando) ---------- */
-  yield;const PWID=1.45;
+  yield;const PWID=1.12;   /* los hombros no pasan por encima del pasamanos */
   yield;const yPath=(x,z)=>{let bd=1e9,by=path[0][2];for(let i=1;i<path.length;i++){const a=path[i-1],b=path[i],dx=b[0]-a[0],dz=b[1]-a[1],L2=dx*dx+dz*dz;if(L2<1e-6)continue;const t=Math.max(0,Math.min(1,((x-a[0])*dx+(z-a[1])*dz)/L2)),qx=a[0]+dx*t,qz=a[1]+dz*t,dd=Math.hypot(x-qx,z-qz);if(dd<bd){bd=dd;by=a[2]+(b[2]-a[2])*t}}return by};
   yield;const pxy=path.map(p=>[X(p[0]),p[1]]);
-  yield;const W=(seated)=>({path:pxy,pw:PWID,yf:(x,z)=>yPath(X(x),z)+(seated?1.1:1.62),up:seated?.55:0});
+  yield;const W=(seated)=>({path:pxy,pw:PWID,boxes:[[Math.min(X(7.85),X(9.6)),Math.max(X(7.85),X(9.6)),-1.6,2.4]],   /* la punta de la pasarela: ahí está el pasamanos y detrás, la poza */
+    yf:(x,z)=>yPath(X(x),z)+(seated?1.1:1.62),up:seated?.55:0});
   yield;const views=[
     {ref:h,eye:[X(13.4),0,-9.2],look:[X(16.2),10.6,0],act:'pebble',tgt:[X(10),PY,0.5],label:{es:'Ir al puente curvo',en:'Go to the arched bridge',ja:'太鼓橋へ'},walk:W(false)},
     {ref:h,eye:[X(1),BY+BA+1.62,zb],look:[X(12.5),6.2,0],act:'pebble',tgt:[X(1.4),.3,zb],label:{es:'Sentarte junto a la poza',en:'Sit by the pool',ja:'滝つぼのほとりへ'},walk:W(false)},

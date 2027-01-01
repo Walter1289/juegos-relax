@@ -53,6 +53,7 @@ import {liberadas as luces,offered,setOffered} from '../lightmsg.js';
 import {lang} from '../i18n.js';
 import {star,fest,initSpecial,shootStar,starStep,startFest,festStep,fl2} from './special.js';
 import './llegada.js';
+import {cuadroListo} from '../carga.js';
 
 /* ---- construcción de la escena (el orden fija la secuencia de Math.random y de materiales) ---- */
 initLights();
@@ -116,7 +117,7 @@ function frame(now){
   causeEstanque(SPX,SPZ,3.3,Y0+.313);causticas(dt,SU.sunI.value>.05?SU.sunDir.value:SU.moonDir.value,SU.sunI.value,SU.moonI.value,.15,secreto()?.8:0,window.UX&&UX.calm&&UX.calm());
   AT.value=RT.T;aguaNiebla(scene.fog);
   {const cerca=secreto()&&Math.hypot(cam.position.x-SPX,cam.position.z-SPZ)<9&&cam.position.y>Y0+.6;espejo(R,scene,cam,dt,pr<Math.min(devicePixelRatio||1,1.5)-.3||window.__sinRf?null:cerca?Y0+.313:RY,cerca?2:4,LS.key)}
-  R.render(scene,cam);
+  R.render(scene,cam);cuadroListo();
 }
 trackPanelHeight();
 UX.init();

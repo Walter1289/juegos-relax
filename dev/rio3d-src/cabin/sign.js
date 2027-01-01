@@ -3,6 +3,7 @@ import * as THREE from 'three';
 import {canvas,cam,RT} from './core.js';
 import {C} from './camera.js';
 import {lang} from '../i18n.js';
+import {saleHacia,adelanta} from '../carga.js';
 import {lines,found,ceremonias,liberadas,cartaUmbral,ofrendas,PALABRAS,camino,pedirTemplo,practica} from '../lightmsg.js';
 export const SIGN={g:null};
 const T=a=>a[lang()]||a.es;
@@ -13,7 +14,7 @@ const setSeen=n=>{try{localStorage.setItem(SEEN,String(n))}catch(e){}};
 export const signNew=()=>found()>seen();
 function focus(){const g=SIGN.g;if(!g)return;C.gx=g.position.x;C.gy=g.position.y+2;C.gz=g.position.z;C.tr=Math.min(C.tr,12);C.focusT=4.5;C.tth=-.35;C.tph=.12}
 function open(){
-  if(!panel)return;focus();setSeen(found());if(btn)btn.style.outline='none';
+  if(!panel)return;if(camino())adelanta('../rio3d/');focus();setSeen(found());if(btn)btn.style.outline='none';
   const n=found(),L=lines(),done=n>=8;
   const cs=[];for(let c=1;c<=Math.min(4,ceremonias());c++){const o=ofrendas().find(x=>x[0]===c),w=o&&PALABRAS[o[1]];cs.push('<div style="margin-top:12px;padding-top:10px;border-top:1px solid rgba(246,227,180,.25);font-size:.92em;font-style:italic;opacity:.92">'+cartaUmbral(c)+(w?'<div style="font-style:normal;font-size:.8em;opacity:.7;margin-top:4px">· '+(w[lang()]||w.es)+'</div>':'')+'</div>')}
   panel.querySelector('.lines').innerHTML=L.map(t=>'<div>'+t+'</div>').join('')+cs.join('');
@@ -36,8 +37,7 @@ export function initSign(toast){
   tw=document.createElement('div');tw.style.cssText='margin:14px 0;padding:12px 0;border-top:1px solid rgba(246,227,180,.25);border-bottom:1px solid rgba(246,227,180,.25);display:none;flex-direction:column;gap:10px;align-items:center';
   tw.innerHTML='<div class="pr" style="font-size:.88em;opacity:.9"></div><button type="button" class="dn" style="min-height:44px;padding:8px 20px;border-radius:99px;border:1px solid #c9a35a;background:#8a3a2c;color:#f6e3b4;font:600 .95rem system-ui;cursor:pointer;touch-action:manipulation"></button>';
   {const x=panel.querySelector('.x');x.parentNode.insertBefore(tw,x)}
-  tw.querySelector('.dn').onclick=e=>{e.stopPropagation();pedirTemplo();const ov=document.createElement('div');ov.style.cssText='position:fixed;inset:0;z-index:99;background:#14100d;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;color:#e8d9b4;font:600 1rem Georgia,serif;opacity:0;transition:opacity .8s ease';
-    ov.innerHTML='<div style="font-size:3.4rem">寺</div><div>'+T({es:'Bajas la colina hacia el templo…',en:'Heading down the hill to the temple…',ja:'丘を下って寺へ…'})+'</div>';document.body.appendChild(ov);requestAnimationFrame(()=>{ov.style.opacity=1});setTimeout(()=>{location.href='../rio3d/'},950)};
+  tw.querySelector('.dn').onclick=e=>{e.stopPropagation();pedirTemplo();saleHacia('../rio3d/')};
   panel.onclick=e=>{if(e.target===panel||e.target.classList.contains('x'))panel.style.display='none'};
   document.body.appendChild(panel);
   /* un toque sobre el cartel en la escena también lo abre */

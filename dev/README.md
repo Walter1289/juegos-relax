@@ -531,3 +531,12 @@ Primera medición en iPad (`?medir=4`, V 0.180, 1180×688, dpr 2, a 1,5×), Aman
 - `rio/dragon.js`: el dragón dorado se cambió por un relieve en un monolito, con peñascos, musgo y dos faroles de piedra. Una talla (`ryu`, 36 mil triángulos; de lejos y en sombras, índice ligero). No se mueve.
 - Luz nocturna: `aLuz` por vértice (calculada desde los dos faroles) por `dragonLuz`; sin luces nuevas en la escena. En invierno la nieve se pinta donde la piedra mira arriba.
 - `world.js` `dragonCerca`: sin juncos delante. `esculpe` acepta `acaba(color)`, retoque final del color por vértice.
+
+## V 0.200 · Caminar, entrar y el mini río
+- **`rio/paso.js`**: una sola forma de caminar para el sendero de la colina y todas las visitas: rumbo con inercia, paso que frena en cuesta, altura suavizada, vaivén y sonido según los metros andados de verdad. `curva()` acompaña el trazado si no diriges (`walk.path` o `walk.guia`). Suelos en `SUELO` y `walk.tipo` (`visit.js`): 0 hierba, 1 piedra, 2 madera, 3 tatami. `limita()` reúne los límites y obstáculos.
+- **Losas** (`losaCuesta`, `lm-colina.js`): las del sendero de la colina, inclinadas con el suelo, en el bambú y en el jardín del samurái. Cascada: el cuerpo ya no pasa por encima del pasamanos (`altura.js` daba 0,70 m).
+- **`rio/lm-shishi.js`**: caña de agua con nudos, boca al sesgo, soporte atado, pila, piedra de golpe y cazo. Ciclo de 9 s; `tick()` devuelve true en el golpe. Sitio en `bambooPath().fuente`, con el bambú despejado delante.
+- **`shared/carga.js`**: barra de avance (bytes de app.js y Three.js, 0–60 %; montaje de la escena, 60–90 %; primeros cuadros, 100 %). `build.sh` escribe los tamaños en el HTML. Solo anima `transform`: se mueve aunque el hilo principal esté ocupado.
+- **Paso directo**: la puerta de la cabaña se abre al caminar hacia ella; quien gira a mano en la terraza solo pasea (`w.pasea`). El mismo telón cubre la salida de un juego y la entrada al otro. Con el telón echado, los lugares se arman con 45 ms por cuadro (`cubierto()`), y ya no se reproduce detrás la escena de cámara del templo, que retenía la llegada.
+- **`cabin/minirio.js`**: los once lugares en miniatura, en cinco mallas por material. Vista normal de la cabaña: dibujos 341 → 312, triángulos 473 → 531 mil.
+- iPad, V 0.199: ritmo 50 / 45 / 19, dibujo 44 / 37 / 16, pero al terminar cada escena 30 / 19 / 17. Sin tirones en el recorrido.

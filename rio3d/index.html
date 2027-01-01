@@ -24,6 +24,7 @@
 <meta name="twitter:card" content="summary_large_image">
 <link rel="icon" href="../icons/icon-192.png">
 <script src="../shared/guard.js"></script>
+<script src="../shared/carga.js" data-k="rio" data-t="../shared/three-DRHCD7G3.js" data-n="620327,2464479"></script>
 <style>
 :root{--bg:#dccfb1;--panel:rgba(230,218,191,.86);--ink:#2a231c;--muted:#5a4e40;--lamp:#a8382f;--line:#a8926a}
 [hidden]{display:none!important}
@@ -101,7 +102,6 @@ body{background-color:var(--bg)}
 </div>
 <script>/* ?medir=1 a 4: prueba de rendimiento. No lee ni guarda la partida: usa un perfil vacío, otoño y resolución alta */
 if(/[?&]medir=[1-4]/.test(location.search)){const g=Storage.prototype.getItem;Storage.prototype.getItem=function(k){return k==='rio3d-season'?'2':k==='rio3d-q'?'hi':k==='rio3d-lang'?g.call(this,k):null};Storage.prototype.setItem=Storage.prototype.removeItem=Storage.prototype.clear=function(){}}</script>
-<script type="module" src="app.js"></script>
 <script>if("serviceWorker"in navigator)navigator.serviceWorker.register("../sw.js").catch(function(){})</script>
 </body>
 </html>

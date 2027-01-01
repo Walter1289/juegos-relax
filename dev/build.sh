@@ -13,8 +13,9 @@ mkdir -p "$R/shared"; rm -f "$R"/shared/three-*.js; cp "$CH" "$R/shared/$CN"
 sed "s#\./$CN#../shared/$CN#g" "$R/.out3d/main.js" > "$R/rio3d/app.js"
 sed "s#\./$CN#../shared/$CN#g" "$R/.out3d/cabin.js" > "$R/cabana3d/app.js"
 rm -rf "$R/.out3d"
-sed 's#<script src="app.js"></script>#<script type="module" src="app.js"></script>#' index.html > "$R/rio3d/index.html"
-sed 's#<script src="app.js"></script>#<script type="module" src="app.js"></script>#' cabin.html > "$R/cabana3d/index.html"
+# shared/carga.js cuenta bytes para la barra de avance: necesita el nombre del fragmento y los tamaños
+for p in "index.html rio3d" "cabin.html cabana3d"; do set -- $p
+  sed "s#\(shared/carga.js\" data-k=\"[a-z]*\"\)#\1 data-t=\"../shared/$CN\" data-n=\"$(stat -c %s "$R/$2/app.js"),$(stat -c %s "$R/shared/$CN")\"#" "$1" > "$R/$2/index.html"; done
 # 2D
 python3 "$D/tools/b2d.py" "$R"
 sed -i "s#\./shared/three-[A-Za-z0-9]*\.js#./shared/$CN#" "$R/sw.js"

@@ -84,6 +84,8 @@ function* cantil(g,lugar,pts,k){for(let i=0;i<pts.length;i++){const [e,z,r,dy,sy
 /* losa irregular de ocho lados, a ras de y */
 export const losa=(S,x,z,y,dx,dz,a,b,seed,col,v,al=.16)=>{const n=8,pr=[];for(let i=0;i<n;i++){const t=-(i+.5)/n*TAU,c=Math.cos(t),s=Math.sin(t),q=.86+.26*hash(seed,i+3),e=Math.pow(Math.pow(Math.abs(c),3)+Math.pow(Math.abs(s),3),-1/3)*q,u=c*e*a,w=s*e*b;pr.push([u*dx-w*dz,u*dz+w*dx])}
     let ar=0;pr.forEach((p,i)=>{const q=pr[(i+1)%n];ar+=p[0]*q[1]-q[0]*p[1]});if(ar>0)pr.reverse();S.prisma(pr,[[y-al,1.03],[y-.02,1],[y,.94]],col,{x,z,v})};
+/* losa echada sobre la cuesta: se inclina con el suelo (en cuesta, una horizontal sobresale por abajo y se entierra por arriba). suelo(x,z): altura */
+export const losaCuesta=(S,suelo,x,z,al,dx,dz,a,b,seed,col,v)=>{const n=S.P.length,e=b*.7,y=suelo(x,z),gx=(suelo(x+e,z)-suelo(x-e,z))/(2*e),gz=(suelo(x,z+e)-suelo(x,z-e))/(2*e);losa(S,x,z,y+al,dx,dz,a,b,seed,col,v,.22);for(let i=n;i<S.P.length;i+=3)S.P[i+1]+=(S.P[i]-x)*gx*.92+(S.P[i+2]-z)*gz*.92};
 export function* sendero(g,{k,side,hwv,gy}){const C=colina(k),P=C.P,lx=e=>side*(hwv+e),YP=C.top+.55,at=i=>{const p=P[i],q=P[Math.min(P.length-1,i+1)],o=P[Math.max(0,i-1)],dx=side*(q[0]-o[0]),dz=q[1]-o[1],l=Math.hypot(dx,dz)||1;return{x:lx(p[0]),z:p[1],dx:dx/l,dz:dz/l,s:p[2]}},R=(i,j=0)=>hash(k*11+i,j+17);
   const d=detalle(g),S=new Acopio(),L=new Acopio(),MU=SN?[0xe8eef2,0xf4f8fb]:[0x7a9a50,0x688a44];
   const poli=(...a)=>losa(S,...a);
@@ -112,7 +114,7 @@ export function* sendero(g,{k,side,hwv,gy}){const C=colina(k),P=C.P,lx=e=>side*(
   /* lo que necesita walk.js: puntos del sendero, metros, y el piso donde no es terreno */
   const deck=[[77.2,1.35],[76.9,4],[76.9,7]];const pa=P.map(p=>[p[0],p[1]]).concat(deck);
   g.userData.path=pa.map(([e,z])=>[lx(e),z]);g.userData.hill=[lx(81),6];
-  g.userData.senda={puerta:[lx(78.2),6],
+  g.userData.senda={puerta:[lx(79.0),6+side*.5],
     piso:(x,z)=>{const e=x*side-hwv;if(e<83.3&&e>74.9&&Math.abs(z-6)<5.4)return YP;if(e>=83.3&&e<84.6&&Math.abs(z-1.35)<1)return YP-(e-83.3)/1.3*.55;return null},
     tipo:(x,z)=>{const e=x*side-hwv;if(e<83.3&&e>74.9&&Math.abs(z-6)<5.4)return 2;const [q,i]=colCerca(P,e,z);return i>=C.i0&&i<C.i1&&q<1.2?1:q<.55?1:0},
     /* medio ancho libre en cada punto */
