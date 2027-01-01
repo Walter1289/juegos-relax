@@ -525,4 +525,9 @@ Primera medición en iPad (`?medir=4`, V 0.180, 1180×688, dpr 2, a 1,5×), Aman
 - `calienta.js`: un programa a la vez (pedir, esperar, leer), un paso por fotograma.
 - `relieve.js` `bri()`: el brillo medio (`BRI`) se escribe en el sombreador; se redondea a cuatro valores, y `DENTRO` a dos. Los define se ordenan antes de buscar el programa ({A,B} y {B,A} se compilaban dos veces). Programas en una vuelta: 221 → 181. **Un valor nuevo de BRI o DENTRO es otro programa: usar los que hay.**
 - `lm-parts.js` `aligera`: el mapa de sombras usa el índice ligero (menos en musgo). Castillo 114 → 54 mil triángulos por mapa; bambú 124 → 77 mil.
-- `esculpido/ryu.mjs`: cuatro propuestas de dragón de piedra (pilar, guardián, relieve, arcos). **Todavía no se usan en el juego**: falta elegir. `esculpir.mjs` no las incluye.
+- `esculpido/ryu.mjs`: cuatro propuestas de dragón de piedra (pilar, guardián, relieve, arcos). Se eligió el relieve (V 0.199); las otras quedan como referencia.
+
+## V 0.199 · La piedra del dragón
+- `rio/dragon.js`: el dragón dorado se cambió por un relieve en un monolito, con peñascos, musgo y dos faroles de piedra. Una talla (`ryu`, 36 mil triángulos; de lejos y en sombras, índice ligero). No se mueve.
+- Luz nocturna: `aLuz` por vértice (calculada desde los dos faroles) por `dragonLuz`; sin luces nuevas en la escena. En invierno la nieve se pinta donde la piedra mira arriba.
+- `world.js` `dragonCerca`: sin juncos delante. `esculpe` acepta `acaba(color)`, retoque final del color por vértice.

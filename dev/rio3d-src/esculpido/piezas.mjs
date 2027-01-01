@@ -109,22 +109,6 @@ function shachi(x,y,z){let d=tubo(x,y,z*1.1,SB,.12)*.92;const t=clamp((y-.3)/2.2
   const Z=abs(z);d=U(d,eli(x-.86,y-.83,Z-.27,.24,.09,.12),.05);d=U(d,esf(x-1.33,y-.68,Z-.13,.09),.05);d=U(d,cap(x,y,Z,[1.22,.5,.2],[1.27,.24,.2],.055,.015),.01);d=U(d,cap(x,y,Z,[1.15,.08,.2],[1.2,.3,.21],.045,.012),.01);d=U(d,esf(x-.92,y-.68,Z-.31,.085),.01);
   for(const q of[0,1,2])d=U(d,cap(x,y,Z,[.1,.55-q*.2,.42],[-.35-q*.05,.72-q*.32,.78],.09,.02),.05);return d}
 const floorM=v=>Math.floor(v);
-/* ---------- cabeza del dragón: mira a +z, centro del cráneo en el origen ---------- */
-const ASTA=[[.42,.72,-.1,.2],[.62,1.35,-.75,.17],[.72,1.75,-1.7,.12],[.95,2.25,-2.55,.03]],ASTB=[[.65,1.45,-.95,.13],[.95,1.95,-1.0,.09],[1.05,2.5,-1.35,.02]],ASTC=[[.72,1.72,-1.65,.1],[.6,2.2,-2.0,.02]];
-const dAsta=(X,y,z)=>{let d=tubo(X,y,z,ASTA,.12);d=U(d,min(tubo(X,y,z,ASTB,.06),tubo(X,y,z,ASTC,.04)),.08);return d-.012*sin((y*.8-z)*16)};
-const dCeja=(X,y,z)=>{let d=tubo(X,y,z,[[.2,.52,1.55,.1],[.5,.72,1.05,.17],[.86,.78,.45,.13],[1.25,1.0,-.2,.03]],.1);d=U(d,tubo(X,y,z,[[.6,.7,.8,.1],[1.1,.92,.35,.06],[1.5,1.25,.0,.01]],.05),.06);return d};
-const dDien=(X,y,z)=>{let d=9;for(const [zz,l,w] of[[2.72,.5,.085],[2.35,.26,.06],[2.0,.3,.065],[1.65,.22,.055]])d=min(d,cap(X,y,z,[.44+(2.72-zz)*.12,-.32,zz],[.43+(2.72-zz)*.12,-.32-l,zz+.05],w,.012));for(const [zz,l] of[[2.5,.36],[2.15,.24],[1.8,.24]])d=min(d,cap(X,y,z,[.38+(2.5-zz)*.12,-.86+(2.5-zz)*.1,zz],[.4+(2.5-zz)*.12,-.86+l+(2.5-zz)*.1,zz+.05],.065,.012));return d};
-function dPiel(X,y,z){let d=eli(X,y,z-.1,1.02,.92,1.2);d=U(d,eli(X,y-.02,z-1.7,.68,.42,1.35),.35);d=U(d,eli(X,y+.08,z-2.75,.6,.33,.42),.18);                    // cráneo, hocico, morro
-  d=U(d,eli(X-.62,y+.02,z-.75,.42,.36,.6),.2);d=U(d,tubo(X,y,z,[[0,.42,1.2,.13],[0,.36,2.2,.12],[0,.3,2.75,.14]],.1),.15);                                             // pómulos y caballete
-  for(let i=0;i<5;i++)d=U(d,toro(0+hypot(X,(y-.1)*1.25),z-1.35-i*.27,0,.5-.02*i,.035),.06);                                                                              // arrugas del hocico
-  d=U(d,eli(X-.27,y-.2,z-2.98,.19,.14,.2),.1);d=R(d,eli(X-.36,y-.16,z-3.12,.05,.055,.1),.03);                                                                                      // ollares
-  d=R(d,esf(X-.7,y-.36,z-1.12,.27),.1);                                                                                                                                      // cuenca del ojo
-  /* mandíbula entreabierta con barbilla */
-  let m=tubo(X*.8,y,z,[[.45,-.55,.2,.3],[.4,-.82,1.2,.24],[.12,-1.05,2.35,.25]],.25);m=U(m,eli(X,y+1.02,z-1.7,.42,.17,1.0),.15);m=U(m,cap(X,y,z,[0,-1.2,2.5],[0,-1.5,2.35],.13,.03),.1);d=U(d,m,.12);
-  d=R(d,eli(X,y+.56,z-1.95,.42,.15,1.15),.06);
-  /* escamas en la nuca y los lados */
-  const e=sst(1.0,-.2,z)*sst(-.75,-.2,y);d-=e*.045*abs(sin(z*5.5+X*1.5))*abs(sin(atan2(X,y)*7+Math.floor((z*5.5+X*1.5)/PI)*1.57));return d*.9}
-const DR=(x,y,z)=>{const X=abs(x);return[dPiel(X,y,z),dAsta(X,y,z),dCeja(X,y,z),dDien(X,y,z)]};
 const lin=h=>[16,8,0].map(s=>{const c=(h>>s&255)/255;return c<=.04045?c/12.92:pow((c+.055)/1.055,2.4)});
 const cJ=lin(0xdcb04a),cV=lin(0xb98a2e),cO=lin(0xffd774),cI=lin(0xf3eee0),cN=lin(0x2a1712),cRj=lin(0x8a2f22);
 export const PIEZAS={
@@ -138,5 +122,4 @@ export const PIEZAS={
  giboshi:{f:giboshi,caja:[[-.2,-.07,-.2],[.2,.5,.2]],celda:.011,caras:260,ao:.05},
  oni:{f:oni,caja:[[-.36,-.02,-.12],[.36,.66,.22]],celda:.013,caras:420,ao:.06},
  shachi:{f:shachi,caja:[[-2.3,-.2,-.95],[1.6,3.7,.95]],celda:.04,caras:1800,ao:.3,color:(x,y,z)=>{const Z=abs(z);return esf(x-.92,y-.68,Z-.31,.085)<.02&&x>.9?cN:eli(x-1.12,y-.3,z,.5,.16,.33)<.03&&min(cap(x,y,Z,[1.22,.5,.2],[1.27,.24,.2],.055,.015),cap(x,y,Z,[1.15,.08,.2],[1.2,.3,.21],.045,.012))>.02?cRj:cO.map(v=>v*.92)}},
- dragon:{f:(x,y,z)=>{const [a,b,c,d]=DR(x,y,z);return min(U(U(a,b,.08),c,.05),d)},caja:[[-1.75,-1.7,-2.75],[1.75,2.7,3.4]],celda:.045,caras:5200,ao:.35,color:(x,y,z)=>{const [a,b,c,d]=DR(x,y,z),m=min(a,b,c,d);if(m===d)return cI;if(m===b)return cO;if(m===c)return cO;const X=abs(x);if(eli(X-.36,y-.16,z-3.12,.05,.055,.1)<.012)return cN;if(eli(X,y+.56,z-1.95,.42,.15,1.15)<.03)return cRj;const s=clamp(.5+.6*ruido(x*3,y*3,z*3)+(y<-.6?-.4:.2));return cJ.map((v,i)=>mix(cV[i],v,s))}}
 };

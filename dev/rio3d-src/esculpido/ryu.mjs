@@ -58,7 +58,7 @@ export function pata(h,c,m,dir,n,e=1,cierra=0){const w=uni(dir),v=uni(n),u=cruz(
   return(x,y,z)=>{const g=hypot(x-bx[0],y-bx[1],z-bx[2])-rad;if(g>.5)return g;let d=tubo(x,y,z,[[...h,.34*e],[...c,.205*e]]);d=U(d,tubo(x,y,z,[[...c,.20*e],[...m,.135*e]]),.08*e);if(d<.3)d-=.028*e*escama((y*.8+x*.5)*4.2/e,atan2(x-c[0],z-c[2])*1.6);
     for(const t of T)d=U(d,tubo(x,y,z,t,.02),.03*e);for(const t of pe){const k=tubo(x,y,z,t,.03);d=U(d,k,.05*e)}return d*.85}}
 /* nube de piedra: volutas */
-export const nube=(x,y,z,c,r)=>{const a=atan2(y-c[1],x-c[0]),q=hypot(x-c[0],y-c[1]);let d=max(q-r,abs(z-c[2])-r*.34)+.0;d=hypot(max(q-r*.72,0),z-c[2])-r*.30;return d-.05*r*sin(q/r*13-a)*sst(r*1.05,r*.8,q)};
+export const nube=(x,y,z,c,r)=>{const a=atan2(y-c[1],x-c[0]),q=hypot(x-c[0],y-c[1]);let d=max(q-r,abs(z-c[2])-r*.34)+.0;d=hypot(max(q-r*.72,0),z-c[2])-r*.30;return d-.11*r*sin(q/r*11-a)*sst(r*1.05,r*.8,q)};
 /* ---------- color: granito con liquen, musgo en lo que mira arriba, hueco oscuro ---------- */
 const lin=h=>[16,8,0].map(s=>{const c=(h>>s&255)/255;return c<=.04045?c/12.92:pow((c+.055)/1.055,2.4)}),L3=(a,b,t)=>a.map((v,i)=>mix(v,b[i],t));
 const GR=lin(0xa9a7a0),CAL=lin(0xbdb3a0),FRI=lin(0x8b949a),LIQ=lin(0xcfcdb4),MUS=lin(0x6f9152),MU2=lin(0x8fa864),POZ=lin(0x77736b);
@@ -82,7 +82,7 @@ export function guardian(){const P=[];const N=30;for(let i=0;i<=N;i++){const t=i
   const ro=(x,y,z)=>roca(x,y,z,[0,.25,0],[3.5,1.05,3.2],1,2),pe=(x,y,z)=>perla(x,y,z,[1.35,2.35,2.45],.50),ped=(x,y,z)=>roca(x,y,z,[1.35,1.15,2.35],[.85,.85,.75],1,5);
   const p1=pata([.45,3.9,-.1],[1.35,3.5,.75],[1.35,2.98,2.0],[0,-.2,1],[0,1,0],1.15,1),p2=pata([-.50,3.8,-.1],[-1.55,3.3,.9],[-1.45,2.05,1.95],[-.2,-.1,1],[0,1,0],1.15);
   const f=une([ro,ped,c,H,pe,p1,p2,(x,y,z)=>roca(x,y,z,[-1.5,1.05,2.0],[.9,.9,.7],1,8)],.05);return{f,caja:[[-4,-.4,-3.9],[4,8,4.2]],h0:1.4}}
-/* ================= C · relieve en un monolito ================= */
+/* ================= C · relieve en un monolito (la que se eligió: es la pieza 'ryu' del juego) ================= */
 export function relieve(){const P=[[2.0,.9,.95,.14],[1.2,1.25,1.05,.26],[.1,1.15,1.1,.38],[-1.1,1.55,1.05,.46],[-1.65,2.5,1.0,.50],[-.9,3.3,1.05,.52],[.5,3.35,1.1,.54],[1.6,3.95,1.05,.54],[1.75,5.05,1.0,.52],[.9,5.75,1.05,.48],[-.05,5.75,1.25,.45]];
   const c=cuerpo(P,p=>[p[0]*.15,1,.55],{n:6}),H=puesto(cabeza,[-.25,5.65,1.40],[-.62,-.22,.78],1.20);
   const mo=(x,y,z0)=>{const z=z0+.30;let d=(pow(pow(abs(x+.12*y-.4)/(3.05-.13*y),4)+pow(abs(y-3.1)/4.7,5)+pow(abs(z+.1)/1.25,4),.25)-1)*1.15+.16*ruido(x*.8,y*1.1,z*.8)+.05*ruido(x*3,y*5,z*3);d=U(d,roca(x,y,z,[-2.5,.3,.5],[1.5,.9,1.2],1,1),.1);d=U(d,roca(x,y,z,[2.5,.25,.7],[1.3,.75,1.1],1,7),.1);return d};
@@ -102,3 +102,7 @@ export function arcos(){const ar=(L,u,o)=>cuerpo(L,u,Object.assign({n:6,am:.105}
 export const RYU={A:pilar,B:guardian,C:relieve,D:arcos};
 
 RYU.H=()=>({f:cabeza,caja:[[-1.5,-1.5,-1.9],[1.5,1.95,1.7]],h0:-9});
+
+/* pieza del juego: la piedra clara queda en lo que sobresale y lo hondo se oscurece más de lo que da la oclusión sola; así la talla se lee a contraluz */
+const C0=relieve(),GRIS=[.60,.62,.66];
+export const PRYU={ryu:{f:C0.f,caja:C0.caja,celda:.045,caras:36000,ao:.35,color:piedra(C0.f,C0),acaba:c=>{const l=(c[0]+c[1]+c[2])/3,k=min(2,pow(l/.33,1.25)*.589/max(l,.02));return c.map((v,i)=>min(1,v*k*GRIS[i]))}}};

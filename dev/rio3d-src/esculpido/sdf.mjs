@@ -23,7 +23,7 @@ export const ruido=(x,y,z)=>{const a=floor(x),b=floor(y),c=floor(z),s=t=>t*t*(3-
 /* piedra trabajada: golpes de cincel y desgaste */
 export const cincel=(x,y,z,k=.006)=>k*(ruido(x*9,y*9,z*9)*.9+ruido(x*23+5,y*23,z*23)*.45);
 /* f(x,y,z) → distancia · color(x,y,z) → [r,g,b] 0..1 · caras: triángulos finales */
-export function esculpe(nombre,{f,caja:[lo,hi],celda:c,caras,color,ao=.12,plano,tintas}){
+export function esculpe(nombre,{f,caja:[lo,hi],celda:c,caras,color,ao=.12,plano,tintas,acaba}){
   const n=[0,1,2].map(i=>Math.ceil((hi[i]-lo[i])/c)+3),o=lo.map(v=>v-c),B=8,val=new Map(),key=(i,j,k)=>i+n[0]*(j+n[1]*k);
   const at=(i,j,k)=>{const q=key(i,j,k);let v=val.get(q);if(v===undefined){v=f(o[0]+i*c,o[1]+j*c,o[2]+k*c);val.set(q,v)}return v};
   const vert=new Map(),P=[],idx=[],celdas=[];
@@ -49,7 +49,7 @@ export function esculpe(nombre,{f,caja:[lo,hi],celda:c,caras,color,ao=.12,plano,
       cen=null;if(dm>.45){const m=[0,1,2].map(q=>(V[T[0]*3+q]+V[T[1]*3+q]+V[T[2]*3+q])/3);cen=color(...m)}}
     ct++;const kv=cen?v+'|'+cen.map(q=>Math.round(q*20)).join():v;let w=re.get(kv);if(w===undefined){w=pos.length/3;re.set(kv,w);const x=V[v*3],y=V[v*3+1],z=V[v*3+2],h=g(x,y,z,c*.8);pos.push(x,y,z);nor.push(h[0],h[1],h[2]);
       /* oclusión: cuánto se aleja la superficie al avanzar por la normal; queda grabada en el color */
-      let s=0,t=0;for(let i=1;i<=5;i++){const l=ao*i/5,w2=1/i;s+=w2*clamp(f(x+h[0]*l,y+h[1]*l,z+h[2]*l)/l);t+=w2}const k=mix(.34,1.06,s/t),q=cen||(color?color(x,y,z):[1,1,1]);col.push(...q.map(u=>clamp(u*k)));
+      let s=0,t=0;for(let i=1;i<=5;i++){const l=ao*i/5,w2=1/i;s+=w2*clamp(f(x+h[0]*l,y+h[1]*l,z+h[2]*l)/l);t+=w2}const k=mix(.34,1.06,s/t),q=cen||(color?color(x,y,z):[1,1,1]);{const w=q.map(u=>clamp(u*k));col.push(...(acaba?acaba(w):w))}
       /* rugosidad: los cantos y lo que sobresale están pulidos por el roce; en los huecos se junta polvo y pátina */
       const E=ao*.4,lp=(f(x+E,y,z)+f(x-E,y,z)+f(x,y+E,z)+f(x,y-E,z)+f(x,y,z+E)+f(x,y,z-E)-6*f(x,y,z))/E;rug.push(clamp(.55+.45*(1-clamp(s/t))-.42*sst(.35,1.6,lp)+.3*sst(-.25,-1.4,lp)+.09*ruido(x*4/ao*.12,y*4/ao*.12,z*4/ao*.12)))}
     ix.push(w)}

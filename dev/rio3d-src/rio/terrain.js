@@ -7,7 +7,7 @@ import {sombrasSucias} from '../sombras.js';
 import * as THREE from 'three';
 import {vn,hash,sm} from './util.js';
 import {fbm,warp,patch} from '../noise.js';
-import {alza,COLS,ROWS,BACK,DX,DZ,bambooAt,bambooClear,bambuHondo,muelleAt,gardenAt,forestAt,H,cx,hw,SE,clearAt,castleClear,colinaClear,castleMask,BLOCK} from './world.js';
+import {alza,COLS,ROWS,BACK,DX,DZ,bambooAt,bambooClear,bambuHondo,muelleAt,dragonCerca,gardenAt,forestAt,H,cx,hw,SE,clearAt,castleClear,colinaClear,castleMask,BLOCK} from './world.js';
 import {tmp,cBed,cG1,cG2,cSand,cHi,cTop,cBam,cSeasG,cGold,cGold2,cPetal,cGravel,MAXT,V3,Q,UP,S3,M4,crownM,trunkM,BLOS,SBLOS,SBBLOS,BRD,umbM,UMB,pineM,PINE,bushM,BBLOS,BUSH,bambM,BAMB,bleafM,BLEAF,reedM,REED,padM,lotM,tPos,tCol,tSue,tGeo,LEJ,LEJ2,sakM} from './props.js';
 let anchor={a:1e9,b:1e9};if(!tGeo.attributes.normal)tGeo.setAttribute('normal',new THREE.BufferAttribute(new Float32Array(COLS*ROWS*3),3));
 const cSnA=new THREE.Color('#dfe8f2'),cSnB=new THREE.Color('#cfdcec');   // invierno: sombras azuladas de la nieve en lugar de flores doradas
@@ -82,7 +82,7 @@ function* rebuild(ax,as){
   for(let j=0;j<ROWS;j++){if(j%2===0)yield;const s=s0+j*DZ;
     for(let k=0;k<4;k++){const sd=k%2?1:-1;if(hash(s*.53,k+3)>.62||nr>=1960)continue;
       const inw=k>1&&hash(s,k+9)>.6;const e=hw(s)+sd*0+(inw?-(1.5+hash(s,k+1)*4):(-.3+hash(s,k+2)*3.4));
-      const x=cx(s)+sd*e,z=-(s+(hash(s,k)-.5)*DZ);if(inw&&Math.abs(x-cx(s))>hw(s)-1.5)continue;if(bambooClear(x,s)||muelleAt(x,s))continue;
+      const x=cx(s)+sd*e,z=-(s+(hash(s,k)-.5)*DZ);if(inw&&Math.abs(x-cx(s))>hw(s)-1.5)continue;if(bambooClear(x,s)||muelleAt(x,s)||dragonCerca(x,s))continue;
       const sc=.7+hash(s+k,7)*.9;V3.set(x,Math.max(-.2,H(x,s)-.15),z);Q.setFromAxisAngle(UP,hash(s,k+5)*6.28);S3.set(sc,sc*(.8+hash(s,k+6)*.7),sc);M4.compose(V3,Q,S3);
       stM(reedM,nr,M4);stC(reedM,nr,tmp.set(REED[(hash(s,k+4)*4)|0]));nr++}}
   cm.push([reedM,nr],[umbM,nu]);
