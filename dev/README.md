@@ -540,3 +540,7 @@ Primera medición en iPad (`?medir=4`, V 0.180, 1180×688, dpr 2, a 1,5×), Aman
 - **Paso directo**: la puerta de la cabaña se abre al caminar hacia ella; quien gira a mano en la terraza solo pasea (`w.pasea`). El mismo telón cubre la salida de un juego y la entrada al otro. Con el telón echado, los lugares se arman con 45 ms por cuadro (`cubierto()`), y ya no se reproduce detrás la escena de cámara del templo, que retenía la llegada.
 - **`cabin/minirio.js`**: los once lugares en miniatura, en cinco mallas por material. Vista normal de la cabaña: dibujos 341 → 312, triángulos 473 → 531 mil.
 - iPad, V 0.199: ritmo 50 / 45 / 19, dibujo 44 / 37 / 16, pero al terminar cada escena 30 / 19 / 17. Sin tirones en el recorrido.
+
+### V 0.200 (misma versión) · el dragón exento y la bajada a pie
+- `esculpido/ryu.mjs` `estatua()`: nueva pieza `ryu` (sustituye al relieve): cuerpo en S de perfil, boca abierta (`rugiente`), nubes de flor con voluta (`flor`), tres gradas de bloques (`grada`). 44 mil triángulos (antes 36). `tono` oscurece lo hondo entre escamas. En la orilla izquierda se refleja para que siempre mire al río.
+- **Bajar**: desde el cartel de la cabaña se sale por la puerta de la casa de la colina (`bajaDesdeCabana`, `walk.js`) y se baja el sendero; al pie se entra al templo con `enter(g,true)`, sin botón. 110 m, 68 s empujando hacia adelante.

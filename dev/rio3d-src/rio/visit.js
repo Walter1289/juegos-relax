@@ -183,8 +183,8 @@ function init(){
 function say(t,hold=11){cap.style.opacity=0;clearTimeout(say.h);say.h=setTimeout(()=>{cap.textContent=T3(t);cap.style.opacity=1},cap.textContent?900:50);if(V)V.next=V.t+hold}
 /* fundido a oscuro, cambia algo a mitad y vuelve */
 function through(fn){if(busy)return;busy=true;fade.style.opacity=1;setTimeout(()=>{try{fn()}finally{fade.style.opacity=0;setTimeout(()=>{busy=false},500)}},640)}
-function enter(g){if(!g||V||busy)return;const d=g.userData.visit;
-  through(()=>{V=Object.assign(andante(),{g,d,vi:0,t:0,next:0,li:0,lit:0,bell:0,w:null});S.visit=true;wasStill=STILL.on;STILL.on=true;LOOK.yaw=LOOK.pitch=0;document.body.classList.add('visiting');box.classList.add('in');
+export function enter(g,ya){if(!g||V||busy)return;const d=g.userData.visit;   /* ya: quien llama ya tiene la pantalla a oscuras */
+  (ya?f=>f():through)(()=>{V=Object.assign(andante(),{g,d,vi:0,t:0,next:0,li:0,lit:0,bell:0,w:null});S.visit=true;wasStill=STILL.on;STILL.on=true;LOOK.yaw=LOOK.pitch=0;document.body.classList.add('visiting');box.classList.add('in');
     if(d.lamps)for(const l of d.lamps){l.on=0;l.k=0}
     try{A.zen(d.kind===5||d.kind===10?1:d.kind===7||d.kind===3?3:2)}catch(e){}cap.textContent='';say(INTRO[d.kind],12)})}
 /* cuarto sin vista al exterior: {g,v}, o null (cerrado.js) */

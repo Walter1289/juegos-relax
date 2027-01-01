@@ -7,7 +7,7 @@
   function lee(k){try{return localStorage.getItem(k)}catch(e){return null}}
   var l=lee('rio3d-lang');if(l==='en'||l==='ja')L=l;
   var X={rio:{es:'Preparando el río',en:'Preparing the river',ja:'川を準備しています'},casa:{es:'Preparando la cabaña',en:'Preparing the cabin',ja:'小屋を準備しています'},
-    aCasa:{es:'Subes la colina hacia la cabaña…',en:'Walking up the hill to the cabin…',ja:'丘をのぼって小屋へ…'},aRio:{es:'Bajas al Templo de la campana…',en:'Heading down to the Bell Temple…',ja:'鐘の寺へ下ります…'},
+    aCasa:{es:'Subes la colina hacia la cabaña…',en:'Walking up the hill to the cabin…',ja:'丘をのぼって小屋へ…'},aRio:{es:'Sales por la puerta hacia el sendero…',en:'Stepping out onto the hill path…',ja:'戸口から丘の小道へ…'},
     arma:{es:'Ya casi: dando forma al paisaje…',en:'Almost there: shaping the landscape…',ja:'もうすぐです：景色を整えています…'},armaC:{es:'Ya casi: encendiendo los faroles…',en:'Almost there: lighting the lanterns…',ja:'もうすぐです：灯りをともしています…'},
     mal:{es:'No se pudo cargar. Revisa tu conexión y toca para reintentar.',en:'Could not load. Check your connection and tap to retry.',ja:'読み込めませんでした。接続を確認し、タップして再試行してください。'}};
   /* ¿se llega caminando desde el otro juego? Las marcas las leen y las borran arrival.js y llegada.js */

@@ -11,7 +11,8 @@ import {toast} from './hud.js';
 import {A} from '../audio-rio.js';
 import {lang} from '../i18n.js';
 import {camino,avisarSubida} from '../lightmsg.js';
-import {lim,wrap,andante,gira,acompana,marcha,sube,pisa,vaiven} from './paso.js';
+import {lim,wrap,andante,gira,acompana,marcha,sube,pisa,vaiven,curva} from './paso.js';
+import {enter} from './visit.js';
 import {saleHacia,adelanta} from '../carga.js';
 const T3=(a)=>a[lang()]||a.es;
 let btn=null,back=null,W=null,wasStill=false,pt=[],tempG=null,entra=false;
@@ -27,6 +28,14 @@ function init(){
 function templeNear(ps){for(const [k,g] of lmMade){if(lmType(k)===5&&g.userData.path&&Math.abs(-g.position.z-ps)<90)return g}return null}
 const velo=()=>{let f=document.getElementById('walkVelo');if(!f){f=document.createElement('div');f.id='walkVelo';f.style.cssText='position:fixed;inset:0;z-index:57;background:#1d1a22;opacity:0;pointer-events:none;transition:opacity .55s ease';document.body.appendChild(f)}return f};
 let ocupado=false;const cruza=fn=>{if(ocupado)return;ocupado=true;const f=velo();f.style.opacity=1;setTimeout(()=>{try{fn()}finally{f.style.opacity=0;setTimeout(()=>{ocupado=false},450)}},600)};
+/* bajar: sales por la puerta de la cabaña y el sendero te lleva al templo. El telón ya está puesto: sin fundido propio */
+export function bajaDesdeCabana(g){if(!g.userData.senda||S.walk)return false;if(!btn)init();g.updateMatrixWorld(true);pt=g.userData.path.map(([x,z])=>[x,z]);const D=g.userData.senda,n=pt.length;
+  /* un paso delante de la puerta, mirando hacia donde empieza la bajada */
+  const x=pt[n-1][0]*.5+D.puerta[0]*.5,z=D.puerta[1],a=pt[n-2];W=Object.assign(andante(Math.atan2(a[0]-x,-(a[1]-z))),{g,x,z,i:n-2,baja:true,pasea:true,llego:true});
+  wasStill=STILL.on;STILL.on=true;S.walk=true;entra=false;LOOK.yaw=LOOK.pitch=0;RATON.pie=true;
+  setTimeout(()=>toast(T3({es:'Empuja hacia adelante para bajar la colina: el sendero termina en el Templo de la campana',en:'Push forward to walk down the hill: the path ends at the Bell Temple',ja:'前へ押して丘を下りましょう。小道は鐘の寺へ続きます'})),1500);return true}
+/* al pie del sendero: del paseo se pasa al templo sin botón */
+function alTemplo(){const g=W.g;entra=true;cruza(()=>{S.walk=false;W=null;entra=false;STILL.on=wasStill;RATON.pie=false;LOOK.yaw=LOOK.pitch=0;enter(g,true)})}
 function start(){const g=tempG;if(!g||!g.userData.senda)return;cruza(()=>{
   g.updateMatrixWorld(true);pt=g.userData.path.map(([x,z])=>[x,z]);
   const a=pt[0],b=pt[4];W=Object.assign(andante(Math.atan2(b[0]-a[0],-(b[1]-a[1]))),{g,x:a[0],z:a[1],i:0});
@@ -51,6 +60,7 @@ export function walkStep(dt){
   const libre=D.libre(w.x,w.z);let au=0;
   if(libre&&Math.abs(giro)>.3)w.pasea=true;   /* quien gira a mano en la terraza quiere pasear, no entrar */
   if(w.vel>.15&&libre&&!w.pasea){const e=wrap(Math.atan2(D.puerta[0]-w.x,-(D.puerta[1]-w.z))-w.hd);if(Math.abs(e)<2)au=lim(e*1.6,-1.1,1.1)}
+  if(libre&&w.baja&&w.pasea&&Math.abs(giro)<.12)au=curva(pt,w.x,w.z,w.hd,w.vel,2.2,3)*1.6;   /* al salir de la casa, la terraza también lleva al sendero */
   if(w.vel>.15&&Math.abs(giro)<.12&&!libre){const p=pt[i],q=pt[i+1],s=Math.cos(wrap(Math.atan2(q[0]-p[0],-(q[1]-p[1]))-w.hd))>=0?1:-1,m=pt[lim(i+s*7,0,pt.length-1)],dx=m[0]-w.x,dz=m[1]-w.z;if(Math.hypot(dx,dz)>1){const e=wrap(Math.atan2(dx,-dz)-w.hd);if(Math.abs(e)<1.6)au=lim(e*(raton?.6:1.3),-.6,.6)*Math.min(1,w.vel)}}
   acompana(w,dt,au);
   /* paso: arranca y frena sin tirones, y sube más despacio de lo que anda en llano */
@@ -65,6 +75,8 @@ export function walkStep(dt){
   cam.position.set(V.x+Math.cos(yaw)*la,w.ya+1.62+by,V.z+Math.sin(yaw)*la);
   cam.rotation.set(w.pit+LOOK.pitch*.85-IN.pitch*.1,-yaw+LOOK.yaw,rz,'YXZ');
   /* la puerta: al llegar a la terraza avisa; si caminas hacia ella se abre sola, sin botón. Si solo paseas por la terraza, no pasa nada */
+  if(w.baja&&!entra&&w.i<4&&w.vel>.1&&Math.hypot(x-pt[0][0],z-pt[0][1])<2.6){alTemplo();return}
+  if(w.baja&&Math.hypot(D.puerta[0]-x,D.puerta[1]-z)>9)w.pasea=w.llego=false;   /* ya lejos: si decides volver, la puerta se abre de nuevo */
   const px=D.puerta[0]-x,pz=D.puerta[1]-z,pu=Math.hypot(px,pz);
   if(pu<4&&!w.llego){w.llego=true;toast(T3({es:'Llegaste a la cabaña de la colina. Camina hacia la puerta para entrar.',en:'You reached the hill cabin. Walk to the door to go in.',ja:'丘の小屋に着きました。戸口へ歩くと中に入れます。'}))}
   if(!entra&&pu<1.9&&f>0&&Math.cos(wrap(Math.atan2(px,-pz)-w.hd))>.55){entra=true;avisarSubida();saleHacia('../cabana3d/')}

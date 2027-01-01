@@ -67,7 +67,7 @@ export const CARTAS_UMBRAL=[
 export const cartaUmbral=(n)=>{const c=CARTAS_UMBRAL[n-1];return c?(c[lang()]||c.es):''};
 export const primeraFrase=t=>(t||'').split(/(?<=[.!?。])\s*/)[0];
 /* ---------- ida y vuelta entre la cabaña y el templo de la campana ---------- */
-/* la cabaña pide bajar al templo; el río lo lee al arrancar y te deja en el templo. Al subir, el río avisa a la cabaña con 'tomo-llegada'. */
+/* la cabaña pide bajar; el río lo lee al arrancar y te deja en la puerta de la casa, para bajar la colina a pie hasta el templo. Al subir, el río avisa a la cabaña con 'tomo-llegada'. */
 export const pedirTemplo=()=>{try{localStorage.setItem('rio3d-arrive','templo')}catch(e){}};
 export const avisarSubida=()=>{try{localStorage.setItem('tomo-llegada','templo')}catch(e){}};
 /* prácticas del día en el templo (meditar en la sala o la pagoda, entrenar en el dojo): cuentan como parte de la vida en la cabaña */

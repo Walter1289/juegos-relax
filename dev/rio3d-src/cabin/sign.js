@@ -23,7 +23,7 @@ function open(){
   if(tw){const pr=practica(),ok=n=>n>0?'✓':'·';tw.style.display=camino()?'flex':'none';
     {const m=pr.med>0,d=pr.dojo>0,q=tw.querySelector('.pr');q.style.display=(m||d)?'block':'none';
     q.textContent=T(m&&d?{es:'Hoy meditaste y entrenaste en el templo.',en:'Today you meditated and trained at the temple.',ja:'今日は寺で瞑想し、稽古をした。'}:m?{es:'Hoy meditaste en el templo.',en:'Today you meditated at the temple.',ja:'今日は寺で瞑想した。'}:{es:'Hoy entrenaste en el dojo del templo.',en:'Today you trained at the temple dojo.',ja:'今日は寺の道場で稽古をした。'})}
-    tw.querySelector('.dn').textContent=T({es:'Bajar al Templo de la campana',en:'Go down to the Bell Temple',ja:'鐘の寺へ下りる'})}
+    tw.querySelector('.dn').textContent=T({es:'Bajar la colina hacia el templo',en:'Walk down the hill to the temple',ja:'丘を下って寺へ'})}
   panel.style.display='flex';
 }
 export function initSign(toast){
